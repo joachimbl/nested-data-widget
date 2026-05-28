@@ -358,118 +358,164 @@ function TrendsOverview({
         </div>
       </div>
 
-      <div className="grid lg:grid-cols-[1fr_280px] gap-6">
-        {/* Combined chart */}
-        <div className="h-72">
-          <ResponsiveContainer width="100%" height="100%">
-            <LineChart data={data} margin={{ top: 8, right: 16, left: 0, bottom: 0 }}>
-              <CartesianGrid strokeDasharray="3 3" stroke="#e8dfd1" vertical={false} />
-              <XAxis dataKey="m" tickLine={false} axisLine={false} fontSize={11} stroke="#9a8f7f" />
-              <YAxis
-                tickLine={false}
-                axisLine={false}
-                fontSize={11}
-                stroke="#9a8f7f"
-                tickFormatter={(v) => `${v}`}
-                width={40}
-              />
-              <Tooltip
-                contentStyle={{
-                  borderRadius: 12,
-                  border: "1px solid #e8dfd1",
-                  fontFamily: "Hyperlegible Sans",
-                }}
-                formatter={(v: any, name: any) => [`${v} (indeks)`, name]}
-                labelFormatter={(l) => `Måned: ${l}`}
-              />
-              {trends.map((t) => {
-                const isHover = hovered === t.name;
-                const dimmed = hovered && !isHover;
-                return (
-                  <Line
-                    key={t.name}
-                    type="monotone"
-                    dataKey={t.name}
-                    stroke={t.color}
-                    strokeWidth={isHover ? 3.5 : 2.25}
-                    strokeOpacity={dimmed ? 0.18 : 1}
-                    dot={false}
-                    activeDot={{ r: 4, stroke: t.color, strokeWidth: 2, fill: "#fff" }}
-                    isAnimationActive={false}
-                  />
-                );
-              })}
-            </LineChart>
-          </ResponsiveContainer>
-        </div>
+      {/* Combined chart — full width on top */}
+      <div className="h-72">
+        <ResponsiveContainer width="100%" height="100%">
+          <LineChart data={data} margin={{ top: 8, right: 16, left: 0, bottom: 0 }}>
+            <CartesianGrid strokeDasharray="3 3" stroke="#e8dfd1" vertical={false} />
+            <XAxis dataKey="m" tickLine={false} axisLine={false} fontSize={11} stroke="#9a8f7f" />
+            <YAxis
+              tickLine={false}
+              axisLine={false}
+              fontSize={11}
+              stroke="#9a8f7f"
+              tickFormatter={(v) => `${v}`}
+              width={40}
+            />
+            <Tooltip
+              contentStyle={{
+                borderRadius: 12,
+                border: "1px solid #e8dfd1",
+                fontFamily: "Hyperlegible Sans",
+              }}
+              formatter={(v: any, name: any) => [`${v} (indeks)`, name]}
+              labelFormatter={(l) => `Måned: ${l}`}
+            />
+            {trends.map((t) => {
+              const isHover = hovered === t.name;
+              const dimmed = hovered && !isHover;
+              return (
+                <Line
+                  key={t.name}
+                  type="monotone"
+                  dataKey={t.name}
+                  stroke={t.color}
+                  strokeWidth={isHover ? 3.5 : 2.25}
+                  strokeOpacity={dimmed ? 0.18 : 1}
+                  dot={false}
+                  activeDot={{ r: 4, stroke: t.color, strokeWidth: 2, fill: "#fff" }}
+                  isAnimationActive={false}
+                />
+              );
+            })}
+          </LineChart>
+        </ResponsiveContainer>
+      </div>
 
-        {/* Legend / category list */}
-        <ul className="flex flex-col gap-1.5">
-          {trends.map((t) => {
-            const Icon = t.icon;
-            const delta = t.prev === 0 ? 0 : Math.round(((t.now - t.prev) / t.prev) * 100);
-            const isImprovement = t.tone === "down";
-            const badgeCls = isImprovement ? "bg-mint-100 text-mint-700" : "bg-sun-100 text-sun-700";
-            const arrow =
-              delta >= 0 ? <ArrowUpRight className="h-3 w-3" /> : <ArrowDownRight className="h-3 w-3" />;
-            const isFollowed = followed.includes(t.name);
-            const isNotify = notify.includes(t.name);
-            const isOpen = open === t.name;
-            return (
-              <li
-                key={t.name}
-                onMouseEnter={() => setHovered(t.name)}
-                onMouseLeave={() => setHovered(null)}
-              >
-                <Popover
-                  open={isOpen}
-                  onOpenChange={(o) => setOpen(o ? t.name : null)}
+      {/* Trend cards — one per category */}
+      <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-3 mt-6">
+        {trends.map((t) => {
+          const Icon = t.icon;
+          const delta = t.prev === 0 ? 0 : Math.round(((t.now - t.prev) / t.prev) * 100);
+          const isImprovement = t.tone === "down";
+          const badgeCls = isImprovement ? "bg-mint-100 text-mint-700" : "bg-sun-100 text-sun-700";
+          const arrow =
+            delta >= 0 ? <ArrowUpRight className="h-3 w-3" /> : <ArrowDownRight className="h-3 w-3" />;
+          const isFollowed = followed.includes(t.name);
+          const isNotify = notify.includes(t.name);
+          const isOpen = open === t.name;
+          const sparkData = t.series.map((v, i) => ({ i, v }));
+          return (
+            <Popover key={t.name} open={isOpen} onOpenChange={(o) => setOpen(o ? t.name : null)}>
+              <PopoverTrigger asChild>
+                <button
+                  type="button"
+                  onMouseEnter={() => setHovered(t.name)}
+                  onMouseLeave={() => setHovered(null)}
+                  className={`group text-left rounded-2xl border bg-cream-50 p-4 transition-all hover:border-foreground/20 hover:-translate-y-0.5 ${
+                    isOpen ? "border-foreground/30 shadow-sm" : "border-border"
+                  }`}
+                  aria-label={`Detaljer for ${t.name}`}
                 >
-                  <PopoverTrigger asChild>
-                    <button
-                      type="button"
-                      className={`w-full flex items-center gap-2.5 rounded-xl px-2.5 py-2 text-left transition-colors ${
-                        isOpen ? "bg-cream-200" : "hover:bg-cream-100"
-                      }`}
-                      aria-label={`Vis detaljer for ${t.name}`}
+                  <div className="flex items-center gap-2.5">
+                    <span
+                      className="h-9 w-9 rounded-xl grid place-items-center flex-shrink-0"
+                      style={{ backgroundColor: `${t.color}22`, color: t.color }}
+                      aria-hidden
                     >
+                      <Icon className="h-4 w-4" />
+                    </span>
+                    <div className="flex-1 min-w-0">
+                      <div className="flex items-center gap-1.5">
+                        <span className="font-display font-bold text-sm leading-tight truncate">
+                          {t.name}
+                        </span>
+                        <span className="text-base leading-none">{t.emoji}</span>
+                      </div>
+                      <div className="text-[10px] text-muted-foreground font-semibold uppercase tracking-wider mt-0.5">
+                        {t.unit}
+                      </div>
+                    </div>
+                    <span
+                      className={`inline-flex items-center gap-0.5 text-[10px] font-bold rounded-full px-1.5 py-0.5 tabular-nums ${badgeCls}`}
+                    >
+                      {arrow}
+                      {Math.abs(delta)}%
+                    </span>
+                  </div>
+
+                  <div className="mt-3 flex items-end justify-between gap-2">
+                    <div className="font-sans font-bold text-2xl tabular-nums leading-none">
+                      {t.now.toLocaleString("da-DK")}
+                    </div>
+                    <div className="h-10 flex-1 max-w-[140px]">
+                      <ResponsiveContainer width="100%" height="100%">
+                        <LineChart data={sparkData}>
+                          <Line
+                            type="monotone"
+                            dataKey="v"
+                            stroke={t.color}
+                            strokeWidth={2}
+                            dot={false}
+                            isAnimationActive={false}
+                          />
+                        </LineChart>
+                      </ResponsiveContainer>
+                    </div>
+                  </div>
+
+                  <div className="mt-3 pt-3 border-t border-border flex items-center justify-between gap-2">
+                    <span
+                      className={`inline-flex items-center gap-1 text-[10px] font-bold rounded-full px-2 py-0.5 ${
+                        isFollowed
+                          ? "bg-mint-100 text-mint-700"
+                          : "bg-cream-100 text-muted-foreground"
+                      }`}
+                    >
+                      {isFollowed ? <Check className="h-3 w-3" /> : <Plus className="h-3 w-3" />}
+                      {isFollowed ? "Følger" : "Følg"}
+                    </span>
+                    <div className="flex items-center gap-1">
                       <span
-                        className="h-2.5 w-2.5 rounded-full flex-shrink-0"
-                        style={{ backgroundColor: t.color }}
-                        aria-hidden
-                      />
-                      <Icon className="h-4 w-4 text-foreground/70" aria-hidden />
-                      <span className="font-semibold text-sm flex-1 truncate">{t.name}</span>
-                      <span className="font-sans font-bold text-xs tabular-nums text-foreground/70">
-                        {t.now.toLocaleString("da-DK")}
-                      </span>
-                      <span
-                        className={`inline-flex items-center gap-0.5 text-[10px] font-bold rounded-full px-1.5 py-0.5 tabular-nums ${badgeCls}`}
+                        role="img"
+                        aria-label={isNotify ? "Notifikation til" : "Notifikation fra"}
+                        className={`inline-flex items-center justify-center h-6 w-6 rounded-full ${
+                          isNotify ? "bg-mint-500 text-mint-950" : "bg-cream-100 text-muted-foreground"
+                        }`}
                       >
-                        {arrow}
-                        {Math.abs(delta)}%
+                        {isNotify ? <BellRing className="h-3 w-3" /> : <Bell className="h-3 w-3" />}
                       </span>
-                    </button>
-                  </PopoverTrigger>
-                  <PopoverContent
-                    align="end"
-                    side="left"
-                    sideOffset={8}
-                    className="w-80 p-0 overflow-hidden rounded-2xl border-border"
-                  >
-                    <TrendPopover
-                      t={t}
-                      isFollowed={isFollowed}
-                      isNotify={isNotify}
-                      onToggleFollow={() => onToggle(t.name)}
-                      onToggleNotify={() => onToggleNotify(t.name)}
-                    />
-                  </PopoverContent>
-                </Popover>
-              </li>
-            );
-          })}
-        </ul>
+                    </div>
+                  </div>
+                </button>
+              </PopoverTrigger>
+              <PopoverContent
+                align="center"
+                side="top"
+                sideOffset={8}
+                className="w-80 p-0 overflow-hidden rounded-2xl border-border"
+              >
+                <TrendPopover
+                  t={t}
+                  isFollowed={isFollowed}
+                  isNotify={isNotify}
+                  onToggleFollow={() => onToggle(t.name)}
+                  onToggleNotify={() => onToggleNotify(t.name)}
+                />
+              </PopoverContent>
+            </Popover>
+          );
+        })}
       </div>
     </section>
   );

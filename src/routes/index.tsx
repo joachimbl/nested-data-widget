@@ -1535,12 +1535,40 @@ function AbonnementsDetektiv() {
   );
 }
 
+function SpiirLukker() {
+  return (
+    <section className="px-3 md:px-6 max-w-[1400px] mx-auto">
+      <div className="rounded-[2.5rem] bg-rose-100 p-10 md:p-14 relative overflow-hidden border border-rose-100">
+        <div className="absolute -top-12 -right-12 h-48 w-48 rounded-full bg-rose-400/30 blur-2xl" />
+        <span className="inline-flex items-center gap-2 rounded-full bg-rose-500 text-white px-3 py-1 text-xs font-bold">
+          Spiir lukker 8. juni 2026
+        </span>
+        <h2 className="mt-4 font-display font-black text-4xl md:text-5xl max-w-3xl">
+          500.000 danskere mister deres budgetapp. <span className="italic">Vi er klar.</span>
+        </h2>
+        <p className="mt-4 max-w-xl text-mint-950/60">
+          Myntr er bygget til at tage over. Du behøver ikke importere noget — vi bygger dit overblik fra dag ét. Ikke bare et alternativ. En opgradering.
+        </p>
+        <div className="mt-7 flex flex-wrap gap-3">
+          <a href="#venteliste" className="rounded-full bg-mint-950 text-cream-50 px-6 py-3 font-bold hover:bg-mint-900 transition-colors">
+            Skift til Myntr nu
+          </a>
+          <a href="#faq" className="rounded-full bg-white text-mint-950 px-6 py-3 font-bold hover:bg-cream-50 transition-colors">
+            Læs guiden
+          </a>
+        </div>
+      </div>
+    </section>
+  );
+}
+
 function LandingPage() {
   return (
     <main className="bg-cream-50 text-mint-950 min-h-dvh relative">
       <SiteHeader />
       <Hero />
       <TrustBar />
+      <SpiirLukker />
       <Raaderum />
       <Kvittering />
       <FraKaffeTilDroemme />

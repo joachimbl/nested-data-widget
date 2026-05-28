@@ -303,24 +303,27 @@ function StatCards() {
 }
 
 // ---------- TREND GRID (Spotify-Wrapped style) ----------
-function TrendGrid() {
+function TrendGrid({ followed, onToggle }: { followed: string[]; onToggle: (n: string) => void }) {
   return (
     <section>
       <div className="flex items-end justify-between mb-4 flex-wrap gap-2">
         <div>
           <div className="text-xs uppercase tracking-widest font-bold text-mint-700">Dine tendenser</div>
           <h3 className="font-display font-black text-2xl md:text-3xl tracking-tight">Hvad har ændret sig i år?</h3>
+          <p className="text-sm text-muted-foreground mt-1">Tryk på <span className="font-semibold">+ Følg</span> for at få en vane med på din oversigt.</p>
         </div>
         <a href="#" className="text-sm font-semibold text-mint-700">Se alle kategorier →</a>
       </div>
       <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
-        {trends.map(t => <TrendCard key={t.name} t={t} />)}
+        {trends.map(t => (
+          <TrendCard key={t.name} t={t} isFollowed={followed.includes(t.name)} onToggle={() => onToggle(t.name)} />
+        ))}
       </div>
     </section>
   );
 }
 
-function TrendCard({ t }: { t: Trend }) {
+function TrendCard({ t, isFollowed, onToggle }: { t: Trend; isFollowed: boolean; onToggle: () => void }) {
   const delta = t.prev === 0 ? 0 : Math.round(((t.now - t.prev) / t.prev) * 100);
   const isImprovement = t.tone === "down";
   const arrow = delta >= 0 ? <ArrowUpRight className="h-3.5 w-3.5" /> : <ArrowDownRight className="h-3.5 w-3.5" />;

@@ -12,6 +12,7 @@ import {
 } from "@/components/icon";
 import { Popover, PopoverTrigger, PopoverContent } from "@/components/ui/popover";
 import myntrLogo from "@/assets/myntr-logo.svg";
+import { ValueBalance } from "@/components/value-balance";
 
 export const Route = createFileRoute("/dashboard")({
   head: () => ({

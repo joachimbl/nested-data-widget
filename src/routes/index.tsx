@@ -6,15 +6,7 @@ import { SiteFooter, SiteHeader } from "@/components/site-chrome";
 
 import heroCouple from "@/assets/hero-couple.jpg";
 import phoneRaaderum from "@/assets/phone-raaderum.png";
-import annaPhoto from "@/assets/people/anna.jpg";
-import mikkelPhoto from "@/assets/people/mikkel.jpg";
-import jonasPhoto from "@/assets/people/jonas.jpg";
-import livPhoto from "@/assets/people/liv.jpg";
-import theisPhoto from "@/assets/people/theis.jpg";
-import fridaPhoto from "@/assets/people/frida.jpg";
-import morPhoto from "@/assets/people/mor.jpg";
-import farPhoto from "@/assets/people/far.jpg";
-import mormorPhoto from "@/assets/people/mormor.jpg";
+import droemmeCouple from "@/assets/droemme-couple.jpg";
 
 
 export const Route = createFileRoute("/")({

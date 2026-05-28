@@ -175,6 +175,7 @@ function Dashboard() {
             <CategoryBreakdown />
           </div>
           <DeepDive />
+          <TopMerchants />
           <div className="grid lg:grid-cols-3 gap-6">
             <CashflowChart />
             <Goals followed={followed} />

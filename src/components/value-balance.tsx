@@ -200,51 +200,43 @@ function ScaleSVG({
       <circle cx={cx} cy={beamY} r={9} fill={post} />
       <circle cx={cx} cy={beamY} r={3.5} fill={dark ? "#1a2e2a" : "#fefce8"} />
 
-      {/* Rotating beam group */}
-      <motion.g
-        animate={controls}
-        initial={{ rotate: 0 }}
-        style={{ originX: cx / W, originY: beamY / H }}
-        transformTemplate={(_, transform) => transform}
-      >
-        {/* The beam */}
-        <line
-          x1={cx - beamLen / 2}
-          y1={beamY}
-          x2={cx + beamLen / 2}
-          y2={beamY}
-          stroke={beam}
-          strokeWidth={6}
-          strokeLinecap="round"
-        />
-        {/* Decorative caps */}
-        <circle cx={cx - beamLen / 2} cy={beamY} r={6} fill={beam} />
-        <circle cx={cx + beamLen / 2} cy={beamY} r={6} fill={beam} />
+      {/* Rotating beam group — translate to pivot, then rotate around (0,0) */}
+      <g transform={`translate(${cx} ${beamY})`}>
+        <motion.g animate={controls} initial={{ rotate: 0 }}>
+          {/* The beam */}
+          <line
+            x1={-beamLen / 2}
+            y1={0}
+            x2={beamLen / 2}
+            y2={0}
+            stroke={beam}
+            strokeWidth={6}
+            strokeLinecap="round"
+          />
+          <circle cx={-beamLen / 2} cy={0} r={6} fill={beam} />
+          <circle cx={beamLen / 2} cy={0} r={6} fill={beam} />
 
-        {/* Left pan (DREAMS) */}
-        <Pan
-          x={cx - beamLen / 2}
-          y={beamY}
-          ropeLen={ropeLen}
-          fill={dreamFill}
-          stroke={dreamStroke}
-          items={dreamItems}
-          labelColor={textTone}
-          side="dreams"
-        />
+          {/* Left pan (DREAMS) */}
+          <Pan
+            x={-beamLen / 2}
+            ropeLen={ropeLen}
+            fill={dreamFill}
+            stroke={dreamStroke}
+            items={dreamItems}
+            side="dreams"
+          />
 
-        {/* Right pan (LEAKS) */}
-        <Pan
-          x={cx + beamLen / 2}
-          y={beamY}
-          ropeLen={ropeLen}
-          fill={leakFill}
-          stroke={leakStroke}
-          items={leakItems}
-          labelColor={textTone}
-          side="leaks"
-        />
-      </motion.g>
+          {/* Right pan (LEAKS) */}
+          <Pan
+            x={beamLen / 2}
+            ropeLen={ropeLen}
+            fill={leakFill}
+            stroke={leakStroke}
+            items={leakItems}
+            side="leaks"
+          />
+        </motion.g>
+      </g>
     </motion.svg>
   );
 }

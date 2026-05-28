@@ -612,6 +612,232 @@ function FinalCTA() {
 
 /* -------------------- page -------------------- */
 
+/* -------------------- Kvittering scroll-splitter -------------------- */
+
+type ReceiptItem = {
+  n: string;
+  kr: number;
+  cat: "Mejeri" | "Frugt & grønt" | "Slik" | "Brød" | "Drikkevarer" | "Husholdning";
+  emoji: string;
+};
+
+const receiptItems: ReceiptItem[] = [
+  { n: "Arla Letmælk 1L",     kr: 13, cat: "Mejeri",        emoji: "🥛" },
+  { n: "Skyr Vanilje 1L",     kr: 25, cat: "Mejeri",        emoji: "🥛" },
+  { n: "Bananer 1 kg",        kr: 18, cat: "Frugt & grønt", emoji: "🍌" },
+  { n: "Æbler Royal Gala",    kr: 22, cat: "Frugt & grønt", emoji: "🍎" },
+  { n: "Agurk",               kr:  9, cat: "Frugt & grønt", emoji: "🥒" },
+  { n: "Haribo Mix 375g",     kr: 35, cat: "Slik",          emoji: "🍬" },
+  { n: "Toms Skildpadder",    kr: 28, cat: "Slik",          emoji: "🍫" },
+  { n: "Rugbrød",             kr: 24, cat: "Brød",          emoji: "🍞" },
+  { n: "Boller 6-pak",        kr: 18, cat: "Brød",          emoji: "🥐" },
+  { n: "Cocio 0,5L",          kr: 14, cat: "Drikkevarer",   emoji: "🥤" },
+  { n: "Sodavand 1,5L",       kr: 22, cat: "Drikkevarer",   emoji: "🧃" },
+  { n: "Opvasketabs",         kr: 45, cat: "Husholdning",   emoji: "🧼" },
+];
+
+const categories: { name: ReceiptItem["cat"]; color: string; bar: string; ring: string }[] = [
+  { name: "Mejeri",        color: "bg-cream-50",  bar: "bg-mint-500",  ring: "ring-mint-500/30" },
+  { name: "Frugt & grønt", color: "bg-cream-50",  bar: "bg-mint-700",  ring: "ring-mint-700/30" },
+  { name: "Slik",          color: "bg-cream-50",  bar: "bg-rose-500",  ring: "ring-rose-500/30" },
+  { name: "Brød",          color: "bg-cream-50",  bar: "bg-sun-500",   ring: "ring-sun-500/30" },
+  { name: "Drikkevarer",   color: "bg-cream-50",  bar: "bg-iris-500",  ring: "ring-iris-500/30" },
+  { name: "Husholdning",   color: "bg-cream-50",  bar: "bg-mint-950",  ring: "ring-mint-950/30" },
+];
+
+const TOTAL = receiptItems.reduce((s, i) => s + i.kr, 0);
+const CAT_MAX = Math.max(
+  ...categories.map(c => receiptItems.filter(i => i.cat === c.name).reduce((s, i) => s + i.kr, 0))
+);
+
+// per-item scroll-progress window
+const START = 0.18;
+const END = 0.78;
+const STEP = (END - START) / receiptItems.length;
+
+function Kvittering() {
+  const ref = useRef<HTMLDivElement | null>(null);
+  const { scrollYProgress } = useScroll({
+    target: ref,
+    offset: ["start start", "end end"],
+  });
+
+  return (
+    <section ref={ref} className="relative bg-cream-100" style={{ height: "300vh" }}>
+      <div className="sticky top-0 h-screen overflow-hidden">
+        <div className="h-full max-w-7xl mx-auto px-6 py-12 md:py-16 flex flex-col">
+          {/* heading */}
+          <div className="max-w-3xl">
+            <div className="inline-flex items-center gap-2 rounded-full bg-mint-950 text-mint-100 px-3 py-1 text-xs font-bold uppercase tracking-widest">
+              <span className="h-1.5 w-1.5 rounded-full bg-sun-300" /> Sådan virker det
+            </div>
+            <h2 className="mt-4 font-display font-black text-3xl sm:text-4xl md:text-5xl lg:text-6xl tracking-[-0.03em] leading-[0.95]">
+              Én kvittering fra Netto.<br/>
+              <span className="text-mint-700 italic">Tolv beslutninger</span> du faktisk forstår.
+            </h2>
+            <p className="mt-3 text-mint-950/70 text-base md:text-lg max-w-2xl">
+              Myntr læser bonnen, splitter den op vare for vare og lægger den i de rigtige
+              kategorier — automatisk. Scroll og se det ske.
+            </p>
+          </div>
+
+          {/* visual */}
+          <div className="flex-1 grid md:grid-cols-2 gap-6 lg:gap-10 items-center mt-6 md:mt-8 min-h-0">
+            <ReceiptPaper progress={scrollYProgress} />
+            <CategoryBuckets progress={scrollYProgress} />
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+function ReceiptPaper({ progress }: { progress: any }) {
+  return (
+    <div className="flex justify-center md:justify-end items-center h-full">
+      <motion.div
+        style={{
+          rotate: useTransform(progress, [0, 1], [-3, 2]),
+        }}
+        className="relative w-full max-w-[340px] bg-white shadow-[0_30px_60px_-20px_rgba(6,78,59,0.35)] font-mono text-mint-950"
+      >
+        {/* torn top edge */}
+        <div
+          className="h-3 bg-white"
+          style={{
+            WebkitMaskImage:
+              "radial-gradient(circle at 6px 100%, transparent 4px, black 4.5px)",
+            WebkitMaskSize: "12px 12px",
+            WebkitMaskRepeat: "repeat-x",
+          }}
+        />
+        <div className="px-6 pt-2 pb-4 text-center border-b border-dashed border-mint-950/30">
+          <div className="font-display font-black text-2xl tracking-tight">NETTO</div>
+          <div className="text-[10px] uppercase tracking-widest opacity-60 mt-0.5">
+            Nørrebrogade 152 · København N
+          </div>
+          <div className="text-[10px] opacity-60 mt-0.5 tabular-nums">
+            14.03.2026 · 17:42 · Kassebon #4821
+          </div>
+        </div>
+
+        <ul className="px-6 py-4 space-y-2 text-sm">
+          {receiptItems.map((it, i) => {
+            const start = START + i * STEP;
+            const end = start + STEP * 0.9;
+            const opacity = useTransform(progress, [start, start + STEP * 0.4, end], [1, 0.6, 0]);
+            const x = useTransform(progress, [start, end], [0, 280]);
+            const scale = useTransform(progress, [start, end], [1, 0.7]);
+            return (
+              <motion.li
+                key={it.n}
+                style={{ opacity, x, scale }}
+                className="flex justify-between items-center gap-2"
+              >
+                <span className="flex items-center gap-1.5 truncate">
+                  <span className="text-base">{it.emoji}</span>
+                  <span className="truncate">{it.n}</span>
+                </span>
+                <span className="font-sans font-bold tabular-nums whitespace-nowrap">
+                  {it.kr.toFixed(2).replace(".", ",")}
+                </span>
+              </motion.li>
+            );
+          })}
+        </ul>
+
+        <div className="px-6 py-3 border-t border-dashed border-mint-950/30 flex justify-between text-sm font-bold">
+          <span>I ALT DKK</span>
+          <span className="font-sans tabular-nums">{TOTAL.toFixed(2).replace(".", ",")}</span>
+        </div>
+        <div className="px-6 pb-4 text-[10px] text-center opacity-60 uppercase tracking-widest">
+          Tak for besøget · Dankort ····5821
+        </div>
+
+        {/* torn bottom edge */}
+        <div
+          className="h-3 bg-white"
+          style={{
+            WebkitMaskImage:
+              "radial-gradient(circle at 6px 0%, transparent 4px, black 4.5px)",
+            WebkitMaskSize: "12px 12px",
+            WebkitMaskRepeat: "repeat-x",
+          }}
+        />
+      </motion.div>
+    </div>
+  );
+}
+
+function CategoryBuckets({ progress }: { progress: any }) {
+  return (
+    <div className="grid grid-cols-2 gap-3 sm:gap-4 self-stretch content-center">
+      {categories.map(c => {
+        const items = receiptItems
+          .map((it, idx) => ({ it, idx }))
+          .filter(x => x.it.cat === c.name);
+
+        // arrival progress points & cumulative totals
+        const points: number[] = [0];
+        const totals: number[] = [0];
+        let acc = 0;
+        items.forEach(({ it, idx }) => {
+          const arrival = START + idx * STEP + STEP * 0.85;
+          acc += it.kr;
+          points.push(arrival);
+          totals.push(acc);
+        });
+        const max = totals[totals.length - 1];
+
+        const amount = useTransform(progress, points, totals);
+        const width = useTransform(progress, points, totals.map(t => `${(t / CAT_MAX) * 100}%`));
+        const popScale = useTransform(progress, points, points.map((_, i) => (i === 0 ? 1 : 1.04)));
+
+        return (
+          <motion.div
+            key={c.name}
+            style={{ scale: popScale }}
+            className={`rounded-2xl ${c.color} p-3 sm:p-4 ring-1 ${c.ring} border border-mint-950/5`}
+          >
+            <div className="flex items-center justify-between gap-2">
+              <div className="text-[10px] sm:text-xs font-bold uppercase tracking-widest text-mint-950/70 truncate">
+                {c.name}
+              </div>
+              <div className="text-[10px] font-bold text-mint-950/50 tabular-nums whitespace-nowrap">
+                {items.length} varer
+              </div>
+            </div>
+
+            <div className="mt-2 flex items-baseline gap-1">
+              <motion.span className="font-sans font-bold text-xl sm:text-2xl tabular-nums">
+                {useRoundedKr(amount)}
+              </motion.span>
+              <span className="text-xs text-mint-950/60">kr</span>
+            </div>
+
+            <div className="mt-2 h-2 bg-mint-950/10 rounded-full overflow-hidden">
+              <motion.div style={{ width }} className={`h-full ${c.bar}`} />
+            </div>
+
+            <div className="mt-2 text-[10px] text-mint-950/60 tabular-nums">
+              op til {max} kr · andel {Math.round((max / TOTAL) * 100)}%
+            </div>
+          </motion.div>
+        );
+      })}
+    </div>
+  );
+}
+
+// Render a motion value as a rounded integer
+function useRoundedKr(mv: any) {
+  const [n, setN] = useState(0);
+  useEffect(() => mv.on("change", (v: number) => setN(Math.round(v))), [mv]);
+  return n;
+}
+
+/* -------------------- page -------------------- */
+
 function LandingPage() {
   return (
     <main className="bg-cream-50 text-mint-950 min-h-screen">
@@ -621,6 +847,7 @@ function LandingPage() {
       <Raaderum />
       <Droemme />
       <Indsigter />
+      <Kvittering />
       <Numbers />
       <Sikkerhed />
       <FAQ />
@@ -629,3 +856,4 @@ function LandingPage() {
     </main>
   );
 }
+

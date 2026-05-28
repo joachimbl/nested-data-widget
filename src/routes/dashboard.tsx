@@ -10,6 +10,7 @@ import {
   TrendingDown, Pizza, Milk, Beer, Cookie, Croissant, Apple, Flame,
   BellRing, Check, X, Target,
 } from "@/components/icon";
+import { Popover, PopoverTrigger, PopoverContent } from "@/components/ui/popover";
 
 export const Route = createFileRoute("/dashboard")({
   head: () => ({

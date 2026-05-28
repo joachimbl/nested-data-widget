@@ -1089,12 +1089,12 @@ function SwapCard({ s, accepted, onAccept, onDismiss }: {
   return (
     <div className={`rounded-2xl border p-4 relative overflow-hidden transition-colors ${
       accepted
-        ? "bg-sun-300/15 border-sun-300/50"
-        : "bg-iris-900/40 border-iris-300/25"
+        ? "bg-sun-100/70 border-sun-400/60"
+        : "bg-white border-cream-300"
     }`}>
       <button
         onClick={onDismiss}
-        className="absolute top-3 right-3 h-7 w-7 grid place-items-center rounded-full bg-iris-900/60 hover:bg-iris-900 text-cream-50/80 transition-colors"
+        className="absolute top-3 right-3 h-7 w-7 grid place-items-center rounded-full bg-cream-200 hover:bg-cream-300 text-mint-950/60 hover:text-mint-950 transition-colors"
         aria-label="Skjul forslag"
       >
         <X className="h-3.5 w-3.5" />
@@ -1103,38 +1103,38 @@ function SwapCard({ s, accepted, onAccept, onDismiss }: {
       <div className="flex items-center gap-2 pr-8">
         <span className="text-2xl">{s.emoji}</span>
         <div>
-          <div className="text-[10px] uppercase tracking-widest text-cream-50/60 font-bold">{s.category} · {vibeLabel}</div>
-          <div className="font-display font-bold text-base leading-tight">Byt {s.from}</div>
+          <div className="text-[10px] uppercase tracking-widest text-mint-950/50 font-bold">{s.category} · {vibeLabel}</div>
+          <div className="font-display font-bold text-base leading-tight text-mint-950">Byt {s.from}</div>
         </div>
       </div>
 
-      <div className="mt-3 rounded-xl bg-iris-900/55 p-3 space-y-1.5">
+      <div className="mt-3 rounded-xl bg-cream-100 p-3 space-y-1.5">
         <div className="flex items-center justify-between text-xs">
-          <span className="text-cream-50/65 line-through">{s.from}</span>
-          <span className="font-sans tabular-nums text-cream-50/65 line-through">{kr(s.fromPrice)}</span>
+          <span className="text-mint-950/50 line-through">{s.from}</span>
+          <span className="font-sans tabular-nums text-mint-950/50 line-through">{kr(s.fromPrice)}</span>
         </div>
         <div className="flex items-center justify-between text-xs">
-          <span className="text-cream-50 font-semibold">→ {s.to}</span>
-          <span className="font-sans tabular-nums text-sun-300 font-bold">{kr(s.toPrice)}</span>
+          <span className="text-mint-950 font-semibold">→ {s.to}</span>
+          <span className="font-sans tabular-nums text-mint-600 font-bold">{kr(s.toPrice)}</span>
         </div>
       </div>
 
-      <p className="text-[11px] text-cream-50/70 mt-2 leading-relaxed">{s.note}</p>
+      <p className="text-[11px] text-mint-950/60 mt-2 leading-relaxed">{s.note}</p>
 
       <div className="mt-3 flex items-end justify-between gap-2">
         <div>
-          <div className="text-[10px] uppercase tracking-widest text-cream-50/60 font-bold">Potentiale</div>
-          <div className="font-sans font-bold text-lg tabular-nums text-sun-300 leading-none">
-            +{kr(monthly)}<span className="text-[10px] text-cream-50/60 font-normal">/md</span>
+          <div className="text-[10px] uppercase tracking-widest text-mint-950/50 font-bold">Potentiale</div>
+          <div className="font-sans font-bold text-lg tabular-nums text-mint-600 leading-none">
+            +{kr(monthly)}<span className="text-[10px] text-mint-950/50 font-normal">/md</span>
           </div>
-          <div className="text-[10px] text-cream-50/60 mt-0.5">{s.freq}× om måneden</div>
+          <div className="text-[10px] text-mint-950/50 mt-0.5">{s.freq}× om måneden</div>
         </div>
         <button
           onClick={onAccept}
           className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-bold transition-colors ${
             accepted
-              ? "bg-sun-300 text-iris-900"
-              : "bg-cream-50 text-iris-900 hover:bg-sun-300"
+              ? "bg-mint-500 text-cream-50"
+              : "bg-mint-950 text-cream-50 hover:bg-mint-800"
           }`}
         >
           {accepted ? <><Check className="h-3.5 w-3.5" /> Prøver det</> : <><Plus className="h-3.5 w-3.5" /> Prøv bytte</>}

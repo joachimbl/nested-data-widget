@@ -662,7 +662,11 @@ function TrendPopover({
           </div>
         </div>
 
-        <p className="text-xs text-foreground/80 leading-snug">{t.insight}</p>
+        <div className="rounded-xl bg-cream-100 p-3 space-y-1.5">
+          <div className="text-[10px] uppercase tracking-wider text-muted-foreground font-bold">Historien</div>
+          <p className="text-xs text-foreground/90 leading-snug">{t.summary}</p>
+        </div>
+        <p className="text-[11px] text-muted-foreground leading-snug italic">{t.insight}</p>
 
         <div className="flex gap-2 pt-1">
           <button

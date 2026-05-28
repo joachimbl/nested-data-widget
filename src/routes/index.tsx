@@ -1028,7 +1028,7 @@ function FraKaffeTilDroemme() {
                 className="absolute -translate-x-1/2 -translate-y-1/2 pointer-events-none"
               >
                 <div className="relative h-12 w-12 rounded-full bg-sun-300 text-mint-950 shadow-lg shadow-sun-300/30 grid place-items-center text-2xl ring-4 ring-mint-950">
-                  <CoffeeToGo className="h-6 w-6" />
+                  ☕
                   <div className="absolute -bottom-7 left-1/2 -translate-x-1/2 rounded-full bg-mint-950 border border-sun-300/40 px-2 py-0.5 text-[10px] font-bold tabular-nums whitespace-nowrap text-sun-300">
                     {coffeeKr} kr/md
                   </div>
@@ -1053,7 +1053,7 @@ function FraKaffeTilDroemme() {
             <div className="lg:col-span-3 space-y-3">
               <div className="rounded-2xl bg-sun-300/10 border border-sun-300/30 p-4">
                 <div className="flex items-center gap-2 text-sun-300 font-bold text-sm">
-                  <CoffeeToGo className="h-5 w-5" /> Kaffe ude
+                  <span className="text-lg">☕</span> Kaffe ude
                 </div>
                 <div className="font-sans font-bold text-2xl md:text-3xl tabular-nums mt-1 text-sun-300">
                   {coffeeKr} kr<span className="text-sm text-mint-200/60">/md</span>

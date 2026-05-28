@@ -395,15 +395,15 @@ const yearTiles: YearTile[] = [
 
 function YearInNumbers() {
   return (
-    <section className="rounded-3xl bg-cream-50 border border-border p-5 md:p-7">
+    <section className="rounded-3xl bg-iris-50 border border-iris-200/60 p-5 md:p-7">
       <div className="mb-5">
-        <span className="inline-flex items-center gap-1.5 rounded-full bg-rose-100 text-rose-500 px-2.5 py-1 text-[10px] font-bold uppercase tracking-widest">
+        <span className="inline-flex items-center gap-1.5 rounded-full bg-iris-100 text-iris-700 px-2.5 py-1 text-[10px] font-bold uppercase tracking-widest">
           <Sparkles className="h-3 w-3" /> Året i tal
         </span>
-        <h3 className="font-display font-black text-2xl md:text-3xl tracking-tight mt-2">
+        <h3 className="font-display font-black text-2xl md:text-3xl tracking-tight mt-2 text-iris-950">
           Dit 2026 i farver
         </h3>
-        <p className="text-sm text-muted-foreground mt-1 max-w-xl">
+        <p className="text-sm text-iris-700/80 mt-1 max-w-xl">
           Seks små overskrifter fra året indtil nu. Klik dig videre til hele showet for funfacts, missede mål og hvad du faktisk fik for pengene.
         </p>
       </div>
@@ -435,7 +435,7 @@ function YearInNumbers() {
       <div className="mt-5 flex justify-end">
         <Link
           to="/wrapped"
-          className="inline-flex items-center gap-2 rounded-full bg-mint-950 text-mint-50 px-4 py-2 text-sm font-bold hover:bg-mint-900 transition-colors"
+          className="inline-flex items-center gap-2 rounded-full bg-iris-700 text-white px-4 py-2 text-sm font-bold hover:bg-iris-800 transition-colors"
         >
           Se hele showet <ArrowUpRight className="h-4 w-4" />
         </Link>

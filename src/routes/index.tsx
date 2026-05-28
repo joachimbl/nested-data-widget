@@ -772,7 +772,7 @@ function CategoryBuckets({ progress }: { progress: any }) {
           >
             <div className="flex items-center justify-between gap-2">
               <div className="text-[9px] sm:text-xs font-bold uppercase tracking-widest text-mint-950/70 truncate">
-                {c.name}
+                <span className="mr-1">{c.emoji}</span>{c.name}
               </div>
               <div className="hidden sm:block text-[10px] font-bold text-mint-950/50 tabular-nums whitespace-nowrap">
                 {items.length} varer

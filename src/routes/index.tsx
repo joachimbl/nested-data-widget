@@ -45,7 +45,7 @@ function AnimatedWords({
             className="inline-block"
             initial={{ y: "110%" }}
             animate={{ y: 0 }}
-            transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1] as const, delay: delay + i * 0.06 }}
+            transition={{ duration: 0.7, ease: "easeOut", delay: delay + i * 0.06 }}
           >
             {w}
           </motion.span>
@@ -97,7 +97,7 @@ const fadeUp = {
   initial: { opacity: 0, y: 32 },
   whileInView: { opacity: 1, y: 0 },
   viewport: { once: true, margin: "-80px" },
-  transition: { duration: 0.7, ease: [0.22, 1, 0.36, 1] as const },
+  transition: { duration: 0.7, ease: "easeOut" },
 };
 
 /* -------------------- sections -------------------- */
@@ -301,7 +301,7 @@ function Raaderum() {
           initial={{ opacity: 0, y: 60 }}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true, margin: "-100px" }}
-          transition={{ duration: 0.9, ease: [0.22, 1, 0.36, 1] as const }}
+          transition={{ duration: 0.9, ease: "easeOut" }}
           className="relative flex justify-center"
         >
           <div className="absolute inset-0 bg-mint-500/15 blur-[120px] rounded-full" />
@@ -332,7 +332,7 @@ function Droemme() {
           initial={{ opacity: 0, y: 60 }}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true, margin: "-100px" }}
-          transition={{ duration: 0.9, ease: [0.22, 1, 0.36, 1] as const }}
+          transition={{ duration: 0.9, ease: "easeOut" }}
           className="relative lg:order-2 flex justify-center"
         >
           <div className="absolute inset-0 bg-sun-300/20 blur-[120px] rounded-full" />
@@ -372,7 +372,7 @@ function Droemme() {
                       initial={{ width: 0 }}
                       whileInView={{ width: `${pct}%` }}
                       viewport={{ once: true }}
-                      transition={{ duration: 1.2, ease: [0.22, 1, 0.36, 1] as const, delay: 0.2 }}
+                      transition={{ duration: 1.2, ease: "easeOut", delay: 0.2 }}
                       className={`h-full ${d.color}`}
                     />
                   </div>
@@ -418,7 +418,7 @@ function Indsigter() {
               initial={{ opacity: 0, y: 30, rotate: 0 }}
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true }}
-              transition={{ duration: 0.6, delay: i * 0.06, ease: [0.22, 1, 0.36, 1] as const }}
+              transition={{ duration: 0.6, delay: i * 0.06, ease: "easeOut" }}
               whileHover={{ scale: 1.05, rotate: 0 }}
               className={`${c.color} ${c.text} ${c.rotate} px-7 md:px-10 py-5 md:py-6 rounded-full shadow-[0_10px_30px_-10px_rgba(2,44,34,0.3)] transition-transform cursor-default`}
             >

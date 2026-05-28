@@ -5,7 +5,7 @@ import { ArrowLeft, ArrowRight, CoffeeToGo, ShieldKey, SecurityCheck, Locked } f
 import { SiteFooter, SiteHeader } from "@/components/site-chrome";
 import heroCouple from "@/assets/hero-couple.jpg";
 import phoneRaaderum from "@/assets/phone-raaderum.png";
-import phoneDreams from "@/assets/phone-dreams.png";
+
 
 export const Route = createFileRoute("/")({
   head: () => ({

@@ -492,11 +492,14 @@ function Droemme() {
                         key={p.name}
                         className="flex items-center gap-2 bg-white/5 rounded-full pl-1 pr-3 py-1 border border-white/10"
                       >
-                        <span
-                          className={`h-7 w-7 rounded-full grid place-items-center text-[10px] font-bold ${p.color}`}
-                        >
-                          {p.initials}
-                        </span>
+                        <img
+                          src={p.photo}
+                          alt={p.name}
+                          width={28}
+                          height={28}
+                          loading="lazy"
+                          className="h-7 w-7 rounded-full object-cover ring-1 ring-white/20"
+                        />
                         <span className="text-xs font-semibold">{p.name}</span>
                         <span className="text-[10px] tabular-nums text-cream-50/60">
                           +{p.contrib.toLocaleString("da-DK")} kr

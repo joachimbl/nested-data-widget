@@ -105,6 +105,7 @@ type Trend = {
   series: number[];      // 12 months
   tone: "up" | "down";   // visual direction (down = improvement)
   insight: string;
+  summary: string;       // narrative story for popover
   emoji: string;
   color: string;         // line color for combined chart
 };
@@ -114,41 +115,48 @@ const MONTHS = ["Okt","Nov","Dec","Jan","Feb","Mar","Apr","Maj","Jun","Jul","Aug
 const trends: Trend[] = [
   {
     name: "Kaffe", icon: Coffee, emoji: "☕", unit: "kr/md", now: 612, prev: 540,
-    series: [380, 410, 430, 460, 490, 520, 545, 560, 575, 590, 600, 612],
+    series: [380, 365, 445, 410, 525, 470, 560, 510, 595, 555, 640, 612],
     tone: "up", insight: "Du har drukket 47 kopper kaffe ude i sidste måned. +13% mod sidste år.",
+    summary: "Dit kaffeforbrug er steget stødt sammen med indkøb af babyudstyr de sidste 3 måneder. Mange morgener på vej hjem fra apoteket — typisk Joe & The Juice eller Espresso House.",
     color: "#b45309",
   },
   {
     name: "Pizza", icon: Pizza, emoji: "🍕", unit: "kr/md", now: 189, prev: 540,
-    series: [620, 580, 510, 470, 420, 380, 340, 300, 280, 240, 210, 189],
+    series: [620, 555, 510, 495, 420, 460, 340, 380, 280, 305, 210, 189],
     tone: "down", insight: "Pizza-forbruget er dalet 65% siden januar. Det er en hel måneds husleje sparet.",
+    summary: "Du bestiller pizza markant sjældnere i weekenden — kun 2 gange i september mod 9 i januar. Det matcher dit nye løbe-mønster om søndagen.",
     color: "#fb7185",
   },
   {
     name: "Skyr", icon: Milk, emoji: "🥛", unit: "bægre/md", now: 28, prev: 8,
-    series: [6, 8, 10, 12, 14, 16, 19, 22, 24, 26, 27, 28],
+    series: [6, 9, 8, 13, 11, 17, 15, 22, 19, 26, 24, 28],
     tone: "up", insight: "Du har spist skyr 28 gange i september. Sundheds-skiftet er reelt.",
+    summary: "Skyr-forbruget er 3,5-doblet på et halvt år. Du køber næsten altid vanilje hos Føtex om morgenen — typisk samme tur som rugbrødet.",
     color: "#3b82f6",
   },
   {
     name: "Take-away", icon: Utensils, emoji: "🥡", unit: "kr/md", now: 1320, prev: 1980,
-    series: [1980, 1820, 1740, 1650, 1580, 1510, 1480, 1430, 1410, 1390, 1350, 1320],
+    series: [1980, 1880, 1740, 1690, 1580, 1620, 1480, 1510, 1410, 1430, 1350, 1320],
     tone: "down", insight: "Take-away er nede med 33%. Mest fra færre Wolt-bestillinger om søndagen.",
+    summary: "Wolt-bestillinger om søndagen er halveret siden marts. Du madplanlægger i højere grad — fredage er stadig favorit-aftenen for Mother.",
     color: "#8b5cf6",
   },
   {
     name: "Bagerturen", icon: Croissant, emoji: "🥐", unit: "kr/md", now: 410, prev: 260,
-    series: [240, 260, 280, 300, 320, 340, 360, 370, 385, 395, 405, 410],
+    series: [240, 275, 280, 315, 320, 355, 360, 380, 385, 400, 405, 410],
     tone: "up", insight: "Lagkagehuset om søndagen er blevet en vane — det koster 410 kr/md nu.",
+    summary: "Søndagsbageren hos Lagkagehuset er blevet en fast rutine siden april. Gennemsnitligt 95 kr pr. besøg — typisk croissant og kanelsnegl.",
     color: "#fbbf24",
   },
   {
     name: "Streaming", icon: CreditCard, emoji: "📺", unit: "kr/md", now: 318, prev: 318,
     series: [318, 318, 318, 318, 318, 318, 318, 318, 318, 318, 318, 318],
     tone: "up", insight: "5 aktive abonnementer. Du har ikke åbnet Disney+ i 4 måneder.",
+    summary: "Du betaler for 5 streamingtjenester men brugte kun 2 sidste måned. Disney+ og Viaplay er ikke åbnet i hhv. 4 og 2 måneder.",
     color: "#10b981",
   },
 ];
+
 
 // ---------- shell ----------
 function Dashboard() {
@@ -167,9 +175,9 @@ function Dashboard() {
         <div className="px-4 sm:px-8 py-6 space-y-6">
           <Greeting />
           <WrappedTeaser />
+          <TrendsOverview followed={followed} onToggle={toggle} notify={notify} onToggleNotify={toggleNotify} />
           <SavingsPotential />
           <StatCards />
-          <TrendsOverview followed={followed} onToggle={toggle} notify={notify} onToggleNotify={toggleNotify} />
           <div className="grid lg:grid-cols-3 gap-6">
             <BalanceChart />
             <CategoryBreakdown />
@@ -398,10 +406,10 @@ function TrendsOverview({
     <section className="rounded-3xl bg-card border border-border p-5 md:p-7">
       <div className="flex items-end justify-between mb-5 flex-wrap gap-2">
         <div>
-          <div className="text-xs uppercase tracking-widest font-bold text-mint-700">Dine tendenser</div>
-          <h3 className="font-display font-black text-2xl md:text-3xl tracking-tight">Månedsoversigt — sidste 12 mdr.</h3>
+          <div className="text-xs uppercase tracking-widest font-bold text-mint-700">Dit forbrug</div>
+          <h3 className="font-display font-black text-2xl md:text-3xl tracking-tight">Sådan svinger dine vaner</h3>
           <p className="text-sm text-muted-foreground mt-1">
-            Indekseret til 100 = start. Klik en kategori for detaljer, følg/afmeld og notifikationer.
+            Indekseret til 100 = start. Hover på en linje eller klik et kort for historien bag, og vælg om du vil følge eller få besked.
           </p>
         </div>
       </div>
@@ -654,7 +662,11 @@ function TrendPopover({
           </div>
         </div>
 
-        <p className="text-xs text-foreground/80 leading-snug">{t.insight}</p>
+        <div className="rounded-xl bg-cream-100 p-3 space-y-1.5">
+          <div className="text-[10px] uppercase tracking-wider text-muted-foreground font-bold">Historien</div>
+          <p className="text-xs text-foreground/90 leading-snug">{t.summary}</p>
+        </div>
+        <p className="text-[11px] text-muted-foreground leading-snug italic">{t.insight}</p>
 
         <div className="flex gap-2 pt-1">
           <button

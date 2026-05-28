@@ -1,7 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { motion, useScroll, useTransform } from "framer-motion";
 import { useEffect, useRef, useState } from "react";
-import { ArrowLeft, ArrowRight } from "@/components/icon";
+import { ArrowLeft, ArrowRight, CoffeeToGo } from "@/components/icon";
 import { SiteFooter, SiteHeader } from "@/components/site-chrome";
 import heroCouple from "@/assets/hero-couple.jpg";
 import phoneRaaderum from "@/assets/phone-raaderum.png";

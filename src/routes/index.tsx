@@ -258,15 +258,15 @@ function TrustBar() {
   const banks = ["Nordea", "Danske Bank", "Jyske Bank", "Sydbank", "Lunar", "Spar Nord", "Arbejdernes", "MobilePay"];
   return (
     <div className="py-14 px-4 border-b border-mint-950/5">
-      <p className="text-[10px] font-bold uppercase tracking-[0.3em] text-mint-950/40 text-center mb-8">
+      <p className="text-[10px] font-bold uppercase tracking-[0.3em] text-mint-950/65 text-center mb-8">
         Forbundet til alle danske banker
       </p>
-      <div className="ticker-mask overflow-hidden">
+      <div className="ticker-mask overflow-hidden" aria-hidden="true">
         <div className="flex gap-16 animate-[ticker_30s_linear_infinite] w-fit">
           {[...banks, ...banks].map((b, i) => (
             <span
               key={i}
-              className="font-display font-black text-xl md:text-2xl tracking-tight text-mint-950/30 whitespace-nowrap"
+              className="font-display font-black text-xl md:text-2xl tracking-tight text-mint-950/55 whitespace-nowrap"
             >
               {b}
             </span>

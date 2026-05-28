@@ -43,7 +43,7 @@ function AnimatedWords({
       {words.map((w, i) => (
         <span
           key={i}
-          className="inline-block overflow-hidden align-bottom mr-[0.25em]"
+          className="inline-block overflow-hidden align-bottom mr-[0.25em] pb-[0.18em] -mb-[0.18em]"
         >
           <span
             className="inline-block animate-[wordup_0.8s_cubic-bezier(0.22,1,0.36,1)_both]"

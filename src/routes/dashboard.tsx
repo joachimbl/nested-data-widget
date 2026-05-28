@@ -242,10 +242,10 @@ function CashflowChart() {
           <div className="text-sm text-muted-foreground">Cashflow</div>
           <div className="font-display font-bold text-lg mt-1">Income vs spending</div>
         </div>
-        <Legend payload={[
-          { value: "Income", type: "square", color: "#10b981" },
-          { value: "Spending", type: "square", color: "#8b5cf6" },
-        ]} />
+        <div className="flex gap-3 text-xs font-semibold">
+          <span className="flex items-center gap-1.5"><span className="h-2.5 w-2.5 rounded-sm bg-mint-500" />Income</span>
+          <span className="flex items-center gap-1.5"><span className="h-2.5 w-2.5 rounded-sm bg-iris-500" />Spending</span>
+        </div>
       </div>
       <div className="h-64 mt-4">
         <ResponsiveContainer width="100%" height="100%">

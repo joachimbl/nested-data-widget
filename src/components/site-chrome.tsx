@@ -8,10 +8,10 @@ export function SiteHeader() {
       <div className="bg-white/85 backdrop-blur-xl border border-mint-950/5 p-1.5 rounded-full flex items-center gap-1 shadow-[0_8px_30px_-8px_rgba(2,44,34,0.25)]">
         <Link
           to="/"
-          className="flex items-center pl-3 pr-2 py-1.5"
+          className="flex items-center pl-3 pr-2 py-1.5 shrink-0"
           aria-label="Myntr forside"
         >
-          <img src={myntrMark} alt="Myntr" className="h-7 w-auto" />
+          <img src={myntrMark} alt="Myntr" className="h-7 w-7 shrink-0 object-contain" />
         </Link>
         <div className="hidden md:flex items-center gap-0.5 px-1">
           <a href="#raaderum" className="px-3 py-2 text-mint-950/70 hover:text-mint-950 text-sm font-bold transition-colors rounded-full">Råderum</a>

@@ -175,6 +175,7 @@ function Dashboard() {
             <CategoryBreakdown />
           </div>
           <DeepDive />
+          <TopMerchants />
           <div className="grid lg:grid-cols-3 gap-6">
             <CashflowChart />
             <Goals followed={followed} />
@@ -921,6 +922,93 @@ function CategoryBreakdown() {
         </div>
       )}
     </div>
+  );
+}
+
+// ---------- TOP BUTIKKER ----------
+const topMerchants = [
+  { name: "Netto", domain: "netto.dk", category: "Dagligvarer", spend: 2840, count: 18, color: "#ffcc00" },
+  { name: "Føtex", domain: "foetex.dk", category: "Dagligvarer", spend: 1980, count: 11, color: "#e60028" },
+  { name: "Wolt", domain: "wolt.com", category: "Take-away", spend: 1420, count: 7, color: "#00c2e8" },
+  { name: "Joe & The Juice", domain: "joejuice.com", category: "Kaffe", spend: 612, count: 18, color: "#ff5fa2" },
+  { name: "Lagkagehuset", domain: "lagkagehuset.dk", category: "Bagerturen", spend: 410, count: 9, color: "#5b3a29" },
+  { name: "Spotify", domain: "spotify.com", category: "Streaming", spend: 99, count: 1, color: "#1db954" },
+  { name: "DOT", domain: "dinoffentligetransport.dk", category: "Transport", spend: 540, count: 2, color: "#ee2e24" },
+  { name: "Matas", domain: "matas.dk", category: "Personlig pleje", spend: 320, count: 3, color: "#6b2c91" },
+];
+
+function MerchantLogo({ name, domain, color }: { name: string; domain: string; color: string }) {
+  const [failed, setFailed] = useState(false);
+  if (failed) {
+    return (
+      <div
+        className="h-11 w-11 rounded-2xl grid place-items-center font-display font-black text-white shrink-0"
+        style={{ background: color }}
+      >
+        {name.charAt(0)}
+      </div>
+    );
+  }
+  return (
+    <div className="h-11 w-11 rounded-2xl bg-white border border-border grid place-items-center overflow-hidden shrink-0">
+      <img
+        src={`https://logo.clearbit.com/${domain}`}
+        alt={`${name} logo`}
+        className="h-7 w-7 object-contain"
+        loading="lazy"
+        onError={() => setFailed(true)}
+      />
+    </div>
+  );
+}
+
+function TopMerchants() {
+  const sorted = [...topMerchants].sort((a, b) => b.spend - a.spend);
+  const max = sorted[0].spend;
+  const total = sorted.reduce((s, m) => s + m.spend, 0);
+  return (
+    <section className="rounded-3xl bg-card border border-border p-6">
+      <div className="flex items-end justify-between flex-wrap gap-3">
+        <div>
+          <div className="text-xs uppercase tracking-widest font-bold text-muted-foreground">Dine top-butikker</div>
+          <h3 className="font-display font-black text-2xl md:text-3xl tracking-tight mt-1">
+            Her bruger du flest penge
+          </h3>
+        </div>
+        <div className="text-sm text-muted-foreground">
+          I alt <span className="font-sans font-bold tabular-nums text-foreground">{kr(total)}</span> · sidste 30 dage
+        </div>
+      </div>
+
+      <ul className="mt-6 grid sm:grid-cols-2 gap-x-8 gap-y-3">
+        {sorted.map((m, i) => {
+          const pct = Math.round((m.spend / max) * 100);
+          return (
+            <li key={m.name} className="flex items-center gap-3 py-2">
+              <span className="text-xs font-sans font-bold tabular-nums text-muted-foreground w-5">
+                {i + 1}
+              </span>
+              <MerchantLogo name={m.name} domain={m.domain} color={m.color} />
+              <div className="flex-1 min-w-0">
+                <div className="flex items-baseline justify-between gap-3">
+                  <div className="font-semibold truncate">{m.name}</div>
+                  <div className="font-sans font-bold tabular-nums text-sm shrink-0">{kr(m.spend)}</div>
+                </div>
+                <div className="flex items-center justify-between gap-3 text-xs text-muted-foreground mt-0.5">
+                  <span className="truncate">{m.category} · {m.count} køb</span>
+                </div>
+                <div className="h-1.5 rounded-full bg-muted overflow-hidden mt-1.5">
+                  <div
+                    className="h-full rounded-full transition-all"
+                    style={{ width: `${pct}%`, background: m.color }}
+                  />
+                </div>
+              </div>
+            </li>
+          );
+        })}
+      </ul>
+    </section>
   );
 }
 

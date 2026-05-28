@@ -325,6 +325,127 @@ function WrappedTeaser() {
   );
 }
 
+// ---------- ÅRET I TAL — color-mix Wrapped tiles ----------
+type YearTile = {
+  kicker: string;
+  value: string;
+  label: string;
+  sub: string;
+  bg: string;
+  fg: string;
+  kickerFg: string;
+};
+
+const yearTiles: YearTile[] = [
+  {
+    kicker: "Hot red on pink",
+    value: "47",
+    label: "kopper kaffe ude",
+    sub: "Joe & The Juice toppede listen",
+    bg: "bg-rose-100",
+    fg: "text-rose-500",
+    kickerFg: "text-rose-500/70",
+  },
+  {
+    kicker: "Blue trust",
+    value: "31.200 kr",
+    label: "sparet i år",
+    sub: "+18% mod 2025",
+    bg: "bg-sky-100",
+    fg: "text-sky-700",
+    kickerFg: "text-sky-700/70",
+  },
+  {
+    kicker: "Purple AI",
+    value: "1.247",
+    label: "transaktioner sporet",
+    sub: "Myntr kategoriserede 99%",
+    bg: "bg-iris-100",
+    fg: "text-iris-700",
+    kickerFg: "text-iris-700/70",
+  },
+  {
+    kicker: "Blue × red",
+    value: "12.480 kr",
+    label: "på dagligvarer",
+    sub: "Netto var dit stamsted",
+    bg: "bg-sky-100",
+    fg: "text-rose-500",
+    kickerFg: "text-rose-500/70",
+  },
+  {
+    kicker: "Purple × orange",
+    value: "89 dage",
+    label: "uden take-away",
+    sub: "Din længste stime nogensinde",
+    bg: "bg-iris-100",
+    fg: "text-sun-700",
+    kickerFg: "text-sun-700/80",
+  },
+  {
+    kicker: "Mint success",
+    value: "3 / 4",
+    label: "mål nået",
+    sub: "Ferie til Kroatien venter",
+    bg: "bg-mint-100",
+    fg: "text-mint-700",
+    kickerFg: "text-mint-700/70",
+  },
+];
+
+function YearInNumbers() {
+  return (
+    <section className="rounded-3xl bg-cream-50 border border-border p-5 md:p-7">
+      <div className="mb-5">
+        <span className="inline-flex items-center gap-1.5 rounded-full bg-rose-100 text-rose-500 px-2.5 py-1 text-[10px] font-bold uppercase tracking-widest">
+          <Sparkles className="h-3 w-3" /> Året i tal
+        </span>
+        <h3 className="font-display font-black text-2xl md:text-3xl tracking-tight mt-2">
+          Dit 2026 i farver
+        </h3>
+        <p className="text-sm text-muted-foreground mt-1 max-w-xl">
+          Seks små overskrifter fra året indtil nu. Klik dig videre til hele showet for funfacts, missede mål og hvad du faktisk fik for pengene.
+        </p>
+      </div>
+
+      <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-3">
+        {yearTiles.map((t) => (
+          <div
+            key={t.kicker}
+            className={`rounded-2xl p-4 md:p-5 ${t.bg} flex flex-col justify-between min-h-[140px]`}
+          >
+            <div className={`text-[10px] font-bold uppercase tracking-widest ${t.kickerFg}`}>
+              {t.kicker}
+            </div>
+            <div>
+              <div className={`font-display font-black text-3xl md:text-4xl leading-[1.05] tracking-tight ${t.fg}`}>
+                {t.value}
+              </div>
+              <div className={`font-display font-bold text-base md:text-lg leading-tight mt-0.5 ${t.fg}`}>
+                {t.label}
+              </div>
+              <div className={`text-xs mt-2 ${t.fg} opacity-70`}>
+                {t.sub}
+              </div>
+            </div>
+          </div>
+        ))}
+      </div>
+
+      <div className="mt-5 flex justify-end">
+        <Link
+          to="/wrapped"
+          className="inline-flex items-center gap-2 rounded-full bg-mint-950 text-mint-50 px-4 py-2 text-sm font-bold hover:bg-mint-900 transition-colors"
+        >
+          Se hele showet <ArrowUpRight className="h-4 w-4" />
+        </Link>
+      </div>
+    </section>
+  );
+}
+
+
+
 function Pill({ children, tone = "down" }: { children: React.ReactNode; tone?: "up" | "down" }) {
   const cls = tone === "down"
     ? "bg-mint-500/15 text-mint-300 border-mint-500/30"

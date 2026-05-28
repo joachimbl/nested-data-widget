@@ -3,7 +3,7 @@ import { motion, useScroll, useTransform } from "framer-motion";
 import { useEffect, useRef, useState } from "react";
 import { ArrowLeft, ArrowRight, CoffeeToGo, ShieldKey, SecurityCheck, Locked } from "@/components/icon";
 import { SiteFooter, SiteHeader } from "@/components/site-chrome";
-import { ValueBalance } from "@/components/value-balance";
+
 import heroCouple from "@/assets/hero-couple.jpg";
 import phoneRaaderum from "@/assets/phone-raaderum.png";
 import annaPhoto from "@/assets/people/anna.jpg";

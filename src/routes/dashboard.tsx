@@ -1697,8 +1697,8 @@ function SavingsPotential() {
         </div>
       </div>
 
-      <div className="-mx-6 md:-mx-8 px-6 md:px-8 overflow-x-auto snap-x snap-mandatory scroll-smooth [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
-        <div className="flex gap-3 pb-2">
+      <div className="-mx-6 md:-mx-8 overflow-x-auto snap-x snap-mandatory scroll-smooth [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+        <div className="flex gap-3 pb-2 pl-6 md:pl-8 pr-6 md:pr-8">
           {visible.map(s => (
             <div key={s.id} className="snap-start shrink-0 w-[78%] sm:w-[46%] lg:w-[32%]">
               <SwapCard
@@ -1711,6 +1711,7 @@ function SavingsPotential() {
           ))}
         </div>
       </div>
+
 
       {visible.length === 0 && (
         <div className="text-center py-8 text-mint-950/70 text-sm">

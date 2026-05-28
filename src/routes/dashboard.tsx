@@ -393,10 +393,13 @@ function TrendsOverview({
   const [hovered, setHovered] = useState<string | null>(null);
   const [open, setOpen] = useState<string | null>(null);
 
-  // Build one row per month, with one normalized key per trend (index = 100 at start).
+  const followedTrends = trends.filter(t => followed.includes(t.name));
+  const unfollowedTrends = trends.filter(t => !followed.includes(t.name));
+
+  // Build one row per month, with one normalized key per followed trend (index = 100 at start).
   const data = MONTHS.map((m, i) => {
     const row: Record<string, number | string> = { m };
-    trends.forEach(t => {
+    followedTrends.forEach(t => {
       const base = t.series[0] || 1;
       row[t.name] = Math.round((t.series[i] / base) * 100);
     });
@@ -464,7 +467,7 @@ function TrendsOverview({
                 );
               }}
             />
-            {trends.map((t) => {
+            {followedTrends.map((t) => {
               const isHover = hovered === t.name;
               const dimmed = hovered && !isHover;
               const EmojiDot = (props: any) => {
@@ -525,8 +528,8 @@ function TrendsOverview({
       </div>
 
       {/* Trend cards — one per category */}
-      <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-3 mt-6">
-        {trends.map((t) => {
+      {(() => {
+        const renderCard = (t: Trend) => {
           const delta = t.prev === 0 ? 0 : Math.round(((t.now - t.prev) / t.prev) * 100);
           const isImprovement = t.tone === "down";
           const badgeCls = isImprovement ? "bg-mint-100 text-mint-700" : "bg-sun-100 text-sun-700";
@@ -543,7 +546,7 @@ function TrendsOverview({
                   type="button"
                   onMouseEnter={() => setHovered(t.name)}
                   onMouseLeave={() => setHovered(null)}
-                  className={`group text-left rounded-2xl border bg-cream-50 p-4 transition-all hover:border-foreground/20 hover:-translate-y-0.5 ${
+                  className={`group text-left rounded-2xl border bg-cream-50 p-4 transition-all hover:border-foreground/20 hover:-translate-y-0.5 w-full ${
                     isOpen ? "border-foreground/30 shadow-sm" : "border-border"
                   }`}
                   aria-label={`Detaljer for ${t.name}`}
@@ -642,8 +645,42 @@ function TrendsOverview({
               </PopoverContent>
             </Popover>
           );
-        })}
-      </div>
+        };
+
+        return (
+          <>
+            {followedTrends.length > 0 && (
+              <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-3 mt-6">
+                {followedTrends.map(renderCard)}
+              </div>
+            )}
+
+            {unfollowedTrends.length > 0 && (
+              <div className="mt-8">
+                <div className="flex items-end justify-between mb-3 gap-2">
+                  <div>
+                    <div className="text-xs uppercase tracking-widest font-bold text-mint-700">Opdag</div>
+                    <h4 className="font-display font-black text-xl tracking-tight">Tendenser</h4>
+                    <p className="text-xs text-muted-foreground mt-0.5">
+                      Vaner du ikke følger endnu. Swipe og tilføj dem du vil holde øje med.
+                    </p>
+                  </div>
+                </div>
+                <div
+                  className="flex gap-3 overflow-x-auto snap-x snap-mandatory pb-2 [&::-webkit-scrollbar]:hidden"
+                  style={{ scrollbarWidth: "none" }}
+                >
+                  {unfollowedTrends.map((t) => (
+                    <div key={t.name} className="snap-start shrink-0 w-[78%] sm:w-[46%] lg:w-[32%]">
+                      {renderCard(t)}
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
+          </>
+        );
+      })()}
     </section>
   );
 }

@@ -11,7 +11,7 @@ import {
   BellRing, Check, X, Target,
 } from "@/components/icon";
 import { Popover, PopoverTrigger, PopoverContent } from "@/components/ui/popover";
-import myntrFull from "@/assets/myntr-full.png";
+import myntrWordmark from "@/assets/myntr-wordmark.svg";
 
 
 export const Route = createFileRoute("/dashboard")({

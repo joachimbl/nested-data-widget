@@ -430,13 +430,39 @@ function TrendsOverview({
               width={40}
             />
             <Tooltip
-              contentStyle={{
-                borderRadius: 12,
-                border: "1px solid #e8dfd1",
-                fontFamily: "Hyperlegible Sans",
+              cursor={{ stroke: "#9a8f7f", strokeDasharray: "3 3", strokeOpacity: 0.4 }}
+              content={({ active, payload, label }) => {
+                if (!active || !payload || !payload.length) return null;
+                // Only the hovered series — fall back to first if nothing hovered
+                const focusName = hovered ?? (payload[0]?.dataKey as string);
+                const p = payload.find((x: any) => x.dataKey === focusName);
+                if (!p) return null;
+                const t = trends.find(x => x.name === focusName);
+                if (!t) return null;
+                const monthIdx = MONTHS.indexOf(String(label));
+                const raw = monthIdx >= 0 ? t.series[monthIdx] : null;
+                return (
+                  <div className="rounded-xl border border-border bg-card shadow-md p-3 text-xs max-w-[240px]" style={{ fontFamily: "Hyperlegible Sans" }}>
+                    <div className="flex items-center gap-2">
+                      <span className="text-base leading-none">{t.emoji}</span>
+                      <span className="font-bold">{t.name}</span>
+                      <span className="ml-auto text-[10px] uppercase tracking-wider text-muted-foreground">{label}</span>
+                    </div>
+                    {raw !== null && (
+                      <div className="mt-1 font-sans font-bold text-base tabular-nums" style={{ color: t.color }}>
+                        {raw.toLocaleString("da-DK")} <span className="text-[10px] text-muted-foreground font-normal">{t.unit}</span>
+                      </div>
+                    )}
+                    <div className="text-[10px] text-muted-foreground tabular-nums mt-0.5">
+                      Indeks: {p.value}
+                    </div>
+                    <p className="mt-2 text-[11px] text-foreground/80 leading-snug line-clamp-3">{t.summary}</p>
+                    <div className="mt-2 text-[10px] uppercase tracking-wider font-bold text-mint-700">
+                      Klik linjen for detaljer →
+                    </div>
+                  </div>
+                );
               }}
-              formatter={(v: any, name: any) => [`${v} (indeks)`, name]}
-              labelFormatter={(l) => `Måned: ${l}`}
             />
             {trends.map((t) => {
               const isHover = hovered === t.name;
@@ -448,10 +474,28 @@ function TrendsOverview({
                   dataKey={t.name}
                   stroke={t.color}
                   strokeWidth={isHover ? 3.5 : 2.25}
-                  strokeOpacity={dimmed ? 0.18 : 1}
+                  strokeOpacity={dimmed ? 0.15 : 1}
                   dot={false}
-                  activeDot={{ r: 4, stroke: t.color, strokeWidth: 2, fill: "#fff" }}
+                  activeDot={{
+                    r: 5,
+                    stroke: t.color,
+                    strokeWidth: 2,
+                    fill: "#fff",
+                    style: { cursor: "pointer" },
+                    onMouseEnter: () => setHovered(t.name),
+                    onClick: () => {
+                      setHovered(t.name);
+                      setOpen(t.name);
+                    },
+                  }}
                   isAnimationActive={false}
+                  style={{ cursor: "pointer" }}
+                  onMouseEnter={() => setHovered(t.name)}
+                  onMouseLeave={() => setHovered(null)}
+                  onClick={() => {
+                    setHovered(t.name);
+                    setOpen(t.name);
+                  }}
                 />
               );
             })}

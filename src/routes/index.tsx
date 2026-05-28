@@ -120,7 +120,7 @@ const HERO_SLIDES = [
     eyebrow: "Spiir lukker — vi er klar",
     title: ["Skift til Myntr på", "to minutter"],
     sub: "Importér dine kategorier, hold dine vaner og fortsæt hvor du slap. Vi gør resten.",
-    cta: "Skift fra Spiir",
+    cta: "Start",
   },
   {
     eyebrow: "Til par og familier",
@@ -199,7 +199,7 @@ function Hero() {
           >
             <a
               href="#venteliste"
-              className="bg-mint-500 hover:bg-mint-400 text-mint-950 px-6 md:px-7 py-3 md:py-3.5 rounded-full font-bold text-sm md:text-base transition-all hover:scale-[1.03] active:scale-95 shadow-lg shadow-mint-500/20 bg-orange-400"
+              className="bg-mint-500 hover:bg-mint-400 text-mint-950 px-6 md:px-7 py-3 md:py-3.5 rounded-full font-bold text-sm md:text-base transition-all hover:scale-[1.03] active:scale-95 shadow-lg shadow-mint-500/20 bg-yellow-400"
             >
               {slide.cta}
             </a>

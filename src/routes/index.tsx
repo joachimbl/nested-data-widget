@@ -395,10 +395,10 @@ function Droemme() {
           width={1600}
           height={1024}
           loading="lazy"
-          className="absolute inset-0 h-full w-full object-cover opacity-[0.18] mix-blend-luminosity"
+          className="absolute inset-0 h-full w-full object-cover opacity-60"
         />
-        <div className="absolute inset-0 bg-gradient-to-b from-iris-500/85 via-iris-500/70 to-iris-500/95" />
-        <div className="absolute inset-0 bg-gradient-to-r from-iris-500 via-iris-500/40 to-transparent" />
+        <div className="absolute inset-0 bg-gradient-to-b from-iris-500/70 via-iris-500/55 to-iris-500/85" />
+        <div className="absolute inset-0 bg-gradient-to-r from-iris-500 via-iris-500/50 to-transparent" />
       </div>
       <div className="max-w-7xl mx-auto grid lg:grid-cols-12 gap-12 lg:gap-16 items-start">
         <motion.div {...fadeUp} className="lg:col-span-5 lg:sticky lg:top-24">
@@ -431,79 +431,64 @@ function Droemme() {
           </div>
         </motion.div>
 
-        <div className="lg:col-span-7 space-y-5">
+        <div className="lg:col-span-7 space-y-3">
           {dreams.map((d, idx) => {
             const pct = Math.round((d.saved / d.goal) * 100);
             return (
               <motion.article
                 key={d.name}
-                initial={{ opacity: 0, y: 40 }}
+                initial={{ opacity: 0, y: 30 }}
                 whileInView={{ opacity: 1, y: 0 }}
                 viewport={{ once: true, margin: "-80px" }}
-                transition={{ duration: 0.7, ease: "easeOut", delay: idx * 0.08 }}
-                className={`relative bg-white/[0.07] backdrop-blur-sm rounded-3xl p-6 md:p-7 border border-white/10 ring-1 ${d.ring}`}
+                transition={{ duration: 0.6, ease: "easeOut", delay: idx * 0.06 }}
+                className={`relative bg-white/[0.07] backdrop-blur-sm rounded-2xl p-4 border border-white/10 ring-1 ${d.ring}`}
               >
-                <div className="flex items-start gap-4 mb-5">
-                  <div className="h-12 w-12 rounded-2xl bg-white/10 grid place-items-center text-2xl flex-shrink-0">
+                <div className="flex items-center gap-3">
+                  <div className="h-10 w-10 rounded-xl bg-white/10 grid place-items-center text-lg flex-shrink-0">
                     {d.emoji}
                   </div>
                   <div className="flex-1 min-w-0">
-                    <h3 className="font-display font-black text-xl md:text-2xl leading-tight">{d.name}</h3>
-                    <div className="text-xs text-cream-50/60 mt-1 font-semibold uppercase tracking-wider">
+                    <h3 className="font-display font-black text-base md:text-lg leading-tight truncate">{d.name}</h3>
+                    <div className="text-[10px] text-cream-50/60 mt-0.5 font-semibold uppercase tracking-wider truncate">
                       {d.note}
                     </div>
                   </div>
                   <div className="text-right flex-shrink-0">
-                    <div className="font-sans font-black text-2xl md:text-3xl tabular-nums leading-none">
+                    <div className="font-sans font-black text-lg tabular-nums leading-none">
                       {pct}%
                     </div>
-                    <div className="text-[10px] text-cream-50/60 mt-1 font-semibold uppercase tracking-wider">
+                    <div className="text-[9px] text-cream-50/60 mt-0.5 font-semibold uppercase tracking-wider">
                       nået
                     </div>
                   </div>
                 </div>
 
-                <div className="h-2.5 bg-white/10 rounded-full overflow-hidden mb-4">
+                <div className="h-1.5 bg-white/10 rounded-full overflow-hidden mt-3 mb-2">
                   <motion.div
                     initial={{ width: 0 }}
                     whileInView={{ width: `${pct}%` }}
                     viewport={{ once: true }}
-                    transition={{ duration: 1.1, ease: "easeOut", delay: 0.2 + idx * 0.08 }}
+                    transition={{ duration: 1.1, ease: "easeOut", delay: 0.2 + idx * 0.06 }}
                     className={`h-full ${d.bar}`}
                   />
                 </div>
 
-                <div className="flex items-baseline justify-between mb-5 text-sm">
-                  <span className="tabular-nums font-bold">
-                    {d.saved.toLocaleString("da-DK")} kr
-                  </span>
-                  <span className="tabular-nums text-cream-50/60">
-                    af {d.goal.toLocaleString("da-DK")} kr
-                  </span>
-                </div>
-
-                <div className="pt-4 border-t border-white/10">
-                  <div className="text-[10px] text-cream-50/50 font-semibold uppercase tracking-widest mb-3">
-                    Sparer sammen
+                <div className="flex items-center justify-between gap-3 text-xs">
+                  <div className="tabular-nums">
+                    <span className="font-bold">{d.saved.toLocaleString("da-DK")} kr</span>
+                    <span className="text-cream-50/60"> / {d.goal.toLocaleString("da-DK")} kr</span>
                   </div>
-                  <ul className="flex flex-wrap gap-2">
+                  <ul className="flex items-center -space-x-1.5">
                     {d.people.map((p) => (
                       <li
                         key={p.name}
-                        className="flex items-center gap-2 bg-white/5 rounded-full pl-1 pr-3 py-1 border border-white/10"
+                        title={`${p.name} +${p.contrib.toLocaleString("da-DK")} kr`}
+                        className={`h-6 w-6 rounded-full ring-2 ring-iris-500 grid place-items-center text-[9px] font-black ${p.color}`}
                       >
-                        <span
-                          className={`h-7 w-7 rounded-full grid place-items-center text-[10px] font-black ${p.color}`}
-                        >
-                          {p.initials}
-                        </span>
-                        <span className="text-xs font-semibold">{p.name}</span>
-                        <span className="text-[10px] tabular-nums text-cream-50/60">
-                          +{p.contrib.toLocaleString("da-DK")} kr
-                        </span>
+                        {p.initials}
                       </li>
                     ))}
-                    <li className="flex items-center justify-center h-9 w-9 rounded-full border border-dashed border-cream-50/30 text-cream-50/50 text-base">
+                    <li className="h-6 w-6 rounded-full ring-2 ring-iris-500 border border-dashed border-cream-50/40 text-cream-50/60 grid place-items-center text-xs">
                       +
                     </li>
                   </ul>

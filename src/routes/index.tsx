@@ -553,13 +553,15 @@ function FinalCTA() {
             }}
             className="flex flex-col md:flex-row gap-3 max-w-xl mx-auto"
           >
+            <label htmlFor="venteliste-email" className="sr-only">Din e-mail</label>
             <input
+              id="venteliste-email"
               type="email"
               required
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               placeholder="Din e-mail"
-              className="flex-1 bg-white/10 border border-white/15 text-cream-50 placeholder:text-cream-50/40 rounded-full px-8 py-5 text-lg outline-none focus:border-mint-400 transition-colors"
+              className="flex-1 bg-white/10 border border-white/25 text-cream-50 placeholder:text-cream-50/65 rounded-full px-8 py-5 text-lg outline-none focus-visible:ring-2 focus-visible:ring-mint-400 focus-visible:border-mint-400 transition-colors"
             />
             <button
               type="submit"

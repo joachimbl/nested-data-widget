@@ -978,29 +978,29 @@ function SavingsPotential() {
   }, 0);
 
   return (
-    <section className="rounded-3xl bg-gradient-to-br from-mint-950 to-mint-900 text-mint-50 p-6 md:p-8">
+    <section className="rounded-3xl bg-gradient-to-br from-iris-900 to-iris-700 text-cream-50 p-6 md:p-8">
       <div className="flex items-start justify-between flex-wrap gap-3 mb-6">
         <div className="flex items-center gap-3">
-          <div className="h-12 w-12 rounded-2xl bg-sun-300 text-mint-950 grid place-items-center">
+          <div className="h-12 w-12 rounded-2xl bg-sun-300 text-iris-900 grid place-items-center">
             <PiggyBank className="h-5 w-5" />
           </div>
           <div>
-            <div className="text-xs uppercase tracking-widest font-bold text-mint-200/70">Sparepotentiale</div>
+            <div className="text-xs uppercase tracking-widest font-bold text-iris-100/80">Sparepotentiale</div>
             <h3 className="font-display font-black text-2xl md:text-3xl tracking-tight">
               Op til {kr(monthlyPotential)}/md uden at miste det sjove
             </h3>
-            <p className="text-sm text-mint-200/70 mt-1 max-w-xl">
+            <p className="text-sm text-cream-50/75 mt-1 max-w-xl">
               Små bytter på ting du alligevel ikke lægger mærke til. Sig ja til dem du vil prøve — vi følger op.
             </p>
           </div>
         </div>
-        <div className="rounded-2xl bg-mint-900/60 border border-mint-700 px-4 py-2.5 min-w-[160px]">
-          <div className="text-[10px] uppercase tracking-widest text-mint-200/70 font-bold">På 12 mdr.</div>
+        <div className="rounded-2xl bg-iris-900/50 border border-iris-300/30 px-4 py-2.5 min-w-[160px]">
+          <div className="text-[10px] uppercase tracking-widest text-iris-100/80 font-bold">På 12 mdr.</div>
           <div className="font-sans font-bold text-xl tabular-nums text-sun-300">
             {kr(monthlyPotential * 12)}
           </div>
           {acceptedMonthly > 0 && (
-            <div className="text-[10px] text-mint-200/70 mt-1">
+            <div className="text-[10px] text-cream-50/70 mt-1">
               Du har sagt ja til {kr(acceptedMonthly)}/md
             </div>
           )}
@@ -1020,7 +1020,7 @@ function SavingsPotential() {
       </div>
 
       {visible.length === 0 && (
-        <div className="text-center py-8 text-mint-200/70 text-sm">
+        <div className="text-center py-8 text-cream-50/70 text-sm">
           Du har set alle forslag. Vi finder nye i næste uge ✨
         </div>
       )}

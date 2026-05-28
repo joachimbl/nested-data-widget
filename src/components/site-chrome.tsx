@@ -1,5 +1,5 @@
 import { Link } from "@tanstack/react-router";
-import myntrFull from "@/assets/myntr-full.png";
+import myntrFull from "@/assets/myntr-full.svg";
 import myntrWordmarkWhite from "@/assets/myntr-wordmark-white.svg";
 
 export function SiteHeader() {

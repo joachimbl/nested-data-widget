@@ -427,7 +427,7 @@ function Indsigter() {
               className={`${c.color} ${c.text} ${c.rotate} px-5 md:px-6 py-3 md:py-4 rounded-full shadow-[0_10px_30px_-10px_rgba(2,44,34,0.3)] transition-transform cursor-default`}
             >
               <div className="text-xs font-bold uppercase tracking-widest opacity-60 mb-1">{c.label}</div>
-              <div className="font-display font-black text-xl md:text-2xl tabular">{c.amount}</div>
+              <div className="font-sans font-bold text-xl md:text-2xl tabular-nums">{c.amount}</div>
             </motion.div>
           ))}
         </div>
@@ -457,7 +457,7 @@ function Numbers() {
               transition={{ duration: 0.6, delay: i * 0.1 }}
               className="border-t-2 border-mint-950 pt-6"
             >
-              <div className="font-display font-black text-5xl md:text-6xl tracking-[-0.03em] mb-3">
+              <div className="font-sans font-bold text-5xl md:text-6xl tracking-[-0.03em] tabular-nums mb-3">
                 <CountUp to={s.n} suffix={s.suffix} />
               </div>
               <p className="text-mint-950/70 font-bold">{s.label}</p>

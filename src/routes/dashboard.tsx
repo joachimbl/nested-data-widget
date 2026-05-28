@@ -11,6 +11,7 @@ import {
   BellRing, Check, X, Target,
 } from "@/components/icon";
 import { Popover, PopoverTrigger, PopoverContent } from "@/components/ui/popover";
+import myntrLogo from "@/assets/myntr-logo.svg";
 
 export const Route = createFileRoute("/dashboard")({
   head: () => ({
@@ -206,9 +207,8 @@ function Sidebar() {
   ];
   return (
     <aside className="hidden md:flex flex-col w-60 bg-sidebar text-sidebar-foreground p-5 sticky top-0 h-screen">
-      <Link to="/" className="flex items-center gap-2">
-        <span className="grid place-items-center h-8 w-8 rounded-xl bg-mint-400 text-mint-950 font-display font-black">M</span>
-        <span className="font-display font-extrabold text-xl text-mint-50">Myntr</span>
+      <Link to="/" className="flex items-center">
+        <img src={myntrLogo} alt="Myntr" className="h-7 w-auto invert brightness-0 opacity-95" />
       </Link>
       <nav className="mt-8 space-y-1 text-sm">
         {items.map(i => {

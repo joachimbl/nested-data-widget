@@ -117,8 +117,11 @@ const trends: Trend[] = [
 // ---------- shell ----------
 function Dashboard() {
   const [followed, setFollowed] = useState<string[]>(["Kaffe"]);
+  const [notify, setNotify] = useState<string[]>(["Kaffe"]);
   const toggle = (name: string) =>
     setFollowed(f => (f.includes(name) ? f.filter(x => x !== name) : [...f, name]));
+  const toggleNotify = (name: string) =>
+    setNotify(n => (n.includes(name) ? n.filter(x => x !== name) : [...n, name]));
 
   return (
     <div className="min-h-screen bg-cream-100 flex">
@@ -130,7 +133,7 @@ function Dashboard() {
           <WrappedHero />
           <FollowedHabits followed={followed} onRemove={toggle} />
           <StatCards />
-          <TrendGrid followed={followed} onToggle={toggle} />
+          <TrendsOverview followed={followed} onToggle={toggle} notify={notify} onToggleNotify={toggleNotify} />
           <div className="grid lg:grid-cols-3 gap-6">
             <BalanceChart />
             <CategoryBreakdown />

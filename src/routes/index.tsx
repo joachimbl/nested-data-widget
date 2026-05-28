@@ -403,51 +403,6 @@ function Droemme() {
   );
 }
 
-function Indsigter() {
-  const chips = [
-    { label: "Take-away", amount: "-1.240 kr", color: "bg-cream-50", text: "text-mint-950", rotate: "-rotate-3" },
-    { label: "Streaming", amount: "-298 kr", color: "bg-mint-950", text: "text-cream-50", rotate: "rotate-2" },
-    { label: "Transport", amount: "-820 kr", color: "bg-cream-50", text: "text-mint-950", rotate: "-rotate-1" },
-    { label: "Dagligvarer", amount: "-3.450 kr", color: "bg-cream-50", text: "text-mint-950", rotate: "rotate-3" },
-    { label: "Opsparing", amount: "+450 kr", color: "bg-iris-500", text: "text-cream-50", rotate: "-rotate-2" },
-    { label: "Bolig", amount: "-6.500 kr", color: "bg-cream-50", text: "text-mint-950", rotate: "rotate-1" },
-  ];
-  return (
-    <section id="indsigter" className="bg-sun-300 py-20 md:py-28 px-6 text-mint-950">
-      <div className="max-w-7xl mx-auto text-center">
-        <motion.div {...fadeUp}>
-          <div className="inline-flex items-center gap-2 text-mint-950/70 text-xs font-bold uppercase tracking-[0.25em] mb-8">
-            <span className="w-6 h-px bg-mint-950/70" />
-            Indsigter
-          </div>
-          <h2 className="text-4xl sm:text-5xl md:text-6xl lg:text-7xl font-display font-black tracking-[-0.04em] leading-[0.85] mb-8 max-w-5xl mx-auto">
-            Indsigter der <span className="italic">mærkes.</span>
-          </h2>
-          <p className="text-base md:text-lg text-mint-950/70 max-w-2xl mx-auto mb-16 leading-relaxed">
-            Myntr kategoriserer automatisk og fortæller dig hvor pengene faktisk går hen. Ikke en pegefinger — en hjælpende hånd.
-          </p>
-        </motion.div>
-
-        <div className="flex flex-wrap justify-center gap-4 md:gap-6 max-w-5xl mx-auto">
-          {chips.map((c, i) => (
-            <motion.div
-              key={c.label}
-              initial={{ opacity: 0, y: 30, rotate: 0 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true }}
-              transition={{ duration: 0.6, delay: i * 0.06, ease: "easeOut" }}
-              whileHover={{ scale: 1.05, rotate: 0 }}
-              className={`${c.color} ${c.text} ${c.rotate} px-5 md:px-6 py-3 md:py-4 rounded-full shadow-[0_10px_30px_-10px_rgba(2,44,34,0.3)] transition-transform cursor-default`}
-            >
-              <div className="text-xs font-bold uppercase tracking-widest opacity-60 mb-1">{c.label}</div>
-              <div className="font-sans font-bold text-xl md:text-2xl tabular-nums">{c.amount}</div>
-            </motion.div>
-          ))}
-        </div>
-      </div>
-    </section>
-  );
-}
 
 function Numbers() {
   return (

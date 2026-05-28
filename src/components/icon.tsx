@@ -14,6 +14,7 @@ import {
   ChartDecreaseFreeIcons,
   CreditCardFreeIcons,
   Coffee02FreeIcons,
+  Coffee03FreeIcons,
   ShoppingBag03FreeIcons,
   House03FreeIcons,
   Car03FreeIcons,

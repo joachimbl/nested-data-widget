@@ -12,12 +12,58 @@
   src: url("https://fonts.gstatic.com/s/gabarito/v7/QGYwz_0dZAGKJJ4t3FFkc3Q.woff2") format("woff2");
 }
 
-@import url("https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400;1,700&family=Gabarito:wght@400;500;600;700;800;900&display=swap");
+/* Atkinson Hyperlegible Sans — local woff2 files used for all numbers/body */
+@font-face {
+  font-family: "Hyperlegible Sans";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("/fonts/HyperlegibleSans-Regular.woff2") format("woff2");
+}
+@font-face {
+  font-family: "Hyperlegible Sans";
+  font-style: italic;
+  font-weight: 400;
+  font-display: swap;
+  src: url("/fonts/HyperlegibleSans-Italic.woff2") format("woff2");
+}
+@font-face {
+  font-family: "Hyperlegible Sans";
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url("/fonts/HyperlegibleSans-Medium.woff2") format("woff2");
+}
+@font-face {
+  font-family: "Hyperlegible Sans";
+  font-style: italic;
+  font-weight: 500;
+  font-display: swap;
+  src: url("/fonts/HyperlegibleSans-MediumItalic.woff2") format("woff2");
+}
+@font-face {
+  font-family: "Hyperlegible Sans";
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url("/fonts/HyperlegibleSans-Bold.woff2") format("woff2");
+}
+@font-face {
+  font-family: "Hyperlegible Sans";
+  font-style: italic;
+  font-weight: 700;
+  font-display: swap;
+  src: url("/fonts/HyperlegibleSans-BoldItalic.woff2") format("woff2");
+}
+
+@import url("https://fonts.googleapis.com/css2?family=Gabarito:wght@400;500;600;700;800;900&display=swap");
 
 @theme inline {
   --font-display: "Gabarito", ui-sans-serif, system-ui, sans-serif;
-  --font-sans: "Atkinson Hyperlegible", ui-sans-serif, system-ui, sans-serif;
-  --font-mono: "Atkinson Hyperlegible", ui-monospace, monospace;
+  --font-sans: "Hyperlegible Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "Hyperlegible Sans", ui-monospace, monospace;
+  --font-numeric: "Hyperlegible Sans", ui-sans-serif, system-ui, sans-serif;
+
 
   --radius-sm: calc(var(--radius) - 4px);
   --radius-md: calc(var(--radius) - 2px);

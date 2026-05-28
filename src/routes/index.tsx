@@ -606,13 +606,13 @@ const receiptItems: ReceiptItem[] = [
   { n: "Opvasketabs",         kr: 45, cat: "Husholdning",   emoji: "🧼" },
 ];
 
-const categories: { name: ReceiptItem["cat"]; color: string; bar: string; ring: string }[] = [
-  { name: "Mejeri",        color: "bg-cream-50",  bar: "bg-mint-500",  ring: "ring-mint-500/30" },
-  { name: "Frugt & grønt", color: "bg-cream-50",  bar: "bg-mint-700",  ring: "ring-mint-700/30" },
-  { name: "Slik",          color: "bg-cream-50",  bar: "bg-rose-500",  ring: "ring-rose-500/30" },
-  { name: "Brød",          color: "bg-cream-50",  bar: "bg-sun-500",   ring: "ring-sun-500/30" },
-  { name: "Drikkevarer",   color: "bg-cream-50",  bar: "bg-iris-500",  ring: "ring-iris-500/30" },
-  { name: "Husholdning",   color: "bg-cream-50",  bar: "bg-mint-950",  ring: "ring-mint-950/30" },
+const categories: { name: ReceiptItem["cat"]; emoji: string; color: string; bar: string; ring: string }[] = [
+  { name: "Mejeri",        emoji: "🥛", color: "bg-cream-50",  bar: "bg-mint-500",  ring: "ring-mint-500/30" },
+  { name: "Frugt & grønt", emoji: "🍎", color: "bg-cream-50",  bar: "bg-mint-700",  ring: "ring-mint-700/30" },
+  { name: "Slik",          emoji: "🍬", color: "bg-cream-50",  bar: "bg-rose-500",  ring: "ring-rose-500/30" },
+  { name: "Brød",          emoji: "🍞", color: "bg-cream-50",  bar: "bg-sun-500",   ring: "ring-sun-500/30" },
+  { name: "Drikkevarer",   emoji: "🥤", color: "bg-cream-50",  bar: "bg-iris-500",  ring: "ring-iris-500/30" },
+  { name: "Husholdning",   emoji: "🧼", color: "bg-cream-50",  bar: "bg-mint-950",  ring: "ring-mint-950/30" },
 ];
 
 const TOTAL = receiptItems.reduce((s, i) => s + i.kr, 0);

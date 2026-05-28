@@ -1,5 +1,6 @@
 import { Link } from "@tanstack/react-router";
-import myntrLogo from "@/assets/myntr-logo.svg";
+import myntrLogo from "@/assets/myntr-logo.png";
+import myntrWordmarkWhite from "@/assets/myntr-wordmark-white.svg";
 
 export function SiteHeader() {
   return (
@@ -41,7 +42,7 @@ export function SiteFooter() {
     <footer className="bg-mint-950 text-cream-100">
       <div className="mx-auto max-w-7xl px-6 py-20 grid gap-12 md:grid-cols-4">
         <div>
-          <img src={myntrLogo} alt="Myntr" className="h-7 w-auto invert brightness-0 opacity-90" />
+          <img src={myntrWordmarkWhite} alt="Myntr" className="h-7 w-auto opacity-90" />
           <p className="mt-4 text-sm text-cream-100/60 max-w-xs leading-relaxed">
             Bygget af danskere. For danskere. Flere myntr til dine drømme.
           </p>

@@ -4,13 +4,6 @@
 
 @custom-variant dark (&:is(.dark *));
 
-@font-face {
-  font-family: "Gabarito";
-  font-style: normal;
-  font-weight: 400 900;
-  font-display: swap;
-  src: url("https://fonts.gstatic.com/s/gabarito/v7/QGYwz_0dZAGKJJ4t3FFkc3Q.woff2") format("woff2");
-}
 
 /* Atkinson Hyperlegible Sans — local woff2 files used for all numbers/body */
 @font-face {

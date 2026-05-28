@@ -3,14 +3,6 @@ import myntrFull from "@/assets/myntr-full.png";
 import myntrWordmarkWhite from "@/assets/myntr-wordmark-white.svg";
 
 export function SiteHeader() {
-  const [scrolled, setScrolled] = useState(false);
-  useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 24);
-    onScroll();
-    window.addEventListener("scroll", onScroll, { passive: true });
-    return () => window.removeEventListener("scroll", onScroll);
-  }, []);
-
   return (
     <nav className="fixed top-4 left-1/2 -translate-x-1/2 z-50 w-[calc(100%-1rem)] max-w-fit px-2">
       <div className="bg-white/85 backdrop-blur-xl border border-mint-950/5 p-1.5 rounded-full flex items-center gap-1 shadow-[0_8px_30px_-8px_rgba(2,44,34,0.25)]">
@@ -20,9 +12,9 @@ export function SiteHeader() {
           aria-label="Myntr forside"
         >
           <img
-            src={scrolled ? myntrMark : myntrFull}
+            src={myntrFull}
             alt="Myntr"
-            className={`h-7 shrink-0 object-contain transition-all ${scrolled ? "w-7" : "w-auto"}`}
+            className="h-7 shrink-0 object-contain transition-all w-auto"
           />
         </Link>
         <div className="hidden md:flex items-center gap-0.5 px-1">

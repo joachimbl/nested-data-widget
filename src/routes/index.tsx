@@ -157,7 +157,7 @@ function Hero() {
         <div className="relative z-20 h-full flex flex-col justify-end p-8 md:p-12 lg:p-16">
           <motion.div
             key={slide.eyebrow}
-            initial={{ opacity: 0, y: 10 }}
+            initial={false}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.4 }}
             className="inline-flex w-fit items-center gap-2 bg-white/10 backdrop-blur-md text-cream-50 px-4 py-2 rounded-full text-xs font-bold tracking-[0.18em] uppercase mb-8 border border-white/15"
@@ -180,7 +180,7 @@ function Hero() {
 
           <motion.p
             key={slide.sub}
-            initial={{ opacity: 0, y: 12 }}
+            initial={false}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.6, delay: 0.4 }}
             className="text-cream-50/85 text-lg md:text-2xl mb-10 max-w-xl leading-relaxed"
@@ -189,7 +189,7 @@ function Hero() {
           </motion.p>
 
           <motion.div
-            initial={{ opacity: 0, y: 12 }}
+            initial={false}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.6, delay: 0.55 }}
             className="flex flex-wrap gap-3"

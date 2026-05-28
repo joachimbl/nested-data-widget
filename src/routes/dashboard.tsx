@@ -48,6 +48,42 @@ const categoryData = [
   { name: "Fritid", value: 1640, color: "#fb7185" },
 ];
 
+// Sub-poster per kategori — drill-down detaljer
+const categoryDetails: Record<string, { name: string; value: number; emoji: string; count: number }[]> = {
+  "Dagligvarer": [
+    { name: "Kaffe", emoji: "☕", value: 612, count: 18 },
+    { name: "Frugt & grønt", emoji: "🥦", value: 940, count: 22 },
+    { name: "Mejeri", emoji: "🥛", value: 720, count: 14 },
+    { name: "Kød & fisk", emoji: "🥩", value: 1180, count: 9 },
+    { name: "Brød & bageri", emoji: "🥐", value: 480, count: 16 },
+    { name: "Snacks & slik", emoji: "🍫", value: 388, count: 11 },
+    { name: "Andet", emoji: "🛒", value: 500, count: 7 },
+  ],
+  "Bolig": [
+    { name: "Husleje", emoji: "🏠", value: 8400, count: 1 },
+    { name: "El & varme", emoji: "💡", value: 620, count: 2 },
+    { name: "Internet", emoji: "📶", value: 249, count: 1 },
+    { name: "Forsikring", emoji: "🛡️", value: 131, count: 1 },
+  ],
+  "Take-away": [
+    { name: "Wolt", emoji: "🛵", value: 720, count: 4 },
+    { name: "Pizza", emoji: "🍕", value: 380, count: 2 },
+    { name: "Sushi", emoji: "🍣", value: 220, count: 1 },
+  ],
+  "Transport": [
+    { name: "Rejsekort (DOT)", emoji: "🚇", value: 540, count: 2 },
+    { name: "Donkey Republic", emoji: "🚲", value: 180, count: 6 },
+    { name: "Voi", emoji: "🛴", value: 140, count: 8 },
+    { name: "Taxi", emoji: "🚖", value: 120, count: 1 },
+  ],
+  "Fritid": [
+    { name: "Bio & koncerter", emoji: "🎬", value: 580, count: 2 },
+    { name: "Bøger", emoji: "📚", value: 320, count: 3 },
+    { name: "Gym", emoji: "🏋️", value: 399, count: 1 },
+    { name: "Streaming", emoji: "📺", value: 341, count: 4 },
+  ],
+};
+
 const transactions = [
   { e: Coffee,     n: "Joe & The Juice", c: "Kaffe", a: -52, t: "I dag" },
   { e: ShoppingBag,n: "Netto", c: "Dagligvarer", a: -218, t: "I dag" },

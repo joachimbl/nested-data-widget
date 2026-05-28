@@ -681,23 +681,21 @@ function ReceiptPaper({ progress }: { progress: any }) {
             WebkitMaskRepeat: "repeat-x",
           }}
         />
-        <div className="px-6 pt-2 pb-4 text-center border-b border-dashed border-mint-950/30">
-          <div className="font-display font-black text-2xl tracking-tight">NETTO</div>
-          <div className="text-[10px] uppercase tracking-widest opacity-60 mt-0.5">
+        <div className="px-3 sm:px-6 pt-2 pb-2 sm:pb-4 text-center border-b border-dashed border-mint-950/30">
+          <div className="font-display font-black text-lg sm:text-2xl tracking-tight">NETTO</div>
+          <div className="hidden sm:block text-[10px] uppercase tracking-widest opacity-60 mt-0.5">
             Nørrebrogade 152 · København N
           </div>
-          <div className="text-[10px] opacity-60 mt-0.5 tabular-nums">
-            14.03.2026 · 17:42 · Kassebon #4821
+          <div className="text-[9px] sm:text-[10px] opacity-60 mt-0.5 tabular-nums">
+            14.03.2026 · Bon #4821
           </div>
         </div>
 
-        <ul className="px-6 py-4 space-y-2 text-sm overflow-hidden">
+        <ul className="px-3 sm:px-6 py-2 sm:py-4 space-y-1 sm:space-y-2 text-[11px] sm:text-sm overflow-hidden">
           {receiptItems.map((it, i) => {
             const start = START + i * STEP;
             const mid = start + STEP * 0.45;
             const end = start + STEP * 0.7;
-            // opacity drops fully to 0 well before the next item starts,
-            // so items can't "linger" outside the receipt card
             const opacity = useTransform(progress, [start, mid, end], [1, 0.9, 0]);
             const x = useTransform(progress, [start, end], [0, 260]);
             const scale = useTransform(progress, [start, end], [1, 0.6]);
@@ -705,10 +703,10 @@ function ReceiptPaper({ progress }: { progress: any }) {
               <motion.li
                 key={it.n}
                 style={{ opacity, x, scale }}
-                className="flex justify-between items-center gap-2 will-change-transform"
+                className="flex justify-between items-center gap-1 sm:gap-2 will-change-transform"
               >
-                <span className="flex items-center gap-1.5 truncate">
-                  <span className="text-base">{it.emoji}</span>
+                <span className="flex items-center gap-1 sm:gap-1.5 truncate">
+                  <span className="text-sm sm:text-base">{it.emoji}</span>
                   <span className="truncate">{it.n}</span>
                 </span>
                 <span className="font-sans font-bold tabular-nums whitespace-nowrap">
@@ -719,11 +717,11 @@ function ReceiptPaper({ progress }: { progress: any }) {
           })}
         </ul>
 
-        <div className="px-6 py-3 border-t border-dashed border-mint-950/30 flex justify-between text-sm font-bold">
+        <div className="px-3 sm:px-6 py-2 sm:py-3 border-t border-dashed border-mint-950/30 flex justify-between text-[11px] sm:text-sm font-bold">
           <span>I ALT DKK</span>
           <span className="font-sans tabular-nums">{TOTAL.toFixed(2).replace(".", ",")}</span>
         </div>
-        <div className="px-6 pb-4 text-[10px] text-center opacity-60 uppercase tracking-widest">
+        <div className="hidden sm:block px-6 pb-4 text-[10px] text-center opacity-60 uppercase tracking-widest">
           Tak for besøget · Dankort ····5821
         </div>
 

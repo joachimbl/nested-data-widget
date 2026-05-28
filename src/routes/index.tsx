@@ -438,27 +438,93 @@ function Numbers() {
 }
 
 function Sikkerhed() {
+  const badges = [
+    {
+      icon: ShieldKey,
+      label: "MitID-godkendt",
+      code: "MITID · DK",
+      desc: "Du logger ind med MitID. Vi ser aldrig dit kodeord — kun en signeret godkendelse fra din bank.",
+    },
+    {
+      icon: SecurityCheck,
+      label: "PSD2-registreret",
+      code: "PSD2 · EU 2015/2366",
+      desc: "Reguleret af Finanstilsynet under EU's betalingsdirektiv. Kun læseadgang — vi kan ikke flytte penge.",
+    },
+    {
+      icon: Locked,
+      label: "Aldrig solgt data",
+      code: "AES-256 · GDPR",
+      desc: "Dine transaktioner krypteres end-to-end og forlader aldrig Myntr. Ingen annoncører, ingen tredjeparter.",
+    },
+  ];
   return (
-    <section id="sikkerhed" className="bg-cream-50 py-20 md:py-28 px-6">
-      <div className="max-w-5xl mx-auto text-center">
-        <motion.div {...fadeUp}>
-          <div className="inline-flex items-center gap-2 text-mint-800 text-xs font-bold uppercase tracking-[0.25em] mb-8">
-            <span className="w-6 h-px bg-mint-800" />
+    <section
+      id="sikkerhed"
+      className="relative overflow-hidden bg-mint-950 text-cream-50 py-20 md:py-28 px-6"
+      style={{
+        backgroundImage:
+          "radial-gradient(circle at 20% 0%, rgba(94,234,212,0.08), transparent 50%), radial-gradient(circle at 80% 100%, rgba(94,234,212,0.06), transparent 55%), linear-gradient(rgba(255,255,255,0.04) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,0.04) 1px, transparent 1px)",
+        backgroundSize: "auto, auto, 44px 44px, 44px 44px",
+      }}
+    >
+      <div className="max-w-6xl mx-auto">
+        <motion.div {...fadeUp} className="text-center">
+          <div className="inline-flex items-center gap-2 text-mint-400 text-xs font-bold uppercase tracking-[0.25em] mb-8">
+            <span className="w-6 h-px bg-mint-400" />
             Sikkerhed
+            <span className="w-6 h-px bg-mint-400" />
           </div>
-          <h2 className="text-3xl md:text-5xl lg:text-6xl font-display font-black tracking-[-0.03em] leading-[0.9] mb-10">
-            Du er i <span className="italic text-mint-500">trygge hænder</span> hos Myntr.
+          <h2 className="text-3xl md:text-5xl lg:text-6xl font-display font-black tracking-[-0.03em] leading-[0.9] mb-8">
+            Du er i <span className="italic text-mint-400">trygge hænder</span> hos Myntr.
           </h2>
-          <p className="text-base md:text-lg text-mint-950/70 max-w-2xl mx-auto mb-14 leading-relaxed">
+          <p className="text-base md:text-lg text-cream-50/70 max-w-2xl mx-auto mb-14 leading-relaxed">
             Vi kobler os til din bankkonto via Open Banking og MitID — samme sikkerhedsstandard som din bank bruger.
           </p>
         </motion.div>
         <div className="grid sm:grid-cols-3 gap-4">
-          {["MitID-godkendt", "PSD2-registreret", "Aldrig solgt data"].map((s) => (
-            <div key={s} className="bg-mint-950 text-cream-50 rounded-3xl p-6 font-bold flex items-center justify-center gap-3">
-              <span className="w-2 h-2 rounded-full bg-mint-400" /> {s}
-            </div>
-          ))}
+          {badges.map((b, i) => {
+            const Icon = b.icon;
+            return (
+              <motion.div
+                key={b.label}
+                initial={{ opacity: 0, y: 16 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true }}
+                transition={{ duration: 0.5, delay: i * 0.08 }}
+                className="relative rounded-2xl border border-mint-400/20 bg-mint-950/60 backdrop-blur-sm p-6 flex flex-col gap-4 text-left"
+              >
+                <div className="flex items-start justify-between">
+                  <div className="h-12 w-12 rounded-xl bg-mint-400/10 border border-mint-400/30 flex items-center justify-center text-mint-400">
+                    <Icon className="h-6 w-6" />
+                  </div>
+                  <div className="flex items-center gap-1.5 text-[10px] font-mono uppercase tracking-widest text-mint-400">
+                    <span className="relative flex h-2 w-2">
+                      <span className="absolute inline-flex h-full w-full rounded-full bg-mint-400 opacity-60 animate-ping" />
+                      <span className="relative inline-flex rounded-full h-2 w-2 bg-mint-400" />
+                    </span>
+                    Aktiv
+                  </div>
+                </div>
+                <div>
+                  <div className="font-display font-black text-lg leading-tight">{b.label}</div>
+                  <div className="font-mono text-[10px] uppercase tracking-widest text-mint-400/70 mt-1">
+                    {b.code}
+                  </div>
+                </div>
+                <p className="text-sm text-cream-50/65 leading-relaxed">{b.desc}</p>
+              </motion.div>
+            );
+          })}
+        </div>
+        <div className="mt-10 flex flex-wrap items-center justify-center gap-x-6 gap-y-2 font-mono text-[11px] uppercase tracking-widest text-cream-50/40">
+          <span>Finanstilsynet · DK</span>
+          <span className="w-1 h-1 rounded-full bg-cream-50/30" />
+          <span>ISO 27001-praksis</span>
+          <span className="w-1 h-1 rounded-full bg-cream-50/30" />
+          <span>TLS 1.3</span>
+          <span className="w-1 h-1 rounded-full bg-cream-50/30" />
+          <span>Hostet i EU</span>
         </div>
       </div>
     </section>

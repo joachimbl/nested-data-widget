@@ -1731,7 +1731,7 @@ function SwapCard({ s, accepted, onAccept, onDismiss }: {
     <div className={`rounded-2xl border p-4 relative overflow-hidden transition-colors ${
       accepted
         ? "bg-sun-100/70 border-sun-400/60"
-        : "bg-white border-cream-300"
+        : "bg-cream-100 border-cream-300"
     }`}>
       <button
         onClick={onDismiss}
@@ -1749,7 +1749,7 @@ function SwapCard({ s, accepted, onAccept, onDismiss }: {
         </div>
       </div>
 
-      <div className="mt-3 rounded-xl bg-cream-100 p-3 space-y-1.5">
+      <div className="mt-3 rounded-xl bg-cream-50 border border-cream-200 p-3 space-y-1.5">
         <div className="flex items-center justify-between text-xs">
           <span className="text-mint-950/50 line-through">{s.from}</span>
           <span className="font-sans tabular-nums text-mint-950/50 line-through">{kr(s.fromPrice)}</span>

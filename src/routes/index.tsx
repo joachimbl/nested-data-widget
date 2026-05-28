@@ -114,7 +114,7 @@ const HERO_SLIDES = [
     eyebrow: "Automatisk opsparing · 2026",
     title: ["Spar op uden", "at mærke det."],
     sub: "Myntr bygger dit budget af dine transaktioner, viser dit råderum og sætter penge til side — helt automatisk.",
-    cta: "Åbn din konto nu",
+    cta: "Skriv mig op",
   },
   {
     eyebrow: "Spiir lukker — vi er klar",
@@ -199,7 +199,7 @@ function Hero() {
           >
             <a
               href="#venteliste"
-              className="bg-mint-500 hover:bg-mint-400 text-mint-950 px-6 md:px-7 py-3 md:py-3.5 rounded-full font-bold text-sm md:text-base transition-all hover:scale-[1.03] active:scale-95 shadow-lg shadow-mint-500/20"
+              className="bg-mint-500 hover:bg-mint-400 text-mint-950 px-6 md:px-7 py-3 md:py-3.5 rounded-full font-bold text-sm md:text-base transition-all hover:scale-[1.03] active:scale-95 shadow-lg shadow-mint-500/20 bg-orange-400"
             >
               {slide.cta}
             </a>

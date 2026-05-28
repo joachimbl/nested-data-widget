@@ -144,13 +144,13 @@ function Hero() {
           alt="Glade danskere bruger Myntr i deres hjem"
           width={1920}
           height={1080}
-          className="absolute inset-0 w-full h-full object-cover"
+          className="absolute inset-0 w-full h-full object-cover z-0"
           style={{ y, scale }}
         />
-        <div className="absolute inset-0 bg-gradient-to-t from-mint-950/85 via-mint-950/20 to-mint-950/40" />
-        <div className="absolute inset-0 bg-gradient-to-r from-mint-950/60 via-transparent to-transparent" />
+        <div className="absolute inset-0 z-10 bg-gradient-to-t from-mint-950/90 via-mint-950/40 to-mint-950/30" />
+        <div className="absolute inset-0 z-10 bg-gradient-to-r from-mint-950/70 via-transparent to-transparent" />
 
-        <div className="relative h-full flex flex-col justify-end p-8 md:p-16 lg:p-20">
+        <div className="relative z-20 h-full flex flex-col justify-end p-8 md:p-12 lg:p-16">
           <motion.div
             key={slide.eyebrow}
             initial={{ opacity: 0, y: 10 }}

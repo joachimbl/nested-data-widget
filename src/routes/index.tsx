@@ -348,8 +348,8 @@ function Droemme() {
       bar: "bg-sun-300",
       ring: "ring-sun-300/40",
       people: [
-        { initials: "AS", name: "Anna", color: "bg-sun-300 text-mint-950", contrib: 14200, photo: annaPhoto },
-        { initials: "MK", name: "Mikkel", color: "bg-mint-400 text-mint-950", contrib: 14200, photo: mikkelPhoto },
+        { initials: "AS", name: "Anna", color: "bg-sun-300 text-mint-950", contrib: 14200 },
+        { initials: "MK", name: "Mikkel", color: "bg-mint-400 text-mint-950", contrib: 14200 },
       ],
       note: "Anna & Mikkel · 7 mdr tilbage",
     },
@@ -361,10 +361,10 @@ function Droemme() {
       bar: "bg-mint-400",
       ring: "ring-mint-400/40",
       people: [
-        { initials: "JN", name: "Jonas", color: "bg-rose-400 text-cream-50", contrib: 6200, photo: jonasPhoto },
-        { initials: "LR", name: "Liv", color: "bg-iris-300 text-mint-950", contrib: 5800, photo: livPhoto },
-        { initials: "TB", name: "Theis", color: "bg-sun-300 text-mint-950", contrib: 5500, photo: theisPhoto },
-        { initials: "FH", name: "Frida", color: "bg-mint-400 text-mint-950", contrib: 5000, photo: fridaPhoto },
+        { initials: "JN", name: "Jonas", color: "bg-rose-400 text-cream-50", contrib: 6200 },
+        { initials: "LR", name: "Liv", color: "bg-iris-300 text-mint-950", contrib: 5800 },
+        { initials: "TB", name: "Theis", color: "bg-sun-300 text-mint-950", contrib: 5500 },
+        { initials: "FH", name: "Frida", color: "bg-mint-400 text-mint-950", contrib: 5000 },
       ],
       note: "4 venner sparer sammen",
     },
@@ -376,18 +376,12 @@ function Droemme() {
       bar: "bg-rose-400",
       ring: "ring-rose-400/40",
       people: [
-        { initials: "MA", name: "Mor", color: "bg-mint-400 text-mint-950", contrib: 1600, photo: morPhoto },
-        { initials: "FA", name: "Far", color: "bg-sun-300 text-mint-950", contrib: 1200, photo: farPhoto },
-        { initials: "MO", name: "Mormor", color: "bg-iris-300 text-mint-950", contrib: 400, photo: mormorPhoto },
+        { initials: "MA", name: "Mor", color: "bg-mint-400 text-mint-950", contrib: 1600 },
+        { initials: "FA", name: "Far", color: "bg-sun-300 text-mint-950", contrib: 1200 },
+        { initials: "MO", name: "Mormor", color: "bg-iris-300 text-mint-950", contrib: 400 },
       ],
       note: "Til Viggas 6-års fødselsdag",
     },
-  ];
-  const stickyAvatars = [
-    { photo: annaPhoto, name: "Anna" },
-    { photo: mikkelPhoto, name: "Mikkel" },
-    { photo: jonasPhoto, name: "Jonas" },
-    { photo: livPhoto, name: "Liv" },
   ];
   return (
     <section id="droemme" className="bg-iris-500 text-cream-50 py-20 md:py-28 px-6 overflow-hidden">

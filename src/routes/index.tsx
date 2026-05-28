@@ -487,8 +487,8 @@ function Sikkerhed() {
     <section id="sikkerhed" className="bg-cream-50 py-20 md:py-28 px-6">
       <div className="max-w-5xl mx-auto text-center">
         <motion.div {...fadeUp}>
-          <div className="inline-flex items-center gap-2 text-mint-700 text-xs font-bold uppercase tracking-[0.25em] mb-8">
-            <span className="w-6 h-px bg-mint-700" />
+          <div className="inline-flex items-center gap-2 text-mint-800 text-xs font-bold uppercase tracking-[0.25em] mb-8">
+            <span className="w-6 h-px bg-mint-800" />
             Sikkerhed
           </div>
           <h2 className="text-3xl md:text-5xl lg:text-6xl font-display font-black tracking-[-0.03em] leading-[0.9] mb-10">

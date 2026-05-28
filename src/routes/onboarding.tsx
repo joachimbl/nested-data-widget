@@ -19,7 +19,7 @@ import {
   Sparkles,
   Plus,
 } from "@/components/icon";
-import myntrLogo from "@/assets/new-icon.svg";
+import myntrLogo from "@/assets/myntr-mark.svg";
 
 export const Route = createFileRoute("/onboarding")({
   head: () => ({

@@ -1233,18 +1233,19 @@ function SmartBytter() {
   const barWidth = useTransform(saveMV, [0, SAVE_TOTAL], ["0%", "100%"]);
 
   return (
-    <section ref={ref} className="relative bg-rose-50" style={{ height: "300vh" }}>
+    <section ref={ref} className="relative bg-cream-50" style={{ height: "300vh" }}>
       <div className="sticky top-0 h-dvh overflow-hidden">
         <div className="h-full max-w-7xl mx-auto px-4 sm:px-6 py-6 md:py-14 flex flex-col">
           {/* heading */}
           <div className="max-w-3xl">
-            <div className="inline-flex items-center gap-2 rounded-full bg-rose-500 text-cream-50 px-3 py-1 text-[10px] sm:text-xs font-bold uppercase tracking-widest">
+            <div className="inline-flex items-center gap-2 rounded-full bg-mint-950 text-cream-50 px-3 py-1 text-[10px] sm:text-xs font-bold uppercase tracking-widest">
               <span className="h-1.5 w-1.5 rounded-full bg-sun-300" /> Smart bytte
             </div>
             <h2 className="mt-3 md:mt-4 font-display font-black text-2xl sm:text-4xl md:text-5xl lg:text-6xl tracking-[-0.03em] leading-[0.95]">
               Seks små bytter.<br className="sm:hidden" />
-              <span className="text-rose-500 italic"> Én stor forskel.</span>
+              <span className="text-mint-500 italic"> Én stor forskel.</span>
             </h2>
+
             <p className="mt-2 md:mt-3 text-mint-950/70 text-sm sm:text-base md:text-lg max-w-2xl hidden sm:block">
               Myntr finder ting du køber tit — og foreslår et billigere alternativ uden at gå på
               kompromis med kvaliteten. Scroll og se opsparingen vokse.

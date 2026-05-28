@@ -36,6 +36,8 @@ function AnimatedWords({
   className?: string;
   delay?: number;
 }) {
+  const [mounted, setMounted] = useState(false);
+  useEffect(() => setMounted(true), []);
   const words = text.split(" ");
   return (
     <span className={className}>
@@ -43,9 +45,12 @@ function AnimatedWords({
         <span key={i} className="inline-block overflow-hidden align-bottom mr-[0.25em]">
           <motion.span
             className="inline-block"
-            initial={{ y: "110%" }}
-            animate={{ y: 0 }}
+            initial={false}
+            animate={mounted ? { y: 0 } : { y: 0 }}
             transition={{ duration: 0.7, ease: "easeOut", delay: delay + i * 0.06 }}
+            style={{
+              transform: mounted ? undefined : "translateY(0)",
+            }}
           >
             {w}
           </motion.span>
@@ -54,6 +59,7 @@ function AnimatedWords({
     </span>
   );
 }
+
 
 function CountUp({ to, suffix = "", duration = 1400 }: { to: number; suffix?: string; duration?: number }) {
   const [val, setVal] = useState(0);

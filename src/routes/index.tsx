@@ -1234,7 +1234,7 @@ function SmartBytter() {
   const barWidth = useTransform(saveMV, [0, SAVE_TOTAL], ["0%", "100%"]);
 
   return (
-    <section ref={ref} className="relative bg-cream-100" style={{ height: "300vh" }}>
+    <section ref={ref} className="relative bg-rose-50" style={{ height: "300vh" }}>
       <div className="sticky top-0 h-dvh overflow-hidden">
         <div className="h-full max-w-7xl mx-auto px-4 sm:px-6 py-6 md:py-14 flex flex-col">
           {/* heading */}

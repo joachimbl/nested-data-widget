@@ -1,6 +1,6 @@
 import { Link } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
-import myntrMark from "@/assets/myntr-mark.png";
+import myntrMark from "@/assets/myntr-mark.svg";
 import myntrFull from "@/assets/myntr-full.png";
 import myntrWordmarkWhite from "@/assets/myntr-wordmark-white.svg";
 

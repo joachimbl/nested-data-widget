@@ -635,24 +635,24 @@ function Kvittering() {
   return (
     <section ref={ref} className="relative bg-cream-100" style={{ height: "300vh" }}>
       <div className="sticky top-0 h-dvh overflow-hidden">
-        <div className="h-full max-w-7xl mx-auto px-6 py-12 md:py-16 flex flex-col">
+        <div className="h-full max-w-7xl mx-auto px-4 sm:px-6 py-6 md:py-16 flex flex-col">
           {/* heading */}
           <div className="max-w-3xl">
-            <div className="inline-flex items-center gap-2 rounded-full bg-mint-950 text-mint-100 px-3 py-1 text-xs font-bold uppercase tracking-widest">
+            <div className="inline-flex items-center gap-2 rounded-full bg-mint-950 text-mint-100 px-3 py-1 text-[10px] sm:text-xs font-bold uppercase tracking-widest">
               <span className="h-1.5 w-1.5 rounded-full bg-sun-300" /> Sådan virker det
             </div>
-            <h2 className="mt-4 font-display font-black text-3xl sm:text-4xl md:text-5xl lg:text-6xl tracking-[-0.03em] leading-[0.95]">
+            <h2 className="mt-3 md:mt-4 font-display font-black text-2xl sm:text-4xl md:text-5xl lg:text-6xl tracking-[-0.03em] leading-[0.95]">
               Én kvittering fra Netto.<br/>
               <span className="text-mint-700 italic">Tolv beslutninger</span> du faktisk forstår.
             </h2>
-            <p className="mt-3 text-mint-950/70 text-base md:text-lg max-w-2xl">
+            <p className="mt-2 md:mt-3 text-mint-950/70 text-sm sm:text-base md:text-lg max-w-2xl hidden sm:block">
               Myntr læser bonnen, splitter den op vare for vare og lægger den i de rigtige
               kategorier — automatisk. Scroll og se det ske.
             </p>
           </div>
 
           {/* visual */}
-          <div className="flex-1 grid md:grid-cols-2 gap-6 lg:gap-10 items-center mt-6 md:mt-8 min-h-0">
+          <div className="flex-1 grid grid-cols-[42%_1fr] md:grid-cols-2 gap-3 sm:gap-6 lg:gap-10 items-center mt-4 md:mt-8 min-h-0">
             <ReceiptPaper progress={scrollYProgress} />
             <CategoryBuckets progress={scrollYProgress} />
           </div>
@@ -681,23 +681,21 @@ function ReceiptPaper({ progress }: { progress: any }) {
             WebkitMaskRepeat: "repeat-x",
           }}
         />
-        <div className="px-6 pt-2 pb-4 text-center border-b border-dashed border-mint-950/30">
-          <div className="font-display font-black text-2xl tracking-tight">NETTO</div>
-          <div className="text-[10px] uppercase tracking-widest opacity-60 mt-0.5">
+        <div className="px-3 sm:px-6 pt-2 pb-2 sm:pb-4 text-center border-b border-dashed border-mint-950/30">
+          <div className="font-display font-black text-lg sm:text-2xl tracking-tight">NETTO</div>
+          <div className="hidden sm:block text-[10px] uppercase tracking-widest opacity-60 mt-0.5">
             Nørrebrogade 152 · København N
           </div>
-          <div className="text-[10px] opacity-60 mt-0.5 tabular-nums">
-            14.03.2026 · 17:42 · Kassebon #4821
+          <div className="text-[9px] sm:text-[10px] opacity-60 mt-0.5 tabular-nums">
+            14.03.2026 · Bon #4821
           </div>
         </div>
 
-        <ul className="px-6 py-4 space-y-2 text-sm overflow-hidden">
+        <ul className="px-3 sm:px-6 py-2 sm:py-4 space-y-1 sm:space-y-2 text-[11px] sm:text-sm overflow-hidden">
           {receiptItems.map((it, i) => {
             const start = START + i * STEP;
             const mid = start + STEP * 0.45;
             const end = start + STEP * 0.7;
-            // opacity drops fully to 0 well before the next item starts,
-            // so items can't "linger" outside the receipt card
             const opacity = useTransform(progress, [start, mid, end], [1, 0.9, 0]);
             const x = useTransform(progress, [start, end], [0, 260]);
             const scale = useTransform(progress, [start, end], [1, 0.6]);
@@ -705,10 +703,10 @@ function ReceiptPaper({ progress }: { progress: any }) {
               <motion.li
                 key={it.n}
                 style={{ opacity, x, scale }}
-                className="flex justify-between items-center gap-2 will-change-transform"
+                className="flex justify-between items-center gap-1 sm:gap-2 will-change-transform"
               >
-                <span className="flex items-center gap-1.5 truncate">
-                  <span className="text-base">{it.emoji}</span>
+                <span className="flex items-center gap-1 sm:gap-1.5 truncate">
+                  <span className="text-sm sm:text-base">{it.emoji}</span>
                   <span className="truncate">{it.n}</span>
                 </span>
                 <span className="font-sans font-bold tabular-nums whitespace-nowrap">
@@ -719,11 +717,11 @@ function ReceiptPaper({ progress }: { progress: any }) {
           })}
         </ul>
 
-        <div className="px-6 py-3 border-t border-dashed border-mint-950/30 flex justify-between text-sm font-bold">
+        <div className="px-3 sm:px-6 py-2 sm:py-3 border-t border-dashed border-mint-950/30 flex justify-between text-[11px] sm:text-sm font-bold">
           <span>I ALT DKK</span>
           <span className="font-sans tabular-nums">{TOTAL.toFixed(2).replace(".", ",")}</span>
         </div>
-        <div className="px-6 pb-4 text-[10px] text-center opacity-60 uppercase tracking-widest">
+        <div className="hidden sm:block px-6 pb-4 text-[10px] text-center opacity-60 uppercase tracking-widest">
           Tak for besøget · Dankort ····5821
         </div>
 
@@ -744,7 +742,7 @@ function ReceiptPaper({ progress }: { progress: any }) {
 
 function CategoryBuckets({ progress }: { progress: any }) {
   return (
-    <div className="grid grid-cols-2 gap-3 sm:gap-4 self-stretch content-center">
+    <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 sm:gap-4 self-stretch content-center">
       {categories.map(c => {
         const items = receiptItems
           .map((it, idx) => ({ it, idx }))
@@ -770,29 +768,29 @@ function CategoryBuckets({ progress }: { progress: any }) {
           <motion.div
             key={c.name}
             style={{ scale: popScale }}
-            className={`rounded-2xl ${c.color} p-3 sm:p-4 ring-1 ${c.ring} border border-mint-950/5`}
+            className={`rounded-xl sm:rounded-2xl ${c.color} p-2 sm:p-4 ring-1 ${c.ring} border border-mint-950/5`}
           >
             <div className="flex items-center justify-between gap-2">
-              <div className="text-[10px] sm:text-xs font-bold uppercase tracking-widest text-mint-950/70 truncate">
+              <div className="text-[9px] sm:text-xs font-bold uppercase tracking-widest text-mint-950/70 truncate">
                 {c.name}
               </div>
-              <div className="text-[10px] font-bold text-mint-950/50 tabular-nums whitespace-nowrap">
+              <div className="hidden sm:block text-[10px] font-bold text-mint-950/50 tabular-nums whitespace-nowrap">
                 {items.length} varer
               </div>
             </div>
 
-            <div className="mt-2 flex items-baseline gap-1">
-              <motion.span className="font-sans font-bold text-xl sm:text-2xl tabular-nums">
+            <div className="mt-1 sm:mt-2 flex items-baseline gap-1">
+              <motion.span className="font-sans font-bold text-base sm:text-2xl tabular-nums">
                 {useRoundedKr(amount)}
               </motion.span>
-              <span className="text-xs text-mint-950/60">kr</span>
+              <span className="text-[10px] sm:text-xs text-mint-950/60">kr</span>
             </div>
 
-            <div className="mt-2 h-2 bg-mint-950/10 rounded-full overflow-hidden">
+            <div className="mt-1 sm:mt-2 h-1.5 sm:h-2 bg-mint-950/10 rounded-full overflow-hidden">
               <motion.div style={{ width }} className={`h-full ${c.bar}`} />
             </div>
 
-            <div className="mt-2 text-[10px] text-mint-950/60 tabular-nums">
+            <div className="hidden sm:block mt-2 text-[10px] text-mint-950/60 tabular-nums">
               op til {max} kr · andel {Math.round((max / TOTAL) * 100)}%
             </div>
           </motion.div>

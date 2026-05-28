@@ -635,24 +635,24 @@ function Kvittering() {
   return (
     <section ref={ref} className="relative bg-cream-100" style={{ height: "300vh" }}>
       <div className="sticky top-0 h-dvh overflow-hidden">
-        <div className="h-full max-w-7xl mx-auto px-6 py-12 md:py-16 flex flex-col">
+        <div className="h-full max-w-7xl mx-auto px-4 sm:px-6 py-6 md:py-16 flex flex-col">
           {/* heading */}
           <div className="max-w-3xl">
-            <div className="inline-flex items-center gap-2 rounded-full bg-mint-950 text-mint-100 px-3 py-1 text-xs font-bold uppercase tracking-widest">
+            <div className="inline-flex items-center gap-2 rounded-full bg-mint-950 text-mint-100 px-3 py-1 text-[10px] sm:text-xs font-bold uppercase tracking-widest">
               <span className="h-1.5 w-1.5 rounded-full bg-sun-300" /> Sådan virker det
             </div>
-            <h2 className="mt-4 font-display font-black text-3xl sm:text-4xl md:text-5xl lg:text-6xl tracking-[-0.03em] leading-[0.95]">
+            <h2 className="mt-3 md:mt-4 font-display font-black text-2xl sm:text-4xl md:text-5xl lg:text-6xl tracking-[-0.03em] leading-[0.95]">
               Én kvittering fra Netto.<br/>
               <span className="text-mint-700 italic">Tolv beslutninger</span> du faktisk forstår.
             </h2>
-            <p className="mt-3 text-mint-950/70 text-base md:text-lg max-w-2xl">
+            <p className="mt-2 md:mt-3 text-mint-950/70 text-sm sm:text-base md:text-lg max-w-2xl hidden sm:block">
               Myntr læser bonnen, splitter den op vare for vare og lægger den i de rigtige
               kategorier — automatisk. Scroll og se det ske.
             </p>
           </div>
 
           {/* visual */}
-          <div className="flex-1 grid md:grid-cols-2 gap-6 lg:gap-10 items-center mt-6 md:mt-8 min-h-0">
+          <div className="flex-1 grid grid-cols-[42%_1fr] md:grid-cols-2 gap-3 sm:gap-6 lg:gap-10 items-center mt-4 md:mt-8 min-h-0">
             <ReceiptPaper progress={scrollYProgress} />
             <CategoryBuckets progress={scrollYProgress} />
           </div>

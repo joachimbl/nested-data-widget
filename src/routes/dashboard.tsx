@@ -467,6 +467,27 @@ function TrendsOverview({
             {trends.map((t) => {
               const isHover = hovered === t.name;
               const dimmed = hovered && !isHover;
+              const EmojiDot = (props: any) => {
+                const { cx, cy, index } = props;
+                if (cx == null || cy == null) return null;
+                const isLast = index === MONTHS.length - 1;
+                return (
+                  <g>
+                    <circle cx={cx} cy={cy} r={isLast ? 4 : 2.5} fill={t.color} stroke="#fff" strokeWidth={1.5} opacity={dimmed ? 0.15 : 1} />
+                    {isLast && (
+                      <text
+                        x={cx + 10}
+                        y={cy + 4}
+                        textAnchor="start"
+                        fontSize={12}
+                        opacity={dimmed ? 0.15 : 1}
+                      >
+                        {t.emoji}
+                      </text>
+                    )}
+                  </g>
+                );
+              };
               return (
                 <Line
                   key={t.name}
@@ -475,9 +496,9 @@ function TrendsOverview({
                   stroke={t.color}
                   strokeWidth={isHover ? 3.5 : 2.25}
                   strokeOpacity={dimmed ? 0.15 : 1}
-                  dot={false}
+                  dot={<EmojiDot />}
                   activeDot={{
-                    r: 5,
+                    r: 6,
                     stroke: t.color,
                     strokeWidth: 2,
                     fill: "#fff",

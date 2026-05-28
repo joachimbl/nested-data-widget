@@ -32,7 +32,7 @@ export function SiteHeader() {
 export function SiteLogo() {
   return (
     <div className="absolute top-3 left-3 sm:top-5 sm:left-6 z-40">
-      <Link to="/" className="inline-flex items-center" aria-label="Myntr forside">
+      <Link to="/" className="inline-flex items-center text-mint-950" aria-label="Myntr forside">
         <img src={myntrLogo} alt="Myntr" className="h-10 sm:h-12 w-auto object-contain" />
       </Link>
     </div>
@@ -45,7 +45,7 @@ export function SiteFooter() {
     <footer className="bg-mint-950 text-cream-100">
       <div className="mx-auto max-w-7xl px-6 py-20 grid gap-12 md:grid-cols-4">
         <div>
-          <img src={myntrLogo} alt="Myntr" className="h-9 w-auto opacity-95" />
+          <img src={myntrLogo} alt="Myntr" className="h-9 w-auto opacity-95 text-cream-100" />
           <p className="mt-4 text-sm text-cream-100/60 max-w-xs leading-relaxed">
             Bygget af danskere. For danskere. Flere myntr til dine drømme.
           </p>

@@ -644,3 +644,113 @@ function Transactions() {
     </div>
   );
 }
+
+// ---------- FOLLOWED HABITS ----------
+function FollowedHabits({ followed, onRemove }: { followed: string[]; onRemove: (n: string) => void }) {
+  const items = followed
+    .map(name => trends.find(t => t.name === name))
+    .filter((t): t is Trend => !!t);
+
+  if (items.length === 0) {
+    return (
+      <section className="rounded-3xl border-2 border-dashed border-mint-300 bg-cream-50 p-6 md:p-8 flex items-start gap-4">
+        <div className="h-12 w-12 rounded-2xl bg-mint-100 grid place-items-center shrink-0">
+          <BellRing className="h-5 w-5 text-mint-700" />
+        </div>
+        <div className="flex-1">
+          <div className="font-display font-bold text-lg">Du følger ingen vaner endnu</div>
+          <p className="text-sm text-muted-foreground mt-1 max-w-xl">
+            Tryk <span className="font-semibold">+ Følg vane</span> på en af tendenserne nedenfor — så får du den
+            øverst i din oversigt og ser hvordan den vokser uge for uge.
+          </p>
+        </div>
+      </section>
+    );
+  }
+
+  const totalMonthlySave = items.reduce((s, t) => s + Math.max(0, t.prev - t.now), 0);
+
+  return (
+    <section className="rounded-3xl bg-gradient-to-br from-mint-950 to-mint-900 text-mint-50 p-6 md:p-8">
+      <div className="flex items-start justify-between flex-wrap gap-3 mb-5">
+        <div className="flex items-center gap-3">
+          <div className="h-12 w-12 rounded-2xl bg-sun-300 text-mint-950 grid place-items-center">
+            <Target className="h-5 w-5" />
+          </div>
+          <div>
+            <div className="text-xs uppercase tracking-widest font-bold text-mint-200/70">Du følger</div>
+            <h3 className="font-display font-black text-2xl md:text-3xl tracking-tight">
+              {items.length} {items.length === 1 ? "vane" : "vaner"} · potentiale {kr(totalMonthlySave)}/md
+            </h3>
+          </div>
+        </div>
+        <div className="rounded-2xl bg-mint-900/60 border border-mint-700 px-4 py-2.5">
+          <div className="text-[10px] uppercase tracking-widest text-mint-200/70 font-bold">På 12 mdr.</div>
+          <div className="font-sans font-bold text-xl tabular-nums text-sun-300">
+            {kr(totalMonthlySave * 12)}
+          </div>
+        </div>
+      </div>
+
+      <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-3">
+        {items.map(t => <FollowedCard key={t.name} t={t} onRemove={() => onRemove(t.name)} />)}
+      </div>
+    </section>
+  );
+}
+
+function FollowedCard({ t, onRemove }: { t: Trend; onRemove: () => void }) {
+  // build a cumulative savings projection over 12 weeks (dummy)
+  const weeklySave = Math.max(0, (t.prev - t.now)) / 4;
+  const proj = Array.from({ length: 12 }, (_, i) => ({ w: i + 1, v: Math.round(weeklySave * (i + 1)) }));
+  const isImprovement = t.tone === "down";
+  const savedSoFar = Math.round(weeklySave * 5); // pretend "uge 5"
+  return (
+    <div className="rounded-2xl bg-mint-900/50 border border-mint-700/50 p-4 relative overflow-hidden">
+      <button
+        onClick={onRemove}
+        className="absolute top-3 right-3 h-7 w-7 grid place-items-center rounded-full bg-mint-950/60 hover:bg-mint-950 text-mint-200 transition-colors"
+        aria-label="Stop med at følge"
+      >
+        <X className="h-3.5 w-3.5" />
+      </button>
+      <div className="flex items-center gap-2">
+        <span className="text-2xl">{t.emoji}</span>
+        <div>
+          <div className="font-display font-bold text-base leading-tight">{t.name}</div>
+          <div className="text-[10px] uppercase tracking-widest text-mint-200/60 font-bold">Uge 5 af 12</div>
+        </div>
+      </div>
+
+      <div className="mt-3">
+        <div className="text-[10px] uppercase tracking-widest text-mint-200/60 font-bold">Sparet siden start</div>
+        <div className="font-sans font-bold text-2xl tabular-nums text-sun-300 leading-none mt-0.5">
+          {kr(savedSoFar)}
+        </div>
+      </div>
+
+      <div className="h-14 mt-2 -mx-1">
+        <ResponsiveContainer width="100%" height="100%">
+          <AreaChart data={proj}>
+            <defs>
+              <linearGradient id={`fg-${t.name}`} x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stopColor="#fbbf24" stopOpacity={0.5} />
+                <stop offset="100%" stopColor="#fbbf24" stopOpacity={0} />
+              </linearGradient>
+            </defs>
+            <Area type="monotone" dataKey="v" stroke="#fbbf24" strokeWidth={2} fill={`url(#fg-${t.name})`} />
+          </AreaChart>
+        </ResponsiveContainer>
+      </div>
+
+      <div className="mt-2 flex items-center justify-between text-[11px]">
+        <span className="inline-flex items-center gap-1 text-mint-200/80">
+          {isImprovement ? "🎯 På vej ned" : "👀 Holder øje"}
+        </span>
+        <span className="font-sans tabular-nums text-mint-200/80">
+          mål: {kr(Math.round(weeklySave * 12))}
+        </span>
+      </div>
+    </div>
+  );
+}

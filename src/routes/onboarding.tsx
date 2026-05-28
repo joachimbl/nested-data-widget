@@ -19,7 +19,7 @@ import {
   Sparkles,
   Plus,
 } from "@/components/icon";
-import myntrMark from "@/assets/myntr-mark.svg";
+import myntrLogo from "@/assets/new-icon.svg";
 
 export const Route = createFileRoute("/onboarding")({
   head: () => ({
@@ -244,7 +244,7 @@ function Onboarding() {
       {/* Top chrome */}
       <header className="px-4 sm:px-8 py-4 flex items-center justify-between">
         <Link to="/" className="flex items-center gap-2">
-          <img src={myntrMark} alt="m" className="h-8 w-8 object-contain" />
+          <img src={myntrLogo} alt="Myntr" className="h-8 w-auto object-contain" />
           <span className="font-display font-black tracking-tight">Myntr</span>
         </Link>
         <Link

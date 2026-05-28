@@ -358,118 +358,164 @@ function TrendsOverview({
         </div>
       </div>
 
-      <div className="grid lg:grid-cols-[1fr_280px] gap-6">
-        {/* Combined chart */}
-        <div className="h-72">
-          <ResponsiveContainer width="100%" height="100%">
-            <LineChart data={data} margin={{ top: 8, right: 16, left: 0, bottom: 0 }}>
-              <CartesianGrid strokeDasharray="3 3" stroke="#e8dfd1" vertical={false} />
-              <XAxis dataKey="m" tickLine={false} axisLine={false} fontSize={11} stroke="#9a8f7f" />
-              <YAxis
-                tickLine={false}
-                axisLine={false}
-                fontSize={11}
-                stroke="#9a8f7f"
-                tickFormatter={(v) => `${v}`}
-                width={40}
-              />
-              <Tooltip
-                contentStyle={{
-                  borderRadius: 12,
-                  border: "1px solid #e8dfd1",
-                  fontFamily: "Hyperlegible Sans",
-                }}
-                formatter={(v: any, name: any) => [`${v} (indeks)`, name]}
-                labelFormatter={(l) => `Måned: ${l}`}
-              />
-              {trends.map((t) => {
-                const isHover = hovered === t.name;
-                const dimmed = hovered && !isHover;
-                return (
-                  <Line
-                    key={t.name}
-                    type="monotone"
-                    dataKey={t.name}
-                    stroke={t.color}
-                    strokeWidth={isHover ? 3.5 : 2.25}
-                    strokeOpacity={dimmed ? 0.18 : 1}
-                    dot={false}
-                    activeDot={{ r: 4, stroke: t.color, strokeWidth: 2, fill: "#fff" }}
-                    isAnimationActive={false}
-                  />
-                );
-              })}
-            </LineChart>
-          </ResponsiveContainer>
-        </div>
+      {/* Combined chart — full width on top */}
+      <div className="h-72">
+        <ResponsiveContainer width="100%" height="100%">
+          <LineChart data={data} margin={{ top: 8, right: 16, left: 0, bottom: 0 }}>
+            <CartesianGrid strokeDasharray="3 3" stroke="#e8dfd1" vertical={false} />
+            <XAxis dataKey="m" tickLine={false} axisLine={false} fontSize={11} stroke="#9a8f7f" />
+            <YAxis
+              tickLine={false}
+              axisLine={false}
+              fontSize={11}
+              stroke="#9a8f7f"
+              tickFormatter={(v) => `${v}`}
+              width={40}
+            />
+            <Tooltip
+              contentStyle={{
+                borderRadius: 12,
+                border: "1px solid #e8dfd1",
+                fontFamily: "Hyperlegible Sans",
+              }}
+              formatter={(v: any, name: any) => [`${v} (indeks)`, name]}
+              labelFormatter={(l) => `Måned: ${l}`}
+            />
+            {trends.map((t) => {
+              const isHover = hovered === t.name;
+              const dimmed = hovered && !isHover;
+              return (
+                <Line
+                  key={t.name}
+                  type="monotone"
+                  dataKey={t.name}
+                  stroke={t.color}
+                  strokeWidth={isHover ? 3.5 : 2.25}
+                  strokeOpacity={dimmed ? 0.18 : 1}
+                  dot={false}
+                  activeDot={{ r: 4, stroke: t.color, strokeWidth: 2, fill: "#fff" }}
+                  isAnimationActive={false}
+                />
+              );
+            })}
+          </LineChart>
+        </ResponsiveContainer>
+      </div>
 
-        {/* Legend / category list */}
-        <ul className="flex flex-col gap-1.5">
-          {trends.map((t) => {
-            const Icon = t.icon;
-            const delta = t.prev === 0 ? 0 : Math.round(((t.now - t.prev) / t.prev) * 100);
-            const isImprovement = t.tone === "down";
-            const badgeCls = isImprovement ? "bg-mint-100 text-mint-700" : "bg-sun-100 text-sun-700";
-            const arrow =
-              delta >= 0 ? <ArrowUpRight className="h-3 w-3" /> : <ArrowDownRight className="h-3 w-3" />;
-            const isFollowed = followed.includes(t.name);
-            const isNotify = notify.includes(t.name);
-            const isOpen = open === t.name;
-            return (
-              <li
-                key={t.name}
-                onMouseEnter={() => setHovered(t.name)}
-                onMouseLeave={() => setHovered(null)}
-              >
-                <Popover
-                  open={isOpen}
-                  onOpenChange={(o) => setOpen(o ? t.name : null)}
+      {/* Trend cards — one per category */}
+      <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-3 mt-6">
+        {trends.map((t) => {
+          const Icon = t.icon;
+          const delta = t.prev === 0 ? 0 : Math.round(((t.now - t.prev) / t.prev) * 100);
+          const isImprovement = t.tone === "down";
+          const badgeCls = isImprovement ? "bg-mint-100 text-mint-700" : "bg-sun-100 text-sun-700";
+          const arrow =
+            delta >= 0 ? <ArrowUpRight className="h-3 w-3" /> : <ArrowDownRight className="h-3 w-3" />;
+          const isFollowed = followed.includes(t.name);
+          const isNotify = notify.includes(t.name);
+          const isOpen = open === t.name;
+          const sparkData = t.series.map((v, i) => ({ i, v }));
+          return (
+            <Popover key={t.name} open={isOpen} onOpenChange={(o) => setOpen(o ? t.name : null)}>
+              <PopoverTrigger asChild>
+                <button
+                  type="button"
+                  onMouseEnter={() => setHovered(t.name)}
+                  onMouseLeave={() => setHovered(null)}
+                  className={`group text-left rounded-2xl border bg-cream-50 p-4 transition-all hover:border-foreground/20 hover:-translate-y-0.5 ${
+                    isOpen ? "border-foreground/30 shadow-sm" : "border-border"
+                  }`}
+                  aria-label={`Detaljer for ${t.name}`}
                 >
-                  <PopoverTrigger asChild>
-                    <button
-                      type="button"
-                      className={`w-full flex items-center gap-2.5 rounded-xl px-2.5 py-2 text-left transition-colors ${
-                        isOpen ? "bg-cream-200" : "hover:bg-cream-100"
-                      }`}
-                      aria-label={`Vis detaljer for ${t.name}`}
+                  <div className="flex items-center gap-2.5">
+                    <span
+                      className="h-9 w-9 rounded-xl grid place-items-center flex-shrink-0"
+                      style={{ backgroundColor: `${t.color}22`, color: t.color }}
+                      aria-hidden
                     >
+                      <Icon className="h-4 w-4" />
+                    </span>
+                    <div className="flex-1 min-w-0">
+                      <div className="flex items-center gap-1.5">
+                        <span className="font-display font-bold text-sm leading-tight truncate">
+                          {t.name}
+                        </span>
+                        <span className="text-base leading-none">{t.emoji}</span>
+                      </div>
+                      <div className="text-[10px] text-muted-foreground font-semibold uppercase tracking-wider mt-0.5">
+                        {t.unit}
+                      </div>
+                    </div>
+                    <span
+                      className={`inline-flex items-center gap-0.5 text-[10px] font-bold rounded-full px-1.5 py-0.5 tabular-nums ${badgeCls}`}
+                    >
+                      {arrow}
+                      {Math.abs(delta)}%
+                    </span>
+                  </div>
+
+                  <div className="mt-3 flex items-end justify-between gap-2">
+                    <div className="font-sans font-bold text-2xl tabular-nums leading-none">
+                      {t.now.toLocaleString("da-DK")}
+                    </div>
+                    <div className="h-10 flex-1 max-w-[140px]">
+                      <ResponsiveContainer width="100%" height="100%">
+                        <LineChart data={sparkData}>
+                          <Line
+                            type="monotone"
+                            dataKey="v"
+                            stroke={t.color}
+                            strokeWidth={2}
+                            dot={false}
+                            isAnimationActive={false}
+                          />
+                        </LineChart>
+                      </ResponsiveContainer>
+                    </div>
+                  </div>
+
+                  <div className="mt-3 pt-3 border-t border-border flex items-center justify-between gap-2">
+                    <span
+                      className={`inline-flex items-center gap-1 text-[10px] font-bold rounded-full px-2 py-0.5 ${
+                        isFollowed
+                          ? "bg-mint-100 text-mint-700"
+                          : "bg-cream-100 text-muted-foreground"
+                      }`}
+                    >
+                      {isFollowed ? <Check className="h-3 w-3" /> : <Plus className="h-3 w-3" />}
+                      {isFollowed ? "Følger" : "Følg"}
+                    </span>
+                    <div className="flex items-center gap-1">
                       <span
-                        className="h-2.5 w-2.5 rounded-full flex-shrink-0"
-                        style={{ backgroundColor: t.color }}
-                        aria-hidden
-                      />
-                      <Icon className="h-4 w-4 text-foreground/70" aria-hidden />
-                      <span className="font-semibold text-sm flex-1 truncate">{t.name}</span>
-                      <span className="font-sans font-bold text-xs tabular-nums text-foreground/70">
-                        {t.now.toLocaleString("da-DK")}
-                      </span>
-                      <span
-                        className={`inline-flex items-center gap-0.5 text-[10px] font-bold rounded-full px-1.5 py-0.5 tabular-nums ${badgeCls}`}
+                        role="img"
+                        aria-label={isNotify ? "Notifikation til" : "Notifikation fra"}
+                        className={`inline-flex items-center justify-center h-6 w-6 rounded-full ${
+                          isNotify ? "bg-mint-500 text-mint-950" : "bg-cream-100 text-muted-foreground"
+                        }`}
                       >
-                        {arrow}
-                        {Math.abs(delta)}%
+                        {isNotify ? <BellRing className="h-3 w-3" /> : <Bell className="h-3 w-3" />}
                       </span>
-                    </button>
-                  </PopoverTrigger>
-                  <PopoverContent
-                    align="end"
-                    side="left"
-                    sideOffset={8}
-                    className="w-80 p-0 overflow-hidden rounded-2xl border-border"
-                  >
-                    <TrendPopover
-                      t={t}
-                      isFollowed={isFollowed}
-                      isNotify={isNotify}
-                      onToggleFollow={() => onToggle(t.name)}
-                      onToggleNotify={() => onToggleNotify(t.name)}
-                    />
-                  </PopoverContent>
-                </Popover>
-              </li>
-            );
-          })}
-        </ul>
+                    </div>
+                  </div>
+                </button>
+              </PopoverTrigger>
+              <PopoverContent
+                align="center"
+                side="top"
+                sideOffset={8}
+                className="w-80 p-0 overflow-hidden rounded-2xl border-border"
+              >
+                <TrendPopover
+                  t={t}
+                  isFollowed={isFollowed}
+                  isNotify={isNotify}
+                  onToggleFollow={() => onToggle(t.name)}
+                  onToggleNotify={() => onToggleNotify(t.name)}
+                />
+              </PopoverContent>
+            </Popover>
+          );
+        })}
       </div>
     </section>
   );
@@ -978,29 +1024,29 @@ function SavingsPotential() {
   }, 0);
 
   return (
-    <section className="rounded-3xl bg-gradient-to-br from-mint-950 to-mint-900 text-mint-50 p-6 md:p-8">
+    <section className="rounded-3xl bg-gradient-to-br from-iris-900 to-iris-700 text-cream-50 p-6 md:p-8">
       <div className="flex items-start justify-between flex-wrap gap-3 mb-6">
         <div className="flex items-center gap-3">
-          <div className="h-12 w-12 rounded-2xl bg-sun-300 text-mint-950 grid place-items-center">
+          <div className="h-12 w-12 rounded-2xl bg-sun-300 text-iris-900 grid place-items-center">
             <PiggyBank className="h-5 w-5" />
           </div>
           <div>
-            <div className="text-xs uppercase tracking-widest font-bold text-mint-200/70">Sparepotentiale</div>
+            <div className="text-xs uppercase tracking-widest font-bold text-iris-100/80">Sparepotentiale</div>
             <h3 className="font-display font-black text-2xl md:text-3xl tracking-tight">
               Op til {kr(monthlyPotential)}/md uden at miste det sjove
             </h3>
-            <p className="text-sm text-mint-200/70 mt-1 max-w-xl">
+            <p className="text-sm text-cream-50/75 mt-1 max-w-xl">
               Små bytter på ting du alligevel ikke lægger mærke til. Sig ja til dem du vil prøve — vi følger op.
             </p>
           </div>
         </div>
-        <div className="rounded-2xl bg-mint-900/60 border border-mint-700 px-4 py-2.5 min-w-[160px]">
-          <div className="text-[10px] uppercase tracking-widest text-mint-200/70 font-bold">På 12 mdr.</div>
+        <div className="rounded-2xl bg-iris-900/50 border border-iris-300/30 px-4 py-2.5 min-w-[160px]">
+          <div className="text-[10px] uppercase tracking-widest text-iris-100/80 font-bold">På 12 mdr.</div>
           <div className="font-sans font-bold text-xl tabular-nums text-sun-300">
             {kr(monthlyPotential * 12)}
           </div>
           {acceptedMonthly > 0 && (
-            <div className="text-[10px] text-mint-200/70 mt-1">
+            <div className="text-[10px] text-cream-50/70 mt-1">
               Du har sagt ja til {kr(acceptedMonthly)}/md
             </div>
           )}
@@ -1020,7 +1066,7 @@ function SavingsPotential() {
       </div>
 
       {visible.length === 0 && (
-        <div className="text-center py-8 text-mint-200/70 text-sm">
+        <div className="text-center py-8 text-cream-50/70 text-sm">
           Du har set alle forslag. Vi finder nye i næste uge ✨
         </div>
       )}
@@ -1036,12 +1082,12 @@ function SwapCard({ s, accepted, onAccept, onDismiss }: {
   return (
     <div className={`rounded-2xl border p-4 relative overflow-hidden transition-colors ${
       accepted
-        ? "bg-sun-300/10 border-sun-300/50"
-        : "bg-mint-900/50 border-mint-700/50"
+        ? "bg-sun-300/15 border-sun-300/50"
+        : "bg-iris-900/40 border-iris-300/25"
     }`}>
       <button
         onClick={onDismiss}
-        className="absolute top-3 right-3 h-7 w-7 grid place-items-center rounded-full bg-mint-950/60 hover:bg-mint-950 text-mint-200 transition-colors"
+        className="absolute top-3 right-3 h-7 w-7 grid place-items-center rounded-full bg-iris-900/60 hover:bg-iris-900 text-cream-50/80 transition-colors"
         aria-label="Skjul forslag"
       >
         <X className="h-3.5 w-3.5" />
@@ -1050,38 +1096,38 @@ function SwapCard({ s, accepted, onAccept, onDismiss }: {
       <div className="flex items-center gap-2 pr-8">
         <span className="text-2xl">{s.emoji}</span>
         <div>
-          <div className="text-[10px] uppercase tracking-widest text-mint-200/60 font-bold">{s.category} · {vibeLabel}</div>
+          <div className="text-[10px] uppercase tracking-widest text-cream-50/60 font-bold">{s.category} · {vibeLabel}</div>
           <div className="font-display font-bold text-base leading-tight">Byt {s.from}</div>
         </div>
       </div>
 
-      <div className="mt-3 rounded-xl bg-mint-950/50 p-3 space-y-1.5">
+      <div className="mt-3 rounded-xl bg-iris-900/55 p-3 space-y-1.5">
         <div className="flex items-center justify-between text-xs">
-          <span className="text-mint-200/70 line-through">{s.from}</span>
-          <span className="font-sans tabular-nums text-mint-200/70 line-through">{kr(s.fromPrice)}</span>
+          <span className="text-cream-50/65 line-through">{s.from}</span>
+          <span className="font-sans tabular-nums text-cream-50/65 line-through">{kr(s.fromPrice)}</span>
         </div>
         <div className="flex items-center justify-between text-xs">
-          <span className="text-mint-50 font-semibold">→ {s.to}</span>
+          <span className="text-cream-50 font-semibold">→ {s.to}</span>
           <span className="font-sans tabular-nums text-sun-300 font-bold">{kr(s.toPrice)}</span>
         </div>
       </div>
 
-      <p className="text-[11px] text-mint-200/70 mt-2 leading-relaxed">{s.note}</p>
+      <p className="text-[11px] text-cream-50/70 mt-2 leading-relaxed">{s.note}</p>
 
       <div className="mt-3 flex items-end justify-between gap-2">
         <div>
-          <div className="text-[10px] uppercase tracking-widest text-mint-200/60 font-bold">Potentiale</div>
+          <div className="text-[10px] uppercase tracking-widest text-cream-50/60 font-bold">Potentiale</div>
           <div className="font-sans font-bold text-lg tabular-nums text-sun-300 leading-none">
-            +{kr(monthly)}<span className="text-[10px] text-mint-200/60 font-normal">/md</span>
+            +{kr(monthly)}<span className="text-[10px] text-cream-50/60 font-normal">/md</span>
           </div>
-          <div className="text-[10px] text-mint-200/60 mt-0.5">{s.freq}× om måneden</div>
+          <div className="text-[10px] text-cream-50/60 mt-0.5">{s.freq}× om måneden</div>
         </div>
         <button
           onClick={onAccept}
           className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-bold transition-colors ${
             accepted
-              ? "bg-sun-300 text-mint-950"
-              : "bg-mint-50 text-mint-950 hover:bg-sun-300"
+              ? "bg-sun-300 text-iris-900"
+              : "bg-cream-50 text-iris-900 hover:bg-sun-300"
           }`}
         >
           {accepted ? <><Check className="h-3.5 w-3.5" /> Prøver det</> : <><Plus className="h-3.5 w-3.5" /> Prøv bytte</>}

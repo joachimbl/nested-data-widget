@@ -130,7 +130,7 @@ function Dashboard() {
         <Topbar />
         <div className="px-4 sm:px-8 py-6 space-y-6">
           <Greeting />
-          <WrappedHero />
+          <WrappedTeaser />
           <FollowedHabits followed={followed} onRemove={toggle} />
           <StatCards />
           <TrendsOverview followed={followed} onToggle={toggle} notify={notify} onToggleNotify={toggleNotify} />
@@ -152,7 +152,8 @@ function Dashboard() {
 
 function Sidebar() {
   const items = [
-    { l: "Oversigt", a: true },
+    { l: "Oversigt", a: true, to: "/dashboard" as const },
+    { l: "Året i tal", to: "/wrapped" as const, badge: "Nyt" },
     { l: "Konti" }, { l: "Forbrug" }, { l: "Tendenser" },
     { l: "Mål" }, { l: "Regninger" }, { l: "Invester" }, { l: "Indstillinger" },
   ];
@@ -163,9 +164,24 @@ function Sidebar() {
         <span className="font-display font-extrabold text-xl text-mint-50">Myntr</span>
       </Link>
       <nav className="mt-8 space-y-1 text-sm">
-        {items.map(i => (
-          <a key={i.l} href="#" className={`block rounded-xl px-3 py-2 font-medium ${i.a ? "bg-sidebar-accent text-sidebar-accent-foreground" : "hover:bg-sidebar-accent/60"}`}>{i.l}</a>
-        ))}
+        {items.map(i => {
+          const cls = `flex items-center justify-between rounded-xl px-3 py-2 font-medium ${i.a ? "bg-sidebar-accent text-sidebar-accent-foreground" : "hover:bg-sidebar-accent/60"}`;
+          const inner = (
+            <>
+              <span>{i.l}</span>
+              {i.badge && (
+                <span className="text-[10px] font-bold uppercase tracking-wider bg-sun-300 text-mint-950 rounded-full px-1.5 py-0.5">
+                  {i.badge}
+                </span>
+              )}
+            </>
+          );
+          return i.to ? (
+            <Link key={i.l} to={i.to} className={cls}>{inner}</Link>
+          ) : (
+            <a key={i.l} href="#" className={cls}>{inner}</a>
+          );
+        })}
       </nav>
       <div className="mt-auto rounded-2xl bg-sidebar-accent p-4">
         <Sparkles className="h-5 w-5 text-sun-300" />

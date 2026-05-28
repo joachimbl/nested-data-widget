@@ -31,7 +31,7 @@ export function SiteHeader() {
           href="#venteliste"
           className="bg-mint-500 hover:bg-mint-400 text-mint-950 px-5 py-2 rounded-full text-sm font-bold transition-all hover:scale-[1.03] active:scale-95"
         >
-          Bliv klar
+          <span className="whitespace-nowrap">Bliv klar</span>
         </a>
       </div>
     </nav>

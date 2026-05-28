@@ -384,7 +384,22 @@ function Droemme() {
     },
   ];
   return (
-    <section id="droemme" className="bg-iris-500 text-cream-50 py-20 md:py-28 px-6 overflow-hidden">
+    <section id="droemme" className="relative isolate bg-iris-500 text-cream-50 py-20 md:py-28 px-6 overflow-hidden">
+      <div
+        aria-hidden
+        className="pointer-events-none absolute inset-0 -z-10"
+      >
+        <img
+          src={droemmeCouple}
+          alt=""
+          width={1600}
+          height={1024}
+          loading="lazy"
+          className="absolute inset-0 h-full w-full object-cover opacity-[0.18] mix-blend-luminosity"
+        />
+        <div className="absolute inset-0 bg-gradient-to-b from-iris-500/85 via-iris-500/70 to-iris-500/95" />
+        <div className="absolute inset-0 bg-gradient-to-r from-iris-500 via-iris-500/40 to-transparent" />
+      </div>
       <div className="max-w-7xl mx-auto grid lg:grid-cols-12 gap-12 lg:gap-16 items-start">
         <motion.div {...fadeUp} className="lg:col-span-5 lg:sticky lg:top-24">
           <div className="inline-flex items-center gap-2 text-sun-300 text-xs font-bold uppercase tracking-[0.25em] mb-8">
@@ -399,16 +414,15 @@ function Droemme() {
           </p>
           <div className="flex items-center gap-4">
             <div className="flex -space-x-2">
-              {stickyAvatars.map((a) => (
-                <img
-                  key={a.name}
-                  src={a.photo}
-                  alt={a.name}
-                  width={36}
-                  height={36}
-                  loading="lazy"
-                  className="h-9 w-9 rounded-full ring-2 ring-iris-500 object-cover"
-                />
+              {["AS", "MK", "JN", "LR"].map((i, n) => (
+                <div
+                  key={i}
+                  className={`h-9 w-9 rounded-full ring-2 ring-iris-500 grid place-items-center text-[11px] font-black ${
+                    ["bg-sun-300 text-mint-950", "bg-mint-400 text-mint-950", "bg-rose-400 text-cream-50", "bg-iris-300 text-mint-950"][n]
+                  }`}
+                >
+                  {i}
+                </div>
               ))}
             </div>
             <span className="text-sm text-cream-50/70">
@@ -478,14 +492,11 @@ function Droemme() {
                         key={p.name}
                         className="flex items-center gap-2 bg-white/5 rounded-full pl-1 pr-3 py-1 border border-white/10"
                       >
-                        <img
-                          src={p.photo}
-                          alt={p.name}
-                          width={28}
-                          height={28}
-                          loading="lazy"
-                          className="h-7 w-7 rounded-full object-cover ring-1 ring-white/20"
-                        />
+                        <span
+                          className={`h-7 w-7 rounded-full grid place-items-center text-[10px] font-black ${p.color}`}
+                        >
+                          {p.initials}
+                        </span>
                         <span className="text-xs font-semibold">{p.name}</span>
                         <span className="text-[10px] tabular-nums text-cream-50/60">
                           +{p.contrib.toLocaleString("da-DK")} kr

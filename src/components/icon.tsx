@@ -83,3 +83,6 @@ export const Flame = make(FireFreeIcons);
 export const Check = make(Tick01FreeIcons);
 export const X = make(Cancel01FreeIcons);
 export const Target = make(Target01FreeIcons);
+export const ShieldKey = make(ShieldKeyFreeIcons);
+export const SecurityCheck = make(SecurityCheckFreeIcons);
+export const Locked = make(LockedFreeIcons);

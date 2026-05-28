@@ -213,28 +213,40 @@ function Hero() {
         {/* Carousel controls */}
         <div className="absolute bottom-8 md:bottom-12 right-8 md:right-12 flex items-center gap-3">
           <button
+            type="button"
             onClick={() => setIdx((i) => (i - 1 + HERO_SLIDES.length) % HERO_SLIDES.length)}
-            className="w-11 h-11 border border-white/30 rounded-full flex items-center justify-center text-cream-50 hover:bg-white/10 transition-colors"
-            aria-label="Forrige"
+            className="w-11 h-11 border border-white/40 rounded-full flex items-center justify-center text-cream-50 hover:bg-white/15 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cream-50 focus-visible:ring-offset-2 focus-visible:ring-offset-mint-950"
+            aria-label="Forrige slide"
           >
-            ←
+            <ArrowLeft className="w-5 h-5" aria-hidden="true" />
           </button>
-          <div className="flex gap-1.5">
-            {HERO_SLIDES.map((_, i) => (
+          <div className="flex gap-1" role="tablist" aria-label="Vælg slide">
+            {HERO_SLIDES.map((s, i) => (
               <button
                 key={i}
+                type="button"
+                role="tab"
+                aria-selected={i === idx}
+                aria-current={i === idx ? "true" : undefined}
                 onClick={() => setIdx(i)}
-                className={`h-2 rounded-full transition-all ${i === idx ? "w-6 bg-cream-50" : "w-2 bg-cream-50/30 hover:bg-cream-50/50"}`}
-                aria-label={`Slide ${i + 1}`}
-              />
+                className="group inline-flex h-11 w-7 items-center justify-center focus-visible:outline-none"
+                aria-label={`Slide ${i + 1} af ${HERO_SLIDES.length}: ${s.eyebrow}`}
+              >
+                <span
+                  className={`block h-2 rounded-full transition-all group-focus-visible:ring-2 group-focus-visible:ring-cream-50 group-focus-visible:ring-offset-2 group-focus-visible:ring-offset-mint-950 ${
+                    i === idx ? "w-6 bg-cream-50" : "w-2 bg-cream-50/50 group-hover:bg-cream-50/80"
+                  }`}
+                />
+              </button>
             ))}
           </div>
           <button
+            type="button"
             onClick={() => setIdx((i) => (i + 1) % HERO_SLIDES.length)}
-            className="w-11 h-11 border border-white/30 rounded-full flex items-center justify-center text-cream-50 hover:bg-white/10 transition-colors"
-            aria-label="Næste"
+            className="w-11 h-11 border border-white/40 rounded-full flex items-center justify-center text-cream-50 hover:bg-white/15 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cream-50 focus-visible:ring-offset-2 focus-visible:ring-offset-mint-950"
+            aria-label="Næste slide"
           >
-            →
+            <ArrowRight className="w-5 h-5" aria-hidden="true" />
           </button>
         </div>
       </div>

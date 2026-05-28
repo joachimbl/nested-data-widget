@@ -32,7 +32,7 @@ import {
   Target01FreeIcons,
   ShieldKeyFreeIcons,
   SecurityCheckFreeIcons,
-  Locked03FreeIcons,
+  LockedFreeIcons,
 } from "@hugeicons/core-free-icons";
 import type { ComponentProps } from "react";
 

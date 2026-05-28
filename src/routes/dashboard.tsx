@@ -237,33 +237,44 @@ function Greeting() {
 
 // ---------- WRAPPED HERO: top-of-page overview ----------
 function WrappedTeaser() {
+  const [dismissed, setDismissed] = useState(false);
+  if (dismissed) return null;
   return (
-    <Link
-      to="/wrapped"
-      className="group block rounded-3xl bg-mint-950 text-mint-50 p-5 md:p-7 overflow-hidden relative hover:bg-mint-900 transition-colors"
-    >
-      <div className="absolute -top-16 -right-12 h-56 w-56 rounded-full bg-iris-500/30 blur-3xl pointer-events-none" />
-      <div className="absolute -bottom-20 left-6 h-52 w-52 rounded-full bg-sun-300/20 blur-3xl pointer-events-none" />
-      <div className="relative flex flex-wrap items-center gap-5">
-        <div className="h-14 w-14 rounded-2xl bg-sun-300 text-mint-950 grid place-items-center text-2xl flex-shrink-0">
-          ✨
-        </div>
-        <div className="flex-1 min-w-[220px]">
-          <div className="inline-flex items-center gap-2 rounded-full bg-mint-900/60 border border-mint-700 px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-widest text-mint-200">
-            <Sparkles className="h-3 w-3 text-sun-300" /> Året i tal · uge 22
+    <div className="relative">
+      <button
+        onClick={() => setDismissed(true)}
+        className="absolute top-3 right-3 z-10 rounded-full bg-mint-900/60 border border-mint-700 text-mint-200 hover:text-cream-50 hover:bg-mint-700 p-1.5 transition-colors"
+        aria-label="Luk"
+      >
+        <X className="h-3.5 w-3.5" />
+      </button>
+      <Link
+        to="/wrapped"
+        className="group block rounded-3xl bg-mint-950 text-mint-50 p-5 md:p-7 overflow-hidden relative hover:bg-mint-900 transition-colors"
+      >
+        <div className="absolute -top-16 -right-12 h-56 w-56 rounded-full bg-iris-500/30 blur-3xl pointer-events-none" />
+        <div className="absolute -bottom-20 left-6 h-52 w-52 rounded-full bg-sun-300/20 blur-3xl pointer-events-none" />
+        <div className="relative flex flex-wrap items-center gap-5">
+          <div className="h-14 w-14 rounded-2xl bg-sun-300 text-mint-950 grid place-items-center text-2xl flex-shrink-0">
+            ✨
           </div>
-          <h2 className="mt-2 font-display font-black text-2xl md:text-3xl tracking-[-0.02em] leading-tight">
-            Du har sparet <span className="text-sun-300">31.200 kr</span> i år.
-          </h2>
-          <p className="text-mint-200/80 text-sm mt-1">
-            Se hele din Myntr Wrapped — funfacts, missede mål og hvad du faktisk fik for pengene.
-          </p>
+          <div className="flex-1 min-w-[220px]">
+            <div className="inline-flex items-center gap-2 rounded-full bg-mint-900/60 border border-mint-700 px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-widest text-mint-200">
+              <Sparkles className="h-3 w-3 text-sun-300" /> Året i tal · uge 22
+            </div>
+            <h2 className="mt-2 font-display font-black text-2xl md:text-3xl tracking-[-0.02em] leading-tight">
+              Du har sparet <span className="text-sun-300">31.200 kr</span> i år.
+            </h2>
+            <p className="text-mint-200/80 text-sm mt-1">
+              Se hele din Myntr Wrapped — funfacts, missede mål og hvad du faktisk fik for pengene.
+            </p>
+          </div>
+          <span className="inline-flex items-center gap-2 rounded-full bg-sun-300 text-mint-950 px-5 py-2.5 text-sm font-bold group-hover:gap-3 transition-all">
+            Start showet <ArrowUpRight className="h-4 w-4" />
+          </span>
         </div>
-        <span className="inline-flex items-center gap-2 rounded-full bg-sun-300 text-mint-950 px-5 py-2.5 text-sm font-bold group-hover:gap-3 transition-all">
-          Start showet <ArrowUpRight className="h-4 w-4" />
-        </span>
-      </div>
-    </Link>
+      </Link>
+    </div>
   );
 }
 

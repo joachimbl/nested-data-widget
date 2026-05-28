@@ -836,6 +836,214 @@ function useRoundedKr(mv: any) {
   return n;
 }
 
+/* -------------------- Kaffe → Drømme scroll graph -------------------- */
+
+function FraKaffeTilDroemme() {
+  const ref = useRef<HTMLDivElement | null>(null);
+  const { scrollYProgress } = useScroll({
+    target: ref,
+    offset: ["start start", "end end"],
+  });
+
+  // 12 months of kr/md
+  const coffee = [612, 590, 560, 510, 460, 410, 360, 320, 280, 240, 220, 200];
+  const dreams = [ 80, 110, 150, 210, 290, 380, 470, 560, 650, 720, 780, 820];
+  const months = ["Jan","Feb","Mar","Apr","Maj","Jun","Jul","Aug","Sep","Okt","Nov","Dec"];
+
+  const W = 720, H = 360, PAD_X = 56, PAD_Y = 48;
+  const innerW = W - PAD_X * 2;
+  const innerH = H - PAD_Y * 2;
+  const MAX = 850;
+  const xAt = (i: number) => PAD_X + (i / (coffee.length - 1)) * innerW;
+  const yAt = (v: number) => PAD_Y + (1 - v / MAX) * innerH;
+
+  const coffeePts = coffee.map((v, i) => ({ x: xAt(i), y: yAt(v) }));
+  const dreamPts  = dreams.map((v, i) => ({ x: xAt(i), y: yAt(v) }));
+
+  const coffeePath = "M " + coffeePts.map(p => `${p.x},${p.y}`).join(" L ");
+  const dreamPath  = "M " + dreamPts.map(p => `${p.x},${p.y}`).join(" L ");
+
+  // dense sampled points for the floating icons
+  const sample = (pts: { x: number; y: number }[]) => {
+    const N = 80;
+    const out: { x: number; y: number; t: number }[] = [];
+    for (let k = 0; k <= N; k++) {
+      const t = k / N;
+      const f = t * (pts.length - 1);
+      const i = Math.min(Math.floor(f), pts.length - 2);
+      const u = f - i;
+      out.push({
+        x: pts[i].x * (1 - u) + pts[i + 1].x * u,
+        y: pts[i].y * (1 - u) + pts[i + 1].y * u,
+        t,
+      });
+    }
+    return out;
+  };
+  const cs = sample(coffeePts);
+  const ds = sample(dreamPts);
+
+  // map scroll [0.05 -> 0.85] to the path traversal
+  const START = 0.08, END = 0.85;
+  const range = cs.map(s => START + s.t * (END - START));
+
+  const reveal = useTransform(scrollYProgress, [START, END], [1, 0]);
+
+  const cX = useTransform(scrollYProgress, range, cs.map(s => `${(s.x / W) * 100}%`));
+  const cY = useTransform(scrollYProgress, range, cs.map(s => `${(s.y / H) * 100}%`));
+  const dX = useTransform(scrollYProgress, range, ds.map(s => `${(s.x / W) * 100}%`));
+  const dY = useTransform(scrollYProgress, range, ds.map(s => `${(s.y / H) * 100}%`));
+
+  // current numeric values that count up/down
+  const coffeeNow = useTransform(scrollYProgress, range, cs.map(s => {
+    const f = s.t * (coffee.length - 1);
+    const i = Math.min(Math.floor(f), coffee.length - 2);
+    const u = f - i;
+    return coffee[i] * (1 - u) + coffee[i + 1] * u;
+  }));
+  const dreamNow = useTransform(scrollYProgress, range, ds.map(s => {
+    const f = s.t * (dreams.length - 1);
+    const i = Math.min(Math.floor(f), dreams.length - 2);
+    const u = f - i;
+    return dreams[i] * (1 - u) + dreams[i + 1] * u;
+  }));
+
+  const coffeeKr = useRoundedKr(coffeeNow);
+  const dreamKr = useRoundedKr(dreamNow);
+
+  return (
+    <section ref={ref} className="relative bg-mint-950 text-mint-50" style={{ height: "280vh" }}>
+      <div className="sticky top-0 h-screen overflow-hidden">
+        <div className="h-full max-w-7xl mx-auto px-6 py-10 md:py-14 flex flex-col">
+          {/* headline */}
+          <div className="max-w-3xl">
+            <div className="inline-flex items-center gap-2 rounded-full bg-mint-900/60 border border-mint-700 px-3 py-1 text-xs font-bold uppercase tracking-widest text-mint-200">
+              <span className="text-sun-300">●</span> Flyt pengene
+            </div>
+            <h2 className="mt-4 font-display font-black text-3xl sm:text-4xl md:text-5xl lg:text-6xl tracking-[-0.03em] leading-[0.95]">
+              Brug pengene <span className="text-sun-300 italic">der hvor de betyder noget.</span>
+            </h2>
+            <p className="mt-3 text-mint-200/80 text-base md:text-lg max-w-2xl">
+              Skip én to-go kaffe om dagen — og pludselig har du betalt for en weekend i Lissabon.
+              Myntr viser dig udvekslingen, live.
+            </p>
+          </div>
+
+          {/* chart */}
+          <div className="flex-1 mt-6 md:mt-8 min-h-0 grid lg:grid-cols-12 gap-6 items-center">
+            <div className="lg:col-span-9 relative w-full" style={{ aspectRatio: `${W}/${H}` }}>
+              <svg viewBox={`0 0 ${W} ${H}`} className="absolute inset-0 w-full h-full" preserveAspectRatio="none">
+                {/* grid */}
+                {[0, 0.25, 0.5, 0.75, 1].map(g => (
+                  <line
+                    key={g}
+                    x1={PAD_X} x2={W - PAD_X}
+                    y1={PAD_Y + g * innerH} y2={PAD_Y + g * innerH}
+                    stroke="rgba(255,255,255,0.08)"
+                    strokeWidth={1}
+                  />
+                ))}
+                {/* month labels */}
+                {months.map((m, i) => (
+                  <text
+                    key={m}
+                    x={xAt(i)} y={H - PAD_Y + 22}
+                    textAnchor="middle"
+                    fontSize="11"
+                    fill="rgba(255,255,255,0.4)"
+                    fontFamily="Hyperlegible Sans, sans-serif"
+                  >
+                    {m}
+                  </text>
+                ))}
+                {/* coffee line — declining */}
+                <motion.path
+                  d={coffeePath}
+                  fill="none"
+                  stroke="#fbbf24"
+                  strokeWidth={3.5}
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  pathLength={1}
+                  strokeDasharray={1}
+                  style={{ strokeDashoffset: reveal }}
+                />
+                {/* dreams line — rising */}
+                <motion.path
+                  d={dreamPath}
+                  fill="none"
+                  stroke="#10b981"
+                  strokeWidth={3.5}
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  pathLength={1}
+                  strokeDasharray={1}
+                  style={{ strokeDashoffset: reveal }}
+                />
+              </svg>
+
+              {/* floating coffee icon */}
+              <motion.div
+                style={{ left: cX, top: cY }}
+                className="absolute -translate-x-1/2 -translate-y-1/2 pointer-events-none"
+              >
+                <div className="relative h-12 w-12 rounded-full bg-sun-300 text-mint-950 shadow-lg shadow-sun-300/30 grid place-items-center text-2xl ring-4 ring-mint-950">
+                  ☕
+                  <div className="absolute -bottom-7 left-1/2 -translate-x-1/2 rounded-full bg-mint-950 border border-sun-300/40 px-2 py-0.5 text-[10px] font-bold tabular-nums whitespace-nowrap text-sun-300">
+                    {coffeeKr} kr/md
+                  </div>
+                </div>
+              </motion.div>
+
+              {/* floating plane icon */}
+              <motion.div
+                style={{ left: dX, top: dY }}
+                className="absolute -translate-x-1/2 -translate-y-1/2 pointer-events-none"
+              >
+                <div className="relative h-12 w-12 rounded-full bg-mint-400 text-mint-950 shadow-lg shadow-mint-400/30 grid place-items-center text-2xl ring-4 ring-mint-950">
+                  ✈️
+                  <div className="absolute -bottom-7 left-1/2 -translate-x-1/2 rounded-full bg-mint-950 border border-mint-400/40 px-2 py-0.5 text-[10px] font-bold tabular-nums whitespace-nowrap text-mint-300">
+                    {dreamKr} kr/md
+                  </div>
+                </div>
+              </motion.div>
+            </div>
+
+            {/* legend / story */}
+            <div className="lg:col-span-3 space-y-3">
+              <div className="rounded-2xl bg-sun-300/10 border border-sun-300/30 p-4">
+                <div className="flex items-center gap-2 text-sun-300 font-bold text-sm">
+                  <span className="text-lg">☕</span> Kaffe ude
+                </div>
+                <div className="font-sans font-bold text-2xl md:text-3xl tabular-nums mt-1 text-sun-300">
+                  {coffeeKr} kr<span className="text-sm text-mint-200/60">/md</span>
+                </div>
+                <div className="text-[11px] text-mint-200/60 mt-1">Daler stille og roligt</div>
+              </div>
+              <div className="rounded-2xl bg-mint-400/10 border border-mint-400/30 p-4">
+                <div className="flex items-center gap-2 text-mint-300 font-bold text-sm">
+                  <span className="text-lg">✈️</span> Drømme-opsparing
+                </div>
+                <div className="font-sans font-bold text-2xl md:text-3xl tabular-nums mt-1 text-mint-300">
+                  {dreamKr} kr<span className="text-sm text-mint-200/60">/md</span>
+                </div>
+                <div className="text-[11px] text-mint-200/60 mt-1">Vokser — uden du mærker det</div>
+              </div>
+              <div className="rounded-2xl bg-mint-900/40 border border-mint-700/40 p-4">
+                <div className="text-[10px] uppercase tracking-widest font-bold text-mint-200/70">På 12 mdr.</div>
+                <div className="font-sans font-bold text-2xl tabular-nums mt-1">
+                  +{(820 * 12).toLocaleString("da-DK")} kr
+                </div>
+                <div className="text-[11px] text-mint-300 mt-1">≈ 2 ugers ferie i Kroatien 🏖️</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+}
+
 /* -------------------- page -------------------- */
 
 function LandingPage() {
@@ -848,6 +1056,7 @@ function LandingPage() {
       <Droemme />
       <Indsigter />
       <Kvittering />
+      <FraKaffeTilDroemme />
       <Numbers />
       <Sikkerhed />
       <FAQ />

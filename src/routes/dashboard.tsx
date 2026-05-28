@@ -243,7 +243,7 @@ function Topbar() {
     <div className="sticky top-0 z-30 bg-cream-100/80 backdrop-blur border-b border-border">
       <div className="flex items-center gap-3 px-4 sm:px-8 h-16">
         <div className="md:hidden flex items-center gap-2 text-mint-100">
-          <img src={myntrLogo} alt="Myntr" className="h-8 w-auto object-contain" />
+          <img src={myntrLogo} alt="Myntr" className="h-8 w-auto object-contain text-mint-100" />
         </div>
         <div className="flex-1 max-w-md relative">
           <Search className="h-4 w-4 absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground" />

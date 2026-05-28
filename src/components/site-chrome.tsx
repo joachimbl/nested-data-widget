@@ -68,7 +68,7 @@ export function SiteFooter() {
           </div>
         ))}
       </div>
-      <div className="border-t border-mint-300/10 py-6 text-center text-xs text-cream-100/40 tracking-widest uppercase font-bold">
+      <div className="border-t border-mint-300/15 py-6 text-center text-xs text-cream-100/70 tracking-widest uppercase font-bold">
         © {new Date().getFullYear()} Myntr · Registreret under PSD2 · MitID-godkendt · Bygget i Danmark
       </div>
     </footer>

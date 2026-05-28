@@ -175,6 +175,7 @@ function Dashboard() {
         <div className="px-4 sm:px-8 py-6 space-y-6">
           <Greeting />
           <WrappedTeaser />
+          <YearInNumbers />
           <TrendsOverview followed={followed} onToggle={toggle} notify={notify} onToggleNotify={toggleNotify} />
           <SavingsPotential />
           <div className="grid lg:grid-cols-3 gap-6">

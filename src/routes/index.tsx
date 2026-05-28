@@ -632,7 +632,7 @@ function Kvittering() {
 
   return (
     <section ref={ref} className="relative bg-cream-100" style={{ height: "300vh" }}>
-      <div className="sticky top-0 h-screen overflow-hidden">
+      <div className="sticky top-0 h-dvh overflow-hidden">
         <div className="h-full max-w-7xl mx-auto px-6 py-12 md:py-16 flex flex-col">
           {/* heading */}
           <div className="max-w-3xl">
@@ -887,7 +887,7 @@ function FraKaffeTilDroemme() {
 
   return (
     <section ref={ref} className="relative bg-mint-950 text-mint-50" style={{ height: "280vh" }}>
-      <div className="sticky top-0 h-screen overflow-hidden">
+      <div className="sticky top-0 h-dvh overflow-hidden">
         <div className="h-full max-w-7xl mx-auto px-6 py-10 md:py-14 flex flex-col">
           {/* headline */}
           <div className="max-w-3xl">

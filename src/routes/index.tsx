@@ -109,9 +109,9 @@ const fadeUp = {
 
 const HERO_SLIDES = [
   {
-    eyebrow: "Privatøkonomi · 2026",
-    title: ["Myntr for hele", "dit råderum"],
-    sub: "Få styr på dit forbrug, spar op til dine drømme og se dine penge vokse. Helt automatisk.",
+    eyebrow: "Automatisk opsparing · 2026",
+    title: ["Spar op uden", "at mærke det."],
+    sub: "Myntr bygger dit budget af dine transaktioner, viser dit råderum og sætter penge til side — helt automatisk.",
     cta: "Åbn din konto nu",
   },
   {

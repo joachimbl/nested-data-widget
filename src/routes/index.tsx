@@ -1374,6 +1374,131 @@ function SwapCard({
 
 /* -------------------- page -------------------- */
 
+function AbonnementsDetektiv() {
+  const items = [
+    { name: "Disney+", domain: "disneyplus.com", color: "#0c2a6b", price: 89, tag: "Dobbelt-abonnement",
+      msg: "Allerede inkluderet i dit YouSee TV-abonnement.", save: 89 },
+    { name: "Fitness World", domain: "fitnessworld.com", color: "#e30613", price: 299, tag: "Bruges ikke",
+      msg: "Du har ikke været der i 38 dage. Frys medlemskab.", save: 299 },
+    { name: "Netflix", domain: "netflix.com", color: "#e50914", price: 119, tag: "Pris hævet",
+      msg: "Skift til reklame-tier — samme indhold, lavere pris.", save: 60 },
+  ];
+  const total = items.reduce((s, i) => s + i.save, 0);
+
+  return (
+    <section className="bg-cream-50 py-20 md:py-28 px-6">
+      <div className="max-w-7xl mx-auto">
+        <div className="grid lg:grid-cols-12 gap-10 items-center">
+          {/* left: pitch */}
+          <div className="lg:col-span-5">
+            <div className="inline-flex items-center gap-2 rounded-full bg-mint-100 text-mint-700 px-3 py-1 text-xs font-bold uppercase tracking-widest">
+              <span className="h-1.5 w-1.5 rounded-full bg-mint-500" /> Abonnements-detektiven
+            </div>
+            <h2 className="mt-4 font-display font-black text-4xl md:text-5xl lg:text-6xl tracking-[-0.03em] leading-[0.95]">
+              Faste udgifter du <span className="italic text-rose-500">glemte</span> du betalte.
+            </h2>
+            <p className="mt-5 text-mint-950/70 text-base md:text-lg max-w-xl">
+              Myntr finder dobbelt-abonnementer, prisstigninger og tjenester du ikke har åbnet i månedsvis —
+              og opsiger dem med ét tryk. Ingen telefonkøer, ingen "er du sikker?"-popups.
+            </p>
+
+            <div className="mt-6 flex items-baseline gap-3">
+              <div className="font-sans font-black text-5xl md:text-6xl tabular-nums text-mint-950">
+                {total.toLocaleString("da-DK")}
+                <span className="text-xl text-mint-700 ml-1">kr/md</span>
+              </div>
+            </div>
+            <div className="text-sm text-mint-950/60 mt-1">
+              gennemsnit hver bruger sparer · = {(total * 12).toLocaleString("da-DK")} kr om året
+            </div>
+
+            <ul className="mt-8 space-y-3 text-sm text-mint-950/80">
+              <li className="flex items-start gap-2"><span className="text-mint-500 font-bold mt-0.5">✓</span> Scanner alle dine konti for tilbagevendende træk</li>
+              <li className="flex items-start gap-2"><span className="text-mint-500 font-bold mt-0.5">✓</span> Spotter overlap med dit tele- eller bank-abonnement</li>
+              <li className="flex items-start gap-2"><span className="text-mint-500 font-bold mt-0.5">✓</span> Opsiger for dig — du godkender bare</li>
+            </ul>
+          </div>
+
+          {/* right: mock UI */}
+          <div className="lg:col-span-7">
+            <div className="rounded-3xl bg-mint-950 text-cream-50 p-5 md:p-7 shadow-2xl shadow-mint-950/20">
+              <div className="flex items-center justify-between">
+                <div className="text-[11px] font-bold uppercase tracking-widest text-mint-300">
+                  Dine faste udgifter
+                </div>
+                <div className="text-xs text-mint-300">7 aktive · 1.283 kr/md</div>
+              </div>
+
+              <div className="mt-5 space-y-3">
+                {items.map((it, i) => (
+                  <motion.div
+                    key={it.name}
+                    initial={{ opacity: 0, y: 14 }}
+                    whileInView={{ opacity: 1, y: 0 }}
+                    viewport={{ once: true, margin: "-80px" }}
+                    transition={{ delay: i * 0.12, duration: 0.5, ease: "easeOut" }}
+                    className="rounded-2xl bg-mint-900 border border-mint-800 p-4 flex flex-col sm:flex-row gap-3 sm:items-center"
+                  >
+                    <div className="flex items-center gap-3 flex-1 min-w-0">
+                      <div className="h-11 w-11 rounded-2xl bg-cream-50 grid place-items-center overflow-hidden shrink-0">
+                        <img
+                          src={`https://logo.clearbit.com/${it.domain}`}
+                          alt={`${it.name} logo`}
+                          className="h-7 w-7 object-contain"
+                          loading="lazy"
+                          onError={(e) => {
+                            const t = e.currentTarget;
+                            t.style.display = "none";
+                            const parent = t.parentElement;
+                            if (parent) {
+                              parent.style.background = it.color;
+                              parent.innerHTML = `<span style="color:#fff;font-weight:900;font-family:'Gabarito',sans-serif">${it.name.charAt(0)}</span>`;
+                            }
+                          }}
+                        />
+                      </div>
+                      <div className="flex-1 min-w-0">
+                        <div className="flex items-center gap-2 flex-wrap">
+                          <span className="font-bold">{it.name}</span>
+                          <span className="text-[10px] uppercase tracking-widest font-bold rounded-full bg-sun-300 text-mint-950 px-2 py-0.5">
+                            {it.tag}
+                          </span>
+                        </div>
+                        <div className="text-xs text-mint-200/80 mt-1 leading-snug">{it.msg}</div>
+                        <div className="text-[11px] text-sun-300 font-bold mt-1 tabular-nums">
+                          Spar {it.save} kr/md
+                        </div>
+                      </div>
+                    </div>
+                    <button
+                      type="button"
+                      className="inline-flex items-center justify-center rounded-full text-xs font-bold px-4 py-2.5 bg-rose-500 text-cream-50 hover:bg-rose-400 transition-colors shrink-0"
+                    >
+                      Opsig
+                    </button>
+                  </motion.div>
+                ))}
+              </div>
+
+              <div className="mt-5 rounded-2xl bg-mint-800/60 border border-mint-700 p-4 flex items-center justify-between">
+                <div>
+                  <div className="text-[11px] uppercase tracking-widest font-bold text-mint-300">
+                    Samlet besparelse
+                  </div>
+                  <div className="font-sans font-black text-2xl tabular-nums text-sun-300 mt-0.5">
+                    {total} kr/md · {(total * 12).toLocaleString("da-DK")} kr/år
+                  </div>
+                </div>
+                <div className="text-3xl">💸</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+}
+
 function LandingPage() {
   return (
     <main className="bg-cream-50 text-mint-950 min-h-dvh">
@@ -1384,6 +1509,7 @@ function LandingPage() {
       <Kvittering />
       <FraKaffeTilDroemme />
       <SmartBytter />
+      <AbonnementsDetektiv />
       <Droemme />
       <Numbers />
       <Sikkerhed />
@@ -1393,5 +1519,6 @@ function LandingPage() {
     </main>
   );
 }
+
 
 

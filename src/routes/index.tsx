@@ -987,7 +987,7 @@ function FraKaffeTilDroemme() {
             <div className="lg:col-span-3 space-y-3">
               <div className="rounded-2xl bg-sun-300/10 border border-sun-300/30 p-4">
                 <div className="flex items-center gap-2 text-sun-300 font-bold text-sm">
-                  <span className="text-lg">☕</span> Kaffe ude
+                  <CoffeeToGo className="h-5 w-5" /> Kaffe ude
                 </div>
                 <div className="font-sans font-bold text-2xl md:text-3xl tabular-nums mt-1 text-sun-300">
                   {coffeeKr} kr<span className="text-sm text-mint-200/60">/md</span>

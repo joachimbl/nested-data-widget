@@ -6,17 +6,6 @@ export function SiteHeader() {
   return (
     <nav className="fixed top-4 left-1/2 -translate-x-1/2 z-50 w-[calc(100%-1rem)] max-w-fit px-2">
       <div className="bg-white/85 backdrop-blur-xl border border-mint-950/5 p-1.5 rounded-full flex items-center gap-1 shadow-[0_8px_30px_-8px_rgba(2,44,34,0.25)]">
-        <Link
-          to="/"
-          className="flex items-center pl-3 pr-2 py-1.5 shrink-0"
-          aria-label="Myntr forside"
-        >
-          <img
-            src={myntrFull}
-            alt="Myntr"
-            className="h-7 shrink-0 object-contain transition-all w-auto"
-          />
-        </Link>
         <div className="hidden md:flex items-center gap-0.5 px-1">
           <a href="#raaderum" className="px-3 py-2 text-mint-950/70 hover:text-mint-950 text-sm font-bold transition-colors rounded-full">Råderum</a>
           <a href="#droemme" className="px-3 py-2 text-mint-950/70 hover:text-mint-950 text-sm font-bold transition-colors rounded-full">Drømme</a>
@@ -40,6 +29,17 @@ export function SiteHeader() {
     </nav>
   );
 }
+
+export function SiteLogo() {
+  return (
+    <div className="absolute top-4 left-4 sm:top-6 sm:left-8 z-40">
+      <Link to="/" className="inline-flex items-center" aria-label="Myntr forside">
+        <img src={myntrFull} alt="Myntr" className="h-7 w-auto object-contain" />
+      </Link>
+    </div>
+  );
+}
+
 
 export function SiteFooter() {
   return (

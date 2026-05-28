@@ -14,6 +14,7 @@ import {
   ChartDecreaseFreeIcons,
   CreditCardFreeIcons,
   Coffee02FreeIcons,
+  Coffee03FreeIcons,
   ShoppingBag03FreeIcons,
   House03FreeIcons,
   Car03FreeIcons,
@@ -63,6 +64,7 @@ export const TrendingUp = make(ChartIncreaseFreeIcons);
 export const TrendingDown = make(ChartDecreaseFreeIcons);
 export const CreditCard = make(CreditCardFreeIcons);
 export const Coffee = make(Coffee02FreeIcons);
+export const CoffeeToGo = make(Coffee03FreeIcons);
 export const ShoppingBag = make(ShoppingBag03FreeIcons);
 export const Home = make(House03FreeIcons);
 export const Car = make(Car03FreeIcons);

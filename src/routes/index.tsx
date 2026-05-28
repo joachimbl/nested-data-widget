@@ -1084,6 +1084,193 @@ function FraKaffeTilDroemme() {
   );
 }
 
+/* -------------------- Smart bytter scroll section -------------------- */
+
+type Swap = {
+  emoji: string;
+  cat: string;
+  from: string;
+  to: string;
+  fromKr: number;
+  toKr: number;
+  freq: number; // gange pr. måned
+};
+
+const swaps: Swap[] = [
+  { emoji: "☕", cat: "Kaffe",        from: "Joe & The Juice latte",   to: "Termokop hjemmefra",      fromKr:  52, toKr:  6, freq: 12 },
+  { emoji: "🍕", cat: "Take-away",    from: "Wolt · Mother Pizza",     to: "Dr. Oetker frostpizza",   fromKr: 189, toKr: 55, freq:  2 },
+  { emoji: "🍫", cat: "Pålæg",        from: "Nutella 400g",            to: "Rema 1000 Lyx-smør",      fromKr:  39, toKr: 18, freq:  3 },
+  { emoji: "🥤", cat: "Drikkevarer",  from: "San Pellegrino 6-pak",    to: "SodaStream-brus",         fromKr:  79, toKr: 12, freq:  4 },
+  { emoji: "🥛", cat: "Mejeri",       from: "Arla Skyr Vanilje",       to: "Rema 1000 Skyr",          fromKr:  24, toKr: 14, freq:  6 },
+  { emoji: "📺", cat: "Streaming",    from: "Disney+ abonnement",      to: "Opsig — set 1× sidste md", fromKr:  79, toKr:  0, freq:  1 },
+];
+
+const SAVE_TOTAL = swaps.reduce((s, x) => s + (x.fromKr - x.toKr) * x.freq, 0);
+
+const SWAP_START = 0.12;
+const SWAP_END = 0.86;
+const SWAP_STEP = (SWAP_END - SWAP_START) / swaps.length;
+
+function SmartBytter() {
+  const ref = useRef<HTMLDivElement | null>(null);
+  const { scrollYProgress } = useScroll({ target: ref, offset: ["start start", "end end"] });
+
+  // running savings — anchored to the END of each card's swap window
+  const savePoints: number[] = [0];
+  const saveVals: number[] = [0];
+  let acc = 0;
+  swaps.forEach((s, i) => {
+    const arrival = SWAP_START + i * SWAP_STEP + SWAP_STEP * 0.85;
+    acc += (s.fromKr - s.toKr) * s.freq;
+    savePoints.push(arrival);
+    saveVals.push(acc);
+  });
+  savePoints.push(1);
+  saveVals.push(acc);
+
+  const saveMV = useTransform(scrollYProgress, savePoints, saveVals);
+  const saveNow = useRoundedKr(saveMV);
+  const barWidth = useTransform(saveMV, [0, SAVE_TOTAL], ["0%", "100%"]);
+
+  return (
+    <section ref={ref} className="relative bg-cream-100" style={{ height: "300vh" }}>
+      <div className="sticky top-0 h-dvh overflow-hidden">
+        <div className="h-full max-w-7xl mx-auto px-4 sm:px-6 py-6 md:py-14 flex flex-col">
+          {/* heading */}
+          <div className="max-w-3xl">
+            <div className="inline-flex items-center gap-2 rounded-full bg-rose-500 text-cream-50 px-3 py-1 text-[10px] sm:text-xs font-bold uppercase tracking-widest">
+              <span className="h-1.5 w-1.5 rounded-full bg-sun-300" /> Smart bytte
+            </div>
+            <h2 className="mt-3 md:mt-4 font-display font-black text-2xl sm:text-4xl md:text-5xl lg:text-6xl tracking-[-0.03em] leading-[0.95]">
+              Seks små bytter.<br className="sm:hidden" />
+              <span className="text-rose-500 italic"> Én stor forskel.</span>
+            </h2>
+            <p className="mt-2 md:mt-3 text-mint-950/70 text-sm sm:text-base md:text-lg max-w-2xl hidden sm:block">
+              Myntr finder ting du køber tit — og foreslår et billigere alternativ uden at gå på
+              kompromis med kvaliteten. Scroll og se opsparingen vokse.
+            </p>
+          </div>
+
+          {/* visual */}
+          <div className="flex-1 mt-4 md:mt-8 grid lg:grid-cols-12 gap-4 lg:gap-8 items-center min-h-0">
+            {/* counter card */}
+            <div className="lg:col-span-4">
+              <div className="rounded-3xl bg-mint-950 text-cream-50 p-5 sm:p-6">
+                <div className="text-[10px] sm:text-[11px] font-bold uppercase tracking-widest text-mint-300">
+                  Du sparer
+                </div>
+                <div className="mt-1 sm:mt-2 font-sans font-black text-4xl sm:text-5xl md:text-6xl tabular-nums text-mint-400 leading-none">
+                  {saveNow.toLocaleString("da-DK")}
+                  <span className="text-base sm:text-xl text-mint-300 ml-1">kr/md</span>
+                </div>
+                <div className="mt-2 sm:mt-3 text-mint-200/80 text-xs sm:text-sm">
+                  = <span className="font-bold text-sun-300 tabular-nums">
+                    {(saveNow * 12).toLocaleString("da-DK")} kr
+                  </span> om året
+                </div>
+                <div className="mt-4 sm:mt-6 h-2 bg-mint-900 rounded-full overflow-hidden">
+                  <motion.div className="h-full bg-sun-300" style={{ width: barWidth }} />
+                </div>
+                <div className="mt-2 flex justify-between text-[10px] uppercase tracking-widest text-mint-300/70 tabular-nums">
+                  <span>0 kr</span>
+                  <span>{SAVE_TOTAL.toLocaleString("da-DK")} kr potentiale</span>
+                </div>
+              </div>
+            </div>
+
+            {/* swap cards */}
+            <div className="lg:col-span-8 grid grid-cols-1 sm:grid-cols-2 gap-2.5 sm:gap-3">
+              {swaps.map((s, i) => (
+                <SwapCard
+                  key={s.from}
+                  s={s}
+                  progress={scrollYProgress}
+                  start={SWAP_START + i * SWAP_STEP}
+                  end={SWAP_START + i * SWAP_STEP + SWAP_STEP * 0.85}
+                />
+              ))}
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+function SwapCard({
+  s,
+  progress,
+  start,
+  end,
+}: {
+  s: Swap;
+  progress: any;
+  start: number;
+  end: number;
+}) {
+  const mid = start + (end - start) * 0.5;
+  const fromOpacity = useTransform(progress, [start, mid, end], [1, 0.5, 0.4]);
+  const fromStrike = useTransform(progress, [start + (end - start) * 0.35, mid + (end - start) * 0.1], [0, 1]);
+  const toOpacity = useTransform(progress, [mid, end], [0, 1]);
+  const toY = useTransform(progress, [mid, end], [14, 0]);
+  const badgeOpacity = useTransform(progress, [mid + (end - start) * 0.1, end], [0, 1]);
+  const badgeScale = useTransform(progress, [mid + (end - start) * 0.1, end, end + 0.02], [0.6, 1.15, 1]);
+  const monthly = (s.fromKr - s.toKr) * s.freq;
+
+  return (
+    <div className="relative rounded-2xl bg-white border border-mint-950/5 p-3 sm:p-4 shadow-[0_4px_20px_-12px_rgba(6,78,59,0.2)] overflow-hidden">
+      <div className="flex items-center justify-between text-[9px] sm:text-[10px] font-bold uppercase tracking-widest text-mint-950/50">
+        <span className="flex items-center gap-1.5">
+          <span className="text-sm sm:text-base">{s.emoji}</span> {s.cat}
+        </span>
+        <span className="tabular-nums">{s.freq}× pr. md</span>
+      </div>
+
+      <div className="mt-2 sm:mt-3 space-y-1.5 sm:space-y-2">
+        {/* from row */}
+        <motion.div style={{ opacity: fromOpacity }} className="flex items-center justify-between gap-2">
+          <div className="relative text-xs sm:text-sm font-bold text-mint-950 truncate">
+            {s.from}
+            <motion.span
+              style={{ scaleX: fromStrike }}
+              className="absolute left-0 right-0 top-1/2 h-[1.5px] bg-rose-500 origin-left"
+            />
+          </div>
+          <div className="relative tabular-nums font-bold text-xs sm:text-sm text-rose-500 whitespace-nowrap">
+            {s.fromKr} kr
+            <motion.span
+              style={{ scaleX: fromStrike }}
+              className="absolute left-0 right-0 top-1/2 h-[1.5px] bg-rose-500 origin-left"
+            />
+          </div>
+        </motion.div>
+
+        {/* to row */}
+        <motion.div
+          style={{ opacity: toOpacity, y: toY }}
+          className="flex items-center justify-between gap-2"
+        >
+          <div className="flex items-center gap-1.5 text-xs sm:text-sm font-bold text-mint-700 truncate">
+            <span className="text-mint-500">↳</span>
+            <span className="truncate">{s.to}</span>
+          </div>
+          <div className="tabular-nums font-bold text-xs sm:text-sm text-mint-700 whitespace-nowrap">
+            {s.toKr} kr
+          </div>
+        </motion.div>
+      </div>
+
+      {/* savings badge */}
+      <motion.div
+        style={{ opacity: badgeOpacity, scale: badgeScale }}
+        className="mt-2 sm:mt-3 inline-flex items-center gap-1 rounded-full bg-mint-500 text-mint-950 px-2.5 py-1 text-[10px] sm:text-[11px] font-black tabular-nums whitespace-nowrap"
+      >
+        + {monthly.toLocaleString("da-DK")} kr/md
+      </motion.div>
+    </div>
+  );
+}
+
 /* -------------------- page -------------------- */
 
 function LandingPage() {
@@ -1095,6 +1282,7 @@ function LandingPage() {
       <Raaderum />
       <Kvittering />
       <FraKaffeTilDroemme />
+      <SmartBytter />
       <Droemme />
       <Numbers />
       <Sikkerhed />
@@ -1104,4 +1292,5 @@ function LandingPage() {
     </main>
   );
 }
+
 

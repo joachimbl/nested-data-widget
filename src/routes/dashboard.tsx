@@ -588,16 +588,26 @@ function Goals({ followed = [] }: { followed?: string[] }) {
       </div>
       <div className="mt-5 space-y-4">
         {goals.map(g => {
+          const projected = g.c + g.boost;
           const pct = Math.round((g.c / g.g) * 100);
+          const boostPct = Math.min(100 - pct, Math.round((g.boost / g.g) * 100));
           return (
             <div key={g.n}>
               <div className="flex justify-between text-sm">
                 <span className="flex items-center gap-2 font-semibold">{g.e} {g.n}</span>
                 <span className="font-sans tabular-nums text-mint-200/80">{kr(g.c)} / {kr(g.g)}</span>
               </div>
-              <div className="mt-2 h-2 bg-mint-900/60 rounded-full overflow-hidden">
+              <div className="mt-2 h-2 bg-mint-900/60 rounded-full overflow-hidden flex">
                 <div className={`h-full ${g.color}`} style={{ width: `${pct}%` }} />
+                {g.boost > 0 && (
+                  <div className="h-full bg-sun-300 animate-pulse" style={{ width: `${boostPct}%` }} />
+                )}
               </div>
+              {g.boost > 0 && (
+                <div className="mt-1.5 text-[11px] text-sun-300 font-bold tabular-nums flex items-center gap-1">
+                  <Sparkles className="h-3 w-3" /> +{kr(g.boost)} fra fulgte vaner (næste 3 mdr.) → {kr(projected)}
+                </div>
+              )}
             </div>
           );
         })}

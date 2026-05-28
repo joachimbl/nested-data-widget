@@ -2,7 +2,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { motion, useScroll, useTransform } from "framer-motion";
 import { useEffect, useRef, useState } from "react";
 import { ArrowLeft, ArrowRight, CoffeeToGo, ShieldKey, SecurityCheck, Locked, X, Sparkles } from "@/components/icon";
-import { SiteFooter, SiteHeader } from "@/components/site-chrome";
+import { SiteFooter, SiteHeader, SiteLogo } from "@/components/site-chrome";
 
 import heroCouple from "@/assets/hero-couple.jpg";
 import phoneRaaderum from "@/assets/phone-raaderum.png";
@@ -1536,7 +1536,8 @@ function AbonnementsDetektiv() {
 
 function LandingPage() {
   return (
-    <main className="bg-cream-50 text-mint-950 min-h-dvh">
+    <main className="bg-cream-50 text-mint-950 min-h-dvh relative">
+      <SiteLogo />
       <SiteHeader />
       <Hero />
       <TrustBar />

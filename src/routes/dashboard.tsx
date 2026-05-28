@@ -296,10 +296,10 @@ function WrappedTeaser() {
       </button>
       <Link
         to="/wrapped"
-        className="group block rounded-3xl bg-iris-950 text-cream-50 p-5 md:p-7 overflow-hidden relative hover:bg-iris-900 transition-colors"
+        className="group block rounded-3xl bg-iris-900 text-cream-50 p-5 md:p-7 overflow-hidden relative hover:bg-iris-800 transition-colors"
       >
-        <div className="absolute -top-16 -right-12 h-56 w-56 rounded-full bg-iris-500/30 blur-3xl pointer-events-none" />
-        <div className="absolute -bottom-20 left-6 h-52 w-52 rounded-full bg-sun-300/20 blur-3xl pointer-events-none" />
+        <div className="absolute -top-16 -right-12 h-56 w-56 rounded-full bg-iris-500/20 blur-3xl pointer-events-none" />
+        <div className="absolute -bottom-20 left-6 h-52 w-52 rounded-full bg-sun-300/15 blur-3xl pointer-events-none" />
         <div className="relative flex flex-wrap items-center gap-5">
           <div className="h-14 w-14 rounded-2xl bg-iris-300 text-iris-950 grid place-items-center text-2xl flex-shrink-0">
             ✨
@@ -311,7 +311,7 @@ function WrappedTeaser() {
             <h2 className="mt-2 font-display font-black text-2xl md:text-3xl tracking-[-0.02em] leading-tight">
               Du har sparet <span className="text-sun-300">31.200 kr</span> i år.
             </h2>
-            <p className="text-cream-50/90 text-sm mt-1">
+            <p className="text-cream-50 text-sm mt-1">
               Se hele din Myntr Wrapped — funfacts, missede mål og hvad du faktisk fik for pengene.
             </p>
           </div>

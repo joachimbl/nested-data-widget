@@ -32,9 +32,9 @@ export function SiteHeader() {
 
 export function SiteLogo() {
   return (
-    <div className="absolute top-4 left-4 sm:top-6 sm:left-8 z-40">
+    <div className="absolute top-3 left-3 sm:top-5 sm:left-6 z-40">
       <Link to="/" className="inline-flex items-center" aria-label="Myntr forside">
-        <img src={myntrFull} alt="Myntr" className="h-7 w-auto object-contain" />
+        <img src={myntrFull} alt="Myntr" className="h-10 sm:h-12 w-auto object-contain" />
       </Link>
     </div>
   );

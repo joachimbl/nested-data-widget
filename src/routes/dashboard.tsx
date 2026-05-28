@@ -178,10 +178,10 @@ function Dashboard() {
           <WrappedTeaser />
           <YearInNumbers />
           <TrendsOverview followed={followed} onToggle={toggle} notify={notify} onToggleNotify={toggleNotify} />
-          <SavingsPotential />
           <div className="grid lg:grid-cols-3 gap-6">
             <Goals followed={followed} />
           </div>
+          <SavingsPotential />
           <StatCards />
           <div className="grid lg:grid-cols-3 gap-6">
             <BalanceChart />

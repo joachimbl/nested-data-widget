@@ -5,7 +5,7 @@ import { ArrowLeft, ArrowRight, CoffeeToGo, ShieldKey, SecurityCheck, Locked } f
 import { SiteFooter, SiteHeader } from "@/components/site-chrome";
 import heroCouple from "@/assets/hero-couple.jpg";
 import phoneRaaderum from "@/assets/phone-raaderum.png";
-import phoneDreams from "@/assets/phone-dreams.png";
+
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -338,70 +338,171 @@ function Raaderum() {
 
 function Droemme() {
   const dreams = [
-    { name: "Ferie til Kroatien", goal: 20000, saved: 12800, color: "bg-sun-300", text: "text-mint-950" },
-    { name: "Udbetaling til hus", goal: 250000, saved: 89000, color: "bg-mint-400", text: "text-mint-950" },
-    { name: "Nyt køkken", goal: 65000, saved: 31200, color: "bg-rose-400", text: "text-cream-50" },
+    {
+      name: "Bryllupsrejse til Japan",
+      emoji: "🌸",
+      goal: 42000,
+      saved: 28400,
+      bar: "bg-sun-300",
+      ring: "ring-sun-300/40",
+      people: [
+        { initials: "AS", name: "Anna", color: "bg-sun-300 text-mint-950", contrib: 14200 },
+        { initials: "MK", name: "Mikkel", color: "bg-mint-400 text-mint-950", contrib: 14200 },
+      ],
+      note: "Anna & Mikkel · 7 mdr tilbage",
+    },
+    {
+      name: "Sommerhus med vennerne",
+      emoji: "🏖️",
+      goal: 60000,
+      saved: 22500,
+      bar: "bg-mint-400",
+      ring: "ring-mint-400/40",
+      people: [
+        { initials: "JN", name: "Jonas", color: "bg-rose-400 text-cream-50", contrib: 6200 },
+        { initials: "LR", name: "Liv", color: "bg-iris-300 text-mint-950", contrib: 5800 },
+        { initials: "TB", name: "Theis", color: "bg-sun-300 text-mint-950", contrib: 5500 },
+        { initials: "FH", name: "Frida", color: "bg-mint-400 text-mint-950", contrib: 5000 },
+      ],
+      note: "4 venner sparer sammen",
+    },
+    {
+      name: "Cykel til Vigga",
+      emoji: "🚲",
+      goal: 4500,
+      saved: 3200,
+      bar: "bg-rose-400",
+      ring: "ring-rose-400/40",
+      people: [
+        { initials: "MA", name: "Mor", color: "bg-mint-400 text-mint-950", contrib: 1600 },
+        { initials: "FA", name: "Far", color: "bg-sun-300 text-mint-950", contrib: 1200 },
+        { initials: "MO", name: "Mormor", color: "bg-iris-300 text-mint-950", contrib: 400 },
+      ],
+      note: "Til Viggas 6-års fødselsdag",
+    },
   ];
   return (
     <section id="droemme" className="bg-iris-500 text-cream-50 py-20 md:py-28 px-6 overflow-hidden">
-      <div className="max-w-7xl mx-auto grid lg:grid-cols-2 gap-16 lg:gap-24 items-center">
-        <motion.div
-          initial={{ opacity: 0, y: 60 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, margin: "-100px" }}
-          transition={{ duration: 0.9, ease: "easeOut" }}
-          className="relative lg:order-2 flex justify-center"
-        >
-          <div className="absolute inset-0 bg-sun-300/20 blur-[120px] rounded-full" />
-          <img
-            src={phoneDreams}
-            alt="Myntr opsparingsmål"
-            width={500}
-            height={1000}
-            loading="lazy"
-            className="relative z-10 w-full max-w-[380px] drop-shadow-[0_30px_60px_rgba(0,0,0,0.3)]"
-          />
-        </motion.div>
-        <motion.div {...fadeUp} className="lg:order-1">
+      <div className="max-w-7xl mx-auto grid lg:grid-cols-12 gap-12 lg:gap-16 items-start">
+        <motion.div {...fadeUp} className="lg:col-span-5 lg:sticky lg:top-24">
           <div className="inline-flex items-center gap-2 text-sun-300 text-xs font-bold uppercase tracking-[0.25em] mb-8">
             <span className="w-6 h-px bg-sun-300" />
-            Drømme
+            Fælles drømme
           </div>
-          <h2 className="text-4xl sm:text-5xl md:text-6xl lg:text-7xl font-display font-black tracking-[-0.04em] leading-[0.88] mb-10">
-            Hvad ville du gøre, hvis du havde <span className="italic text-sun-300">råd?</span>
+          <h2 className="text-4xl sm:text-5xl md:text-6xl lg:text-7xl font-display font-black tracking-[-0.04em] leading-[0.88] mb-8">
+            Drømme bliver større når <span className="italic text-sun-300">vi er flere.</span>
           </h2>
-          <p className="text-base md:text-lg text-cream-50/80 leading-relaxed max-w-lg mb-10">
-            Navngiv din drøm. Sæt et beløb og en dato. Vi viser dig præcis hvad der skal til hver måned.
+          <p className="text-base md:text-lg text-cream-50/80 leading-relaxed max-w-lg mb-8">
+            Inviter kæresten, vennerne eller familien ind i en fælles opsparing. Alle bidrager i deres eget tempo — alle ser fremskridtet.
           </p>
-          <div className="space-y-4">
-            {dreams.map((d) => {
-              const pct = Math.round((d.saved / d.goal) * 100);
-              return (
-                <div key={d.name} className="bg-white/10 backdrop-blur-sm rounded-2xl p-5 border border-white/10">
-                  <div className="flex justify-between items-baseline mb-3">
-                    <span className="font-bold text-lg">{d.name}</span>
-                    <span className="tabular text-cream-50/70 text-sm">
-                      {d.saved.toLocaleString("da-DK")} / {d.goal.toLocaleString("da-DK")} kr
-                    </span>
-                  </div>
-                  <div className="h-3 bg-white/10 rounded-full overflow-hidden">
-                    <motion.div
-                      initial={{ width: 0 }}
-                      whileInView={{ width: `${pct}%` }}
-                      viewport={{ once: true }}
-                      transition={{ duration: 1.2, ease: "easeOut", delay: 0.2 }}
-                      className={`h-full ${d.color}`}
-                    />
-                  </div>
-                </div>
-              );
-            })}
+          <div className="flex items-center gap-4">
+            <div className="flex -space-x-2">
+              {[
+                "bg-sun-300 text-mint-950",
+                "bg-mint-400 text-mint-950",
+                "bg-rose-400 text-cream-50",
+                "bg-iris-300 text-mint-950",
+              ].map((c, i) => (
+                <span
+                  key={i}
+                  className={`h-9 w-9 rounded-full ring-2 ring-iris-500 grid place-items-center text-xs font-bold ${c}`}
+                >
+                  {["AS", "MK", "JN", "LR"][i]}
+                </span>
+              ))}
+            </div>
+            <span className="text-sm text-cream-50/70">
+              <span className="font-bold text-cream-50">2.300+</span> fælles opsparinger i gang
+            </span>
           </div>
         </motion.div>
+
+        <div className="lg:col-span-7 space-y-5">
+          {dreams.map((d, idx) => {
+            const pct = Math.round((d.saved / d.goal) * 100);
+            return (
+              <motion.article
+                key={d.name}
+                initial={{ opacity: 0, y: 40 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true, margin: "-80px" }}
+                transition={{ duration: 0.7, ease: "easeOut", delay: idx * 0.08 }}
+                className={`relative bg-white/[0.07] backdrop-blur-sm rounded-3xl p-6 md:p-7 border border-white/10 ring-1 ${d.ring}`}
+              >
+                <div className="flex items-start gap-4 mb-5">
+                  <div className="h-12 w-12 rounded-2xl bg-white/10 grid place-items-center text-2xl flex-shrink-0">
+                    {d.emoji}
+                  </div>
+                  <div className="flex-1 min-w-0">
+                    <h3 className="font-display font-black text-xl md:text-2xl leading-tight">{d.name}</h3>
+                    <div className="text-xs text-cream-50/60 mt-1 font-semibold uppercase tracking-wider">
+                      {d.note}
+                    </div>
+                  </div>
+                  <div className="text-right flex-shrink-0">
+                    <div className="font-sans font-black text-2xl md:text-3xl tabular-nums leading-none">
+                      {pct}%
+                    </div>
+                    <div className="text-[10px] text-cream-50/60 mt-1 font-semibold uppercase tracking-wider">
+                      nået
+                    </div>
+                  </div>
+                </div>
+
+                <div className="h-2.5 bg-white/10 rounded-full overflow-hidden mb-4">
+                  <motion.div
+                    initial={{ width: 0 }}
+                    whileInView={{ width: `${pct}%` }}
+                    viewport={{ once: true }}
+                    transition={{ duration: 1.1, ease: "easeOut", delay: 0.2 + idx * 0.08 }}
+                    className={`h-full ${d.bar}`}
+                  />
+                </div>
+
+                <div className="flex items-baseline justify-between mb-5 text-sm">
+                  <span className="tabular-nums font-bold">
+                    {d.saved.toLocaleString("da-DK")} kr
+                  </span>
+                  <span className="tabular-nums text-cream-50/60">
+                    af {d.goal.toLocaleString("da-DK")} kr
+                  </span>
+                </div>
+
+                <div className="pt-4 border-t border-white/10">
+                  <div className="text-[10px] text-cream-50/50 font-semibold uppercase tracking-widest mb-3">
+                    Sparer sammen
+                  </div>
+                  <ul className="flex flex-wrap gap-2">
+                    {d.people.map((p) => (
+                      <li
+                        key={p.name}
+                        className="flex items-center gap-2 bg-white/5 rounded-full pl-1 pr-3 py-1 border border-white/10"
+                      >
+                        <span
+                          className={`h-7 w-7 rounded-full grid place-items-center text-[10px] font-bold ${p.color}`}
+                        >
+                          {p.initials}
+                        </span>
+                        <span className="text-xs font-semibold">{p.name}</span>
+                        <span className="text-[10px] tabular-nums text-cream-50/60">
+                          +{p.contrib.toLocaleString("da-DK")} kr
+                        </span>
+                      </li>
+                    ))}
+                    <li className="flex items-center justify-center h-9 w-9 rounded-full border border-dashed border-cream-50/30 text-cream-50/50 text-base">
+                      +
+                    </li>
+                  </ul>
+                </div>
+              </motion.article>
+            );
+          })}
+        </div>
       </div>
     </section>
   );
 }
+
 
 
 function Numbers() {

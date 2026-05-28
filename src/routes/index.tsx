@@ -6,15 +6,7 @@ import { SiteFooter, SiteHeader } from "@/components/site-chrome";
 
 import heroCouple from "@/assets/hero-couple.jpg";
 import phoneRaaderum from "@/assets/phone-raaderum.png";
-import annaPhoto from "@/assets/people/anna.jpg";
-import mikkelPhoto from "@/assets/people/mikkel.jpg";
-import jonasPhoto from "@/assets/people/jonas.jpg";
-import livPhoto from "@/assets/people/liv.jpg";
-import theisPhoto from "@/assets/people/theis.jpg";
-import fridaPhoto from "@/assets/people/frida.jpg";
-import morPhoto from "@/assets/people/mor.jpg";
-import farPhoto from "@/assets/people/far.jpg";
-import mormorPhoto from "@/assets/people/mormor.jpg";
+import droemmeCouple from "@/assets/droemme-couple.jpg";
 
 
 export const Route = createFileRoute("/")({
@@ -356,8 +348,8 @@ function Droemme() {
       bar: "bg-sun-300",
       ring: "ring-sun-300/40",
       people: [
-        { initials: "AS", name: "Anna", color: "bg-sun-300 text-mint-950", contrib: 14200, photo: annaPhoto },
-        { initials: "MK", name: "Mikkel", color: "bg-mint-400 text-mint-950", contrib: 14200, photo: mikkelPhoto },
+        { initials: "AS", name: "Anna", color: "bg-sun-300 text-mint-950", contrib: 14200 },
+        { initials: "MK", name: "Mikkel", color: "bg-mint-400 text-mint-950", contrib: 14200 },
       ],
       note: "Anna & Mikkel · 7 mdr tilbage",
     },
@@ -369,10 +361,10 @@ function Droemme() {
       bar: "bg-mint-400",
       ring: "ring-mint-400/40",
       people: [
-        { initials: "JN", name: "Jonas", color: "bg-rose-400 text-cream-50", contrib: 6200, photo: jonasPhoto },
-        { initials: "LR", name: "Liv", color: "bg-iris-300 text-mint-950", contrib: 5800, photo: livPhoto },
-        { initials: "TB", name: "Theis", color: "bg-sun-300 text-mint-950", contrib: 5500, photo: theisPhoto },
-        { initials: "FH", name: "Frida", color: "bg-mint-400 text-mint-950", contrib: 5000, photo: fridaPhoto },
+        { initials: "JN", name: "Jonas", color: "bg-rose-400 text-cream-50", contrib: 6200 },
+        { initials: "LR", name: "Liv", color: "bg-iris-300 text-mint-950", contrib: 5800 },
+        { initials: "TB", name: "Theis", color: "bg-sun-300 text-mint-950", contrib: 5500 },
+        { initials: "FH", name: "Frida", color: "bg-mint-400 text-mint-950", contrib: 5000 },
       ],
       note: "4 venner sparer sammen",
     },
@@ -384,21 +376,30 @@ function Droemme() {
       bar: "bg-rose-400",
       ring: "ring-rose-400/40",
       people: [
-        { initials: "MA", name: "Mor", color: "bg-mint-400 text-mint-950", contrib: 1600, photo: morPhoto },
-        { initials: "FA", name: "Far", color: "bg-sun-300 text-mint-950", contrib: 1200, photo: farPhoto },
-        { initials: "MO", name: "Mormor", color: "bg-iris-300 text-mint-950", contrib: 400, photo: mormorPhoto },
+        { initials: "MA", name: "Mor", color: "bg-mint-400 text-mint-950", contrib: 1600 },
+        { initials: "FA", name: "Far", color: "bg-sun-300 text-mint-950", contrib: 1200 },
+        { initials: "MO", name: "Mormor", color: "bg-iris-300 text-mint-950", contrib: 400 },
       ],
       note: "Til Viggas 6-års fødselsdag",
     },
   ];
-  const stickyAvatars = [
-    { photo: annaPhoto, name: "Anna" },
-    { photo: mikkelPhoto, name: "Mikkel" },
-    { photo: jonasPhoto, name: "Jonas" },
-    { photo: livPhoto, name: "Liv" },
-  ];
   return (
-    <section id="droemme" className="bg-iris-500 text-cream-50 py-20 md:py-28 px-6 overflow-hidden">
+    <section id="droemme" className="relative isolate bg-iris-500 text-cream-50 py-20 md:py-28 px-6 overflow-hidden">
+      <div
+        aria-hidden
+        className="pointer-events-none absolute inset-0 -z-10"
+      >
+        <img
+          src={droemmeCouple}
+          alt=""
+          width={1600}
+          height={1024}
+          loading="lazy"
+          className="absolute inset-0 h-full w-full object-cover opacity-[0.18] mix-blend-luminosity"
+        />
+        <div className="absolute inset-0 bg-gradient-to-b from-iris-500/85 via-iris-500/70 to-iris-500/95" />
+        <div className="absolute inset-0 bg-gradient-to-r from-iris-500 via-iris-500/40 to-transparent" />
+      </div>
       <div className="max-w-7xl mx-auto grid lg:grid-cols-12 gap-12 lg:gap-16 items-start">
         <motion.div {...fadeUp} className="lg:col-span-5 lg:sticky lg:top-24">
           <div className="inline-flex items-center gap-2 text-sun-300 text-xs font-bold uppercase tracking-[0.25em] mb-8">
@@ -413,16 +414,15 @@ function Droemme() {
           </p>
           <div className="flex items-center gap-4">
             <div className="flex -space-x-2">
-              {stickyAvatars.map((a) => (
-                <img
-                  key={a.name}
-                  src={a.photo}
-                  alt={a.name}
-                  width={36}
-                  height={36}
-                  loading="lazy"
-                  className="h-9 w-9 rounded-full ring-2 ring-iris-500 object-cover"
-                />
+              {["AS", "MK", "JN", "LR"].map((i, n) => (
+                <div
+                  key={i}
+                  className={`h-9 w-9 rounded-full ring-2 ring-iris-500 grid place-items-center text-[11px] font-black ${
+                    ["bg-sun-300 text-mint-950", "bg-mint-400 text-mint-950", "bg-rose-400 text-cream-50", "bg-iris-300 text-mint-950"][n]
+                  }`}
+                >
+                  {i}
+                </div>
               ))}
             </div>
             <span className="text-sm text-cream-50/70">
@@ -492,14 +492,11 @@ function Droemme() {
                         key={p.name}
                         className="flex items-center gap-2 bg-white/5 rounded-full pl-1 pr-3 py-1 border border-white/10"
                       >
-                        <img
-                          src={p.photo}
-                          alt={p.name}
-                          width={28}
-                          height={28}
-                          loading="lazy"
-                          className="h-7 w-7 rounded-full object-cover ring-1 ring-white/20"
-                        />
+                        <span
+                          className={`h-7 w-7 rounded-full grid place-items-center text-[10px] font-black ${p.color}`}
+                        >
+                          {p.initials}
+                        </span>
                         <span className="text-xs font-semibold">{p.name}</span>
                         <span className="text-[10px] tabular-nums text-cream-50/60">
                           +{p.contrib.toLocaleString("da-DK")} kr

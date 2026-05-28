@@ -364,6 +364,17 @@ function TrendCard({ t, isFollowed, onToggle }: { t: Trend; isFollowed: boolean;
       </div>
 
       <p className="mt-4 text-sm text-foreground/80 leading-snug">{t.insight}</p>
+
+      <button
+        onClick={onToggle}
+        className={`mt-4 inline-flex items-center justify-center gap-1.5 rounded-full text-xs font-bold px-3 py-2 transition-colors ${
+          isFollowed
+            ? "bg-mint-950 text-mint-100 hover:bg-mint-900"
+            : "bg-cream-200 text-mint-950 hover:bg-cream-300"
+        }`}
+      >
+        {isFollowed ? <><Check className="h-3.5 w-3.5" /> Følger</> : <><Plus className="h-3.5 w-3.5" /> Følg vane</>}
+      </button>
     </div>
   );
 }

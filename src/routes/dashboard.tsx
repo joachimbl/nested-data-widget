@@ -406,10 +406,10 @@ function TrendsOverview({
     <section className="rounded-3xl bg-card border border-border p-5 md:p-7">
       <div className="flex items-end justify-between mb-5 flex-wrap gap-2">
         <div>
-          <div className="text-xs uppercase tracking-widest font-bold text-mint-700">Dine tendenser</div>
-          <h3 className="font-display font-black text-2xl md:text-3xl tracking-tight">Månedsoversigt — sidste 12 mdr.</h3>
+          <div className="text-xs uppercase tracking-widest font-bold text-mint-700">Dit forbrug</div>
+          <h3 className="font-display font-black text-2xl md:text-3xl tracking-tight">Sådan svinger dine vaner</h3>
           <p className="text-sm text-muted-foreground mt-1">
-            Indekseret til 100 = start. Klik en kategori for detaljer, følg/afmeld og notifikationer.
+            Indekseret til 100 = start. Hover på en linje eller klik et kort for historien bag, og vælg om du vil følge eller få besked.
           </p>
         </div>
       </div>

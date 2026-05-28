@@ -243,9 +243,7 @@ function Onboarding() {
       {/* Top chrome */}
       <header className="px-4 sm:px-8 py-4 flex items-center justify-between">
         <Link to="/" className="flex items-center gap-2">
-          <span className="grid place-items-center h-8 w-8 rounded-xl bg-mint-950 text-mint-300 font-display font-black">
-            m
-          </span>
+          <img src="/src/assets/new-icon.svg" alt="m" className="h-8 w-8 object-contain" />
           <span className="font-display font-black tracking-tight">Myntr</span>
         </Link>
         <Link

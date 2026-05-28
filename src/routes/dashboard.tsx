@@ -69,38 +69,47 @@ type Trend = {
   tone: "up" | "down";   // visual direction (down = improvement)
   insight: string;
   emoji: string;
+  color: string;         // line color for combined chart
 };
+
+const MONTHS = ["Okt","Nov","Dec","Jan","Feb","Mar","Apr","Maj","Jun","Jul","Aug","Sep"];
 
 const trends: Trend[] = [
   {
     name: "Kaffe", icon: Coffee, emoji: "☕", unit: "kr/md", now: 612, prev: 540,
     series: [380, 410, 430, 460, 490, 520, 545, 560, 575, 590, 600, 612],
     tone: "up", insight: "Du har drukket 47 kopper kaffe ude i sidste måned. +13% mod sidste år.",
+    color: "#b45309",
   },
   {
     name: "Pizza", icon: Pizza, emoji: "🍕", unit: "kr/md", now: 189, prev: 540,
     series: [620, 580, 510, 470, 420, 380, 340, 300, 280, 240, 210, 189],
     tone: "down", insight: "Pizza-forbruget er dalet 65% siden januar. Det er en hel måneds husleje sparet.",
+    color: "#fb7185",
   },
   {
     name: "Skyr", icon: Milk, emoji: "🥛", unit: "bægre/md", now: 28, prev: 8,
     series: [6, 8, 10, 12, 14, 16, 19, 22, 24, 26, 27, 28],
     tone: "up", insight: "Du har spist skyr 28 gange i september. Sundheds-skiftet er reelt.",
+    color: "#3b82f6",
   },
   {
     name: "Take-away", icon: Utensils, emoji: "🥡", unit: "kr/md", now: 1320, prev: 1980,
     series: [1980, 1820, 1740, 1650, 1580, 1510, 1480, 1430, 1410, 1390, 1350, 1320],
     tone: "down", insight: "Take-away er nede med 33%. Mest fra færre Wolt-bestillinger om søndagen.",
+    color: "#8b5cf6",
   },
   {
     name: "Bagerturen", icon: Croissant, emoji: "🥐", unit: "kr/md", now: 410, prev: 260,
     series: [240, 260, 280, 300, 320, 340, 360, 370, 385, 395, 405, 410],
     tone: "up", insight: "Lagkagehuset om søndagen er blevet en vane — det koster 410 kr/md nu.",
+    color: "#fbbf24",
   },
   {
     name: "Streaming", icon: CreditCard, emoji: "📺", unit: "kr/md", now: 318, prev: 318,
     series: [318, 318, 318, 318, 318, 318, 318, 318, 318, 318, 318, 318],
     tone: "up", insight: "5 aktive abonnementer. Du har ikke åbnet Disney+ i 4 måneder.",
+    color: "#10b981",
   },
 ];
 

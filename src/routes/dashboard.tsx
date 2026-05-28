@@ -106,6 +106,10 @@ const trends: Trend[] = [
 
 // ---------- shell ----------
 function Dashboard() {
+  const [followed, setFollowed] = useState<string[]>(["Kaffe"]);
+  const toggle = (name: string) =>
+    setFollowed(f => (f.includes(name) ? f.filter(x => x !== name) : [...f, name]));
+
   return (
     <div className="min-h-screen bg-cream-100 flex">
       <Sidebar />
@@ -114,8 +118,9 @@ function Dashboard() {
         <div className="px-4 sm:px-8 py-6 space-y-6">
           <Greeting />
           <WrappedHero />
+          <FollowedHabits followed={followed} onRemove={toggle} />
           <StatCards />
-          <TrendGrid />
+          <TrendGrid followed={followed} onToggle={toggle} />
           <div className="grid lg:grid-cols-3 gap-6">
             <BalanceChart />
             <CategoryBreakdown />
@@ -123,7 +128,7 @@ function Dashboard() {
           <DeepDive />
           <div className="grid lg:grid-cols-3 gap-6">
             <CashflowChart />
-            <Goals />
+            <Goals followed={followed} />
           </div>
           <Transactions />
         </div>

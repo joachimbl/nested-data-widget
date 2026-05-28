@@ -36,29 +36,27 @@ function AnimatedWords({
   className?: string;
   delay?: number;
 }) {
-  const [mounted, setMounted] = useState(false);
-  useEffect(() => setMounted(true), []);
   const words = text.split(" ");
   return (
     <span className={className}>
       {words.map((w, i) => (
-        <span key={i} className="inline-block overflow-hidden align-bottom mr-[0.25em]">
-          <motion.span
-            className="inline-block"
-            initial={false}
-            animate={mounted ? { y: 0 } : { y: 0 }}
-            transition={{ duration: 0.7, ease: "easeOut", delay: delay + i * 0.06 }}
-            style={{
-              transform: mounted ? undefined : "translateY(0)",
-            }}
+        <span
+          key={i}
+          className="inline-block overflow-hidden align-bottom mr-[0.25em]"
+        >
+          <span
+            className="inline-block animate-[wordup_0.8s_cubic-bezier(0.22,1,0.36,1)_both]"
+            style={{ animationDelay: `${delay + i * 0.06}s` }}
           >
             {w}
-          </motion.span>
+          </span>
         </span>
       ))}
+      <style>{`@keyframes wordup{from{transform:translateY(110%)}to{transform:translateY(0)}}`}</style>
     </span>
   );
 }
+
 
 
 function CountUp({ to, suffix = "", duration = 1400 }: { to: number; suffix?: string; duration?: number }) {

@@ -1,7 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { motion, useScroll, useTransform } from "framer-motion";
 import { useEffect, useRef, useState } from "react";
-import { ArrowLeft, ArrowRight, CoffeeToGo, ShieldKey, SecurityCheck, Locked } from "@/components/icon";
+import { ArrowLeft, ArrowRight, CoffeeToGo, ShieldKey, SecurityCheck, Locked, X, Sparkles } from "@/components/icon";
 import { SiteFooter, SiteHeader } from "@/components/site-chrome";
 
 import heroCouple from "@/assets/hero-couple.jpg";
@@ -1388,125 +1388,161 @@ function SwapCard({
 
 /* -------------------- page -------------------- */
 
+/* -------------------- Abonnements-detektiven (samme stil som dashboard) -------------------- */
+
+const kr = (n: number) => `${n.toLocaleString("da-DK")} kr`;
+
+function SubscriptionLogo({ name, domain, color }: { name: string; domain: string; color: string }) {
+  const [failed, setFailed] = useState(false);
+  if (failed) {
+    return (
+      <div
+        className="h-9 w-9 rounded-2xl grid place-items-center font-display font-black text-white shrink-0"
+        style={{ background: color }}
+      >
+        {name.charAt(0)}
+      </div>
+    );
+  }
+  return (
+    <div className="h-9 w-9 rounded-2xl bg-white border border-border grid place-items-center overflow-hidden shrink-0">
+      <img
+        src={`https://logo.clearbit.com/${domain}`}
+        alt={`${name} logo`}
+        className="h-6 w-6 object-contain"
+        loading="lazy"
+        onError={() => setFailed(true)}
+      />
+    </div>
+  );
+}
+
 function AbonnementsDetektiv() {
   const items = [
-    { name: "Disney+", domain: "disneyplus.com", color: "#0c2a6b", price: 89, tag: "Dobbelt-abonnement",
-      msg: "Allerede inkluderet i dit YouSee TV-abonnement.", save: 89 },
-    { name: "Fitness World", domain: "fitnessworld.com", color: "#e30613", price: 299, tag: "Bruges ikke",
-      msg: "Du har ikke været der i 38 dage. Frys medlemskab.", save: 299 },
-    { name: "Netflix", domain: "netflix.com", color: "#e50914", price: 119, tag: "Pris hævet",
-      msg: "Skift til reklame-tier — samme indhold, lavere pris.", save: 60 },
+    { name: "Disney+", domain: "disneyplus.com", category: "Streaming", color: "#0c2a6b", price: 89, lastUsed: "Ikke åbnet i 4 mdr.",
+      alert: { type: "duplicate" as const, text: "Allerede inkluderet i dit YouSee TV-abonnement.", save: 89 } },
+    { name: "Fitness World", domain: "fitnessworld.com", category: "Fitness", color: "#e30613", price: 299, lastUsed: "Sidste besøg: 38 dage",
+      alert: { type: "unused" as const, text: "Du har ikke været der i over en måned. Frys medlemskab og spar 299 kr/md.", save: 299 } },
+    { name: "Netflix", domain: "netflix.com", category: "Streaming", color: "#e50914", price: 119, lastUsed: "Brugt i går",
+      alert: { type: "raise" as const, text: "Netflix har hævet prisen fra 99 til 119 kr/md. Skift til reklame-tier og spar 60 kr/md.", save: 60 } },
+    { name: "Spotify Family", domain: "spotify.com", category: "Musik", color: "#1db954", price: 169, lastUsed: "Brugt i dag" },
+    { name: "Viaplay", domain: "viaplay.dk", category: "Streaming", color: "#001a70", price: 129, lastUsed: "Ikke åbnet i 2 mdr.",
+      alert: { type: "unused" as const, text: "Du har ikke streamet på Viaplay siden juli. Pause eller opsig?", save: 129 } },
+    { name: "iCloud 200 GB", domain: "icloud.com", category: "Cloud", color: "#0a84ff", price: 29, lastUsed: "Aktiv backup" },
   ];
-  const total = items.reduce((s, i) => s + i.save, 0);
+
+  const [cancelled, setCancelled] = useState<string[]>([]);
+  const active = items.filter(s => !cancelled.includes(s.name));
+  const totalMonth = active.reduce((s, x) => s + x.price, 0);
+  const potentialSave = active.reduce((s, x) => s + (x.alert?.save ?? 0), 0);
+  const alerts = active.filter(s => s.alert);
 
   return (
     <section className="bg-cream-50 py-20 md:py-28 px-6">
-      <div className="max-w-7xl mx-auto">
-        <div className="grid lg:grid-cols-12 gap-10 items-center">
-          {/* left: pitch */}
-          <div className="lg:col-span-5">
-            <div className="inline-flex items-center gap-2 rounded-full bg-mint-100 text-mint-700 px-3 py-1 text-xs font-bold uppercase tracking-widest">
-              <span className="h-1.5 w-1.5 rounded-full bg-mint-500" /> Abonnements-detektiven
-            </div>
-            <h2 className="mt-4 font-display font-black text-4xl md:text-5xl lg:text-6xl tracking-[-0.03em] leading-[0.95]">
-              Faste udgifter du <span className="italic text-rose-500">glemte</span> du betalte.
-            </h2>
-            <p className="mt-5 text-mint-950/70 text-base md:text-lg max-w-xl">
-              Myntr finder dobbelt-abonnementer, prisstigninger og tjenester du ikke har åbnet i månedsvis —
-              og opsiger dem med ét tryk. Ingen telefonkøer, ingen "er du sikker?"-popups.
-            </p>
-
-            <div className="mt-6 flex items-baseline gap-3">
-              <div className="font-sans font-black text-5xl md:text-6xl tabular-nums text-mint-950">
-                {total.toLocaleString("da-DK")}
-                <span className="text-xl text-mint-700 ml-1">kr/md</span>
-              </div>
-            </div>
-            <div className="text-sm text-mint-950/60 mt-1">
-              gennemsnit hver bruger sparer · = {(total * 12).toLocaleString("da-DK")} kr om året
-            </div>
-
-            <ul className="mt-8 space-y-3 text-sm text-mint-950/80">
-              <li className="flex items-start gap-2"><span className="text-mint-500 font-bold mt-0.5">✓</span> Scanner alle dine konti for tilbagevendende træk</li>
-              <li className="flex items-start gap-2"><span className="text-mint-500 font-bold mt-0.5">✓</span> Spotter overlap med dit tele- eller bank-abonnement</li>
-              <li className="flex items-start gap-2"><span className="text-mint-500 font-bold mt-0.5">✓</span> Opsiger for dig — du godkender bare</li>
-            </ul>
+      <div className="max-w-7xl mx-auto grid lg:grid-cols-12 gap-10 items-start">
+        {/* left: pitch */}
+        <div className="lg:col-span-5 lg:sticky lg:top-24">
+          <div className="inline-flex items-center gap-2 rounded-full bg-mint-100 text-mint-700 px-3 py-1 text-xs font-bold uppercase tracking-widest">
+            <span className="h-1.5 w-1.5 rounded-full bg-mint-500" /> Abonnements-detektiven
           </div>
+          <h2 className="mt-4 font-display font-black text-4xl md:text-5xl lg:text-6xl tracking-[-0.03em] leading-[0.95]">
+            Faste udgifter du <span className="italic text-rose-500">glemte</span> du betalte.
+          </h2>
+          <p className="mt-5 text-mint-950/70 text-base md:text-lg max-w-xl">
+            Myntr finder dobbelt-abonnementer, prisstigninger og tjenester du ikke har åbnet i månedsvis —
+            og opsiger dem med ét tryk. Ingen telefonkøer, ingen "er du sikker?"-popups.
+          </p>
 
-          {/* right: mock UI */}
-          <div className="lg:col-span-7">
-            <div className="rounded-3xl bg-mint-950 text-cream-50 p-5 md:p-7 shadow-2xl shadow-mint-950/20">
-              <div className="flex items-center justify-between">
-                <div className="text-[11px] font-bold uppercase tracking-widest text-mint-300">
-                  Dine faste udgifter
-                </div>
-                <div className="text-xs text-mint-300">7 aktive · 1.283 kr/md</div>
+          <ul className="mt-8 space-y-3 text-sm text-mint-950/80">
+            <li className="flex items-start gap-2"><span className="text-mint-500 font-bold mt-0.5">✓</span> Scanner alle dine konti for tilbagevendende træk</li>
+            <li className="flex items-start gap-2"><span className="text-mint-500 font-bold mt-0.5">✓</span> Spotter overlap med dit tele- eller bank-abonnement</li>
+            <li className="flex items-start gap-2"><span className="text-mint-500 font-bold mt-0.5">✓</span> Opsiger for dig — du godkender bare</li>
+          </ul>
+        </div>
+
+        {/* right: mock UI — samme stil som dashboard Subscriptions */}
+        <div className="lg:col-span-7">
+          <section className="rounded-3xl bg-card border border-border p-6">
+            <div className="flex items-end justify-between flex-wrap gap-3">
+              <div>
+                <div className="text-xs uppercase tracking-widest font-bold text-mint-700">Faste udgifter</div>
+                <h3 className="font-display font-black text-2xl md:text-3xl tracking-tight mt-1">
+                  Dine abonnementer
+                </h3>
+                <p className="text-sm text-muted-foreground mt-1">
+                  {active.length} aktive · <span className="font-sans font-bold tabular-nums text-foreground">{kr(totalMonth)}</span> /md ·{" "}
+                  <span className="font-sans font-bold tabular-nums text-foreground">{kr(totalMonth * 12)}</span> /år
+                </p>
               </div>
+              {potentialSave > 0 && (
+                <div className="rounded-2xl bg-iris-50 border border-iris-200 px-4 py-2">
+                  <div className="text-[10px] uppercase tracking-widest font-bold text-iris-700">Du kan spare</div>
+                  <div className="font-sans font-black text-xl tabular-nums text-iris-900">{kr(potentialSave)} /md</div>
+                </div>
+              )}
+            </div>
 
+            {/* Smart alerts */}
+            {alerts.length > 0 && (
               <div className="mt-5 space-y-3">
-                {items.map((it, i) => (
+                {alerts.map(s => (
                   <motion.div
-                    key={it.name}
+                    key={s.name}
                     initial={{ opacity: 0, y: 14 }}
                     whileInView={{ opacity: 1, y: 0 }}
                     viewport={{ once: true, margin: "-80px" }}
-                    transition={{ delay: i * 0.12, duration: 0.5, ease: "easeOut" }}
-                    className="rounded-2xl bg-mint-900 border border-mint-800 p-4 flex flex-col sm:flex-row gap-3 sm:items-center"
+                    transition={{ duration: 0.5, ease: "easeOut" }}
+                    className="rounded-2xl border border-border bg-cream-50 p-3 flex items-center gap-3"
                   >
-                    <div className="flex items-center gap-3 flex-1 min-w-0">
-                      <div className="h-11 w-11 rounded-2xl bg-cream-50 grid place-items-center overflow-hidden shrink-0">
-                        <img
-                          src={`https://logo.clearbit.com/${it.domain}`}
-                          alt={`${it.name} logo`}
-                          className="h-7 w-7 object-contain"
-                          loading="lazy"
-                          onError={(e) => {
-                            const t = e.currentTarget;
-                            t.style.display = "none";
-                            const parent = t.parentElement;
-                            if (parent) {
-                              parent.style.background = it.color;
-                              parent.innerHTML = `<span style="color:#fff;font-weight:900;font-family:'Gabarito',sans-serif">${it.name.charAt(0)}</span>`;
-                            }
-                          }}
-                        />
+                    <SubscriptionLogo name={s.name} domain={s.domain} color={s.color} />
+                    <div className="flex-1 min-w-0">
+                      <div className="flex items-center gap-2 flex-wrap">
+                        <span className="inline-flex items-center gap-1 rounded-full bg-iris-100 text-iris-700 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider">
+                          <Sparkles className="h-3 w-3" />
+                          {s.alert!.type === "duplicate" ? "Dobbelt-abonnement" : s.alert!.type === "unused" ? "Bruges ikke" : "Pris hævet"}
+                        </span>
+                        <span className="text-xs text-muted-foreground tabular-nums font-bold">Spar {kr(s.alert!.save)} /md</span>
                       </div>
-                      <div className="flex-1 min-w-0">
-                        <div className="flex items-center gap-2 flex-wrap">
-                          <span className="font-bold">{it.name}</span>
-                          <span className="text-[10px] uppercase tracking-widest font-bold rounded-full bg-sun-300 text-mint-950 px-2 py-0.5">
-                            {it.tag}
-                          </span>
-                        </div>
-                        <div className="text-xs text-mint-200/80 mt-1 leading-snug">{it.msg}</div>
-                        <div className="text-[11px] text-sun-300 font-bold mt-1 tabular-nums">
-                          Spar {it.save} kr/md
-                        </div>
-                      </div>
+                      <p className="text-sm text-foreground mt-0.5 leading-snug truncate">{s.alert!.text}</p>
                     </div>
                     <button
                       type="button"
-                      className="inline-flex items-center justify-center rounded-full text-xs font-bold px-4 py-2.5 bg-rose-500 text-cream-50 hover:bg-rose-400 transition-colors shrink-0"
+                      onClick={() => setCancelled(c => [...c, s.name])}
+                      className="inline-flex items-center justify-center gap-1 rounded-full text-xs font-bold px-3 py-2 bg-mint-950 text-mint-100 hover:bg-mint-900 transition-colors shrink-0"
                     >
-                      Opsig
+                      <X className="h-3 w-3" /> Opsig
                     </button>
                   </motion.div>
                 ))}
               </div>
+            )}
 
-              <div className="mt-5 rounded-2xl bg-mint-800/60 border border-mint-700 p-4 flex items-center justify-between">
-                <div>
-                  <div className="text-[11px] uppercase tracking-widest font-bold text-mint-300">
-                    Samlet besparelse
+            {/* Full list */}
+            <ul className="mt-5 divide-y divide-border border-t border-border">
+              {active.map(s => (
+                <li key={s.name} className="flex items-center gap-3 py-3">
+                  <SubscriptionLogo name={s.name} domain={s.domain} color={s.color} />
+                  <div className="flex-1 min-w-0">
+                    <div className="font-semibold truncate">{s.name}</div>
+                    <div className="text-xs text-muted-foreground truncate">{s.category} · {s.lastUsed}</div>
                   </div>
-                  <div className="font-sans font-black text-2xl tabular-nums text-sun-300 mt-0.5">
-                    {total} kr/md · {(total * 12).toLocaleString("da-DK")} kr/år
+                  <div className="text-right shrink-0">
+                    <div className="font-sans font-bold tabular-nums text-sm">{kr(s.price)}</div>
+                    <div className="text-[10px] text-muted-foreground uppercase tracking-wider">/md</div>
                   </div>
-                </div>
-                <div className="text-3xl">💸</div>
-              </div>
-            </div>
-          </div>
+                  <button
+                    type="button"
+                    onClick={() => setCancelled(c => [...c, s.name])}
+                    className="ml-2 inline-flex items-center justify-center h-8 w-8 rounded-full bg-cream-100 text-muted-foreground hover:bg-rose-100 hover:text-rose-600 transition-colors shrink-0"
+                    aria-label={`Opsig ${s.name}`}
+                    title={`Opsig ${s.name}`}
+                  >
+                    <X className="h-3.5 w-3.5" />
+                  </button>
+                </li>
+              ))}
+            </ul>
+          </section>
         </div>
       </div>
     </section>

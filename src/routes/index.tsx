@@ -10,16 +10,16 @@ import phoneRaaderum from "@/assets/phone-raaderum.png";
 export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
-      { title: "Myntr — Få ro i maven med din økonomi" },
+      { title: "Spar op uden at mærke det. Myntr gør arbejdet for dig." },
       {
         name: "description",
         content:
-          "Myntr er den danske finans-app der automatiserer dit budget, viser dit daglige råderum og hjælper dig med at spare op til drømme. Helt automatisk.",
+          "Myntr er den danske finans-app der automatisk bygger dit budget fra dine transaktioner, viser dit daglige råderum og sætter penge til side — helt uden du mærker det.",
       },
-      { property: "og:title", content: "Myntr — Få ro i maven med din økonomi" },
+      { property: "og:title", content: "Spar op uden at mærke det. Myntr gør arbejdet for dig." },
       {
         property: "og:description",
-        content: "Automatisk budget, dagligt råderum og opsparing til dine drømme.",
+        content: "Automatisk budget, dagligt råderum og opsparing uden besvær.",
       },
     ],
   }),

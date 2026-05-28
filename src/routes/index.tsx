@@ -1,6 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { motion, useScroll, useTransform } from "framer-motion";
 import { useEffect, useRef, useState } from "react";
+import { ArrowLeft, ArrowRight } from "lucide-react";
 import { SiteFooter, SiteHeader } from "@/components/site-chrome";
 import heroCouple from "@/assets/hero-couple.jpg";
 import phoneRaaderum from "@/assets/phone-raaderum.png";
@@ -212,28 +213,40 @@ function Hero() {
         {/* Carousel controls */}
         <div className="absolute bottom-8 md:bottom-12 right-8 md:right-12 flex items-center gap-3">
           <button
+            type="button"
             onClick={() => setIdx((i) => (i - 1 + HERO_SLIDES.length) % HERO_SLIDES.length)}
-            className="w-11 h-11 border border-white/30 rounded-full flex items-center justify-center text-cream-50 hover:bg-white/10 transition-colors"
-            aria-label="Forrige"
+            className="w-11 h-11 border border-white/40 rounded-full flex items-center justify-center text-cream-50 hover:bg-white/15 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cream-50 focus-visible:ring-offset-2 focus-visible:ring-offset-mint-950"
+            aria-label="Forrige slide"
           >
-            ←
+            <ArrowLeft className="w-5 h-5" aria-hidden="true" />
           </button>
-          <div className="flex gap-1.5">
-            {HERO_SLIDES.map((_, i) => (
+          <div className="flex gap-1" role="tablist" aria-label="Vælg slide">
+            {HERO_SLIDES.map((s, i) => (
               <button
                 key={i}
+                type="button"
+                role="tab"
+                aria-selected={i === idx}
+                aria-current={i === idx ? "true" : undefined}
                 onClick={() => setIdx(i)}
-                className={`h-2 rounded-full transition-all ${i === idx ? "w-6 bg-cream-50" : "w-2 bg-cream-50/30 hover:bg-cream-50/50"}`}
-                aria-label={`Slide ${i + 1}`}
-              />
+                className="group inline-flex h-11 w-7 items-center justify-center focus-visible:outline-none"
+                aria-label={`Slide ${i + 1} af ${HERO_SLIDES.length}: ${s.eyebrow}`}
+              >
+                <span
+                  className={`block h-2 rounded-full transition-all group-focus-visible:ring-2 group-focus-visible:ring-cream-50 group-focus-visible:ring-offset-2 group-focus-visible:ring-offset-mint-950 ${
+                    i === idx ? "w-6 bg-cream-50" : "w-2 bg-cream-50/50 group-hover:bg-cream-50/80"
+                  }`}
+                />
+              </button>
             ))}
           </div>
           <button
+            type="button"
             onClick={() => setIdx((i) => (i + 1) % HERO_SLIDES.length)}
-            className="w-11 h-11 border border-white/30 rounded-full flex items-center justify-center text-cream-50 hover:bg-white/10 transition-colors"
-            aria-label="Næste"
+            className="w-11 h-11 border border-white/40 rounded-full flex items-center justify-center text-cream-50 hover:bg-white/15 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cream-50 focus-visible:ring-offset-2 focus-visible:ring-offset-mint-950"
+            aria-label="Næste slide"
           >
-            →
+            <ArrowRight className="w-5 h-5" aria-hidden="true" />
           </button>
         </div>
       </div>
@@ -245,15 +258,15 @@ function TrustBar() {
   const banks = ["Nordea", "Danske Bank", "Jyske Bank", "Sydbank", "Lunar", "Spar Nord", "Arbejdernes", "MobilePay"];
   return (
     <div className="py-14 px-4 border-b border-mint-950/5">
-      <p className="text-[10px] font-bold uppercase tracking-[0.3em] text-mint-950/40 text-center mb-8">
+      <p className="text-[10px] font-bold uppercase tracking-[0.3em] text-mint-950/65 text-center mb-8">
         Forbundet til alle danske banker
       </p>
-      <div className="ticker-mask overflow-hidden">
+      <div className="ticker-mask overflow-hidden" aria-hidden="true">
         <div className="flex gap-16 animate-[ticker_30s_linear_infinite] w-fit">
           {[...banks, ...banks].map((b, i) => (
             <span
               key={i}
-              className="font-display font-black text-xl md:text-2xl tracking-tight text-mint-950/30 whitespace-nowrap"
+              className="font-display font-black text-xl md:text-2xl tracking-tight text-mint-950/55 whitespace-nowrap"
             >
               {b}
             </span>
@@ -390,51 +403,6 @@ function Droemme() {
   );
 }
 
-function Indsigter() {
-  const chips = [
-    { label: "Take-away", amount: "-1.240 kr", color: "bg-cream-50", text: "text-mint-950", rotate: "-rotate-3" },
-    { label: "Streaming", amount: "-298 kr", color: "bg-mint-950", text: "text-cream-50", rotate: "rotate-2" },
-    { label: "Transport", amount: "-820 kr", color: "bg-cream-50", text: "text-mint-950", rotate: "-rotate-1" },
-    { label: "Dagligvarer", amount: "-3.450 kr", color: "bg-cream-50", text: "text-mint-950", rotate: "rotate-3" },
-    { label: "Opsparing", amount: "+450 kr", color: "bg-iris-500", text: "text-cream-50", rotate: "-rotate-2" },
-    { label: "Bolig", amount: "-6.500 kr", color: "bg-cream-50", text: "text-mint-950", rotate: "rotate-1" },
-  ];
-  return (
-    <section id="indsigter" className="bg-sun-300 py-20 md:py-28 px-6 text-mint-950">
-      <div className="max-w-7xl mx-auto text-center">
-        <motion.div {...fadeUp}>
-          <div className="inline-flex items-center gap-2 text-mint-950/70 text-xs font-bold uppercase tracking-[0.25em] mb-8">
-            <span className="w-6 h-px bg-mint-950/70" />
-            Indsigter
-          </div>
-          <h2 className="text-4xl sm:text-5xl md:text-6xl lg:text-7xl font-display font-black tracking-[-0.04em] leading-[0.85] mb-8 max-w-5xl mx-auto">
-            Indsigter der <span className="italic">mærkes.</span>
-          </h2>
-          <p className="text-base md:text-lg text-mint-950/70 max-w-2xl mx-auto mb-16 leading-relaxed">
-            Myntr kategoriserer automatisk og fortæller dig hvor pengene faktisk går hen. Ikke en pegefinger — en hjælpende hånd.
-          </p>
-        </motion.div>
-
-        <div className="flex flex-wrap justify-center gap-4 md:gap-6 max-w-5xl mx-auto">
-          {chips.map((c, i) => (
-            <motion.div
-              key={c.label}
-              initial={{ opacity: 0, y: 30, rotate: 0 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true }}
-              transition={{ duration: 0.6, delay: i * 0.06, ease: "easeOut" }}
-              whileHover={{ scale: 1.05, rotate: 0 }}
-              className={`${c.color} ${c.text} ${c.rotate} px-5 md:px-6 py-3 md:py-4 rounded-full shadow-[0_10px_30px_-10px_rgba(2,44,34,0.3)] transition-transform cursor-default`}
-            >
-              <div className="text-xs font-bold uppercase tracking-widest opacity-60 mb-1">{c.label}</div>
-              <div className="font-sans font-bold text-xl md:text-2xl tabular-nums">{c.amount}</div>
-            </motion.div>
-          ))}
-        </div>
-      </div>
-    </section>
-  );
-}
 
 function Numbers() {
   return (
@@ -474,8 +442,8 @@ function Sikkerhed() {
     <section id="sikkerhed" className="bg-cream-50 py-20 md:py-28 px-6">
       <div className="max-w-5xl mx-auto text-center">
         <motion.div {...fadeUp}>
-          <div className="inline-flex items-center gap-2 text-mint-700 text-xs font-bold uppercase tracking-[0.25em] mb-8">
-            <span className="w-6 h-px bg-mint-700" />
+          <div className="inline-flex items-center gap-2 text-mint-800 text-xs font-bold uppercase tracking-[0.25em] mb-8">
+            <span className="w-6 h-px bg-mint-800" />
             Sikkerhed
           </div>
           <h2 className="text-3xl md:text-5xl lg:text-6xl font-display font-black tracking-[-0.03em] leading-[0.9] mb-10">
@@ -585,13 +553,15 @@ function FinalCTA() {
             }}
             className="flex flex-col md:flex-row gap-3 max-w-xl mx-auto"
           >
+            <label htmlFor="venteliste-email" className="sr-only">Din e-mail</label>
             <input
+              id="venteliste-email"
               type="email"
               required
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               placeholder="Din e-mail"
-              className="flex-1 bg-white/10 border border-white/15 text-cream-50 placeholder:text-cream-50/40 rounded-full px-8 py-5 text-lg outline-none focus:border-mint-400 transition-colors"
+              className="flex-1 bg-white/10 border border-white/25 text-cream-50 placeholder:text-cream-50/65 rounded-full px-8 py-5 text-lg outline-none focus-visible:ring-2 focus-visible:ring-mint-400 focus-visible:border-mint-400 transition-colors"
             />
             <button
               type="submit"
@@ -602,8 +572,8 @@ function FinalCTA() {
           </form>
         )}
 
-        <p className="text-cream-50/40 mt-14 text-xs font-bold tracking-[0.25em] uppercase">
-          12.400+ danskere venter allerede
+        <p className="text-cream-50/65 mt-14 text-xs font-bold tracking-[0.25em] uppercase">
+          Gratis · Ingen kortoplysninger · Afmeld når du vil
         </p>
       </div>
     </section>
@@ -664,7 +634,7 @@ function Kvittering() {
 
   return (
     <section ref={ref} className="relative bg-cream-100" style={{ height: "300vh" }}>
-      <div className="sticky top-0 h-screen overflow-hidden">
+      <div className="sticky top-0 h-dvh overflow-hidden">
         <div className="h-full max-w-7xl mx-auto px-6 py-12 md:py-16 flex flex-col">
           {/* heading */}
           <div className="max-w-3xl">
@@ -919,7 +889,7 @@ function FraKaffeTilDroemme() {
 
   return (
     <section ref={ref} className="relative bg-mint-950 text-mint-50" style={{ height: "280vh" }}>
-      <div className="sticky top-0 h-screen overflow-hidden">
+      <div className="sticky top-0 h-dvh overflow-hidden">
         <div className="h-full max-w-7xl mx-auto px-6 py-10 md:py-14 flex flex-col">
           {/* headline */}
           <div className="max-w-3xl">
@@ -1054,15 +1024,14 @@ function FraKaffeTilDroemme() {
 
 function LandingPage() {
   return (
-    <main className="bg-cream-50 text-mint-950 min-h-screen">
+    <main className="bg-cream-50 text-mint-950 min-h-dvh">
       <SiteHeader />
       <Hero />
       <TrustBar />
       <Raaderum />
-      <Droemme />
-      <Indsigter />
       <Kvittering />
       <FraKaffeTilDroemme />
+      <Droemme />
       <Numbers />
       <Sikkerhed />
       <FAQ />

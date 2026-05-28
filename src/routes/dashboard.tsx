@@ -309,9 +309,9 @@ function WrappedTeaser() {
               <Sparkles className="h-3 w-3 text-sun-300" /> Året i tal · uge 22
             </div>
             <h2 className="mt-2 font-display font-black text-2xl md:text-3xl tracking-[-0.02em] leading-tight">
-              Du har sparet <span className="text-iris-300">31.200 kr</span> i år.
+              Du har sparet <span className="text-sun-300">31.200 kr</span> i år.
             </h2>
-            <p className="text-iris-200/80 text-sm mt-1">
+            <p className="text-cream-50/90 text-sm mt-1">
               Se hele din Myntr Wrapped — funfacts, missede mål og hvad du faktisk fik for pengene.
             </p>
           </div>

@@ -206,7 +206,7 @@ function Sidebar() {
   return (
     <aside className="hidden md:flex flex-col w-60 bg-sidebar text-sidebar-foreground p-5 sticky top-0 h-screen">
       <Link to="/" className="flex items-center">
-        <img src={myntrMark} alt="Myntr" className="h-8 w-auto" />
+        <img src="/src/assets/new-icon.svg" alt="Myntr" className="h-8 w-auto" />
       </Link>
       <nav className="mt-8 space-y-1 text-sm">
         {items.map(i => {
@@ -243,7 +243,7 @@ function Topbar() {
     <div className="sticky top-0 z-30 bg-cream-100/80 backdrop-blur border-b border-border">
       <div className="flex items-center gap-3 px-4 sm:px-8 h-16">
         <div className="md:hidden flex items-center gap-2">
-          <span className="grid place-items-center h-8 w-8 rounded-xl bg-mint-500 text-mint-950 font-display font-black">M</span>
+          <img src={myntrMark} alt="M" className="h-8 w-8 object-contain" />
         </div>
         <div className="flex-1 max-w-md relative">
           <Search className="h-4 w-4 absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground" />

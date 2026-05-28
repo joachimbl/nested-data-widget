@@ -48,6 +48,42 @@ const categoryData = [
   { name: "Fritid", value: 1640, color: "#fb7185" },
 ];
 
+// Sub-poster per kategori — drill-down detaljer
+const categoryDetails: Record<string, { name: string; value: number; emoji: string; count: number }[]> = {
+  "Dagligvarer": [
+    { name: "Kaffe", emoji: "☕", value: 612, count: 18 },
+    { name: "Frugt & grønt", emoji: "🥦", value: 940, count: 22 },
+    { name: "Mejeri", emoji: "🥛", value: 720, count: 14 },
+    { name: "Kød & fisk", emoji: "🥩", value: 1180, count: 9 },
+    { name: "Brød & bageri", emoji: "🥐", value: 480, count: 16 },
+    { name: "Snacks & slik", emoji: "🍫", value: 388, count: 11 },
+    { name: "Andet", emoji: "🛒", value: 500, count: 7 },
+  ],
+  "Bolig": [
+    { name: "Husleje", emoji: "🏠", value: 8400, count: 1 },
+    { name: "El & varme", emoji: "💡", value: 620, count: 2 },
+    { name: "Internet", emoji: "📶", value: 249, count: 1 },
+    { name: "Forsikring", emoji: "🛡️", value: 131, count: 1 },
+  ],
+  "Take-away": [
+    { name: "Wolt", emoji: "🛵", value: 720, count: 4 },
+    { name: "Pizza", emoji: "🍕", value: 380, count: 2 },
+    { name: "Sushi", emoji: "🍣", value: 220, count: 1 },
+  ],
+  "Transport": [
+    { name: "Rejsekort (DOT)", emoji: "🚇", value: 540, count: 2 },
+    { name: "Donkey Republic", emoji: "🚲", value: 180, count: 6 },
+    { name: "Voi", emoji: "🛴", value: 140, count: 8 },
+    { name: "Taxi", emoji: "🚖", value: 120, count: 1 },
+  ],
+  "Fritid": [
+    { name: "Bio & koncerter", emoji: "🎬", value: 580, count: 2 },
+    { name: "Bøger", emoji: "📚", value: 320, count: 3 },
+    { name: "Gym", emoji: "🏋️", value: 399, count: 1 },
+    { name: "Streaming", emoji: "📺", value: 341, count: 4 },
+  ],
+};
+
 const transactions = [
   { e: Coffee,     n: "Joe & The Juice", c: "Kaffe", a: -52, t: "I dag" },
   { e: ShoppingBag,n: "Netto", c: "Dagligvarer", a: -218, t: "I dag" },
@@ -792,31 +828,98 @@ function BalanceChart() {
 
 function CategoryBreakdown() {
   const total = categoryData.reduce((s, c) => s + c.value, 0);
+  const [selected, setSelected] = useState<string | null>(null);
+  const active = selected ? categoryData.find(c => c.name === selected) : null;
+  const items = selected ? categoryDetails[selected] ?? [] : [];
+  const itemsTotal = items.reduce((s, i) => s + i.value, 0);
+
   return (
     <div className="rounded-3xl bg-card border border-border p-6">
-      <div className="text-sm text-muted-foreground">Hvor pengene går hen</div>
-      <div className="font-sans font-bold text-2xl tabular-nums mt-1">{kr(total)}</div>
-      <div className="h-44 mt-3">
-        <ResponsiveContainer width="100%" height="100%">
-          <PieChart>
-            <Pie data={categoryData} dataKey="value" nameKey="name" innerRadius={45} outerRadius={75} paddingAngle={3} stroke="none">
-              {categoryData.map((c, i) => <Cell key={i} fill={c.color} />)}
-            </Pie>
-            <Tooltip contentStyle={{ borderRadius: 12, border: "1px solid #e8dfd1", fontFamily: "Hyperlegible Sans" }} formatter={(v:any)=>`${v} kr`} />
-          </PieChart>
-        </ResponsiveContainer>
+      <div className="flex items-center justify-between">
+        <div>
+          <div className="text-sm text-muted-foreground">
+            {active ? `${active.name} — fordeling` : "Hvor pengene går hen"}
+          </div>
+          <div className="font-sans font-bold text-2xl tabular-nums mt-1">
+            {kr(active ? active.value : total)}
+          </div>
+        </div>
+        {active && (
+          <button
+            onClick={() => setSelected(null)}
+            className="text-xs font-bold uppercase tracking-widest text-muted-foreground hover:text-foreground transition-colors"
+          >
+            ← Tilbage
+          </button>
+        )}
       </div>
-      <ul className="mt-2 space-y-1.5 text-sm">
-        {categoryData.map(c => (
-          <li key={c.name} className="flex items-center justify-between">
-            <span className="flex items-center gap-2">
-              <span className="h-2.5 w-2.5 rounded-full" style={{ background: c.color }} />
-              {c.name}
-            </span>
-            <span className="font-sans tabular-nums text-muted-foreground">{kr(c.value)}</span>
-          </li>
-        ))}
-      </ul>
+
+      {!active && (
+        <>
+          <div className="h-44 mt-3">
+            <ResponsiveContainer width="100%" height="100%">
+              <PieChart>
+                <Pie data={categoryData} dataKey="value" nameKey="name" innerRadius={45} outerRadius={75} paddingAngle={3} stroke="none">
+                  {categoryData.map((c, i) => <Cell key={i} fill={c.color} />)}
+                </Pie>
+                <Tooltip contentStyle={{ borderRadius: 12, border: "1px solid #e8dfd1", fontFamily: "Hyperlegible Sans" }} formatter={(v:any)=>`${v} kr`} />
+              </PieChart>
+            </ResponsiveContainer>
+          </div>
+          <ul className="mt-2 space-y-1.5 text-sm">
+            {categoryData.map(c => {
+              const hasDetails = !!categoryDetails[c.name];
+              return (
+                <li key={c.name}>
+                  <button
+                    type="button"
+                    disabled={!hasDetails}
+                    onClick={() => hasDetails && setSelected(c.name)}
+                    className="w-full flex items-center justify-between py-1.5 px-2 -mx-2 rounded-lg hover:bg-muted/60 transition-colors disabled:cursor-default disabled:hover:bg-transparent text-left"
+                  >
+                    <span className="flex items-center gap-2">
+                      <span className="h-2.5 w-2.5 rounded-full" style={{ background: c.color }} />
+                      {c.name}
+                    </span>
+                    <span className="flex items-center gap-2">
+                      <span className="font-sans tabular-nums text-muted-foreground">{kr(c.value)}</span>
+                      {hasDetails && <span className="text-muted-foreground/60 text-xs">›</span>}
+                    </span>
+                  </button>
+                </li>
+              );
+            })}
+          </ul>
+        </>
+      )}
+
+      {active && (
+        <div className="mt-4">
+          <ul className="space-y-2">
+            {items.map(it => {
+              const pct = itemsTotal ? Math.round((it.value / itemsTotal) * 100) : 0;
+              return (
+                <li key={it.name} className="space-y-1">
+                  <div className="flex items-center justify-between text-sm">
+                    <span className="flex items-center gap-2">
+                      <span className="text-base leading-none">{it.emoji}</span>
+                      <span className="font-medium">{it.name}</span>
+                      <span className="text-xs text-muted-foreground">· {it.count} køb</span>
+                    </span>
+                    <span className="font-sans tabular-nums">{kr(it.value)}</span>
+                  </div>
+                  <div className="h-1.5 rounded-full bg-muted overflow-hidden">
+                    <div
+                      className="h-full rounded-full"
+                      style={{ width: `${pct}%`, background: active.color }}
+                    />
+                  </div>
+                </li>
+              );
+            })}
+          </ul>
+        </div>
+      )}
     </div>
   );
 }

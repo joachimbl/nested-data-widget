@@ -205,7 +205,7 @@ function Sidebar() {
   ];
   return (
     <aside className="hidden md:flex flex-col w-60 bg-sidebar text-sidebar-foreground p-5 sticky top-0 h-screen">
-      <Link to="/" className="flex items-center text-sidebar-foreground">
+      <Link to="/" className="flex items-center text-mint-100">
         <img src={myntrLogo} alt="Myntr" className="h-9 w-auto" />
       </Link>
       <nav className="mt-8 space-y-1 text-sm">

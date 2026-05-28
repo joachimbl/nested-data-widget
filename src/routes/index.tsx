@@ -570,8 +570,8 @@ function FinalCTA() {
           </form>
         )}
 
-        <p className="text-cream-50/40 mt-14 text-xs font-bold tracking-[0.25em] uppercase">
-          12.400+ danskere venter allerede
+        <p className="text-cream-50/65 mt-14 text-xs font-bold tracking-[0.25em] uppercase">
+          Gratis · Ingen kortoplysninger · Afmeld når du vil
         </p>
       </div>
     </section>

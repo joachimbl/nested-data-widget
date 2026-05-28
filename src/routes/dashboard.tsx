@@ -405,7 +405,6 @@ function TrendsOverview({
       {/* Trend cards — one per category */}
       <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-3 mt-6">
         {trends.map((t) => {
-          const Icon = t.icon;
           const delta = t.prev === 0 ? 0 : Math.round(((t.now - t.prev) / t.prev) * 100);
           const isImprovement = t.tone === "down";
           const badgeCls = isImprovement ? "bg-mint-100 text-mint-700" : "bg-sun-100 text-sun-700";
@@ -429,18 +428,15 @@ function TrendsOverview({
                 >
                   <div className="flex items-center gap-2.5">
                     <span
-                      className="h-9 w-9 rounded-xl grid place-items-center flex-shrink-0"
-                      style={{ backgroundColor: `${t.color}22`, color: t.color }}
+                      className="h-9 w-9 rounded-xl grid place-items-center flex-shrink-0 text-lg leading-none"
+                      style={{ backgroundColor: `${t.color}22` }}
                       aria-hidden
                     >
-                      <Icon className="h-4 w-4" />
+                      {t.emoji}
                     </span>
                     <div className="flex-1 min-w-0">
-                      <div className="flex items-center gap-1.5">
-                        <span className="font-display font-bold text-sm leading-tight truncate">
-                          {t.name}
-                        </span>
-                        <span className="text-base leading-none">{t.emoji}</span>
+                      <div className="font-display font-bold text-sm leading-tight truncate">
+                        {t.name}
                       </div>
                       <div className="text-[10px] text-muted-foreground font-semibold uppercase tracking-wider mt-0.5">
                         {t.unit}

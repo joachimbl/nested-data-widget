@@ -1390,9 +1390,9 @@ function Subscriptions() {
           </p>
         </div>
         {potentialSave > 0 && (
-          <div className="rounded-2xl bg-mint-100 border border-mint-300 px-4 py-2">
-            <div className="text-[10px] uppercase tracking-widest font-bold text-mint-700">Du kan spare</div>
-            <div className="font-sans font-black text-xl tabular-nums text-mint-950">{kr(potentialSave)} /md</div>
+          <div className="rounded-2xl bg-iris-50 border border-iris-200 px-4 py-2">
+            <div className="text-[10px] uppercase tracking-widest font-bold text-iris-700">Du kan spare</div>
+            <div className="font-sans font-black text-xl tabular-nums text-iris-900">{kr(potentialSave)} /md</div>
           </div>
         )}
       </div>
@@ -1401,28 +1401,24 @@ function Subscriptions() {
       {alerts.length > 0 && (
         <div className="mt-5 space-y-3">
           {alerts.map(s => (
-            <div key={s.name} className="rounded-2xl border border-sun-300 bg-sun-100/50 p-4 flex flex-col sm:flex-row gap-3 sm:items-center">
-              <div className="flex items-start gap-3 flex-1 min-w-0">
-                <SubscriptionLogo name={s.name} domain={s.domain} color={s.color} />
-                <div className="flex-1 min-w-0">
-                  <div className="flex items-center gap-2 flex-wrap">
-                    <Sparkles className="h-3.5 w-3.5 text-sun-700" />
-                    <span className="text-[10px] uppercase tracking-widest font-bold text-sun-700">
-                      {s.alert!.type === "duplicate" ? "Dobbelt-abonnement" : s.alert!.type === "unused" ? "Bruges ikke" : "Pris hævet"}
-                    </span>
-                  </div>
-                  <p className="text-sm text-mint-950 mt-1 leading-snug">{s.alert!.text}</p>
-                  <div className="text-xs text-mint-700 font-bold mt-1 tabular-nums">
-                    Spar {kr(s.alert!.save)} /md · {kr(s.alert!.save * 12)} /år
-                  </div>
+            <div key={s.name} className="rounded-2xl border border-border bg-cream-50 p-3 flex items-center gap-3">
+              <SubscriptionLogo name={s.name} domain={s.domain} color={s.color} size={9} />
+              <div className="flex-1 min-w-0">
+                <div className="flex items-center gap-2">
+                  <span className="inline-flex items-center gap-1 rounded-full bg-iris-100 text-iris-700 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider">
+                    <Sparkles className="h-3 w-3" />
+                    {s.alert!.type === "duplicate" ? "Dobbelt-abonnement" : s.alert!.type === "unused" ? "Bruges ikke" : "Pris hævet"}
+                  </span>
+                  <span className="text-xs text-muted-foreground tabular-nums font-bold">Spar {kr(s.alert!.save)} /md</span>
                 </div>
+                <p className="text-sm text-foreground mt-0.5 leading-snug truncate">{s.alert!.text}</p>
               </div>
               <button
                 type="button"
                 onClick={() => setCancelled(c => [...c, s.name])}
-                className="inline-flex items-center justify-center gap-1.5 rounded-full text-xs font-bold px-4 py-2.5 bg-mint-950 text-mint-100 hover:bg-mint-900 transition-colors shrink-0"
+                className="inline-flex items-center justify-center gap-1 rounded-full text-xs font-bold px-3 py-2 bg-mint-950 text-mint-100 hover:bg-mint-900 transition-colors shrink-0"
               >
-                <X className="h-3.5 w-3.5" /> Opsig abonnement
+                <X className="h-3 w-3" /> Opsig
               </button>
             </div>
           ))}

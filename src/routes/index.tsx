@@ -742,7 +742,7 @@ function ReceiptPaper({ progress }: { progress: any }) {
 
 function CategoryBuckets({ progress }: { progress: any }) {
   return (
-    <div className="grid grid-cols-2 gap-3 sm:gap-4 self-stretch content-center">
+    <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 sm:gap-4 self-stretch content-center">
       {categories.map(c => {
         const items = receiptItems
           .map((it, idx) => ({ it, idx }))
@@ -768,29 +768,29 @@ function CategoryBuckets({ progress }: { progress: any }) {
           <motion.div
             key={c.name}
             style={{ scale: popScale }}
-            className={`rounded-2xl ${c.color} p-3 sm:p-4 ring-1 ${c.ring} border border-mint-950/5`}
+            className={`rounded-xl sm:rounded-2xl ${c.color} p-2 sm:p-4 ring-1 ${c.ring} border border-mint-950/5`}
           >
             <div className="flex items-center justify-between gap-2">
-              <div className="text-[10px] sm:text-xs font-bold uppercase tracking-widest text-mint-950/70 truncate">
+              <div className="text-[9px] sm:text-xs font-bold uppercase tracking-widest text-mint-950/70 truncate">
                 {c.name}
               </div>
-              <div className="text-[10px] font-bold text-mint-950/50 tabular-nums whitespace-nowrap">
+              <div className="hidden sm:block text-[10px] font-bold text-mint-950/50 tabular-nums whitespace-nowrap">
                 {items.length} varer
               </div>
             </div>
 
-            <div className="mt-2 flex items-baseline gap-1">
-              <motion.span className="font-sans font-bold text-xl sm:text-2xl tabular-nums">
+            <div className="mt-1 sm:mt-2 flex items-baseline gap-1">
+              <motion.span className="font-sans font-bold text-base sm:text-2xl tabular-nums">
                 {useRoundedKr(amount)}
               </motion.span>
-              <span className="text-xs text-mint-950/60">kr</span>
+              <span className="text-[10px] sm:text-xs text-mint-950/60">kr</span>
             </div>
 
-            <div className="mt-2 h-2 bg-mint-950/10 rounded-full overflow-hidden">
+            <div className="mt-1 sm:mt-2 h-1.5 sm:h-2 bg-mint-950/10 rounded-full overflow-hidden">
               <motion.div style={{ width }} className={`h-full ${c.bar}`} />
             </div>
 
-            <div className="mt-2 text-[10px] text-mint-950/60 tabular-nums">
+            <div className="hidden sm:block mt-2 text-[10px] text-mint-950/60 tabular-nums">
               op til {max} kr · andel {Math.round((max / TOTAL) * 100)}%
             </div>
           </motion.div>

@@ -565,11 +565,17 @@ function CashflowChart() {
   );
 }
 
-function Goals() {
+function Goals({ followed = [] }: { followed?: string[] }) {
+  // Each followed habit pumps its monthly savings into "Ferie til Kroatien"
+  const boost = followed.reduce((sum, name) => {
+    const t = trends.find(x => x.name === name);
+    if (!t) return sum;
+    return sum + Math.max(0, t.prev - t.now); // potential monthly saving
+  }, 0);
   const goals = [
-    { n: "Ferie til Kroatien", e: "🏖️", c: 8200, g: 18000, color: "bg-mint-500" },
-    { n: "Buffer-konto", e: "🛟", c: 24000, g: 40000, color: "bg-iris-500" },
-    { n: "Ny cykel", e: "🚲", c: 2800, g: 7500, color: "bg-sun-400" },
+    { n: "Ferie til Kroatien", e: "🏖️", c: 8200, g: 18000, color: "bg-mint-500", boost: boost * 3 },
+    { n: "Buffer-konto", e: "🛟", c: 24000, g: 40000, color: "bg-iris-500", boost: 0 },
+    { n: "Ny cykel", e: "🚲", c: 2800, g: 7500, color: "bg-sun-400", boost: 0 },
   ];
   return (
     <div className="rounded-3xl bg-mint-950 text-mint-50 p-6">

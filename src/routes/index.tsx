@@ -137,7 +137,7 @@ function Hero() {
     <section className="pt-24 pb-12 px-3 md:px-6 max-w-[1400px] mx-auto">
       <div
         ref={ref}
-        className="relative h-[78vh] min-h-[600px] max-h-[820px] rounded-[40px] md:rounded-[56px] overflow-hidden bg-mint-950 shadow-[0_30px_80px_-30px_rgba(2,44,34,0.5)]"
+        className="relative h-[72vh] min-h-[520px] max-h-[720px] rounded-[40px] md:rounded-[56px] overflow-hidden bg-mint-950 shadow-[0_30px_80px_-30px_rgba(2,44,34,0.5)]"
       >
         <motion.img
           src={heroCouple}
@@ -164,7 +164,7 @@ function Hero() {
 
           <h1
             key={slide.title.join("-")}
-            className="text-cream-50 text-[14vw] sm:text-7xl md:text-8xl lg:text-[8.5rem] font-display font-black tracking-[-0.035em] leading-[0.85] mb-8 max-w-5xl"
+            className="text-cream-50 text-4xl sm:text-5xl md:text-6xl lg:text-7xl font-display font-black tracking-[-0.035em] leading-[0.85] mb-8 max-w-5xl"
           >
             <div>
               <AnimatedWords text={slide.title[0]} />
@@ -192,13 +192,13 @@ function Hero() {
           >
             <a
               href="#venteliste"
-              className="bg-mint-500 hover:bg-mint-400 text-mint-950 px-8 md:px-10 py-4 md:py-5 rounded-full font-bold text-base md:text-lg transition-all hover:scale-[1.03] active:scale-95 shadow-lg shadow-mint-500/20"
+              className="bg-mint-500 hover:bg-mint-400 text-mint-950 px-6 md:px-7 py-3 md:py-3.5 rounded-full font-bold text-sm md:text-base transition-all hover:scale-[1.03] active:scale-95 shadow-lg shadow-mint-500/20"
             >
               {slide.cta}
             </a>
             <a
               href="#raaderum"
-              className="border border-cream-50/30 backdrop-blur-md text-cream-50 px-8 md:px-10 py-4 md:py-5 rounded-full font-bold text-base md:text-lg hover:bg-white/10 transition-colors"
+              className="border border-cream-50/30 backdrop-blur-md text-cream-50 px-6 md:px-7 py-3 md:py-3.5 rounded-full font-bold text-sm md:text-base hover:bg-white/10 transition-colors"
             >
               Se hvordan
             </a>
@@ -249,7 +249,7 @@ function TrustBar() {
           {[...banks, ...banks].map((b, i) => (
             <span
               key={i}
-              className="font-display font-black text-2xl md:text-3xl tracking-tight text-mint-950/30 whitespace-nowrap"
+              className="font-display font-black text-xl md:text-2xl tracking-tight text-mint-950/30 whitespace-nowrap"
             >
               {b}
             </span>
@@ -268,17 +268,17 @@ function TrustBar() {
 
 function Raaderum() {
   return (
-    <section id="raaderum" className="bg-mint-950 text-cream-50 py-28 md:py-40 px-6 overflow-hidden">
+    <section id="raaderum" className="bg-mint-950 text-cream-50 py-20 md:py-28 px-6 overflow-hidden">
       <div className="max-w-7xl mx-auto grid lg:grid-cols-2 gap-16 lg:gap-24 items-center">
         <motion.div {...fadeUp}>
           <div className="inline-flex items-center gap-2 text-mint-300 text-xs font-bold uppercase tracking-[0.25em] mb-8">
             <span className="w-6 h-px bg-mint-300" />
             Dagligt råderum
           </div>
-          <h2 className="text-5xl sm:text-6xl md:text-7xl lg:text-[7.5rem] font-display font-black tracking-[-0.04em] leading-[0.88] mb-10">
+          <h2 className="text-4xl sm:text-5xl md:text-6xl lg:text-7xl font-display font-black tracking-[-0.04em] leading-[0.88] mb-10">
             Du ved altid <span className="italic text-mint-400">præcis</span> hvad du har.
           </h2>
-          <p className="text-xl md:text-2xl text-cream-50/70 leading-relaxed max-w-xl mb-10">
+          <p className="text-base md:text-lg text-cream-50/70 leading-relaxed max-w-lg mb-10">
             Din bankapp viser kun hvad du har brugt. Myntr regner dit daglige råderum ud — automatisk.
           </p>
           <ul className="space-y-4">
@@ -326,7 +326,7 @@ function Droemme() {
     { name: "Nyt køkken", goal: 65000, saved: 31200, color: "bg-rose-400", text: "text-cream-50" },
   ];
   return (
-    <section id="droemme" className="bg-iris-500 text-cream-50 py-28 md:py-40 px-6 overflow-hidden">
+    <section id="droemme" className="bg-iris-500 text-cream-50 py-20 md:py-28 px-6 overflow-hidden">
       <div className="max-w-7xl mx-auto grid lg:grid-cols-2 gap-16 lg:gap-24 items-center">
         <motion.div
           initial={{ opacity: 0, y: 60 }}
@@ -350,10 +350,10 @@ function Droemme() {
             <span className="w-6 h-px bg-sun-300" />
             Drømme
           </div>
-          <h2 className="text-5xl sm:text-6xl md:text-7xl lg:text-[7.5rem] font-display font-black tracking-[-0.04em] leading-[0.88] mb-10">
+          <h2 className="text-4xl sm:text-5xl md:text-6xl lg:text-7xl font-display font-black tracking-[-0.04em] leading-[0.88] mb-10">
             Hvad ville du gøre, hvis du havde <span className="italic text-sun-300">råd?</span>
           </h2>
-          <p className="text-xl md:text-2xl text-cream-50/80 leading-relaxed max-w-xl mb-10">
+          <p className="text-base md:text-lg text-cream-50/80 leading-relaxed max-w-lg mb-10">
             Navngiv din drøm. Sæt et beløb og en dato. Vi viser dig præcis hvad der skal til hver måned.
           </p>
           <div className="space-y-4">
@@ -396,17 +396,17 @@ function Indsigter() {
     { label: "Bolig", amount: "-6.500 kr", color: "bg-cream-50", text: "text-mint-950", rotate: "rotate-1" },
   ];
   return (
-    <section id="indsigter" className="bg-sun-300 py-28 md:py-40 px-6 text-mint-950">
+    <section id="indsigter" className="bg-sun-300 py-20 md:py-28 px-6 text-mint-950">
       <div className="max-w-7xl mx-auto text-center">
         <motion.div {...fadeUp}>
           <div className="inline-flex items-center gap-2 text-mint-950/70 text-xs font-bold uppercase tracking-[0.25em] mb-8">
             <span className="w-6 h-px bg-mint-950/70" />
             Indsigter
           </div>
-          <h2 className="text-5xl sm:text-6xl md:text-7xl lg:text-[7.5rem] font-display font-black tracking-[-0.04em] leading-[0.85] mb-8 max-w-5xl mx-auto">
+          <h2 className="text-4xl sm:text-5xl md:text-6xl lg:text-7xl font-display font-black tracking-[-0.04em] leading-[0.85] mb-8 max-w-5xl mx-auto">
             Indsigter der <span className="italic">mærkes.</span>
           </h2>
-          <p className="text-xl md:text-2xl text-mint-950/70 max-w-2xl mx-auto mb-16 leading-relaxed">
+          <p className="text-base md:text-lg text-mint-950/70 max-w-2xl mx-auto mb-16 leading-relaxed">
             Myntr kategoriserer automatisk og fortæller dig hvor pengene faktisk går hen. Ikke en pegefinger — en hjælpende hånd.
           </p>
         </motion.div>
@@ -420,10 +420,10 @@ function Indsigter() {
               viewport={{ once: true }}
               transition={{ duration: 0.6, delay: i * 0.06, ease: "easeOut" }}
               whileHover={{ scale: 1.05, rotate: 0 }}
-              className={`${c.color} ${c.text} ${c.rotate} px-7 md:px-10 py-5 md:py-6 rounded-full shadow-[0_10px_30px_-10px_rgba(2,44,34,0.3)] transition-transform cursor-default`}
+              className={`${c.color} ${c.text} ${c.rotate} px-5 md:px-6 py-3 md:py-4 rounded-full shadow-[0_10px_30px_-10px_rgba(2,44,34,0.3)] transition-transform cursor-default`}
             >
               <div className="text-xs font-bold uppercase tracking-widest opacity-60 mb-1">{c.label}</div>
-              <div className="font-display font-black text-2xl md:text-3xl tabular">{c.amount}</div>
+              <div className="font-display font-black text-xl md:text-2xl tabular">{c.amount}</div>
             </motion.div>
           ))}
         </div>
@@ -434,9 +434,9 @@ function Indsigter() {
 
 function Numbers() {
   return (
-    <section className="bg-cream-50 py-28 md:py-40 px-6">
+    <section className="bg-cream-50 py-20 md:py-28 px-6">
       <div className="max-w-7xl mx-auto">
-        <motion.h2 {...fadeUp} className="text-5xl md:text-7xl lg:text-8xl font-display font-black tracking-[-0.03em] leading-[0.9] mb-20 max-w-4xl">
+        <motion.h2 {...fadeUp} className="text-3xl md:text-5xl lg:text-6xl font-display font-black tracking-[-0.03em] leading-[0.9] mb-20 max-w-4xl">
           Tal du kan <span className="italic text-mint-500">stole på.</span>
         </motion.h2>
         <div className="grid md:grid-cols-3 gap-8">
@@ -453,7 +453,7 @@ function Numbers() {
               transition={{ duration: 0.6, delay: i * 0.1 }}
               className="border-t-2 border-mint-950 pt-6"
             >
-              <div className="font-display font-black text-6xl md:text-7xl tracking-[-0.03em] mb-3">
+              <div className="font-display font-black text-5xl md:text-6xl tracking-[-0.03em] mb-3">
                 <CountUp to={s.n} suffix={s.suffix} />
               </div>
               <p className="text-mint-950/70 font-bold">{s.label}</p>
@@ -467,17 +467,17 @@ function Numbers() {
 
 function Sikkerhed() {
   return (
-    <section id="sikkerhed" className="bg-cream-50 py-28 md:py-40 px-6">
+    <section id="sikkerhed" className="bg-cream-50 py-20 md:py-28 px-6">
       <div className="max-w-5xl mx-auto text-center">
         <motion.div {...fadeUp}>
           <div className="inline-flex items-center gap-2 text-mint-700 text-xs font-bold uppercase tracking-[0.25em] mb-8">
             <span className="w-6 h-px bg-mint-700" />
             Sikkerhed
           </div>
-          <h2 className="text-5xl md:text-7xl lg:text-8xl font-display font-black tracking-[-0.03em] leading-[0.9] mb-10">
+          <h2 className="text-3xl md:text-5xl lg:text-6xl font-display font-black tracking-[-0.03em] leading-[0.9] mb-10">
             Du er i <span className="italic text-mint-500">trygge hænder</span> hos Myntr.
           </h2>
-          <p className="text-xl md:text-2xl text-mint-950/70 max-w-2xl mx-auto mb-14 leading-relaxed">
+          <p className="text-base md:text-lg text-mint-950/70 max-w-2xl mx-auto mb-14 leading-relaxed">
             Vi kobler os til din bankkonto via Open Banking og MitID — samme sikkerhedsstandard som din bank bruger.
           </p>
         </motion.div>
@@ -510,9 +510,9 @@ function FAQ() {
   ];
   const [open, setOpen] = useState<number | null>(0);
   return (
-    <section id="faq" className="bg-cream-50 py-28 md:py-40 px-6">
+    <section id="faq" className="bg-cream-50 py-20 md:py-28 px-6">
       <div className="max-w-3xl mx-auto">
-        <motion.h2 {...fadeUp} className="text-4xl md:text-6xl font-display font-black mb-16 text-center tracking-[-0.03em]">
+        <motion.h2 {...fadeUp} className="text-3xl md:text-5xl font-display font-black mb-16 text-center tracking-[-0.03em]">
           Spørgsmål, <span className="italic text-mint-500">klare svar.</span>
         </motion.h2>
         <div className="space-y-3">
@@ -550,21 +550,21 @@ function FinalCTA() {
   const [email, setEmail] = useState("");
   const [submitted, setSubmitted] = useState(false);
   return (
-    <section id="venteliste" className="bg-mint-950 py-28 md:py-44 px-6 relative overflow-hidden">
+    <section id="venteliste" className="bg-mint-950 py-20 md:py-28 px-6 relative overflow-hidden">
       <div className="absolute -top-32 -left-32 w-[500px] h-[500px] bg-iris-500/20 blur-[140px] rounded-full" />
       <div className="absolute -bottom-32 -right-32 w-[500px] h-[500px] bg-sun-300/10 blur-[140px] rounded-full" />
 
       <div className="max-w-5xl mx-auto text-center relative">
         <motion.h2
           {...fadeUp}
-          className="text-cream-50 text-5xl sm:text-6xl md:text-7xl lg:text-[8rem] font-display font-black tracking-[-0.035em] leading-[0.85] mb-12"
+          className="text-cream-50 text-4xl sm:text-5xl md:text-6xl lg:text-7xl font-display font-black tracking-[-0.035em] leading-[0.85] mb-12"
         >
           Klar til at få <br />
           <span className="text-mint-400 italic">ro i maven?</span>
         </motion.h2>
         <motion.p
           {...fadeUp}
-          className="text-cream-50/70 text-xl md:text-2xl mb-12 max-w-xl mx-auto"
+          className="text-cream-50/70 text-base md:text-lg mb-10 max-w-xl mx-auto"
         >
           Skriv dig op til ventelisten — vi sender en invitation, så snart der er plads.
         </motion.p>
@@ -591,7 +591,7 @@ function FinalCTA() {
             />
             <button
               type="submit"
-              className="bg-mint-500 hover:bg-mint-400 text-mint-950 px-10 py-5 rounded-full font-bold text-lg transition-all hover:scale-[1.03] active:scale-95 shadow-lg shadow-mint-500/20"
+              className="bg-mint-500 hover:bg-mint-400 text-mint-950 px-7 py-3.5 rounded-full font-bold text-base transition-all hover:scale-[1.03] active:scale-95 shadow-lg shadow-mint-500/20"
             >
               Bliv inviteret
             </button>

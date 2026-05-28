@@ -413,18 +413,16 @@ function Droemme() {
           </p>
           <div className="flex items-center gap-4">
             <div className="flex -space-x-2">
-              {[
-                "bg-sun-300 text-mint-950",
-                "bg-mint-400 text-mint-950",
-                "bg-rose-400 text-cream-50",
-                "bg-iris-300 text-mint-950",
-              ].map((c, i) => (
-                <span
-                  key={i}
-                  className={`h-9 w-9 rounded-full ring-2 ring-iris-500 grid place-items-center text-xs font-bold ${c}`}
-                >
-                  {["AS", "MK", "JN", "LR"][i]}
-                </span>
+              {stickyAvatars.map((a) => (
+                <img
+                  key={a.name}
+                  src={a.photo}
+                  alt={a.name}
+                  width={36}
+                  height={36}
+                  loading="lazy"
+                  className="h-9 w-9 rounded-full ring-2 ring-iris-500 object-cover"
+                />
               ))}
             </div>
             <span className="text-sm text-cream-50/70">

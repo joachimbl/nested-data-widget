@@ -877,111 +877,215 @@ function Transactions() {
   );
 }
 
-// ---------- FOLLOWED HABITS ----------
-function FollowedHabits({ followed, onRemove }: { followed: string[]; onRemove: (n: string) => void }) {
-  const items = followed
-    .map(name => trends.find(t => t.name === name))
-    .filter((t): t is Trend => !!t);
+// ---------- SAVINGS POTENTIAL ----------
+type Swap = {
+  id: string;
+  category: string;
+  emoji: string;
+  from: string;
+  to: string;
+  fromPrice: number;
+  toPrice: number;
+  freq: number; // times per month
+  note: string;
+  vibe: "lille" | "mellem" | "stor";
+};
 
-  if (items.length === 0) {
-    return (
-      <section className="rounded-3xl border-2 border-dashed border-mint-300 bg-cream-50 p-6 md:p-8 flex items-start gap-4">
-        <div className="h-12 w-12 rounded-2xl bg-mint-100 grid place-items-center shrink-0">
-          <BellRing className="h-5 w-5 text-mint-700" />
-        </div>
-        <div className="flex-1">
-          <div className="font-display font-bold text-lg">Du følger ingen vaner endnu</div>
-          <p className="text-sm text-muted-foreground mt-1 max-w-xl">
-            Tryk <span className="font-semibold">+ Følg vane</span> på en af tendenserne nedenfor — så får du den
-            øverst i din oversigt og ser hvordan den vokser uge for uge.
-          </p>
-        </div>
-      </section>
-    );
-  }
+const SWAPS: Swap[] = [
+  {
+    id: "nutella",
+    category: "Dagligvarer",
+    emoji: "🍫",
+    from: "Nutella 400g",
+    to: "Rema Lyx nøddechokolade-smør",
+    fromPrice: 39,
+    toPrice: 18,
+    freq: 3,
+    note: "Blindtest-vinder hos flere madmedier. Samme creamy bid, halv pris.",
+    vibe: "lille",
+  },
+  {
+    id: "kaffe",
+    category: "Kaffe",
+    emoji: "☕",
+    from: "Joe & The Juice latte",
+    to: "Hjemmebryg + havremælk i termokop",
+    fromPrice: 52,
+    toPrice: 6,
+    freq: 12,
+    note: "Behold fredagskaffen ude — drop bare hverdagene. Du mister ikke ritualet.",
+    vibe: "stor",
+  },
+  {
+    id: "wolt",
+    category: "Take-away",
+    emoji: "🍕",
+    from: "Wolt-pizza onsdag",
+    to: "Frosset stenovnspizza + en god øl",
+    fromPrice: 189,
+    toPrice: 55,
+    freq: 2,
+    note: "Stadig pizza-aften. Bare uden 45 min ventetid og 39 kr i levering.",
+    vibe: "stor",
+  },
+  {
+    id: "vand",
+    category: "Drikkevarer",
+    emoji: "💧",
+    from: "San Pellegrino fra Irma",
+    to: "SodaStream derhjemme",
+    fromPrice: 22,
+    toPrice: 3,
+    freq: 8,
+    note: "Boblerne er de samme. Glasflasken er ikke pointen.",
+    vibe: "mellem",
+  },
+  {
+    id: "skyr",
+    category: "Morgenmad",
+    emoji: "🥣",
+    from: "Arla skyr vanilje",
+    to: "Rema 1000 hyttepost skyr",
+    fromPrice: 24,
+    toPrice: 14,
+    freq: 6,
+    note: "Samme protein, samme creme. Bare uden marketing-budgettet.",
+    vibe: "lille",
+  },
+  {
+    id: "sub",
+    category: "Abonnementer",
+    emoji: "📺",
+    from: "Disney+ (set 2 gange i år)",
+    to: "Opsig — del med søster når I gider",
+    fromPrice: 79,
+    toPrice: 0,
+    freq: 1,
+    note: "Du har set 2 afsnit siden marts. Tag den tilbage når du faktisk vil binge.",
+    vibe: "mellem",
+  },
+];
 
-  const totalMonthlySave = items.reduce((s, t) => s + Math.max(0, t.prev - t.now), 0);
+function SavingsPotential() {
+  const [accepted, setAccepted] = useState<string[]>([]);
+  const [dismissed, setDismissed] = useState<string[]>([]);
+
+  const visible = SWAPS.filter(s => !dismissed.includes(s.id));
+  const monthlyPotential = visible.reduce((sum, s) => sum + (s.fromPrice - s.toPrice) * s.freq, 0);
+  const acceptedMonthly = accepted.reduce((sum, id) => {
+    const s = SWAPS.find(x => x.id === id);
+    return sum + (s ? (s.fromPrice - s.toPrice) * s.freq : 0);
+  }, 0);
 
   return (
     <section className="rounded-3xl bg-gradient-to-br from-mint-950 to-mint-900 text-mint-50 p-6 md:p-8">
-      <div className="flex items-start justify-between flex-wrap gap-3 mb-5">
+      <div className="flex items-start justify-between flex-wrap gap-3 mb-6">
         <div className="flex items-center gap-3">
           <div className="h-12 w-12 rounded-2xl bg-sun-300 text-mint-950 grid place-items-center">
-            <Target className="h-5 w-5" />
+            <PiggyBank className="h-5 w-5" />
           </div>
           <div>
-            <div className="text-xs uppercase tracking-widest font-bold text-mint-200/70">Du følger</div>
+            <div className="text-xs uppercase tracking-widest font-bold text-mint-200/70">Sparepotentiale</div>
             <h3 className="font-display font-black text-2xl md:text-3xl tracking-tight">
-              {items.length} {items.length === 1 ? "vane" : "vaner"} · potentiale {kr(totalMonthlySave)}/md
+              Op til {kr(monthlyPotential)}/md uden at miste det sjove
             </h3>
+            <p className="text-sm text-mint-200/70 mt-1 max-w-xl">
+              Små bytter på ting du alligevel ikke lægger mærke til. Sig ja til dem du vil prøve — vi følger op.
+            </p>
           </div>
         </div>
-        <div className="rounded-2xl bg-mint-900/60 border border-mint-700 px-4 py-2.5">
+        <div className="rounded-2xl bg-mint-900/60 border border-mint-700 px-4 py-2.5 min-w-[160px]">
           <div className="text-[10px] uppercase tracking-widest text-mint-200/70 font-bold">På 12 mdr.</div>
           <div className="font-sans font-bold text-xl tabular-nums text-sun-300">
-            {kr(totalMonthlySave * 12)}
+            {kr(monthlyPotential * 12)}
           </div>
+          {acceptedMonthly > 0 && (
+            <div className="text-[10px] text-mint-200/70 mt-1">
+              Du har sagt ja til {kr(acceptedMonthly)}/md
+            </div>
+          )}
         </div>
       </div>
 
       <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-3">
-        {items.map(t => <FollowedCard key={t.name} t={t} onRemove={() => onRemove(t.name)} />)}
+        {visible.map(s => (
+          <SwapCard
+            key={s.id}
+            s={s}
+            accepted={accepted.includes(s.id)}
+            onAccept={() => setAccepted(a => a.includes(s.id) ? a.filter(x => x !== s.id) : [...a, s.id])}
+            onDismiss={() => setDismissed(d => [...d, s.id])}
+          />
+        ))}
       </div>
+
+      {visible.length === 0 && (
+        <div className="text-center py-8 text-mint-200/70 text-sm">
+          Du har set alle forslag. Vi finder nye i næste uge ✨
+        </div>
+      )}
     </section>
   );
 }
 
-function FollowedCard({ t, onRemove }: { t: Trend; onRemove: () => void }) {
-  // build a cumulative savings projection over 12 weeks (dummy)
-  const weeklySave = Math.max(0, (t.prev - t.now)) / 4;
-  const proj = Array.from({ length: 12 }, (_, i) => ({ w: i + 1, v: Math.round(weeklySave * (i + 1)) }));
-  const isImprovement = t.tone === "down";
-  const savedSoFar = Math.round(weeklySave * 5); // pretend "uge 5"
+function SwapCard({ s, accepted, onAccept, onDismiss }: {
+  s: Swap; accepted: boolean; onAccept: () => void; onDismiss: () => void;
+}) {
+  const monthly = (s.fromPrice - s.toPrice) * s.freq;
+  const vibeLabel = s.vibe === "stor" ? "Stort hit" : s.vibe === "mellem" ? "Solidt" : "Lille gevinst";
   return (
-    <div className="rounded-2xl bg-mint-900/50 border border-mint-700/50 p-4 relative overflow-hidden">
+    <div className={`rounded-2xl border p-4 relative overflow-hidden transition-colors ${
+      accepted
+        ? "bg-sun-300/10 border-sun-300/50"
+        : "bg-mint-900/50 border-mint-700/50"
+    }`}>
       <button
-        onClick={onRemove}
+        onClick={onDismiss}
         className="absolute top-3 right-3 h-7 w-7 grid place-items-center rounded-full bg-mint-950/60 hover:bg-mint-950 text-mint-200 transition-colors"
-        aria-label="Stop med at følge"
+        aria-label="Skjul forslag"
       >
         <X className="h-3.5 w-3.5" />
       </button>
-      <div className="flex items-center gap-2">
-        <span className="text-2xl">{t.emoji}</span>
+
+      <div className="flex items-center gap-2 pr-8">
+        <span className="text-2xl">{s.emoji}</span>
         <div>
-          <div className="font-display font-bold text-base leading-tight">{t.name}</div>
-          <div className="text-[10px] uppercase tracking-widest text-mint-200/60 font-bold">Uge 5 af 12</div>
+          <div className="text-[10px] uppercase tracking-widest text-mint-200/60 font-bold">{s.category} · {vibeLabel}</div>
+          <div className="font-display font-bold text-base leading-tight">Byt {s.from}</div>
         </div>
       </div>
 
-      <div className="mt-3">
-        <div className="text-[10px] uppercase tracking-widest text-mint-200/60 font-bold">Sparet siden start</div>
-        <div className="font-sans font-bold text-2xl tabular-nums text-sun-300 leading-none mt-0.5">
-          {kr(savedSoFar)}
+      <div className="mt-3 rounded-xl bg-mint-950/50 p-3 space-y-1.5">
+        <div className="flex items-center justify-between text-xs">
+          <span className="text-mint-200/70 line-through">{s.from}</span>
+          <span className="font-sans tabular-nums text-mint-200/70 line-through">{kr(s.fromPrice)}</span>
+        </div>
+        <div className="flex items-center justify-between text-xs">
+          <span className="text-mint-50 font-semibold">→ {s.to}</span>
+          <span className="font-sans tabular-nums text-sun-300 font-bold">{kr(s.toPrice)}</span>
         </div>
       </div>
 
-      <div className="h-14 mt-2 -mx-1">
-        <ResponsiveContainer width="100%" height="100%">
-          <AreaChart data={proj}>
-            <defs>
-              <linearGradient id={`fg-${t.name}`} x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0%" stopColor="#fbbf24" stopOpacity={0.5} />
-                <stop offset="100%" stopColor="#fbbf24" stopOpacity={0} />
-              </linearGradient>
-            </defs>
-            <Area type="monotone" dataKey="v" stroke="#fbbf24" strokeWidth={2} fill={`url(#fg-${t.name})`} />
-          </AreaChart>
-        </ResponsiveContainer>
-      </div>
+      <p className="text-[11px] text-mint-200/70 mt-2 leading-relaxed">{s.note}</p>
 
-      <div className="mt-2 flex items-center justify-between text-[11px]">
-        <span className="inline-flex items-center gap-1 text-mint-200/80">
-          {isImprovement ? "🎯 På vej ned" : "👀 Holder øje"}
-        </span>
-        <span className="font-sans tabular-nums text-mint-200/80">
-          mål: {kr(Math.round(weeklySave * 12))}
-        </span>
+      <div className="mt-3 flex items-end justify-between gap-2">
+        <div>
+          <div className="text-[10px] uppercase tracking-widest text-mint-200/60 font-bold">Potentiale</div>
+          <div className="font-sans font-bold text-lg tabular-nums text-sun-300 leading-none">
+            +{kr(monthly)}<span className="text-[10px] text-mint-200/60 font-normal">/md</span>
+          </div>
+          <div className="text-[10px] text-mint-200/60 mt-0.5">{s.freq}× om måneden</div>
+        </div>
+        <button
+          onClick={onAccept}
+          className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-bold transition-colors ${
+            accepted
+              ? "bg-sun-300 text-mint-950"
+              : "bg-mint-50 text-mint-950 hover:bg-sun-300"
+          }`}
+        >
+          {accepted ? <><Check className="h-3.5 w-3.5" /> Prøver det</> : <><Plus className="h-3.5 w-3.5" /> Prøv bytte</>}
+        </button>
       </div>
     </div>
   );

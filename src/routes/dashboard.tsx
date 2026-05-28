@@ -1499,16 +1499,19 @@ function SavingsPotential() {
         </div>
       </div>
 
-      <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-3">
-        {visible.map(s => (
-          <SwapCard
-            key={s.id}
-            s={s}
-            accepted={accepted.includes(s.id)}
-            onAccept={() => setAccepted(a => a.includes(s.id) ? a.filter(x => x !== s.id) : [...a, s.id])}
-            onDismiss={() => setDismissed(d => [...d, s.id])}
-          />
-        ))}
+      <div className="-mx-6 md:-mx-8 px-6 md:px-8 overflow-x-auto snap-x snap-mandatory scroll-smooth [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+        <div className="flex gap-3 pb-2">
+          {visible.map(s => (
+            <div key={s.id} className="snap-start shrink-0 w-[78%] sm:w-[46%] lg:w-[32%]">
+              <SwapCard
+                s={s}
+                accepted={accepted.includes(s.id)}
+                onAccept={() => setAccepted(a => a.includes(s.id) ? a.filter(x => x !== s.id) : [...a, s.id])}
+                onDismiss={() => setDismissed(d => [...d, s.id])}
+              />
+            </div>
+          ))}
+        </div>
       </div>
 
       {visible.length === 0 && (

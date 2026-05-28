@@ -30,6 +30,9 @@ import {
   Tick01FreeIcons,
   Cancel01FreeIcons,
   Target01FreeIcons,
+  ShieldKeyFreeIcons,
+  SecurityCheckFreeIcons,
+  Locked03FreeIcons,
 } from "@hugeicons/core-free-icons";
 import type { ComponentProps } from "react";
 

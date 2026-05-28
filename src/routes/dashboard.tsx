@@ -1,4 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
+import { useState } from "react";
 import {
   AreaChart, Area, BarChart, Bar, PieChart, Pie, Cell, LineChart, Line,
   XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer,
@@ -7,6 +8,7 @@ import {
   ArrowDownRight, ArrowUpRight, Bell, Search, Plus,
   Wallet, PiggyBank, TrendingUp, CreditCard, Coffee, ShoppingBag, Home, Car, Utensils, Sparkles,
   TrendingDown, Pizza, Milk, Beer, Cookie, Croissant, Apple, Flame,
+  BellRing, Check, X, Target,
 } from "lucide-react";
 
 export const Route = createFileRoute("/dashboard")({

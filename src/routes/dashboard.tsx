@@ -393,10 +393,13 @@ function TrendsOverview({
   const [hovered, setHovered] = useState<string | null>(null);
   const [open, setOpen] = useState<string | null>(null);
 
-  // Build one row per month, with one normalized key per trend (index = 100 at start).
+  const followedTrends = trends.filter(t => followed.includes(t.name));
+  const unfollowedTrends = trends.filter(t => !followed.includes(t.name));
+
+  // Build one row per month, with one normalized key per followed trend (index = 100 at start).
   const data = MONTHS.map((m, i) => {
     const row: Record<string, number | string> = { m };
-    trends.forEach(t => {
+    followedTrends.forEach(t => {
       const base = t.series[0] || 1;
       row[t.name] = Math.round((t.series[i] / base) * 100);
     });

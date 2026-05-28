@@ -130,7 +130,7 @@ function Dashboard() {
         <Topbar />
         <div className="px-4 sm:px-8 py-6 space-y-6">
           <Greeting />
-          <WrappedHero />
+          <WrappedTeaser />
           <FollowedHabits followed={followed} onRemove={toggle} />
           <StatCards />
           <TrendsOverview followed={followed} onToggle={toggle} notify={notify} onToggleNotify={toggleNotify} />
@@ -152,7 +152,8 @@ function Dashboard() {
 
 function Sidebar() {
   const items = [
-    { l: "Oversigt", a: true },
+    { l: "Oversigt", a: true, to: "/dashboard" as const },
+    { l: "Året i tal", to: "/wrapped" as const, badge: "Nyt" },
     { l: "Konti" }, { l: "Forbrug" }, { l: "Tendenser" },
     { l: "Mål" }, { l: "Regninger" }, { l: "Invester" }, { l: "Indstillinger" },
   ];
@@ -163,9 +164,24 @@ function Sidebar() {
         <span className="font-display font-extrabold text-xl text-mint-50">Myntr</span>
       </Link>
       <nav className="mt-8 space-y-1 text-sm">
-        {items.map(i => (
-          <a key={i.l} href="#" className={`block rounded-xl px-3 py-2 font-medium ${i.a ? "bg-sidebar-accent text-sidebar-accent-foreground" : "hover:bg-sidebar-accent/60"}`}>{i.l}</a>
-        ))}
+        {items.map(i => {
+          const cls = `flex items-center justify-between rounded-xl px-3 py-2 font-medium ${i.a ? "bg-sidebar-accent text-sidebar-accent-foreground" : "hover:bg-sidebar-accent/60"}`;
+          const inner = (
+            <>
+              <span>{i.l}</span>
+              {i.badge && (
+                <span className="text-[10px] font-bold uppercase tracking-wider bg-sun-300 text-mint-950 rounded-full px-1.5 py-0.5">
+                  {i.badge}
+                </span>
+              )}
+            </>
+          );
+          return i.to ? (
+            <Link key={i.l} to={i.to} className={cls}>{inner}</Link>
+          ) : (
+            <a key={i.l} href="#" className={cls}>{inner}</a>
+          );
+        })}
       </nav>
       <div className="mt-auto rounded-2xl bg-sidebar-accent p-4">
         <Sparkles className="h-5 w-5 text-sun-300" />
@@ -220,44 +236,34 @@ function Greeting() {
 }
 
 // ---------- WRAPPED HERO: top-of-page overview ----------
-function WrappedHero() {
+function WrappedTeaser() {
   return (
-    <section className="rounded-3xl bg-mint-950 text-mint-50 p-6 md:p-10 overflow-hidden relative">
-      <div className="absolute -top-20 -right-16 h-72 w-72 rounded-full bg-iris-500/30 blur-3xl" />
-      <div className="absolute -bottom-24 left-10 h-64 w-64 rounded-full bg-mint-500/20 blur-3xl" />
-
-      <div className="relative grid md:grid-cols-12 gap-8 items-center">
-        <div className="md:col-span-7">
-          <div className="inline-flex items-center gap-2 rounded-full bg-mint-900/60 border border-mint-700 px-3 py-1 text-xs font-bold uppercase tracking-widest text-mint-200">
-            <Sparkles className="h-3 w-3 text-sun-300" /> Forbrug 2026 — uge 22
+    <Link
+      to="/wrapped"
+      className="group block rounded-3xl bg-mint-950 text-mint-50 p-5 md:p-7 overflow-hidden relative hover:bg-mint-900 transition-colors"
+    >
+      <div className="absolute -top-16 -right-12 h-56 w-56 rounded-full bg-iris-500/30 blur-3xl pointer-events-none" />
+      <div className="absolute -bottom-20 left-6 h-52 w-52 rounded-full bg-sun-300/20 blur-3xl pointer-events-none" />
+      <div className="relative flex flex-wrap items-center gap-5">
+        <div className="h-14 w-14 rounded-2xl bg-sun-300 text-mint-950 grid place-items-center text-2xl flex-shrink-0">
+          ✨
+        </div>
+        <div className="flex-1 min-w-[220px]">
+          <div className="inline-flex items-center gap-2 rounded-full bg-mint-900/60 border border-mint-700 px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-widest text-mint-200">
+            <Sparkles className="h-3 w-3 text-sun-300" /> Året i tal · uge 22
           </div>
-          <h2 className="mt-5 font-display font-black text-4xl md:text-6xl tracking-[-0.03em] leading-[0.95]">
-            Du har brugt <span className="text-sun-300">182.430 kr</span><br/>
-            i år — og <span className="italic text-mint-300">sparet 31.200 kr</span>.
+          <h2 className="mt-2 font-display font-black text-2xl md:text-3xl tracking-[-0.02em] leading-tight">
+            Du har sparet <span className="text-sun-300">31.200 kr</span> i år.
           </h2>
-          <p className="mt-4 text-mint-200/80 max-w-xl">
-            Dit forbrug er nede med 8% mod sidste år. Du spiser mere skyr, færre pizzaer, og bager-turene
-            er blevet en søndagstradition. Her er hvad der har ændret sig.
+          <p className="text-mint-200/80 text-sm mt-1">
+            Se hele din Myntr Wrapped — funfacts, missede mål og hvad du faktisk fik for pengene.
           </p>
-          <div className="mt-6 flex flex-wrap gap-2">
-            <Pill>🍕 Pizza ↓ 65%</Pill>
-            <Pill tone="up">🥛 Skyr ↑ 250%</Pill>
-            <Pill>🥡 Take-away ↓ 33%</Pill>
-            <Pill tone="up">☕ Kaffe ↑ 13%</Pill>
-            <Pill tone="up">🥐 Bager ↑ 58%</Pill>
-          </div>
         </div>
-
-        <div className="md:col-span-5">
-          <div className="grid grid-cols-2 gap-3">
-            <BigStat label="Brugt i år" value="182.430 kr" sub="−8% vs 2025" tone="mint" />
-            <BigStat label="Sparet i år" value="31.200 kr" sub="+24%" tone="iris" />
-            <BigStat label="Dyreste dag" value="3. juni" sub="4.218 kr · IKEA" tone="rose" />
-            <BigStat label="Mest besøgt" value="Netto" sub="42 gange" tone="sun" />
-          </div>
-        </div>
+        <span className="inline-flex items-center gap-2 rounded-full bg-sun-300 text-mint-950 px-5 py-2.5 text-sm font-bold group-hover:gap-3 transition-all">
+          Start showet <ArrowUpRight className="h-4 w-4" />
+        </span>
       </div>
-    </section>
+    </Link>
   );
 }
 

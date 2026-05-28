@@ -314,7 +314,7 @@ function WrappedTeaser() {
               Se hele din Myntr Wrapped — funfacts, missede mål og hvad du faktisk fik for pengene.
             </p>
           </div>
-          <span className="inline-flex items-center gap-2 rounded-full bg-iris-300 text-iris-950 px-5 py-2.5 text-sm font-bold group-hover:gap-3 transition-all">
+          <span className="inline-flex items-center gap-2 rounded-full bg-sun-300 text-mint-950 px-5 py-2.5 text-sm font-bold group-hover:gap-3 transition-all">
             Start showet <ArrowUpRight className="h-4 w-4" />
           </span>
         </div>

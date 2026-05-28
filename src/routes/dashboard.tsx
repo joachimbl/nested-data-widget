@@ -467,7 +467,7 @@ function TrendsOverview({
                 );
               }}
             />
-            {trends.map((t) => {
+            {followedTrends.map((t) => {
               const isHover = hovered === t.name;
               const dimmed = hovered && !isHover;
               const EmojiDot = (props: any) => {

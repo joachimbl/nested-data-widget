@@ -1511,6 +1511,11 @@ function LandingPage() {
       <FraKaffeTilDroemme />
       <SmartBytter />
       <AbonnementsDetektiv />
+      <section className="bg-cream-50 py-20 md:py-28 px-6">
+        <div className="max-w-7xl mx-auto">
+          <ValueBalance variant="landing" />
+        </div>
+      </section>
       <Droemme />
       <Numbers />
       <Sikkerhed />

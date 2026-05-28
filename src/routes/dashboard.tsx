@@ -772,8 +772,31 @@ function TrendsOverview({
         return (
           <>
             {followedTrends.length > 0 && (
-              <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-3 mt-6">
-                {followedTrends.map(renderCard)}
+              <div className="mt-4 flex flex-wrap gap-2">
+                {followedTrends.map((t) => (
+                  <span
+                    key={t.name}
+                    className="inline-flex items-center gap-1.5 rounded-full border border-border bg-cream-50 pl-2.5 pr-1 py-1 text-xs font-semibold"
+                    style={{ boxShadow: `inset 0 0 0 1px ${t.color}33` }}
+                  >
+                    <span
+                      className="h-5 w-5 rounded-full grid place-items-center text-[11px] leading-none"
+                      style={{ backgroundColor: `${t.color}22` }}
+                      aria-hidden
+                    >
+                      {t.emoji}
+                    </span>
+                    <span>{t.name}</span>
+                    <button
+                      type="button"
+                      onClick={() => onToggle(t.name)}
+                      aria-label={`Fjern ${t.name}`}
+                      className="h-5 w-5 rounded-full grid place-items-center text-muted-foreground hover:bg-cream-200 hover:text-foreground transition-colors"
+                    >
+                      <X className="h-3 w-3" />
+                    </button>
+                  </span>
+                ))}
               </div>
             )}
 

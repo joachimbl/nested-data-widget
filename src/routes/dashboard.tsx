@@ -154,7 +154,7 @@ function Stat({ icon: Icon, label, value, change, positive, accent }: any) {
         </span>
       </div>
       <div className="mt-4 text-sm text-muted-foreground">{label}</div>
-      <div className="font-display font-black text-3xl tabular mt-1">{value}</div>
+      <div className="font-sans font-bold text-3xl tabular-nums mt-1">{value}</div>
     </div>
   );
 }
@@ -176,7 +176,7 @@ function BalanceChart() {
       <div className="flex items-start justify-between">
         <div>
           <div className="text-sm text-muted-foreground">Balance trend</div>
-          <div className="font-display font-black text-2xl tabular mt-1">$12,438.20</div>
+          <div className="font-sans font-bold text-2xl tabular-nums mt-1">$12,438.20</div>
         </div>
         <div className="flex gap-2 text-xs">
           <span className="rounded-full bg-mint-100 text-mint-700 px-3 py-1 font-bold">+ $948 this month</span>
@@ -194,7 +194,7 @@ function BalanceChart() {
             <CartesianGrid strokeDasharray="3 3" stroke="#e8dfd1" vertical={false} />
             <XAxis dataKey="d" tickLine={false} axisLine={false} fontSize={11} stroke="#9a8f7f" />
             <YAxis tickLine={false} axisLine={false} fontSize={11} stroke="#9a8f7f" tickFormatter={(v)=>`$${(v/1000).toFixed(1)}k`} />
-            <Tooltip contentStyle={{ borderRadius: 12, border: "1px solid #e8dfd1", fontFamily: "Atkinson Hyperlegible" }} formatter={(v: any)=>[`$${v}`,"Balance"]} />
+            <Tooltip contentStyle={{ borderRadius: 12, border: "1px solid #e8dfd1", fontFamily: "Hyperlegible Sans" }} formatter={(v: any)=>[`$${v}`,"Balance"]} />
             <Area type="monotone" dataKey="v" stroke="#059669" strokeWidth={2.5} fill="url(#g1)" />
           </AreaChart>
         </ResponsiveContainer>
@@ -208,7 +208,7 @@ function CategoryBreakdown() {
   return (
     <div className="rounded-3xl bg-card border border-border p-6">
       <div className="text-sm text-muted-foreground">Where it goes</div>
-      <div className="font-display font-black text-2xl tabular mt-1">${total.toLocaleString()}</div>
+      <div className="font-sans font-bold text-2xl tabular-nums mt-1">${total.toLocaleString()}</div>
       <div className="h-44 mt-3">
         <ResponsiveContainer width="100%" height="100%">
           <PieChart>
@@ -274,7 +274,7 @@ function Goals() {
       <div className="flex items-center justify-between">
         <div>
           <div className="text-xs uppercase tracking-widest text-mint-200/70">Goals</div>
-          <div className="font-display font-black text-2xl mt-1">3 in progress</div>
+          <div className="font-sans font-bold text-2xl tabular-nums mt-1">3 in progress</div>
         </div>
         <button className="rounded-full bg-sun-300 text-mint-950 text-xs font-bold px-3 py-1.5">+ New</button>
       </div>
@@ -285,7 +285,7 @@ function Goals() {
             <div key={g.n}>
               <div className="flex justify-between text-sm">
                 <span className="flex items-center gap-2 font-semibold">{g.e} {g.n}</span>
-                <span className="tabular text-mint-200/80">${g.c} / ${g.g}</span>
+                <span className="font-sans tabular-nums text-mint-200/80">${g.c} / ${g.g}</span>
               </div>
               <div className="mt-2 h-2 bg-mint-900/60 rounded-full overflow-hidden">
                 <div className={`h-full ${g.color}`} style={{ width: `${pct}%` }} />
@@ -317,7 +317,7 @@ function Transactions() {
                 <div className="text-xs text-muted-foreground">{t.c} · {t.t}</div>
               </div>
             </div>
-            <div className={`font-display font-bold tabular ${t.a > 0 ? "text-mint-700" : "text-foreground"}`}>
+            <div className={`font-sans font-bold tabular-nums ${t.a > 0 ? "text-mint-700" : "text-foreground"}`}>
               {t.a > 0 ? "+" : "−"}${Math.abs(t.a).toFixed(2)}
             </div>
           </div>

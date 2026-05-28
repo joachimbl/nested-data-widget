@@ -1,756 +1,627 @@
-import { createFileRoute, Link } from "@tanstack/react-router";
-import { motion, useScroll, useTransform, useInView } from "framer-motion";
-import { useRef, useState } from "react";
-import { SiteHeader, SiteFooter } from "@/components/site-chrome";
-import {
-  ArrowUpRight, Sparkles, ShieldCheck, Wallet, Receipt, Target,
-  CheckCircle2, Plane, Bike, Home, Coffee, ShoppingBag, Banknote,
-  Lock, Eye, KeyRound, Building2, Users, Calendar, TrendingUp,
-  ChevronDown, Quote, Zap,
-} from "lucide-react";
+import { createFileRoute } from "@tanstack/react-router";
+import { motion, useScroll, useTransform } from "framer-motion";
+import { useEffect, useRef, useState } from "react";
+import { SiteFooter, SiteHeader } from "@/components/site-chrome";
+import heroCouple from "@/assets/hero-couple.jpg";
+import phoneRaaderum from "@/assets/phone-raaderum.png";
+import phoneDreams from "@/assets/phone-dreams.png";
 
 export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
-      { title: "Myntr — Et budget der ved hvad du har tilbage" },
-      { name: "description", content: "Forbind din bank med MitID. Få automatisk budget, kvitteringer matchet og spar op til dine drømme. Bygget i Danmark." },
-      { property: "og:title", content: "Myntr — Flere myntr til dine drømme" },
-      { property: "og:description", content: "Automatisk budget, dagligt råderum, og opsparing til drømme. Bygget af danskere, for danskere." },
+      { title: "Myntr — Få ro i maven med din økonomi" },
+      {
+        name: "description",
+        content:
+          "Myntr er den danske finans-app der automatiserer dit budget, viser dit daglige råderum og hjælper dig med at spare op til drømme. Helt automatisk.",
+      },
+      { property: "og:title", content: "Myntr — Få ro i maven med din økonomi" },
+      {
+        property: "og:description",
+        content: "Automatisk budget, dagligt råderum og opsparing til dine drømme.",
+      },
     ],
   }),
-  component: Landing,
+  component: LandingPage,
 });
 
-function Landing() {
-  return (
-    <div className="min-h-screen bg-background text-foreground overflow-x-hidden">
-      <SiteHeader />
-      <Hero />
-      <BankTicker />
-      <DailyBudget />
-      <Features />
-      <DreamsSection />
-      <InsightsSection />
-      <SpiirSwitch />
-      <PartnerSection />
-      <Security />
-      <Testimonial />
-      <FAQ />
-      <CTA />
-      <SiteFooter />
-    </div>
-  );
-}
+/* -------------------- helpers -------------------- */
 
-/* ---------- HERO ---------- */
-function Hero() {
-  const ref = useRef<HTMLDivElement>(null);
-  const { scrollYProgress } = useScroll({ target: ref, offset: ["start start", "end start"] });
-  const y = useTransform(scrollYProgress, [0, 1], [0, 120]);
-  const opacity = useTransform(scrollYProgress, [0, 1], [1, 0.4]);
-
-  return (
-    <section ref={ref} className="relative overflow-hidden">
-      <div className="absolute inset-0 grain pointer-events-none" />
-      <motion.div style={{ y, opacity }} className="absolute -top-32 -right-32 h-[28rem] w-[28rem] rounded-full bg-mint-300/40 blur-3xl" />
-      <motion.div style={{ y }} className="absolute top-40 -left-32 h-[22rem] w-[22rem] rounded-full bg-sun-200/50 blur-3xl" />
-
-      <div className="relative mx-auto max-w-7xl px-4 sm:px-6 pt-14 pb-24 md:pt-20 md:pb-32">
-        <div className="grid lg:grid-cols-12 gap-12 items-center">
-          <div className="lg:col-span-7">
-            <motion.span
-              initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.5 }}
-              className="inline-flex items-center gap-2 rounded-full bg-mint-100 text-mint-800 px-3 py-1 text-xs font-semibold"
-            >
-              <Sparkles className="h-3.5 w-3.5" /> Bankforbindelse via PSD2 · Bygget i Danmark
-            </motion.span>
-
-            <h1 className="mt-5 font-display font-black text-5xl sm:text-6xl md:text-7xl leading-[0.95] tracking-tight">
-              <AnimatedWords text="Et budget der" />
-              <span className="block">
-                <AnimatedWords text="ved hvad du har" delay={0.25} />
-              </span>
-              <span className="block">
-                <motion.span
-                  initial={{ opacity: 0, x: -20 }} animate={{ opacity: 1, x: 0 }}
-                  transition={{ delay: 0.55, duration: 0.6, ease: "easeOut" }}
-                  className="inline-block italic text-mint-700"
-                >tilbage</motion.span>
-                <motion.span
-                  initial={{ scale: 0.6, rotate: -8, opacity: 0 }} animate={{ scale: 1, rotate: 0, opacity: 1 }}
-                  transition={{ delay: 0.8, type: "spring", stiffness: 200 }}
-                  className="inline-block bg-sun-300 px-2 ml-2 rounded-2xl"
-                >.</motion.span>
-              </span>
-            </h1>
-
-            <motion.p
-              initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.9, duration: 0.5 }}
-              className="mt-6 max-w-xl text-lg text-muted-foreground"
-            >
-              Forbind din bank med MitID. Få automatisk budget, kvitteringer matchet og opsparing til dine drømme — uden indtastning, uden regneark.
-            </motion.p>
-
-            <motion.div
-              initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 1.05, duration: 0.5 }}
-              className="mt-8 flex flex-wrap gap-3"
-            >
-              <a href="#venteliste" className="inline-flex items-center gap-2 rounded-full bg-mint-950 text-mint-100 px-6 py-3 font-semibold hover:bg-mint-900 transition">
-                Skriv dig op gratis <ArrowUpRight className="h-4 w-4" />
-              </a>
-              <Link to="/dashboard" className="inline-flex items-center gap-2 rounded-full border border-foreground/15 px-6 py-3 font-semibold hover:bg-cream-200">
-                Se demo-dashboard
-              </Link>
-            </motion.div>
-
-            <motion.div
-              initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 1.2 }}
-              className="mt-8 flex items-center gap-6 text-sm text-muted-foreground"
-            >
-              <div className="flex -space-x-2">
-                {["bg-mint-400","bg-sun-300","bg-iris-300","bg-rose-400","bg-sky-300"].map(c => (
-                  <div key={c} className={`h-8 w-8 rounded-full border-2 border-background ${c}`} />
-                ))}
-              </div>
-              <span>500.000 danskere mister Spiir 8. juni. <b className="text-foreground">Vi er klar.</b></span>
-            </motion.div>
-          </div>
-
-          <div className="lg:col-span-5">
-            <BudgetCard />
-          </div>
-        </div>
-      </div>
-    </section>
-  );
-}
-
-function AnimatedWords({ text, delay = 0 }: { text: string; delay?: number }) {
+function AnimatedWords({
+  text,
+  className = "",
+  delay = 0,
+}: {
+  text: string;
+  className?: string;
+  delay?: number;
+}) {
   const words = text.split(" ");
   return (
-    <span className="inline">
+    <span className={className}>
       {words.map((w, i) => (
-        <motion.span
-          key={i}
-          initial={{ opacity: 0, y: 24 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: delay + i * 0.08, duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
-          className="inline-block mr-[0.25em]"
-        >
-          {w}
-        </motion.span>
+        <span key={i} className="inline-block overflow-hidden align-bottom mr-[0.25em]">
+          <motion.span
+            className="inline-block"
+            initial={{ y: "110%" }}
+            animate={{ y: 0 }}
+            transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1], delay: delay + i * 0.06 }}
+          >
+            {w}
+          </motion.span>
+        </span>
       ))}
     </span>
   );
 }
 
-function BudgetCard() {
-  const cats = [
-    { l: "Mad", spent: 2100, total: 2800, c: "bg-mint-400" },
-    { l: "Transport", spent: 620, total: 900, c: "bg-iris-300" },
-    { l: "Børn", spent: 980, total: 1200, c: "bg-sun-300" },
-  ];
+function CountUp({ to, suffix = "", duration = 1400 }: { to: number; suffix?: string; duration?: number }) {
+  const [val, setVal] = useState(0);
+  const ref = useRef<HTMLSpanElement>(null);
+  useEffect(() => {
+    let raf = 0;
+    let started = false;
+    const obs = new IntersectionObserver(
+      (entries) => {
+        for (const e of entries) {
+          if (e.isIntersecting && !started) {
+            started = true;
+            const t0 = performance.now();
+            const tick = (now: number) => {
+              const p = Math.min(1, (now - t0) / duration);
+              const eased = 1 - Math.pow(1 - p, 3);
+              setVal(Math.round(to * eased));
+              if (p < 1) raf = requestAnimationFrame(tick);
+            };
+            raf = requestAnimationFrame(tick);
+          }
+        }
+      },
+      { threshold: 0.5 },
+    );
+    if (ref.current) obs.observe(ref.current);
+    return () => {
+      obs.disconnect();
+      cancelAnimationFrame(raf);
+    };
+  }, [to, duration]);
   return (
-    <motion.div
-      initial={{ opacity: 0, y: 30, rotate: -2 }}
-      animate={{ opacity: 1, y: 0, rotate: 0 }}
-      transition={{ delay: 0.4, duration: 0.8, ease: [0.22, 1, 0.36, 1] }}
-      className="relative"
-    >
-      <motion.div
-        animate={{ rotate: [0, 6, 0], y: [0, -8, 0] }}
-        transition={{ duration: 6, repeat: Infinity, ease: "easeInOut" }}
-        className="absolute -top-6 -left-6 h-24 w-24 rounded-3xl bg-sun-300"
-      />
-      <motion.div
-        animate={{ rotate: [0, -8, 0], y: [0, 8, 0] }}
-        transition={{ duration: 7, repeat: Infinity, ease: "easeInOut" }}
-        className="absolute -bottom-6 -right-6 h-28 w-28 rounded-full bg-iris-300/70"
-      />
-
-      <div className="relative rounded-[2rem] bg-card p-6 shadow-2xl shadow-mint-900/20 border border-border">
-        <div className="flex items-center justify-between">
-          <div className="font-display font-bold">Budget · maj</div>
-          <div className="flex items-center gap-1">
-            <span className="rounded-full bg-rose-100 text-rose-600 text-[10px] font-bold px-2 py-1">S</span>
-            <span className="rounded-full bg-sky-100 text-sky-700 text-[10px] font-bold px-2 py-1">N</span>
-          </div>
-        </div>
-
-        <div className="mt-5 space-y-4">
-          {cats.map((c, i) => (
-            <div key={c.l}>
-              <div className="flex justify-between text-sm font-semibold">
-                <span>{c.l}</span>
-                <span className="tabular text-muted-foreground">{c.spent.toLocaleString("da-DK")} / {c.total.toLocaleString("da-DK")} kr</span>
-              </div>
-              <div className="mt-1.5 h-2.5 rounded-full bg-cream-200 overflow-hidden">
-                <motion.div
-                  initial={{ width: 0 }}
-                  animate={{ width: `${(c.spent / c.total) * 100}%` }}
-                  transition={{ delay: 0.8 + i * 0.2, duration: 1.2, ease: "easeOut" }}
-                  className={`h-full ${c.c} rounded-full`}
-                />
-              </div>
-            </div>
-          ))}
-        </div>
-
-        <div className="mt-6 pt-5 border-t border-border flex items-end justify-between">
-          <div>
-            <div className="text-xs text-muted-foreground">Tilbage denne måned</div>
-            <div className="font-display font-black text-3xl tabular mt-1">ca. 1.100 kr</div>
-          </div>
-          <motion.span
-            initial={{ scale: 0 }} animate={{ scale: 1 }} transition={{ delay: 1.6, type: "spring" }}
-            className="inline-flex items-center gap-1 rounded-full bg-mint-100 text-mint-800 text-xs font-bold px-2.5 py-1.5"
-          >
-            <CheckCircle2 className="h-3.5 w-3.5" /> 3 kvitteringer matchet
-          </motion.span>
-        </div>
-      </div>
-    </motion.div>
+    <span ref={ref} className="tabular">
+      {val.toLocaleString("da-DK")}
+      {suffix}
+    </span>
   );
 }
 
-/* ---------- BANK TICKER ---------- */
-function BankTicker() {
-  const banks = ["Danske Bank", "Nordea", "Jyske Bank", "Sydbank", "Lunar", "Spar Nord", "Arbejdernes Landsbank", "Sparekassen Bredebro", "MobilePay", "Coop Bank"];
+const fadeUp = {
+  initial: { opacity: 0, y: 32 },
+  whileInView: { opacity: 1, y: 0 },
+  viewport: { once: true, margin: "-80px" },
+  transition: { duration: 0.7, ease: [0.22, 1, 0.36, 1] },
+};
+
+/* -------------------- sections -------------------- */
+
+const HERO_SLIDES = [
+  {
+    eyebrow: "Privatøkonomi · 2026",
+    title: ["Myntr for hele", "dit råderum"],
+    sub: "Få styr på dit forbrug, spar op til dine drømme og se dine penge vokse. Helt automatisk.",
+    cta: "Åbn din konto nu",
+  },
+  {
+    eyebrow: "Spiir lukker — vi er klar",
+    title: ["Skift til Myntr på", "to minutter"],
+    sub: "Importér dine kategorier, hold dine vaner og fortsæt hvor du slap. Vi gør resten.",
+    cta: "Skift fra Spiir",
+  },
+  {
+    eyebrow: "Til par og familier",
+    title: ["Delt økonomi,", "uden besvær"],
+    sub: "Se hinandens forbrug i realtid. Del faste udgifter. Spar op sammen.",
+    cta: "Inviter din partner",
+  },
+];
+
+function Hero() {
+  const [idx, setIdx] = useState(0);
+  const slide = HERO_SLIDES[idx];
+
+  // gentle parallax on hero image
+  const ref = useRef<HTMLDivElement>(null);
+  const { scrollYProgress } = useScroll({ target: ref, offset: ["start start", "end start"] });
+  const y = useTransform(scrollYProgress, [0, 1], ["0%", "20%"]);
+  const scale = useTransform(scrollYProgress, [0, 1], [1, 1.08]);
+
   return (
-    <div className="border-y border-border bg-cream-100 py-5 overflow-hidden">
-      <div className="mx-auto max-w-7xl px-4 sm:px-6 mb-3 text-xs uppercase tracking-widest text-muted-foreground text-center">
-        Forbind alle dine danske banker
+    <section className="pt-24 pb-12 px-3 md:px-6 max-w-[1400px] mx-auto">
+      <div
+        ref={ref}
+        className="relative h-[78vh] min-h-[600px] max-h-[820px] rounded-[40px] md:rounded-[56px] overflow-hidden bg-mint-950 shadow-[0_30px_80px_-30px_rgba(2,44,34,0.5)]"
+      >
+        <motion.img
+          src={heroCouple}
+          alt="Glade danskere bruger Myntr i deres hjem"
+          width={1920}
+          height={1080}
+          className="absolute inset-0 w-full h-full object-cover"
+          style={{ y, scale }}
+        />
+        <div className="absolute inset-0 bg-gradient-to-t from-mint-950/85 via-mint-950/20 to-mint-950/40" />
+        <div className="absolute inset-0 bg-gradient-to-r from-mint-950/60 via-transparent to-transparent" />
+
+        <div className="relative h-full flex flex-col justify-end p-8 md:p-16 lg:p-20">
+          <motion.div
+            key={slide.eyebrow}
+            initial={{ opacity: 0, y: 10 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.4 }}
+            className="inline-flex w-fit items-center gap-2 bg-white/10 backdrop-blur-md text-cream-50 px-4 py-2 rounded-full text-xs font-bold tracking-[0.18em] uppercase mb-8 border border-white/15"
+          >
+            <span className="w-1.5 h-1.5 rounded-full bg-mint-400 animate-pulse" />
+            {slide.eyebrow}
+          </motion.div>
+
+          <h1
+            key={slide.title.join("-")}
+            className="text-cream-50 text-[14vw] sm:text-7xl md:text-8xl lg:text-[8.5rem] font-display font-black tracking-[-0.035em] leading-[0.85] mb-8 max-w-5xl"
+          >
+            <div>
+              <AnimatedWords text={slide.title[0]} />
+            </div>
+            <div>
+              <AnimatedWords text={slide.title[1]} delay={0.15} />
+            </div>
+          </h1>
+
+          <motion.p
+            key={slide.sub}
+            initial={{ opacity: 0, y: 12 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.6, delay: 0.4 }}
+            className="text-cream-50/85 text-lg md:text-2xl mb-10 max-w-xl leading-relaxed"
+          >
+            {slide.sub}
+          </motion.p>
+
+          <motion.div
+            initial={{ opacity: 0, y: 12 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.6, delay: 0.55 }}
+            className="flex flex-wrap gap-3"
+          >
+            <a
+              href="#venteliste"
+              className="bg-mint-500 hover:bg-mint-400 text-mint-950 px-8 md:px-10 py-4 md:py-5 rounded-full font-bold text-base md:text-lg transition-all hover:scale-[1.03] active:scale-95 shadow-lg shadow-mint-500/20"
+            >
+              {slide.cta}
+            </a>
+            <a
+              href="#raaderum"
+              className="border border-cream-50/30 backdrop-blur-md text-cream-50 px-8 md:px-10 py-4 md:py-5 rounded-full font-bold text-base md:text-lg hover:bg-white/10 transition-colors"
+            >
+              Se hvordan
+            </a>
+          </motion.div>
+        </div>
+
+        {/* Carousel controls */}
+        <div className="absolute bottom-8 md:bottom-12 right-8 md:right-12 flex items-center gap-3">
+          <button
+            onClick={() => setIdx((i) => (i - 1 + HERO_SLIDES.length) % HERO_SLIDES.length)}
+            className="w-11 h-11 border border-white/30 rounded-full flex items-center justify-center text-cream-50 hover:bg-white/10 transition-colors"
+            aria-label="Forrige"
+          >
+            ←
+          </button>
+          <div className="flex gap-1.5">
+            {HERO_SLIDES.map((_, i) => (
+              <button
+                key={i}
+                onClick={() => setIdx(i)}
+                className={`h-2 rounded-full transition-all ${i === idx ? "w-6 bg-cream-50" : "w-2 bg-cream-50/30 hover:bg-cream-50/50"}`}
+                aria-label={`Slide ${i + 1}`}
+              />
+            ))}
+          </div>
+          <button
+            onClick={() => setIdx((i) => (i + 1) % HERO_SLIDES.length)}
+            className="w-11 h-11 border border-white/30 rounded-full flex items-center justify-center text-cream-50 hover:bg-white/10 transition-colors"
+            aria-label="Næste"
+          >
+            →
+          </button>
+        </div>
       </div>
-      <div className="ticker-mask">
-        <div className="flex gap-12 whitespace-nowrap animate-[scroll_30s_linear_infinite] font-display font-semibold text-cream-700">
-          {[...banks, ...banks, ...banks].map((t, i) => (
-            <span key={i} className="flex items-center gap-3 text-lg">
-              <span className="h-1.5 w-1.5 rounded-full bg-mint-500" /> {t}
+    </section>
+  );
+}
+
+function TrustBar() {
+  const banks = ["Nordea", "Danske Bank", "Jyske Bank", "Sydbank", "Lunar", "Spar Nord", "Arbejdernes", "MobilePay"];
+  return (
+    <div className="py-14 px-4 border-b border-mint-950/5">
+      <p className="text-[10px] font-bold uppercase tracking-[0.3em] text-mint-950/40 text-center mb-8">
+        Forbundet til alle danske banker
+      </p>
+      <div className="ticker-mask overflow-hidden">
+        <div className="flex gap-16 animate-[ticker_30s_linear_infinite] w-fit">
+          {[...banks, ...banks].map((b, i) => (
+            <span
+              key={i}
+              className="font-display font-black text-2xl md:text-3xl tracking-tight text-mint-950/30 whitespace-nowrap"
+            >
+              {b}
             </span>
           ))}
         </div>
       </div>
-      <style>{`@keyframes scroll{from{transform:translateX(0)}to{transform:translateX(-33.33%)}}`}</style>
+      <style>{`
+        @keyframes ticker {
+          from { transform: translateX(0); }
+          to { transform: translateX(-50%); }
+        }
+      `}</style>
     </div>
   );
 }
 
-/* ---------- DAILY BUDGET / RÅDERUM ---------- */
-function DailyBudget() {
-  const ref = useRef(null);
-  const inView = useInView(ref, { once: true, margin: "-100px" });
+function Raaderum() {
   return (
-    <section ref={ref} className="mx-auto max-w-7xl px-4 sm:px-6 py-24">
-      <div className="grid lg:grid-cols-2 gap-12 items-center">
-        <div>
-          <span className="text-xs font-bold uppercase tracking-widest text-mint-700">Få ro i maven</span>
-          <h2 className="mt-3 font-display font-black text-4xl md:text-5xl tracking-tight">
-            Du ved altid <span className="italic">præcis</span> hvad du har.
+    <section id="raaderum" className="bg-mint-950 text-cream-50 py-28 md:py-40 px-6 overflow-hidden">
+      <div className="max-w-7xl mx-auto grid lg:grid-cols-2 gap-16 lg:gap-24 items-center">
+        <motion.div {...fadeUp}>
+          <div className="inline-flex items-center gap-2 text-mint-300 text-xs font-bold uppercase tracking-[0.25em] mb-8">
+            <span className="w-6 h-px bg-mint-300" />
+            Dagligt råderum
+          </div>
+          <h2 className="text-5xl sm:text-6xl md:text-7xl lg:text-[7.5rem] font-display font-black tracking-[-0.04em] leading-[0.88] mb-10">
+            Du ved altid <span className="italic text-mint-400">præcis</span> hvad du har.
           </h2>
-          <p className="mt-4 text-lg text-muted-foreground max-w-lg">
-            Din bankapp viser kun hvad du har brugt. Myntr regner dit daglige råderum ud — automatisk, baseret på dit budget og kommende regninger.
+          <p className="text-xl md:text-2xl text-cream-50/70 leading-relaxed max-w-xl mb-10">
+            Din bankapp viser kun hvad du har brugt. Myntr regner dit daglige råderum ud — automatisk.
           </p>
-          <ul className="mt-6 space-y-3">
+          <ul className="space-y-4">
             {[
               "Automatisk budget fra dine transaktioner",
               "Kommende regninger trækkes fra på forhånd",
               "Et tal: hvad du kan bruge i dag",
               "Ingen overraskelser den 25.",
-            ].map(t => (
-              <li key={t} className="flex items-start gap-3">
-                <CheckCircle2 className="h-5 w-5 text-mint-500 mt-0.5 shrink-0" />
-                <span>{t}</span>
+            ].map((t) => (
+              <li key={t} className="flex items-center gap-4 text-lg font-bold">
+                <div className="w-6 h-6 rounded-full bg-mint-500 flex items-center justify-center text-mint-950 text-sm">
+                  ✓
+                </div>
+                {t}
               </li>
             ))}
           </ul>
-        </div>
-
+        </motion.div>
         <motion.div
-          initial={{ opacity: 0, scale: 0.9 }}
-          animate={inView ? { opacity: 1, scale: 1 } : {}}
-          transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1] }}
-          className="relative"
+          initial={{ opacity: 0, y: 60 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true, margin: "-100px" }}
+          transition={{ duration: 0.9, ease: [0.22, 1, 0.36, 1] }}
+          className="relative flex justify-center"
         >
-          <div className="absolute inset-0 bg-gradient-to-br from-mint-300/40 via-transparent to-sun-300/40 blur-3xl" />
-          <div className="relative rounded-[2rem] bg-mint-950 text-mint-50 p-8 shadow-2xl">
-            <div className="text-xs uppercase tracking-widest text-mint-300/70">Dagligt råderum</div>
-            <motion.div
-              initial={{ opacity: 0, y: 10 }}
-              animate={inView ? { opacity: 1, y: 0 } : {}}
-              transition={{ delay: 0.3 }}
-              className="font-display font-black text-7xl mt-2 tabular"
-            >
-              <CountUp from={0} to={342} inView={inView} /> kr
-            </motion.div>
-            <p className="mt-3 text-mint-200/80 text-sm">Du kan bruge dette i dag og stadig holde budgettet måneden ud.</p>
-
-            <div className="mt-8 grid grid-cols-3 gap-3">
-              {[
-                { l: "Budget", v: "8.400" },
-                { l: "Brugt", v: "5.180" },
-                { l: "Kommer", v: "1.880" },
-              ].map(s => (
-                <div key={s.l} className="rounded-2xl bg-mint-900/50 p-3">
-                  <div className="text-[10px] uppercase tracking-widest text-mint-300/70">{s.l}</div>
-                  <div className="font-display font-bold text-lg tabular">{s.v} kr</div>
-                </div>
-              ))}
-            </div>
-          </div>
+          <div className="absolute inset-0 bg-mint-500/15 blur-[120px] rounded-full" />
+          <img
+            src={phoneRaaderum}
+            alt="Myntr app der viser dagligt råderum"
+            width={500}
+            height={1000}
+            loading="lazy"
+            className="relative z-10 w-full max-w-[380px] drop-shadow-[0_30px_60px_rgba(0,0,0,0.4)]"
+          />
         </motion.div>
       </div>
     </section>
   );
 }
 
-function CountUp({ from, to, inView }: { from: number; to: number; inView: boolean }) {
-  const [v, setV] = useState(from);
-  if (inView && v !== to) {
-    const start = performance.now();
-    const dur = 1200;
-    const tick = (t: number) => {
-      const p = Math.min(1, (t - start) / dur);
-      setV(Math.round(from + (to - from) * (1 - Math.pow(1 - p, 3))));
-      if (p < 1) requestAnimationFrame(tick);
-    };
-    requestAnimationFrame(tick);
-  }
-  return <span>{v.toLocaleString("da-DK")}</span>;
-}
-
-/* ---------- FEATURES GRID ---------- */
-function Features() {
-  const items = [
-    { icon: Zap, t: "Automatisk budget", d: "Bygges fra dine transaktioner. Ingen manuel indtastning.", bg: "bg-mint-100", fg: "text-mint-700" },
-    { icon: Receipt, t: "Kvitteringer matches", d: "Bilka-bonen splittes til Mad, Elektronik og mere.", bg: "bg-sun-100", fg: "text-sun-700" },
-    { icon: Calendar, t: "Faste udgifter klar dag 1", d: "Streaming, fitness, mobil — alt indregnet på forhånd.", bg: "bg-iris-100", fg: "text-iris-700" },
-    { icon: Users, t: "Fælles for par & familie", d: "I ser det samme overblik. På tværs af banker.", bg: "bg-rose-100", fg: "text-rose-600" },
-    { icon: TrendingUp, t: "Personlige indsigter", d: "Konkrete råd der passer til netop din økonomi.", bg: "bg-sky-100", fg: "text-sky-700" },
-    { icon: ShieldCheck, t: "PSD2 & MitID", d: "Kun læseadgang. Vi kan aldrig flytte dine penge.", bg: "bg-mint-100", fg: "text-mint-700" },
-  ];
-  return (
-    <section id="funktioner" className="mx-auto max-w-7xl px-4 sm:px-6 py-24">
-      <div className="max-w-2xl">
-        <span className="text-xs font-bold uppercase tracking-widest text-mint-700">Sådan klarer Myntr arbejdet</span>
-        <h2 className="mt-3 font-display font-black text-4xl md:text-5xl tracking-tight">
-          Du bruger tid på <span className="italic">beslutninger</span>, ikke indtastning.
-        </h2>
-      </div>
-      <div className="mt-12 grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
-        {items.map((it, i) => (
-          <motion.div
-            key={it.t}
-            initial={{ opacity: 0, y: 20 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true, margin: "-50px" }}
-            transition={{ delay: i * 0.07, duration: 0.5 }}
-            whileHover={{ y: -6 }}
-            className="rounded-3xl border border-border bg-card p-6 transition"
-          >
-            <div className={`h-12 w-12 rounded-2xl ${it.bg} ${it.fg} grid place-items-center`}>
-              <it.icon className="h-6 w-6" />
-            </div>
-            <div className="mt-5 font-display font-bold text-xl">{it.t}</div>
-            <p className="mt-2 text-sm text-muted-foreground">{it.d}</p>
-          </motion.div>
-        ))}
-      </div>
-    </section>
-  );
-}
-
-/* ---------- DREAMS ---------- */
-function DreamsSection() {
+function Droemme() {
   const dreams = [
-    { icon: Plane, name: "Ferie til Kroatien", goal: 18000, saved: 11200, c: "bg-sky-300", date: "Jul 2026" },
-    { icon: Bike, name: "Ny cykel til ungerne", goal: 6500, saved: 5200, c: "bg-sun-300", date: "Sep 2026" },
-    { icon: Home, name: "Udbetaling til hus", goal: 250000, saved: 86000, c: "bg-iris-300", date: "Maj 2027" },
+    { name: "Ferie til Kroatien", goal: 20000, saved: 12800, color: "bg-sun-300", text: "text-mint-950" },
+    { name: "Udbetaling til hus", goal: 250000, saved: 89000, color: "bg-mint-400", text: "text-mint-950" },
+    { name: "Nyt køkken", goal: 65000, saved: 31200, color: "bg-rose-400", text: "text-cream-50" },
   ];
   return (
-    <section id="droemme" className="bg-mint-950 text-mint-50 py-24 relative overflow-hidden">
-      <div className="absolute inset-0 grain opacity-30 pointer-events-none" />
-      <motion.div
-        animate={{ y: [0, -30, 0] }}
-        transition={{ duration: 8, repeat: Infinity, ease: "easeInOut" }}
-        className="absolute top-20 right-10 h-64 w-64 rounded-full bg-iris-500/30 blur-3xl"
-      />
-      <div className="relative mx-auto max-w-7xl px-4 sm:px-6">
-        <div className="max-w-2xl">
-          <span className="text-xs font-bold uppercase tracking-widest text-mint-300">Udlev dine drømme</span>
-          <h2 className="mt-3 font-display font-black text-4xl md:text-6xl tracking-tight">
-            Hvad ville du gøre, hvis du havde <span className="italic text-sun-300">råd</span>?
+    <section id="droemme" className="bg-iris-500 text-cream-50 py-28 md:py-40 px-6 overflow-hidden">
+      <div className="max-w-7xl mx-auto grid lg:grid-cols-2 gap-16 lg:gap-24 items-center">
+        <motion.div
+          initial={{ opacity: 0, y: 60 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true, margin: "-100px" }}
+          transition={{ duration: 0.9, ease: [0.22, 1, 0.36, 1] }}
+          className="relative lg:order-2 flex justify-center"
+        >
+          <div className="absolute inset-0 bg-sun-300/20 blur-[120px] rounded-full" />
+          <img
+            src={phoneDreams}
+            alt="Myntr opsparingsmål"
+            width={500}
+            height={1000}
+            loading="lazy"
+            className="relative z-10 w-full max-w-[380px] drop-shadow-[0_30px_60px_rgba(0,0,0,0.3)]"
+          />
+        </motion.div>
+        <motion.div {...fadeUp} className="lg:order-1">
+          <div className="inline-flex items-center gap-2 text-sun-300 text-xs font-bold uppercase tracking-[0.25em] mb-8">
+            <span className="w-6 h-px bg-sun-300" />
+            Drømme
+          </div>
+          <h2 className="text-5xl sm:text-6xl md:text-7xl lg:text-[7.5rem] font-display font-black tracking-[-0.04em] leading-[0.88] mb-10">
+            Hvad ville du gøre, hvis du havde <span className="italic text-sun-300">råd?</span>
           </h2>
-          <p className="mt-5 text-lg text-mint-200/90 max-w-xl">
-            Navngiv din drøm. Sæt et beløb og en dato. Myntr viser dig præcis hvad der skal til hver måned.
-            Drømmen er ikke abstrakt længere — den er en dato.
+          <p className="text-xl md:text-2xl text-cream-50/80 leading-relaxed max-w-xl mb-10">
+            Navngiv din drøm. Sæt et beløb og en dato. Vi viser dig præcis hvad der skal til hver måned.
           </p>
-        </div>
+          <div className="space-y-4">
+            {dreams.map((d) => {
+              const pct = Math.round((d.saved / d.goal) * 100);
+              return (
+                <div key={d.name} className="bg-white/10 backdrop-blur-sm rounded-2xl p-5 border border-white/10">
+                  <div className="flex justify-between items-baseline mb-3">
+                    <span className="font-bold text-lg">{d.name}</span>
+                    <span className="tabular text-cream-50/70 text-sm">
+                      {d.saved.toLocaleString("da-DK")} / {d.goal.toLocaleString("da-DK")} kr
+                    </span>
+                  </div>
+                  <div className="h-3 bg-white/10 rounded-full overflow-hidden">
+                    <motion.div
+                      initial={{ width: 0 }}
+                      whileInView={{ width: `${pct}%` }}
+                      viewport={{ once: true }}
+                      transition={{ duration: 1.2, ease: [0.22, 1, 0.36, 1], delay: 0.2 }}
+                      className={`h-full ${d.color}`}
+                    />
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        </motion.div>
+      </div>
+    </section>
+  );
+}
 
-        <div className="mt-12 grid md:grid-cols-3 gap-5">
-          {dreams.map((d, i) => {
-            const pct = Math.round((d.saved / d.goal) * 100);
-            return (
-              <motion.div
-                key={d.name}
-                initial={{ opacity: 0, y: 30 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true }}
-                transition={{ delay: i * 0.15, duration: 0.6 }}
-                whileHover={{ scale: 1.02 }}
-                className="rounded-3xl bg-mint-900/40 border border-mint-800 p-6 backdrop-blur"
-              >
-                <div className={`h-12 w-12 rounded-2xl ${d.c} text-mint-950 grid place-items-center`}>
-                  <d.icon className="h-6 w-6" />
-                </div>
-                <div className="mt-5 font-display font-bold text-2xl">{d.name}</div>
-                <div className="mt-1 text-sm text-mint-300">Mål: {d.date}</div>
+function Indsigter() {
+  const chips = [
+    { label: "Take-away", amount: "-1.240 kr", color: "bg-cream-50", text: "text-mint-950", rotate: "-rotate-3" },
+    { label: "Streaming", amount: "-298 kr", color: "bg-mint-950", text: "text-cream-50", rotate: "rotate-2" },
+    { label: "Transport", amount: "-820 kr", color: "bg-cream-50", text: "text-mint-950", rotate: "-rotate-1" },
+    { label: "Dagligvarer", amount: "-3.450 kr", color: "bg-cream-50", text: "text-mint-950", rotate: "rotate-3" },
+    { label: "Opsparing", amount: "+450 kr", color: "bg-iris-500", text: "text-cream-50", rotate: "-rotate-2" },
+    { label: "Bolig", amount: "-6.500 kr", color: "bg-cream-50", text: "text-mint-950", rotate: "rotate-1" },
+  ];
+  return (
+    <section id="indsigter" className="bg-sun-300 py-28 md:py-40 px-6 text-mint-950">
+      <div className="max-w-7xl mx-auto text-center">
+        <motion.div {...fadeUp}>
+          <div className="inline-flex items-center gap-2 text-mint-950/70 text-xs font-bold uppercase tracking-[0.25em] mb-8">
+            <span className="w-6 h-px bg-mint-950/70" />
+            Indsigter
+          </div>
+          <h2 className="text-5xl sm:text-6xl md:text-7xl lg:text-[7.5rem] font-display font-black tracking-[-0.04em] leading-[0.85] mb-8 max-w-5xl mx-auto">
+            Indsigter der <span className="italic">mærkes.</span>
+          </h2>
+          <p className="text-xl md:text-2xl text-mint-950/70 max-w-2xl mx-auto mb-16 leading-relaxed">
+            Myntr kategoriserer automatisk og fortæller dig hvor pengene faktisk går hen. Ikke en pegefinger — en hjælpende hånd.
+          </p>
+        </motion.div>
 
-                <div className="mt-5 flex justify-between text-sm tabular">
-                  <span className="font-bold">{d.saved.toLocaleString("da-DK")} kr</span>
-                  <span className="text-mint-300">af {d.goal.toLocaleString("da-DK")}</span>
-                </div>
-                <div className="mt-2 h-2.5 rounded-full bg-mint-950 overflow-hidden">
-                  <motion.div
-                    initial={{ width: 0 }}
-                    whileInView={{ width: `${pct}%` }}
-                    viewport={{ once: true }}
-                    transition={{ delay: 0.3 + i * 0.15, duration: 1.2, ease: "easeOut" }}
-                    className={`h-full ${d.c}`}
-                  />
-                </div>
-                <div className="mt-3 text-right text-xs text-mint-300 tabular">{pct}%</div>
-              </motion.div>
-            );
-          })}
+        <div className="flex flex-wrap justify-center gap-4 md:gap-6 max-w-5xl mx-auto">
+          {chips.map((c, i) => (
+            <motion.div
+              key={c.label}
+              initial={{ opacity: 0, y: 30, rotate: 0 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true }}
+              transition={{ duration: 0.6, delay: i * 0.06, ease: [0.22, 1, 0.36, 1] }}
+              whileHover={{ scale: 1.05, rotate: 0 }}
+              className={`${c.color} ${c.text} ${c.rotate} px-7 md:px-10 py-5 md:py-6 rounded-full shadow-[0_10px_30px_-10px_rgba(2,44,34,0.3)] transition-transform cursor-default`}
+            >
+              <div className="text-xs font-bold uppercase tracking-widest opacity-60 mb-1">{c.label}</div>
+              <div className="font-display font-black text-2xl md:text-3xl tabular">{c.amount}</div>
+            </motion.div>
+          ))}
         </div>
       </div>
     </section>
   );
 }
 
-/* ---------- INSIGHTS ---------- */
-function InsightsSection() {
-  const cats = [
-    { icon: Coffee, l: "Take-away", v: 1420, c: "bg-rose-400" },
-    { icon: ShoppingBag, l: "Dagligvarer", v: 4280, c: "bg-mint-400" },
-    { icon: Banknote, l: "Abonnementer", v: 689, c: "bg-iris-300" },
-  ];
+function Numbers() {
   return (
-    <section className="mx-auto max-w-7xl px-4 sm:px-6 py-24">
-      <div className="grid lg:grid-cols-2 gap-12 items-center">
-        <motion.div
-          initial={{ opacity: 0, x: -30 }}
-          whileInView={{ opacity: 1, x: 0 }}
-          viewport={{ once: true }}
-          transition={{ duration: 0.6 }}
-          className="order-2 lg:order-1"
-        >
-          <div className="rounded-[2rem] bg-card border border-border p-6 shadow-xl">
-            <div className="flex items-center justify-between">
-              <div className="font-display font-bold">Hvor går pengene hen?</div>
-              <span className="text-xs text-muted-foreground">Maj</span>
-            </div>
-            <div className="mt-5 space-y-4">
-              {cats.map((c, i) => (
-                <div key={c.l} className="flex items-center gap-4">
-                  <div className={`h-11 w-11 rounded-2xl ${c.c} text-mint-950 grid place-items-center`}>
-                    <c.icon className="h-5 w-5" />
-                  </div>
-                  <div className="flex-1">
-                    <div className="flex justify-between text-sm font-semibold">
-                      <span>{c.l}</span>
-                      <span className="tabular">{c.v.toLocaleString("da-DK")} kr</span>
-                    </div>
-                    <div className="mt-1 h-2 rounded-full bg-cream-200 overflow-hidden">
-                      <motion.div
-                        initial={{ width: 0 }}
-                        whileInView={{ width: `${(c.v / 4500) * 100}%` }}
-                        viewport={{ once: true }}
-                        transition={{ delay: 0.3 + i * 0.15, duration: 1, ease: "easeOut" }}
-                        className={`h-full ${c.c}`}
-                      />
-                    </div>
-                  </div>
-                </div>
-              ))}
-            </div>
-            <div className="mt-6 rounded-2xl bg-mint-100 text-mint-900 p-4 text-sm">
-              <b>Tip fra Myntr:</b> Du bruger 42% mere på take-away end familier som jer. Smart at sætte en grænse?
-            </div>
-          </div>
-        </motion.div>
-
-        <div className="order-1 lg:order-2">
-          <span className="text-xs font-bold uppercase tracking-widest text-mint-700">Forstå din økonomi</span>
-          <h2 className="mt-3 font-display font-black text-4xl md:text-5xl tracking-tight">
-            Konkrete råd til at spare de <span className="italic">rigtige</span> steder.
-          </h2>
-          <p className="mt-4 text-lg text-muted-foreground max-w-lg">
-            Myntr kategoriserer automatisk og fortæller dig hvor pengene faktisk går hen.
-            Ikke en pegefinger — en hjælpende hånd.
-          </p>
-          <div className="mt-6 flex flex-wrap gap-2">
-            {["Take-away","Dagligvarer","Abonnementer","Transport","Bleer","Forsikring"].map(t => (
-              <span key={t} className="rounded-full bg-cream-200 text-cream-900 text-xs font-semibold px-3 py-1.5">{t}</span>
-            ))}
-          </div>
-        </div>
-      </div>
-    </section>
-  );
-}
-
-/* ---------- SPIIR SWITCH ---------- */
-function SpiirSwitch() {
-  return (
-    <section className="mx-auto max-w-7xl px-4 sm:px-6 py-12">
-      <motion.div
-        initial={{ opacity: 0, y: 20 }}
-        whileInView={{ opacity: 1, y: 0 }}
-        viewport={{ once: true }}
-        transition={{ duration: 0.6 }}
-        className="rounded-[2.5rem] bg-rose-100 p-10 md:p-14 relative overflow-hidden border border-rose-100"
-      >
-        <div className="absolute -top-12 -right-12 h-48 w-48 rounded-full bg-rose-400/30 blur-2xl" />
-        <span className="inline-flex items-center gap-2 rounded-full bg-rose-500 text-white px-3 py-1 text-xs font-bold">
-          Spiir lukker 8. juni 2026
-        </span>
-        <h2 className="mt-4 font-display font-black text-4xl md:text-5xl max-w-3xl">
-          500.000 danskere mister deres budgetapp. <span className="italic">Vi er klar.</span>
-        </h2>
-        <p className="mt-4 max-w-xl text-muted-foreground">
-          Myntr er bygget til at tage over. Du behøver ikke importere noget — vi bygger dit overblik fra dag ét. Ikke bare et alternativ. En opgradering.
-        </p>
-        <div className="mt-7 flex flex-wrap gap-3">
-          <a href="#venteliste" className="rounded-full bg-mint-950 text-mint-100 px-6 py-3 font-semibold">Skift til Myntr nu</a>
-          <a href="#faq" className="rounded-full bg-white px-6 py-3 font-semibold">Læs guiden</a>
-        </div>
-      </motion.div>
-    </section>
-  );
-}
-
-/* ---------- PARTNER ---------- */
-function PartnerSection() {
-  return (
-    <section className="mx-auto max-w-7xl px-4 sm:px-6 py-24">
-      <div className="grid lg:grid-cols-2 gap-6">
-        <motion.div
-          initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }}
-          className="rounded-[2rem] bg-iris-500 text-white p-10 relative overflow-hidden"
-        >
-          <div className="absolute -top-10 -right-10 h-48 w-48 rounded-full bg-iris-300/40" />
-          <Users className="h-9 w-9" />
-          <h3 className="mt-4 font-display font-black text-3xl md:text-4xl">Økonomi er bedre når I er to om det.</h3>
-          <p className="mt-3 text-iris-100 max-w-md">
-            Fælleskonti, dagligvarer, børneudgifter og drømme. Begge partnere ser det samme — uanset hvilken bank I er i.
-          </p>
-          <div className="mt-6 flex -space-x-3">
-            {["A","M","S"].map((l, i) => (
-              <div key={l} className={`h-12 w-12 rounded-full border-4 border-iris-500 grid place-items-center font-bold ${["bg-sun-300 text-iris-900","bg-mint-400 text-iris-900","bg-rose-400 text-white"][i]}`}>{l}</div>
-            ))}
-          </div>
-        </motion.div>
-
-        <motion.div
-          initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }}
-          transition={{ delay: 0.1 }}
-          className="rounded-[2rem] bg-sun-300 text-cream-900 p-10 relative overflow-hidden"
-        >
-          <Target className="h-9 w-9" />
-          <h3 className="mt-4 font-display font-black text-3xl md:text-4xl">Faste udgifter regnet med dag 1.</h3>
-          <p className="mt-3 max-w-md">
-            Streaming, fitness, mobil. Det faste lægger sig automatisk i budgettet ud fra dine sidste måneder.
-          </p>
-          <div className="mt-6 space-y-2">
-            {[
-              { n: "Netflix", a: "14. maj", v: "119 kr", paid: true },
-              { n: "Spotify", a: "11. maj", v: "119 kr", paid: false },
-              { n: "Disney+", a: "18. maj", v: "89 kr", paid: false },
-            ].map(s => (
-              <div key={s.n} className="flex items-center justify-between rounded-xl bg-cream-50 px-4 py-2.5">
-                <div className="flex items-center gap-3">
-                  <div className="h-2 w-2 rounded-full bg-mint-500" />
-                  <div>
-                    <div className="text-sm font-semibold">{s.n}</div>
-                    <div className="text-[11px] text-muted-foreground">{s.a}</div>
-                  </div>
-                </div>
-                <div className="flex items-center gap-2">
-                  <span className="text-sm font-bold tabular">{s.v}</span>
-                  {s.paid ? <CheckCircle2 className="h-4 w-4 text-mint-600" /> : <span className="text-[10px] font-bold text-cream-700">VENTER</span>}
-                </div>
+    <section className="bg-cream-50 py-28 md:py-40 px-6">
+      <div className="max-w-7xl mx-auto">
+        <motion.h2 {...fadeUp} className="text-5xl md:text-7xl lg:text-8xl font-display font-black tracking-[-0.03em] leading-[0.9] mb-20 max-w-4xl">
+          Tal du kan <span className="italic text-mint-500">stole på.</span>
+        </motion.h2>
+        <div className="grid md:grid-cols-3 gap-8">
+          {[
+            { n: 12400, suffix: "+", label: "Danskere på ventelisten" },
+            { n: 2350, suffix: " kr", label: "Sparet i gennemsnit pr. måned" },
+            { n: 100, suffix: "%", label: "Forbundet via Open Banking" },
+          ].map((s, i) => (
+            <motion.div
+              key={s.label}
+              initial={{ opacity: 0, y: 30 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true }}
+              transition={{ duration: 0.6, delay: i * 0.1 }}
+              className="border-t-2 border-mint-950 pt-6"
+            >
+              <div className="font-display font-black text-6xl md:text-7xl tracking-[-0.03em] mb-3">
+                <CountUp to={s.n} suffix={s.suffix} />
               </div>
-            ))}
-          </div>
-        </motion.div>
-      </div>
-    </section>
-  );
-}
-
-/* ---------- SECURITY ---------- */
-function Security() {
-  const items = [
-    { icon: Building2, t: "Godkendt under PSD2", d: "Registreret hos Finanstilsynet under EU's PSD2-direktiv." },
-    { icon: KeyRound, t: "Log ind med MitID", d: "Ingen adgangskoder deles med Myntr. Nogensinde." },
-    { icon: Eye, t: "Kun læseadgang", d: "Vi kan se transaktioner. Vi kan aldrig flytte penge." },
-    { icon: Lock, t: "Du bestemmer", d: "Tilbagekald adgangen når som helst. Vi mister den øjeblikkeligt." },
-  ];
-  return (
-    <section id="sikkerhed" className="mx-auto max-w-7xl px-4 sm:px-6 py-24">
-      <div className="text-center max-w-2xl mx-auto">
-        <span className="text-xs font-bold uppercase tracking-widest text-mint-700">Din sikkerhed er vores prioritet</span>
-        <h2 className="mt-3 font-display font-black text-4xl md:text-5xl tracking-tight">
-          Du er i <span className="italic">trygge hænder</span> hos Myntr.
-        </h2>
-        <p className="mt-4 text-muted-foreground">
-          Vi kobler os til dine bankkonti via Open Banking og MitID — samme sikkerhedsstandard din bank bruger.
-        </p>
-      </div>
-      <div className="mt-12 grid sm:grid-cols-2 lg:grid-cols-4 gap-4">
-        {items.map((it, i) => (
-          <motion.div
-            key={it.t}
-            initial={{ opacity: 0, y: 20 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            transition={{ delay: i * 0.1 }}
-            className="rounded-3xl bg-mint-50 border border-mint-100 p-6"
-          >
-            <div className="h-12 w-12 rounded-2xl bg-mint-950 text-mint-300 grid place-items-center">
-              <it.icon className="h-6 w-6" />
-            </div>
-            <div className="mt-5 font-display font-bold text-lg">{it.t}</div>
-            <p className="mt-2 text-sm text-muted-foreground">{it.d}</p>
-          </motion.div>
-        ))}
-      </div>
-    </section>
-  );
-}
-
-/* ---------- TESTIMONIAL ---------- */
-function Testimonial() {
-  return (
-    <section className="mx-auto max-w-7xl px-4 sm:px-6 py-12">
-      <motion.div
-        initial={{ opacity: 0, y: 20 }}
-        whileInView={{ opacity: 1, y: 0 }}
-        viewport={{ once: true }}
-        className="rounded-[2.5rem] bg-card border border-border p-10 md:p-16 relative"
-      >
-        <Quote className="h-12 w-12 text-mint-300 absolute top-8 left-8" />
-        <div className="max-w-3xl mx-auto text-center">
-          <p className="font-display text-2xl md:text-3xl leading-snug">
-            "Jeg har selv oplevet, at hvis jeg ikke har noget konkret at spare op til, så bruger jeg pengene på ting, der ikke giver værdi.
-            Myntr gør det nemt at spare op til de ting, jeg drømmer om."
-          </p>
-          <div className="mt-8 flex items-center justify-center gap-3">
-            <div className="h-12 w-12 rounded-full bg-iris-300 grid place-items-center font-bold text-iris-900">CT</div>
-            <div className="text-left">
-              <div className="font-semibold">Christopher Thorsell</div>
-              <div className="text-sm text-muted-foreground">Co-founder, Myntr</div>
-            </div>
-          </div>
+              <p className="text-mint-950/70 font-bold">{s.label}</p>
+            </motion.div>
+          ))}
         </div>
-      </motion.div>
+      </div>
     </section>
   );
 }
 
-/* ---------- FAQ ---------- */
+function Sikkerhed() {
+  return (
+    <section id="sikkerhed" className="bg-cream-50 py-28 md:py-40 px-6">
+      <div className="max-w-5xl mx-auto text-center">
+        <motion.div {...fadeUp}>
+          <div className="inline-flex items-center gap-2 text-mint-700 text-xs font-bold uppercase tracking-[0.25em] mb-8">
+            <span className="w-6 h-px bg-mint-700" />
+            Sikkerhed
+          </div>
+          <h2 className="text-5xl md:text-7xl lg:text-8xl font-display font-black tracking-[-0.03em] leading-[0.9] mb-10">
+            Du er i <span className="italic text-mint-500">trygge hænder</span> hos Myntr.
+          </h2>
+          <p className="text-xl md:text-2xl text-mint-950/70 max-w-2xl mx-auto mb-14 leading-relaxed">
+            Vi kobler os til din bankkonto via Open Banking og MitID — samme sikkerhedsstandard som din bank bruger.
+          </p>
+        </motion.div>
+        <div className="grid sm:grid-cols-3 gap-4">
+          {["MitID-godkendt", "PSD2-registreret", "Aldrig solgt data"].map((s) => (
+            <div key={s} className="bg-mint-950 text-cream-50 rounded-3xl p-6 font-bold flex items-center justify-center gap-3">
+              <span className="w-2 h-2 rounded-full bg-mint-400" /> {s}
+            </div>
+          ))}
+        </div>
+      </div>
+    </section>
+  );
+}
+
 function FAQ() {
-  const qs = [
-    { q: "Hvad er Myntr?", a: "Myntr er en dansk økonomiapp der automatisk bygger dit budget fra dine bankkonti, viser dit daglige råderum og hjælper dig med at spare op til drømme. Gratis at starte." },
-    { q: "Er det sikkert at give Myntr adgang til min bank?", a: "Ja. Vi bruger Open Banking via PSD2 og MitID. Kun læseadgang — vi kan aldrig flytte penge eller foretage betalinger." },
-    { q: "Hvilke banker understøtter I?", a: "Alle danske banker via Open Banking: Danske Bank, Nordea, Jyske Bank, Sydbank, Lunar og mange flere." },
-    { q: "Kan min partner også se vores økonomi?", a: "Ja. Begge partnere ser familiens samlede økonomi i realtid — på tværs af banker." },
-    { q: "Jeg brugte Spiir. Kan jeg skifte?", a: "Ja. Myntr er klar når Spiir lukker 8. juni 2026. Du behøver ikke importere gamle data — vi bygger overblikket automatisk fra dag ét." },
-    { q: "Hvornår lancerer I?", a: "Meget snart. Skriv dig op på ventelisten og få direkte besked når vi åbner." },
+  const items = [
+    {
+      q: "Hvad er Myntr?",
+      a: "Myntr er en dansk økonomi-app der automatisk bygger dit budget fra dine transaktioner, viser dit daglige råderum og hjælper dig med at spare op til dine drømme. Gratis at starte.",
+    },
+    {
+      q: "Er det sikkert at give Myntr adgang til min bank?",
+      a: "Ja. Vi bruger Open Banking (PSD2) og MitID. Vi gemmer aldrig dine login-oplysninger og sælger aldrig dine data videre.",
+    },
+    { q: "Hvilke banker understøtter I?", a: "Vi understøtter alle danske banker via PSD2 — inkl. Danske Bank, Nordea, Jyske Bank, Sydbank, Lunar, Spar Nord m.fl." },
+    { q: "Kan min partner også se vores økonomi?", a: "Ja. Du kan invitere din partner til fælles budgetter og opsparingsmål, mens private konti forbliver private." },
+    { q: "Jeg bruger Spiir. Kan jeg skifte?", a: "Ja. Vi har bygget Myntr til at føles velkendt for Spiir-brugere. Du kan skifte på under to minutter." },
+    { q: "Hvornår lancerer I?", a: "Vi åbner gradvist for ventelisten i løbet af 2026. Skriv dig op for at få besked først." },
   ];
   const [open, setOpen] = useState<number | null>(0);
   return (
-    <section id="faq" className="mx-auto max-w-3xl px-4 sm:px-6 py-24">
-      <div className="text-center">
-        <span className="text-xs font-bold uppercase tracking-widest text-mint-700">FAQ</span>
-        <h2 className="mt-3 font-display font-black text-4xl md:text-5xl">Sværgemål, klart svaret.</h2>
-      </div>
-      <div className="mt-10 space-y-3">
-        {qs.map((item, i) => {
-          const isOpen = open === i;
-          return (
-            <div key={item.q} className="rounded-2xl border border-border bg-card overflow-hidden">
+    <section id="faq" className="bg-cream-50 py-28 md:py-40 px-6">
+      <div className="max-w-3xl mx-auto">
+        <motion.h2 {...fadeUp} className="text-4xl md:text-6xl font-display font-black mb-16 text-center tracking-[-0.03em]">
+          Spørgsmål, <span className="italic text-mint-500">klare svar.</span>
+        </motion.h2>
+        <div className="space-y-3">
+          {items.map((it, i) => (
+            <div
+              key={it.q}
+              className={`bg-white rounded-3xl border transition-all ${open === i ? "border-mint-500 shadow-[0_10px_30px_-15px_rgba(16,185,129,0.4)]" : "border-mint-950/5"}`}
+            >
               <button
-                onClick={() => setOpen(isOpen ? null : i)}
-                className="w-full flex items-center justify-between p-5 text-left font-display font-bold text-lg"
+                onClick={() => setOpen(open === i ? null : i)}
+                className="w-full p-6 md:p-8 flex justify-between items-center text-left"
               >
-                {item.q}
-                <ChevronDown className={`h-5 w-5 transition-transform ${isOpen ? "rotate-180" : ""}`} />
+                <h3 className="text-lg md:text-xl font-bold pr-4">{it.q}</h3>
+                <span className={`text-3xl font-light text-mint-500 transition-transform ${open === i ? "rotate-45" : ""}`}>+</span>
               </button>
-              <motion.div
-                initial={false}
-                animate={{ height: isOpen ? "auto" : 0, opacity: isOpen ? 1 : 0 }}
-                transition={{ duration: 0.3, ease: "easeOut" }}
-                className="overflow-hidden"
-              >
-                <div className="px-5 pb-5 text-muted-foreground">{item.a}</div>
-              </motion.div>
+              {open === i && (
+                <motion.div
+                  initial={{ height: 0, opacity: 0 }}
+                  animate={{ height: "auto", opacity: 1 }}
+                  transition={{ duration: 0.3 }}
+                  className="overflow-hidden"
+                >
+                  <p className="px-6 md:px-8 pb-6 md:pb-8 text-mint-950/70 leading-relaxed">{it.a}</p>
+                </motion.div>
+              )}
             </div>
-          );
-        })}
+          ))}
+        </div>
       </div>
     </section>
   );
 }
 
-/* ---------- CTA ---------- */
-function CTA() {
+function FinalCTA() {
   const [email, setEmail] = useState("");
-  const [sent, setSent] = useState(false);
+  const [submitted, setSubmitted] = useState(false);
   return (
-    <section id="venteliste" className="mx-auto max-w-7xl px-4 sm:px-6 pb-8">
-      <motion.div
-        initial={{ opacity: 0, y: 20 }}
-        whileInView={{ opacity: 1, y: 0 }}
-        viewport={{ once: true }}
-        className="rounded-[2.5rem] bg-mint-950 text-mint-50 p-10 md:p-16 relative overflow-hidden"
-      >
-        <motion.div
-          animate={{ rotate: 360 }}
-          transition={{ duration: 40, repeat: Infinity, ease: "linear" }}
-          className="absolute -bottom-32 -right-32 h-96 w-96 rounded-full bg-gradient-to-br from-sun-300 via-mint-400 to-iris-300 opacity-30 blur-3xl"
-        />
-        <div className="relative max-w-2xl">
-          <span className="inline-flex items-center gap-2 rounded-full bg-mint-900 text-mint-200 px-3 py-1 text-xs font-bold">
-            <Sparkles className="h-3.5 w-3.5" /> Gratis i tidlig adgang
-          </span>
-          <h2 className="mt-5 font-display font-black text-4xl md:text-6xl leading-[0.95]">
-            Dine drømme er ikke for store. <span className="italic text-sun-300">De mangler bare en plan.</span>
-          </h2>
-          <p className="mt-5 text-mint-200/90 text-lg">
-            Hver tredje dansker lægger ikke budget. Det vil vi lave om på. Skriv dig op og få direkte besked når vi åbner.
-          </p>
+    <section id="venteliste" className="bg-mint-950 py-28 md:py-44 px-6 relative overflow-hidden">
+      <div className="absolute -top-32 -left-32 w-[500px] h-[500px] bg-iris-500/20 blur-[140px] rounded-full" />
+      <div className="absolute -bottom-32 -right-32 w-[500px] h-[500px] bg-sun-300/10 blur-[140px] rounded-full" />
 
+      <div className="max-w-5xl mx-auto text-center relative">
+        <motion.h2
+          {...fadeUp}
+          className="text-cream-50 text-5xl sm:text-6xl md:text-7xl lg:text-[8rem] font-display font-black tracking-[-0.035em] leading-[0.85] mb-12"
+        >
+          Klar til at få <br />
+          <span className="text-mint-400 italic">ro i maven?</span>
+        </motion.h2>
+        <motion.p
+          {...fadeUp}
+          className="text-cream-50/70 text-xl md:text-2xl mb-12 max-w-xl mx-auto"
+        >
+          Skriv dig op til ventelisten — vi sender en invitation, så snart der er plads.
+        </motion.p>
+
+        {submitted ? (
+          <div className="bg-mint-500/10 border border-mint-500/30 text-mint-300 rounded-full px-8 py-5 max-w-md mx-auto font-bold">
+            Tak! Vi sender dig en invitation snart 💚
+          </div>
+        ) : (
           <form
-            onSubmit={(e) => { e.preventDefault(); setSent(true); }}
-            className="mt-8 flex flex-col sm:flex-row gap-3 max-w-lg"
+            onSubmit={(e) => {
+              e.preventDefault();
+              if (email) setSubmitted(true);
+            }}
+            className="flex flex-col md:flex-row gap-3 max-w-xl mx-auto"
           >
             <input
-              type="email" required value={email} onChange={(e) => setEmail(e.target.value)}
-              placeholder="din@email.dk"
-              className="flex-1 rounded-full bg-mint-900/60 border border-mint-800 px-5 py-3.5 text-mint-50 placeholder:text-mint-300/60 focus:outline-none focus:ring-2 focus:ring-sun-300"
+              type="email"
+              required
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+              placeholder="Din e-mail"
+              className="flex-1 bg-white/10 border border-white/15 text-cream-50 placeholder:text-cream-50/40 rounded-full px-8 py-5 text-lg outline-none focus:border-mint-400 transition-colors"
             />
             <button
               type="submit"
-              className="rounded-full bg-sun-300 text-mint-950 px-6 py-3.5 font-semibold hover:bg-sun-400 transition"
+              className="bg-mint-500 hover:bg-mint-400 text-mint-950 px-10 py-5 rounded-full font-bold text-lg transition-all hover:scale-[1.03] active:scale-95 shadow-lg shadow-mint-500/20"
             >
-              {sent ? "Tak! 🎉" : "Skriv dig op"}
+              Bliv inviteret
             </button>
           </form>
-          <div className="mt-4 text-sm text-mint-300">Vi spammer dig ikke. Lover.</div>
-        </div>
-      </motion.div>
+        )}
+
+        <p className="text-cream-50/40 mt-14 text-xs font-bold tracking-[0.25em] uppercase">
+          12.400+ danskere venter allerede
+        </p>
+      </div>
     </section>
+  );
+}
+
+/* -------------------- page -------------------- */
+
+function LandingPage() {
+  return (
+    <main className="bg-cream-50 text-mint-950 min-h-screen">
+      <SiteHeader />
+      <Hero />
+      <TrustBar />
+      <Raaderum />
+      <Droemme />
+      <Indsigter />
+      <Numbers />
+      <Sikkerhed />
+      <FAQ />
+      <FinalCTA />
+      <SiteFooter />
+    </main>
   );
 }

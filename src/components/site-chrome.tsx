@@ -1,5 +1,5 @@
 import { Link } from "@tanstack/react-router";
-import myntrLogo from "@/assets/myntr-logo.png";
+import myntrMark from "@/assets/myntr-mark.png";
 import myntrWordmarkWhite from "@/assets/myntr-wordmark-white.svg";
 
 export function SiteHeader() {
@@ -11,7 +11,7 @@ export function SiteHeader() {
           className="flex items-center pl-3 pr-2 py-1.5"
           aria-label="Myntr forside"
         >
-          <img src={myntrLogo} alt="Myntr" className="h-6 w-auto" />
+          <img src={myntrMark} alt="Myntr" className="h-7 w-auto" />
         </Link>
         <div className="hidden md:flex items-center gap-0.5 px-1">
           <a href="#raaderum" className="px-3 py-2 text-mint-950/70 hover:text-mint-950 text-sm font-bold transition-colors rounded-full">Råderum</a>

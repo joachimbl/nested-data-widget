@@ -160,8 +160,7 @@ const trends: Trend[] = [
 
 // ---------- shell ----------
 function Dashboard() {
-  const [followed, setFollowed] = useState<string[]>(["Kaffe"]);
-  const [notify, setNotify] = useState<string[]>(["Kaffe"]);
+  const [followed, setFollowed] = useState<string[]>(["Kaffe","Pizza","Skyr","Take-away"]);
   const toggle = (name: string) =>
     setFollowed(f => (f.includes(name) ? f.filter(x => x !== name) : [...f, name]));
   const toggleNotify = (name: string) =>

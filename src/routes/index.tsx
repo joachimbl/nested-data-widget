@@ -699,7 +699,7 @@ function ReceiptPaper({ progress }: { progress: any }) {
         style={{
           rotate: useTransform(progress, [0, 1], [-3, 2]),
         }}
-        className="relative w-full max-w-[340px] bg-white shadow-[0_30px_60px_-20px_rgba(6,78,59,0.35)] font-mono text-mint-950"
+        className="relative w-full max-w-[340px] bg-white shadow-[0_30px_60px_-20px_rgba(6,78,59,0.35)] font-mono text-mint-950 overflow-hidden"
       >
         {/* torn top edge */}
         <div
@@ -721,18 +721,21 @@ function ReceiptPaper({ progress }: { progress: any }) {
           </div>
         </div>
 
-        <ul className="px-6 py-4 space-y-2 text-sm">
+        <ul className="px-6 py-4 space-y-2 text-sm overflow-hidden">
           {receiptItems.map((it, i) => {
             const start = START + i * STEP;
-            const end = start + STEP * 0.9;
-            const opacity = useTransform(progress, [start, start + STEP * 0.4, end], [1, 0.6, 0]);
-            const x = useTransform(progress, [start, end], [0, 280]);
-            const scale = useTransform(progress, [start, end], [1, 0.7]);
+            const mid = start + STEP * 0.45;
+            const end = start + STEP * 0.7;
+            // opacity drops fully to 0 well before the next item starts,
+            // so items can't "linger" outside the receipt card
+            const opacity = useTransform(progress, [start, mid, end], [1, 0.9, 0]);
+            const x = useTransform(progress, [start, end], [0, 260]);
+            const scale = useTransform(progress, [start, end], [1, 0.6]);
             return (
               <motion.li
                 key={it.n}
                 style={{ opacity, x, scale }}
-                className="flex justify-between items-center gap-2"
+                className="flex justify-between items-center gap-2 will-change-transform"
               >
                 <span className="flex items-center gap-1.5 truncate">
                   <span className="text-base">{it.emoji}</span>

@@ -242,13 +242,14 @@ function ScaleSVG({
 }
 
 function Pan({
-  x, y, ropeLen, fill, stroke, items, labelColor, side,
+  x, ropeLen, fill, stroke, items, side,
 }: {
-  x: number; y: number; ropeLen: number; fill: string; stroke: string;
-  items: Item[]; labelColor: string; side: "dreams" | "leaks";
+  x: number; ropeLen: number; fill: string; stroke: string;
+  items: Item[]; side: "dreams" | "leaks";
 }) {
   const panW = 150;
   const panH = 22;
+  const y = 0;
   const panY = y + ropeLen;
   const label = side === "dreams" ? "Drømme" : "Lækager";
 

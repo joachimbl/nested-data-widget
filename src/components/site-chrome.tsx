@@ -2,67 +2,73 @@ import { Link } from "@tanstack/react-router";
 
 export function SiteHeader() {
   return (
-    <header className="sticky top-0 z-40 backdrop-blur-md bg-background/70 border-b border-border">
-      <div className="mx-auto max-w-7xl px-4 sm:px-6 h-16 flex items-center justify-between">
-        <Link to="/" className="flex items-center gap-2">
-          <span className="grid place-items-center h-9 w-9 rounded-2xl bg-mint-950 text-mint-300 font-display font-black">
+    <nav className="fixed top-4 left-1/2 -translate-x-1/2 z-50 w-[calc(100%-1rem)] max-w-fit px-2">
+      <div className="bg-white/85 backdrop-blur-xl border border-mint-950/5 p-1.5 rounded-full flex items-center gap-1 shadow-[0_8px_30px_-8px_rgba(2,44,34,0.25)]">
+        <Link
+          to="/"
+          className="flex items-center gap-2 pl-3 pr-2 py-1.5"
+          aria-label="Myntr forside"
+        >
+          <span className="grid place-items-center h-7 w-7 rounded-full bg-mint-950 text-mint-300 font-display font-black text-sm">
             m
           </span>
-          <span className="font-display font-extrabold text-xl tracking-tight">Myntr</span>
+          <span className="font-display font-black tracking-tight text-base hidden sm:inline">Myntr</span>
         </Link>
-        <nav className="hidden md:flex items-center gap-7 text-sm font-medium">
-          <a href="#funktioner" className="hover:text-mint-700">Funktioner</a>
-          <a href="#droemme" className="hover:text-mint-700">Drømme</a>
-          <a href="#sikkerhed" className="hover:text-mint-700">Sikkerhed</a>
-          <a href="#faq" className="hover:text-mint-700">FAQ</a>
-          <Link to="/dashboard" className="hover:text-mint-700">Dashboard</Link>
-        </nav>
-        <div className="flex items-center gap-2">
-          <a
-            href="#venteliste"
-            className="hidden sm:inline-flex items-center rounded-full border border-foreground/10 px-4 py-2 text-sm font-medium hover:bg-cream-200"
-          >
-            Log ind
-          </a>
-          <a
-            href="#venteliste"
-            className="inline-flex items-center rounded-full bg-mint-950 text-mint-100 px-4 py-2 text-sm font-semibold hover:bg-mint-900 transition"
-          >
-            Skriv dig op
-          </a>
+        <div className="hidden md:flex items-center gap-0.5 px-1">
+          <a href="#raaderum" className="px-3 py-2 text-mint-950/70 hover:text-mint-950 text-sm font-bold transition-colors rounded-full">Råderum</a>
+          <a href="#droemme" className="px-3 py-2 text-mint-950/70 hover:text-mint-950 text-sm font-bold transition-colors rounded-full">Drømme</a>
+          <a href="#indsigter" className="px-3 py-2 text-mint-950/70 hover:text-mint-950 text-sm font-bold transition-colors rounded-full">Indsigter</a>
+          <a href="#sikkerhed" className="px-3 py-2 text-mint-950/70 hover:text-mint-950 text-sm font-bold transition-colors rounded-full">Sikkerhed</a>
         </div>
+        <div className="w-px h-4 bg-mint-950/10 mx-1" />
+        <Link
+          to="/dashboard"
+          className="hidden sm:inline-flex px-4 py-2 text-mint-700 hover:text-mint-950 text-sm font-bold transition-colors"
+        >
+          Demo
+        </Link>
+        <a
+          href="#venteliste"
+          className="bg-mint-500 hover:bg-mint-400 text-mint-950 px-5 py-2 rounded-full text-sm font-bold transition-all hover:scale-[1.03] active:scale-95"
+        >
+          Bliv klar
+        </a>
       </div>
-    </header>
+    </nav>
   );
 }
 
 export function SiteFooter() {
   return (
-    <footer className="mt-24 border-t border-border bg-cream-100">
-      <div className="mx-auto max-w-7xl px-4 sm:px-6 py-12 grid gap-8 md:grid-cols-4">
+    <footer className="bg-mint-950 text-cream-100">
+      <div className="mx-auto max-w-7xl px-6 py-20 grid gap-12 md:grid-cols-4">
         <div>
           <div className="flex items-center gap-2">
-            <span className="grid place-items-center h-9 w-9 rounded-2xl bg-mint-950 text-mint-300 font-display font-black">m</span>
-            <span className="font-display font-extrabold text-xl">Myntr</span>
+            <span className="grid place-items-center h-9 w-9 rounded-full bg-mint-500 text-mint-950 font-display font-black">m</span>
+            <span className="font-display font-black text-xl">Myntr</span>
           </div>
-          <p className="mt-3 text-sm text-muted-foreground max-w-xs">
+          <p className="mt-4 text-sm text-cream-100/60 max-w-xs leading-relaxed">
             Bygget af danskere. For danskere. Flere myntr til dine drømme.
           </p>
         </div>
         {[
-          { h: "Produkt", l: ["Funktioner", "Drømme", "Sikkerhed", "Dashboard"] },
+          { h: "Produkt", l: ["Råderum", "Drømme", "Indsigter", "Demo"] },
           { h: "Selskab", l: ["Om os", "Artikler", "Presse", "Kontakt"] },
           { h: "Juridisk", l: ["Privatliv", "Vilkår", "Sikkerhed", "Cookies"] },
         ].map((c) => (
           <div key={c.h}>
-            <div className="font-display font-bold mb-3">{c.h}</div>
-            <ul className="space-y-2 text-sm text-muted-foreground">
-              {c.l.map((i) => <li key={i}><a href="#" className="hover:text-foreground">{i}</a></li>)}
+            <div className="font-bold text-xs uppercase tracking-[0.2em] text-mint-300 mb-4">{c.h}</div>
+            <ul className="space-y-3 text-sm font-bold">
+              {c.l.map((i) => (
+                <li key={i}>
+                  <a href="#" className="text-cream-100/80 hover:text-mint-300 transition-colors">{i}</a>
+                </li>
+              ))}
             </ul>
           </div>
         ))}
       </div>
-      <div className="border-t border-border py-6 text-center text-xs text-muted-foreground">
+      <div className="border-t border-mint-300/10 py-6 text-center text-xs text-cream-100/40 tracking-widest uppercase font-bold">
         © {new Date().getFullYear()} Myntr · Registreret under PSD2 · MitID-godkendt · Bygget i Danmark
       </div>
     </footer>

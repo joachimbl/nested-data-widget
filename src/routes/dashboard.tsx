@@ -182,6 +182,7 @@ function Dashboard() {
           <div className="grid lg:grid-cols-3 gap-6">
             <Goals followed={followed} />
           </div>
+          <ValueBalance variant="dashboard" />
           <SavingsPotential />
           <StatCards />
           <div className="grid lg:grid-cols-3 gap-6">

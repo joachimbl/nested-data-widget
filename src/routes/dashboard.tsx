@@ -9,7 +9,7 @@ import {
   Wallet, PiggyBank, TrendingUp, CreditCard, Coffee, ShoppingBag, Home, Car, Utensils, Sparkles,
   TrendingDown, Pizza, Milk, Beer, Cookie, Croissant, Apple, Flame,
   BellRing, Check, X, Target,
-} from "lucide-react";
+} from "@/components/icon";
 
 export const Route = createFileRoute("/dashboard")({
   head: () => ({

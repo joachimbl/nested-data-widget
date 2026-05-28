@@ -1,56 +1,108 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import {
-  AreaChart, Area, BarChart, Bar, PieChart, Pie, Cell,
+  AreaChart, Area, BarChart, Bar, PieChart, Pie, Cell, LineChart, Line,
   XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer,
 } from "recharts";
 import {
   ArrowDownRight, ArrowUpRight, Bell, Search, Plus,
   Wallet, PiggyBank, TrendingUp, CreditCard, Coffee, ShoppingBag, Home, Car, Utensils, Sparkles,
+  TrendingDown, Pizza, Milk, Beer, Cookie, Croissant, Apple, Flame,
 } from "lucide-react";
 
 export const Route = createFileRoute("/dashboard")({
   head: () => ({
     meta: [
       { title: "Dashboard — Myntr" },
-      { name: "description", content: "Your money, at a glance. Track spending, savings, and goals in real time." },
+      { name: "description", content: "Dit forbrug, dine vaner, dine tendenser. Følg dine penge i realtid." },
     ],
   }),
   component: Dashboard,
 });
 
+// ---------- mock data ----------
+const kr = (n: number) => `${n.toLocaleString("da-DK")} kr`;
+
 const balanceData = Array.from({ length: 30 }, (_, i) => ({
   d: i + 1,
-  v: 8000 + Math.round(Math.sin(i / 3) * 600 + i * 120 + Math.random() * 250),
+  v: 18000 + Math.round(Math.sin(i / 3) * 800 + i * 140 + Math.random() * 300),
 }));
 
 const spendData = [
-  { m: "Jan", in: 4200, out: 3100 },
-  { m: "Feb", in: 4400, out: 3600 },
-  { m: "Mar", in: 4100, out: 2800 },
-  { m: "Apr", in: 4800, out: 3300 },
-  { m: "May", in: 5200, out: 3700 },
-  { m: "Jun", in: 5000, out: 3200 },
-  { m: "Jul", in: 5600, out: 4100 },
+  { m: "Jan", ind: 32000, ud: 24100 },
+  { m: "Feb", ind: 33400, ud: 26600 },
+  { m: "Mar", ind: 32100, ud: 22800 },
+  { m: "Apr", ind: 34800, ud: 25300 },
+  { m: "Maj", ind: 35200, ud: 27700 },
+  { m: "Jun", ind: 34000, ud: 24200 },
+  { m: "Jul", ind: 35600, ud: 28100 },
 ];
 
 const categoryData = [
-  { name: "Groceries", value: 620, color: "#10b981" },
-  { name: "Rent", value: 1400, color: "#8b5cf6" },
-  { name: "Eats", value: 320, color: "#fbbf24" },
-  { name: "Transit", value: 180, color: "#3b82f6" },
-  { name: "Fun", value: 240, color: "#fb7185" },
+  { name: "Dagligvarer", value: 4820, color: "#10b981" },
+  { name: "Bolig", value: 9400, color: "#8b5cf6" },
+  { name: "Take-away", value: 1320, color: "#fbbf24" },
+  { name: "Transport", value: 980, color: "#3b82f6" },
+  { name: "Fritid", value: 1640, color: "#fb7185" },
 ];
 
 const transactions = [
-  { e: Utensils, n: "Tartine Bakery", c: "Eats", a: -18.5, t: "Today" },
-  { e: ShoppingBag, n: "Uniqlo", c: "Shopping", a: -64.0, t: "Today" },
-  { e: TrendingUp, n: "Dividend · VOO", c: "Income", a: 42.18, t: "Yesterday" },
-  { e: Coffee, n: "Blue Bottle", c: "Coffee", a: -6.75, t: "Yesterday" },
-  { e: Home, n: "Rent · April", c: "Housing", a: -1400.0, t: "Apr 1" },
-  { e: Car, n: "Lyft", c: "Transit", a: -14.2, t: "Mar 31" },
-  { e: CreditCard, n: "Spotify", c: "Subscriptions", a: -10.99, t: "Mar 30" },
+  { e: Coffee,     n: "Joe & The Juice", c: "Kaffe", a: -52, t: "I dag" },
+  { e: ShoppingBag,n: "Netto", c: "Dagligvarer", a: -218, t: "I dag" },
+  { e: TrendingUp, n: "Udbytte · Novo Nordisk", c: "Investering", a: 412, t: "I går" },
+  { e: Milk,       n: "Føtex · Skyr Vanilje", c: "Dagligvarer", a: -38, t: "I går" },
+  { e: Pizza,      n: "Wolt · Mother", c: "Take-away", a: -189, t: "I går" },
+  { e: Home,       n: "Husleje · September", c: "Bolig", a: -8900, t: "1. sep" },
+  { e: Car,        n: "DOT Rejsekort", c: "Transport", a: -340, t: "31. aug" },
+  { e: CreditCard, n: "Spotify Family", c: "Abonnement", a: -99, t: "30. aug" },
 ];
 
+// trending products — "Spotify Wrapped" style
+type Trend = {
+  name: string;
+  icon: any;
+  unit: string;          // "kr/md" or "kopper/uge"
+  now: number;
+  prev: number;
+  series: number[];      // 12 months
+  tone: "up" | "down";   // visual direction (down = improvement)
+  insight: string;
+  emoji: string;
+};
+
+const trends: Trend[] = [
+  {
+    name: "Kaffe", icon: Coffee, emoji: "☕", unit: "kr/md", now: 612, prev: 540,
+    series: [380, 410, 430, 460, 490, 520, 545, 560, 575, 590, 600, 612],
+    tone: "up", insight: "Du har drukket 47 kopper kaffe ude i sidste måned. +13% mod sidste år.",
+  },
+  {
+    name: "Pizza", icon: Pizza, emoji: "🍕", unit: "kr/md", now: 189, prev: 540,
+    series: [620, 580, 510, 470, 420, 380, 340, 300, 280, 240, 210, 189],
+    tone: "down", insight: "Pizza-forbruget er dalet 65% siden januar. Det er en hel måneds husleje sparet.",
+  },
+  {
+    name: "Skyr", icon: Milk, emoji: "🥛", unit: "bægre/md", now: 28, prev: 8,
+    series: [6, 8, 10, 12, 14, 16, 19, 22, 24, 26, 27, 28],
+    tone: "up", insight: "Du har spist skyr 28 gange i september. Sundheds-skiftet er reelt.",
+  },
+  {
+    name: "Take-away", icon: Utensils, emoji: "🥡", unit: "kr/md", now: 1320, prev: 1980,
+    series: [1980, 1820, 1740, 1650, 1580, 1510, 1480, 1430, 1410, 1390, 1350, 1320],
+    tone: "down", insight: "Take-away er nede med 33%. Mest fra færre Wolt-bestillinger om søndagen.",
+  },
+  {
+    name: "Bagerturen", icon: Croissant, emoji: "🥐", unit: "kr/md", now: 410, prev: 260,
+    series: [240, 260, 280, 300, 320, 340, 360, 370, 385, 395, 405, 410],
+    tone: "up", insight: "Lagkagehuset om søndagen er blevet en vane — det koster 410 kr/md nu.",
+  },
+  {
+    name: "Streaming", icon: CreditCard, emoji: "📺", unit: "kr/md", now: 318, prev: 318,
+    series: [318, 318, 318, 318, 318, 318, 318, 318, 318, 318, 318, 318],
+    tone: "up", insight: "5 aktive abonnementer. Du har ikke åbnet Disney+ i 4 måneder.",
+  },
+];
+
+// ---------- shell ----------
 function Dashboard() {
   return (
     <div className="min-h-screen bg-cream-100 flex">
@@ -59,11 +111,14 @@ function Dashboard() {
         <Topbar />
         <div className="px-4 sm:px-8 py-6 space-y-6">
           <Greeting />
+          <WrappedHero />
           <StatCards />
+          <TrendGrid />
           <div className="grid lg:grid-cols-3 gap-6">
             <BalanceChart />
             <CategoryBreakdown />
           </div>
+          <DeepDive />
           <div className="grid lg:grid-cols-3 gap-6">
             <CashflowChart />
             <Goals />
@@ -77,9 +132,9 @@ function Dashboard() {
 
 function Sidebar() {
   const items = [
-    { l: "Overview", a: true },
-    { l: "Accounts" }, { l: "Spending" }, { l: "Goals" },
-    { l: "Bills" }, { l: "Invest" }, { l: "Settings" },
+    { l: "Oversigt", a: true },
+    { l: "Konti" }, { l: "Forbrug" }, { l: "Tendenser" },
+    { l: "Mål" }, { l: "Regninger" }, { l: "Invester" }, { l: "Indstillinger" },
   ];
   return (
     <aside className="hidden md:flex flex-col w-60 bg-sidebar text-sidebar-foreground p-5 sticky top-0 h-screen">
@@ -94,9 +149,9 @@ function Sidebar() {
       </nav>
       <div className="mt-auto rounded-2xl bg-sidebar-accent p-4">
         <Sparkles className="h-5 w-5 text-sun-300" />
-        <div className="mt-2 font-display font-bold text-sm">Try Myntr Plus</div>
-        <p className="text-xs text-mint-200/80 mt-1">Unlock forecasts & auto-savings.</p>
-        <button className="mt-3 w-full rounded-full bg-sun-300 text-mint-950 text-xs font-bold py-2">Upgrade</button>
+        <div className="mt-2 font-display font-bold text-sm">Prøv Myntr Plus</div>
+        <p className="text-xs text-mint-200/80 mt-1">Lås prognoser og auto-opsparing op.</p>
+        <button className="mt-3 w-full rounded-full bg-sun-300 text-mint-950 text-xs font-bold py-2">Opgrader</button>
       </div>
     </aside>
   );
@@ -112,12 +167,12 @@ function Topbar() {
         <div className="flex-1 max-w-md relative">
           <Search className="h-4 w-4 absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground" />
           <input
-            placeholder="Search transactions, merchants..."
+            placeholder="Søg transaktioner, butikker..."
             className="w-full bg-card border border-border rounded-full pl-9 pr-4 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-ring"
           />
         </div>
         <button className="hidden sm:inline-flex items-center gap-2 rounded-full bg-mint-950 text-mint-100 px-4 py-2 text-sm font-semibold">
-          <Plus className="h-4 w-4" /> Add money
+          <Plus className="h-4 w-4" /> Tilføj penge
         </button>
         <button className="h-10 w-10 grid place-items-center rounded-full bg-card border border-border">
           <Bell className="h-4 w-4" />
@@ -132,11 +187,11 @@ function Greeting() {
   return (
     <div className="flex items-end justify-between flex-wrap gap-4">
       <div>
-        <div className="text-sm text-muted-foreground">Good morning, Alex 👋</div>
-        <h1 className="font-display font-black text-3xl md:text-4xl tracking-tight">Here's your money today.</h1>
+        <div className="text-sm text-muted-foreground">Godmorgen, Anna 👋</div>
+        <h1 className="font-display font-black text-3xl md:text-4xl tracking-tight">Her er dine penge i dag.</h1>
       </div>
       <div className="flex items-center gap-2 text-xs">
-        {["7D","1M","3M","1Y","All"].map((t,i) => (
+        {["7D","1M","3M","1Å","Alt"].map((t,i) => (
           <button key={t} className={`px-3 py-1.5 rounded-full font-semibold ${i===1 ? "bg-mint-950 text-mint-100" : "bg-card border border-border"}`}>{t}</button>
         ))}
       </div>
@@ -144,12 +199,82 @@ function Greeting() {
   );
 }
 
+// ---------- WRAPPED HERO: top-of-page overview ----------
+function WrappedHero() {
+  return (
+    <section className="rounded-3xl bg-mint-950 text-mint-50 p-6 md:p-10 overflow-hidden relative">
+      <div className="absolute -top-20 -right-16 h-72 w-72 rounded-full bg-iris-500/30 blur-3xl" />
+      <div className="absolute -bottom-24 left-10 h-64 w-64 rounded-full bg-mint-500/20 blur-3xl" />
+
+      <div className="relative grid md:grid-cols-12 gap-8 items-center">
+        <div className="md:col-span-7">
+          <div className="inline-flex items-center gap-2 rounded-full bg-mint-900/60 border border-mint-700 px-3 py-1 text-xs font-bold uppercase tracking-widest text-mint-200">
+            <Sparkles className="h-3 w-3 text-sun-300" /> Forbrug 2026 — uge 22
+          </div>
+          <h2 className="mt-5 font-display font-black text-4xl md:text-6xl tracking-[-0.03em] leading-[0.95]">
+            Du har brugt <span className="text-sun-300">182.430 kr</span><br/>
+            i år — og <span className="italic text-mint-300">sparet 31.200 kr</span>.
+          </h2>
+          <p className="mt-4 text-mint-200/80 max-w-xl">
+            Dit forbrug er nede med 8% mod sidste år. Du spiser mere skyr, færre pizzaer, og bager-turene
+            er blevet en søndagstradition. Her er hvad der har ændret sig.
+          </p>
+          <div className="mt-6 flex flex-wrap gap-2">
+            <Pill>🍕 Pizza ↓ 65%</Pill>
+            <Pill tone="up">🥛 Skyr ↑ 250%</Pill>
+            <Pill>🥡 Take-away ↓ 33%</Pill>
+            <Pill tone="up">☕ Kaffe ↑ 13%</Pill>
+            <Pill tone="up">🥐 Bager ↑ 58%</Pill>
+          </div>
+        </div>
+
+        <div className="md:col-span-5">
+          <div className="grid grid-cols-2 gap-3">
+            <BigStat label="Brugt i år" value="182.430 kr" sub="−8% vs 2025" tone="mint" />
+            <BigStat label="Sparet i år" value="31.200 kr" sub="+24%" tone="iris" />
+            <BigStat label="Dyreste dag" value="3. juni" sub="4.218 kr · IKEA" tone="rose" />
+            <BigStat label="Mest besøgt" value="Netto" sub="42 gange" tone="sun" />
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+function Pill({ children, tone = "down" }: { children: React.ReactNode; tone?: "up" | "down" }) {
+  const cls = tone === "down"
+    ? "bg-mint-500/15 text-mint-300 border-mint-500/30"
+    : "bg-sun-300/15 text-sun-300 border-sun-300/30";
+  return (
+    <span className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-bold ${cls}`}>
+      {children}
+    </span>
+  );
+}
+
+function BigStat({ label, value, sub, tone }: { label: string; value: string; sub: string; tone: "mint" | "iris" | "rose" | "sun" }) {
+  const map: Record<string, string> = {
+    mint: "bg-mint-900/40 border-mint-700/40",
+    iris: "bg-iris-700/30 border-iris-500/40",
+    rose: "bg-rose-500/15 border-rose-500/30",
+    sun:  "bg-sun-300/15 border-sun-300/30",
+  };
+  return (
+    <div className={`rounded-2xl border p-4 ${map[tone]}`}>
+      <div className="text-[10px] uppercase tracking-widest text-mint-200/70 font-bold">{label}</div>
+      <div className="font-sans font-bold text-xl md:text-2xl tabular-nums mt-1 text-mint-50">{value}</div>
+      <div className="text-xs text-mint-200/70 mt-0.5 tabular-nums">{sub}</div>
+    </div>
+  );
+}
+
+// ---------- STAT CARDS ----------
 function Stat({ icon: Icon, label, value, change, positive, accent }: any) {
   return (
     <div className="rounded-3xl bg-card border border-border p-5">
       <div className="flex items-center justify-between">
         <div className={`h-10 w-10 rounded-2xl grid place-items-center ${accent}`}><Icon className="h-5 w-5" /></div>
-        <span className={`inline-flex items-center text-xs font-bold rounded-full px-2 py-1 tabular ${positive ? "bg-mint-100 text-mint-700" : "bg-rose-100 text-rose-600"}`}>
+        <span className={`inline-flex items-center gap-0.5 text-xs font-bold rounded-full px-2 py-1 tabular-nums ${positive ? "bg-mint-100 text-mint-700" : "bg-rose-100 text-rose-600"}`}>
           {positive ? <ArrowUpRight className="h-3 w-3" /> : <ArrowDownRight className="h-3 w-3" />} {change}
         </span>
       </div>
@@ -162,24 +287,180 @@ function Stat({ icon: Icon, label, value, change, positive, accent }: any) {
 function StatCards() {
   return (
     <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-4">
-      <Stat icon={Wallet} label="Total balance" value="$12,438.20" change="8.4%" positive accent="bg-mint-100 text-mint-700" />
-      <Stat icon={TrendingUp} label="This month income" value="$5,600.00" change="12%" positive accent="bg-iris-100 text-iris-700" />
-      <Stat icon={CreditCard} label="This month spend" value="$3,184.42" change="3.1%" positive={false} accent="bg-rose-100 text-rose-600" />
-      <Stat icon={PiggyBank} label="Savings rate" value="42%" change="5%" positive accent="bg-sun-100 text-sun-700" />
+      <Stat icon={Wallet} label="Samlet saldo" value="84.318 kr" change="8,4%" positive accent="bg-mint-100 text-mint-700" />
+      <Stat icon={TrendingUp} label="Indtægt denne måned" value="35.600 kr" change="12%" positive accent="bg-iris-100 text-iris-700" />
+      <Stat icon={CreditCard} label="Forbrug denne måned" value="22.184 kr" change="3,1%" positive={false} accent="bg-rose-100 text-rose-600" />
+      <Stat icon={PiggyBank} label="Opsparingsrate" value="42%" change="5%" positive accent="bg-sun-100 text-sun-700" />
     </div>
   );
 }
 
+// ---------- TREND GRID (Spotify-Wrapped style) ----------
+function TrendGrid() {
+  return (
+    <section>
+      <div className="flex items-end justify-between mb-4 flex-wrap gap-2">
+        <div>
+          <div className="text-xs uppercase tracking-widest font-bold text-mint-700">Dine tendenser</div>
+          <h3 className="font-display font-black text-2xl md:text-3xl tracking-tight">Hvad har ændret sig i år?</h3>
+        </div>
+        <a href="#" className="text-sm font-semibold text-mint-700">Se alle kategorier →</a>
+      </div>
+      <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
+        {trends.map(t => <TrendCard key={t.name} t={t} />)}
+      </div>
+    </section>
+  );
+}
+
+function TrendCard({ t }: { t: Trend }) {
+  const delta = t.prev === 0 ? 0 : Math.round(((t.now - t.prev) / t.prev) * 100);
+  const isImprovement = t.tone === "down";
+  const arrow = delta >= 0 ? <ArrowUpRight className="h-3.5 w-3.5" /> : <ArrowDownRight className="h-3.5 w-3.5" />;
+  const badgeCls = isImprovement
+    ? "bg-mint-100 text-mint-700"
+    : "bg-sun-100 text-sun-700";
+  const lineColor = isImprovement ? "#10b981" : "#fbbf24";
+  const data = t.series.map((v, i) => ({ i, v }));
+  return (
+    <div className="rounded-3xl bg-card border border-border p-5 flex flex-col">
+      <div className="flex items-center justify-between">
+        <div className="flex items-center gap-3">
+          <div className="h-10 w-10 rounded-2xl bg-cream-200 grid place-items-center text-xl">{t.emoji}</div>
+          <div>
+            <div className="font-display font-bold text-lg leading-tight">{t.name}</div>
+            <div className="text-xs text-muted-foreground">Sidste 12 mdr.</div>
+          </div>
+        </div>
+        <span className={`inline-flex items-center gap-0.5 text-xs font-bold rounded-full px-2 py-1 tabular-nums ${badgeCls}`}>
+          {arrow}{Math.abs(delta)}%
+        </span>
+      </div>
+
+      <div className="mt-4 flex items-end justify-between">
+        <div>
+          <div className="font-sans font-bold text-3xl tabular-nums leading-none">
+            {t.now.toLocaleString("da-DK")}
+          </div>
+          <div className="text-xs text-muted-foreground mt-1 tabular-nums">{t.unit} · før {t.prev.toLocaleString("da-DK")}</div>
+        </div>
+        <div className="h-14 w-32">
+          <ResponsiveContainer width="100%" height="100%">
+            <LineChart data={data}>
+              <Line type="monotone" dataKey="v" stroke={lineColor} strokeWidth={2.5} dot={false} />
+            </LineChart>
+          </ResponsiveContainer>
+        </div>
+      </div>
+
+      <p className="mt-4 text-sm text-foreground/80 leading-snug">{t.insight}</p>
+    </div>
+  );
+}
+
+// ---------- DEEP DIVE on a single product (coffee) ----------
+const coffeeMonthly = [
+  { m: "Okt", v: 380 }, { m: "Nov", v: 410 }, { m: "Dec", v: 430 },
+  { m: "Jan", v: 460 }, { m: "Feb", v: 490 }, { m: "Mar", v: 520 },
+  { m: "Apr", v: 545 }, { m: "Maj", v: 560 }, { m: "Jun", v: 575 },
+  { m: "Jul", v: 590 }, { m: "Aug", v: 600 }, { m: "Sep", v: 612 },
+];
+
+const coffeeShops = [
+  { n: "Joe & The Juice", x: 18, kr: 234 },
+  { n: "Espresso House", x: 12, kr: 168 },
+  { n: "Coffee Collective", x: 9, kr: 144 },
+  { n: "7-Eleven", x: 8, kr: 66 },
+];
+
+function DeepDive() {
+  return (
+    <section className="rounded-3xl bg-card border border-border p-6 md:p-8">
+      <div className="flex items-start justify-between flex-wrap gap-3 mb-6">
+        <div className="flex items-center gap-3">
+          <div className="h-12 w-12 rounded-2xl bg-mint-100 grid place-items-center text-2xl">☕</div>
+          <div>
+            <div className="text-xs uppercase tracking-widest font-bold text-mint-700">Dyk ned</div>
+            <h3 className="font-display font-black text-2xl md:text-3xl tracking-tight">Dit kaffe-forbrug</h3>
+          </div>
+        </div>
+        <div className="flex gap-2">
+          {["Kaffe","Pizza","Skyr","Take-away"].map((c,i) => (
+            <button key={c} className={`px-3 py-1.5 rounded-full text-xs font-semibold ${i===0 ? "bg-mint-950 text-mint-100" : "bg-cream-200 text-mint-950"}`}>{c}</button>
+          ))}
+        </div>
+      </div>
+
+      <div className="grid lg:grid-cols-3 gap-6">
+        <div className="lg:col-span-2">
+          <div className="flex items-end gap-6 flex-wrap mb-2">
+            <div>
+              <div className="text-xs text-muted-foreground">Brugt i alt på kaffe i år</div>
+              <div className="font-sans font-bold text-4xl tabular-nums">6.420 kr</div>
+            </div>
+            <div className="flex items-center gap-1 text-sm font-bold text-sun-700 bg-sun-100 rounded-full px-3 py-1">
+              <Flame className="h-4 w-4" /> +13% mod sidste år
+            </div>
+          </div>
+          <div className="h-56 mt-4">
+            <ResponsiveContainer width="100%" height="100%">
+              <AreaChart data={coffeeMonthly}>
+                <defs>
+                  <linearGradient id="coffeeG" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stopColor="#fbbf24" stopOpacity={0.5} />
+                    <stop offset="100%" stopColor="#fbbf24" stopOpacity={0} />
+                  </linearGradient>
+                </defs>
+                <CartesianGrid strokeDasharray="3 3" stroke="#e8dfd1" vertical={false} />
+                <XAxis dataKey="m" tickLine={false} axisLine={false} fontSize={11} stroke="#9a8f7f" />
+                <YAxis tickLine={false} axisLine={false} fontSize={11} stroke="#9a8f7f" tickFormatter={(v)=>`${v} kr`} />
+                <Tooltip contentStyle={{ borderRadius: 12, border: "1px solid #e8dfd1", fontFamily: "Hyperlegible Sans" }} formatter={(v: any) => [`${v} kr`, "Kaffe"]} />
+                <Area type="monotone" dataKey="v" stroke="#d97706" strokeWidth={2.5} fill="url(#coffeeG)" />
+              </AreaChart>
+            </ResponsiveContainer>
+          </div>
+        </div>
+
+        <div className="rounded-2xl bg-cream-50 border border-border p-5">
+          <div className="text-xs uppercase tracking-widest font-bold text-mint-700">Top kaffebarer</div>
+          <ul className="mt-3 space-y-3">
+            {coffeeShops.map(s => (
+              <li key={s.n}>
+                <div className="flex items-center justify-between text-sm">
+                  <span className="font-semibold">{s.n}</span>
+                  <span className="font-sans font-bold tabular-nums">{s.kr} kr</span>
+                </div>
+                <div className="flex items-center gap-2 mt-1">
+                  <div className="flex-1 h-1.5 bg-cream-200 rounded-full overflow-hidden">
+                    <div className="h-full bg-mint-500" style={{ width: `${(s.x / 18) * 100}%` }} />
+                  </div>
+                  <span className="text-xs text-muted-foreground tabular-nums w-16 text-right">{s.x} køb</span>
+                </div>
+              </li>
+            ))}
+          </ul>
+          <div className="mt-5 pt-4 border-t border-border">
+            <div className="text-xs text-muted-foreground">Hvis du beholder denne kurs</div>
+            <div className="font-sans font-bold text-xl tabular-nums">7.340 kr/år</div>
+            <div className="text-xs text-mint-700 font-semibold mt-1">≈ 2 weekendture til Berlin ✈️</div>
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+// ---------- BALANCE / CATEGORY ----------
 function BalanceChart() {
   return (
     <div className="lg:col-span-2 rounded-3xl bg-card border border-border p-6">
       <div className="flex items-start justify-between">
         <div>
-          <div className="text-sm text-muted-foreground">Balance trend</div>
-          <div className="font-sans font-bold text-2xl tabular-nums mt-1">$12,438.20</div>
+          <div className="text-sm text-muted-foreground">Saldo-udvikling</div>
+          <div className="font-sans font-bold text-2xl tabular-nums mt-1">84.318 kr</div>
         </div>
         <div className="flex gap-2 text-xs">
-          <span className="rounded-full bg-mint-100 text-mint-700 px-3 py-1 font-bold">+ $948 this month</span>
+          <span className="rounded-full bg-mint-100 text-mint-700 px-3 py-1 font-bold tabular-nums">+ 6.480 kr denne måned</span>
         </div>
       </div>
       <div className="mt-6 h-64">
@@ -193,8 +474,8 @@ function BalanceChart() {
             </defs>
             <CartesianGrid strokeDasharray="3 3" stroke="#e8dfd1" vertical={false} />
             <XAxis dataKey="d" tickLine={false} axisLine={false} fontSize={11} stroke="#9a8f7f" />
-            <YAxis tickLine={false} axisLine={false} fontSize={11} stroke="#9a8f7f" tickFormatter={(v)=>`$${(v/1000).toFixed(1)}k`} />
-            <Tooltip contentStyle={{ borderRadius: 12, border: "1px solid #e8dfd1", fontFamily: "Hyperlegible Sans" }} formatter={(v: any)=>[`$${v}`,"Balance"]} />
+            <YAxis tickLine={false} axisLine={false} fontSize={11} stroke="#9a8f7f" tickFormatter={(v)=>`${(v/1000).toFixed(0)}k`} />
+            <Tooltip contentStyle={{ borderRadius: 12, border: "1px solid #e8dfd1", fontFamily: "Hyperlegible Sans" }} formatter={(v: any)=>[`${v} kr`, "Saldo"]} />
             <Area type="monotone" dataKey="v" stroke="#059669" strokeWidth={2.5} fill="url(#g1)" />
           </AreaChart>
         </ResponsiveContainer>
@@ -207,15 +488,15 @@ function CategoryBreakdown() {
   const total = categoryData.reduce((s, c) => s + c.value, 0);
   return (
     <div className="rounded-3xl bg-card border border-border p-6">
-      <div className="text-sm text-muted-foreground">Where it goes</div>
-      <div className="font-sans font-bold text-2xl tabular-nums mt-1">${total.toLocaleString()}</div>
+      <div className="text-sm text-muted-foreground">Hvor pengene går hen</div>
+      <div className="font-sans font-bold text-2xl tabular-nums mt-1">{kr(total)}</div>
       <div className="h-44 mt-3">
         <ResponsiveContainer width="100%" height="100%">
           <PieChart>
             <Pie data={categoryData} dataKey="value" nameKey="name" innerRadius={45} outerRadius={75} paddingAngle={3} stroke="none">
               {categoryData.map((c, i) => <Cell key={i} fill={c.color} />)}
             </Pie>
-            <Tooltip contentStyle={{ borderRadius: 12, border: "1px solid #e8dfd1" }} formatter={(v:any)=>`$${v}`} />
+            <Tooltip contentStyle={{ borderRadius: 12, border: "1px solid #e8dfd1", fontFamily: "Hyperlegible Sans" }} formatter={(v:any)=>`${v} kr`} />
           </PieChart>
         </ResponsiveContainer>
       </div>
@@ -226,7 +507,7 @@ function CategoryBreakdown() {
               <span className="h-2.5 w-2.5 rounded-full" style={{ background: c.color }} />
               {c.name}
             </span>
-            <span className="tabular text-muted-foreground">${c.value}</span>
+            <span className="font-sans tabular-nums text-muted-foreground">{kr(c.value)}</span>
           </li>
         ))}
       </ul>
@@ -239,12 +520,12 @@ function CashflowChart() {
     <div className="lg:col-span-2 rounded-3xl bg-card border border-border p-6">
       <div className="flex items-center justify-between">
         <div>
-          <div className="text-sm text-muted-foreground">Cashflow</div>
-          <div className="font-display font-bold text-lg mt-1">Income vs spending</div>
+          <div className="text-sm text-muted-foreground">Pengestrøm</div>
+          <div className="font-display font-bold text-lg mt-1">Indtægt vs. forbrug</div>
         </div>
         <div className="flex gap-3 text-xs font-semibold">
-          <span className="flex items-center gap-1.5"><span className="h-2.5 w-2.5 rounded-sm bg-mint-500" />Income</span>
-          <span className="flex items-center gap-1.5"><span className="h-2.5 w-2.5 rounded-sm bg-iris-500" />Spending</span>
+          <span className="flex items-center gap-1.5"><span className="h-2.5 w-2.5 rounded-sm bg-mint-500" />Indtægt</span>
+          <span className="flex items-center gap-1.5"><span className="h-2.5 w-2.5 rounded-sm bg-iris-500" />Forbrug</span>
         </div>
       </div>
       <div className="h-64 mt-4">
@@ -252,10 +533,10 @@ function CashflowChart() {
           <BarChart data={spendData} barGap={6}>
             <CartesianGrid strokeDasharray="3 3" stroke="#e8dfd1" vertical={false} />
             <XAxis dataKey="m" tickLine={false} axisLine={false} fontSize={11} stroke="#9a8f7f" />
-            <YAxis tickLine={false} axisLine={false} fontSize={11} stroke="#9a8f7f" tickFormatter={(v)=>`$${v/1000}k`} />
-            <Tooltip contentStyle={{ borderRadius: 12, border: "1px solid #e8dfd1" }} />
-            <Bar dataKey="in" name="Income" fill="#10b981" radius={[8,8,0,0]} />
-            <Bar dataKey="out" name="Spending" fill="#8b5cf6" radius={[8,8,0,0]} />
+            <YAxis tickLine={false} axisLine={false} fontSize={11} stroke="#9a8f7f" tickFormatter={(v)=>`${v/1000}k`} />
+            <Tooltip contentStyle={{ borderRadius: 12, border: "1px solid #e8dfd1", fontFamily: "Hyperlegible Sans" }} formatter={(v: any)=>`${v.toLocaleString("da-DK")} kr`} />
+            <Bar dataKey="ind" name="Indtægt" fill="#10b981" radius={[8,8,0,0]} />
+            <Bar dataKey="ud" name="Forbrug" fill="#8b5cf6" radius={[8,8,0,0]} />
           </BarChart>
         </ResponsiveContainer>
       </div>
@@ -265,18 +546,18 @@ function CashflowChart() {
 
 function Goals() {
   const goals = [
-    { n: "Iceland Trip", e: "🧊", c: 1820, g: 3000, color: "bg-mint-500" },
-    { n: "Emergency Fund", e: "🛟", c: 4200, g: 6000, color: "bg-iris-500" },
-    { n: "New Bike", e: "🚲", c: 380, g: 900, color: "bg-sun-400" },
+    { n: "Ferie til Kroatien", e: "🏖️", c: 8200, g: 18000, color: "bg-mint-500" },
+    { n: "Buffer-konto", e: "🛟", c: 24000, g: 40000, color: "bg-iris-500" },
+    { n: "Ny cykel", e: "🚲", c: 2800, g: 7500, color: "bg-sun-400" },
   ];
   return (
     <div className="rounded-3xl bg-mint-950 text-mint-50 p-6">
       <div className="flex items-center justify-between">
         <div>
-          <div className="text-xs uppercase tracking-widest text-mint-200/70">Goals</div>
-          <div className="font-sans font-bold text-2xl tabular-nums mt-1">3 in progress</div>
+          <div className="text-xs uppercase tracking-widest text-mint-200/70">Drømme</div>
+          <div className="font-sans font-bold text-2xl tabular-nums mt-1">3 i gang</div>
         </div>
-        <button className="rounded-full bg-sun-300 text-mint-950 text-xs font-bold px-3 py-1.5">+ New</button>
+        <button className="rounded-full bg-sun-300 text-mint-950 text-xs font-bold px-3 py-1.5">+ Ny</button>
       </div>
       <div className="mt-5 space-y-4">
         {goals.map(g => {
@@ -285,7 +566,7 @@ function Goals() {
             <div key={g.n}>
               <div className="flex justify-between text-sm">
                 <span className="flex items-center gap-2 font-semibold">{g.e} {g.n}</span>
-                <span className="font-sans tabular-nums text-mint-200/80">${g.c} / ${g.g}</span>
+                <span className="font-sans tabular-nums text-mint-200/80">{kr(g.c)} / {kr(g.g)}</span>
               </div>
               <div className="mt-2 h-2 bg-mint-900/60 rounded-full overflow-hidden">
                 <div className={`h-full ${g.color}`} style={{ width: `${pct}%` }} />
@@ -302,8 +583,8 @@ function Transactions() {
   return (
     <div className="rounded-3xl bg-card border border-border p-6">
       <div className="flex items-center justify-between">
-        <div className="font-display font-bold text-xl">Recent activity</div>
-        <a href="#" className="text-sm text-mint-700 font-semibold">View all →</a>
+        <div className="font-display font-bold text-xl">Seneste aktivitet</div>
+        <a href="#" className="text-sm text-mint-700 font-semibold">Se alle →</a>
       </div>
       <div className="mt-4 divide-y divide-border">
         {transactions.map((t, i) => (
@@ -318,7 +599,7 @@ function Transactions() {
               </div>
             </div>
             <div className={`font-sans font-bold tabular-nums ${t.a > 0 ? "text-mint-700" : "text-foreground"}`}>
-              {t.a > 0 ? "+" : "−"}${Math.abs(t.a).toFixed(2)}
+              {t.a > 0 ? "+" : "−"}{kr(Math.abs(t.a))}
             </div>
           </div>
         ))}

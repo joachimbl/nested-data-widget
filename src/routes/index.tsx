@@ -834,8 +834,6 @@ function CategoryBuckets({ progress }: { progress: any }) {
 
 // Render a motion value as a rounded integer
 function useRoundedKr(mv: any) {
-  const [n, setN] = useState(0);
-function useRoundedKr(mv: any) {
   const [n, setN] = useState(() => Math.round(mv.get?.() ?? 0));
   useEffect(() => {
     setN(Math.round(mv.get()));

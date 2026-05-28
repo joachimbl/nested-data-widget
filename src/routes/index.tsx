@@ -1022,15 +1022,14 @@ function FraKaffeTilDroemme() {
 
 function LandingPage() {
   return (
-    <main className="bg-cream-50 text-mint-950 min-h-screen">
+    <main className="bg-cream-50 text-mint-950 min-h-dvh">
       <SiteHeader />
       <Hero />
       <TrustBar />
       <Raaderum />
-      <Droemme />
-      <Indsigter />
       <Kvittering />
       <FraKaffeTilDroemme />
+      <Droemme />
       <Numbers />
       <Sikkerhed />
       <FAQ />

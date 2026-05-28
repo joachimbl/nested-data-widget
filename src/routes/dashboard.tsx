@@ -10,6 +10,7 @@ import {
   TrendingDown, Pizza, Milk, Beer, Cookie, Croissant, Apple, Flame,
   BellRing, Check, X, Target,
 } from "@/components/icon";
+import { Popover, PopoverTrigger, PopoverContent } from "@/components/ui/popover";
 
 export const Route = createFileRoute("/dashboard")({
   head: () => ({
@@ -69,46 +70,58 @@ type Trend = {
   tone: "up" | "down";   // visual direction (down = improvement)
   insight: string;
   emoji: string;
+  color: string;         // line color for combined chart
 };
+
+const MONTHS = ["Okt","Nov","Dec","Jan","Feb","Mar","Apr","Maj","Jun","Jul","Aug","Sep"];
 
 const trends: Trend[] = [
   {
     name: "Kaffe", icon: Coffee, emoji: "☕", unit: "kr/md", now: 612, prev: 540,
     series: [380, 410, 430, 460, 490, 520, 545, 560, 575, 590, 600, 612],
     tone: "up", insight: "Du har drukket 47 kopper kaffe ude i sidste måned. +13% mod sidste år.",
+    color: "#b45309",
   },
   {
     name: "Pizza", icon: Pizza, emoji: "🍕", unit: "kr/md", now: 189, prev: 540,
     series: [620, 580, 510, 470, 420, 380, 340, 300, 280, 240, 210, 189],
     tone: "down", insight: "Pizza-forbruget er dalet 65% siden januar. Det er en hel måneds husleje sparet.",
+    color: "#fb7185",
   },
   {
     name: "Skyr", icon: Milk, emoji: "🥛", unit: "bægre/md", now: 28, prev: 8,
     series: [6, 8, 10, 12, 14, 16, 19, 22, 24, 26, 27, 28],
     tone: "up", insight: "Du har spist skyr 28 gange i september. Sundheds-skiftet er reelt.",
+    color: "#3b82f6",
   },
   {
     name: "Take-away", icon: Utensils, emoji: "🥡", unit: "kr/md", now: 1320, prev: 1980,
     series: [1980, 1820, 1740, 1650, 1580, 1510, 1480, 1430, 1410, 1390, 1350, 1320],
     tone: "down", insight: "Take-away er nede med 33%. Mest fra færre Wolt-bestillinger om søndagen.",
+    color: "#8b5cf6",
   },
   {
     name: "Bagerturen", icon: Croissant, emoji: "🥐", unit: "kr/md", now: 410, prev: 260,
     series: [240, 260, 280, 300, 320, 340, 360, 370, 385, 395, 405, 410],
     tone: "up", insight: "Lagkagehuset om søndagen er blevet en vane — det koster 410 kr/md nu.",
+    color: "#fbbf24",
   },
   {
     name: "Streaming", icon: CreditCard, emoji: "📺", unit: "kr/md", now: 318, prev: 318,
     series: [318, 318, 318, 318, 318, 318, 318, 318, 318, 318, 318, 318],
     tone: "up", insight: "5 aktive abonnementer. Du har ikke åbnet Disney+ i 4 måneder.",
+    color: "#10b981",
   },
 ];
 
 // ---------- shell ----------
 function Dashboard() {
   const [followed, setFollowed] = useState<string[]>(["Kaffe"]);
+  const [notify, setNotify] = useState<string[]>(["Kaffe"]);
   const toggle = (name: string) =>
     setFollowed(f => (f.includes(name) ? f.filter(x => x !== name) : [...f, name]));
+  const toggleNotify = (name: string) =>
+    setNotify(n => (n.includes(name) ? n.filter(x => x !== name) : [...n, name]));
 
   return (
     <div className="min-h-screen bg-cream-100 flex">
@@ -120,7 +133,7 @@ function Dashboard() {
           <WrappedHero />
           <FollowedHabits followed={followed} onRemove={toggle} />
           <StatCards />
-          <TrendGrid followed={followed} onToggle={toggle} />
+          <TrendsOverview followed={followed} onToggle={toggle} notify={notify} onToggleNotify={toggleNotify} />
           <div className="grid lg:grid-cols-3 gap-6">
             <BalanceChart />
             <CategoryBreakdown />
@@ -302,79 +315,292 @@ function StatCards() {
   );
 }
 
-// ---------- TREND GRID (Spotify-Wrapped style) ----------
-function TrendGrid({ followed, onToggle }: { followed: string[]; onToggle: (n: string) => void }) {
+// ---------- TRENDS OVERVIEW (combined monthly chart) ----------
+function TrendsOverview({
+  followed,
+  onToggle,
+  notify,
+  onToggleNotify,
+}: {
+  followed: string[];
+  onToggle: (n: string) => void;
+  notify: string[];
+  onToggleNotify: (n: string) => void;
+}) {
+  const [hovered, setHovered] = useState<string | null>(null);
+  const [open, setOpen] = useState<string | null>(null);
+
+  // Build one row per month, with one normalized key per trend (index = 100 at start).
+  const data = MONTHS.map((m, i) => {
+    const row: Record<string, number | string> = { m };
+    trends.forEach(t => {
+      const base = t.series[0] || 1;
+      row[t.name] = Math.round((t.series[i] / base) * 100);
+    });
+    return row;
+  });
+
   return (
-    <section>
-      <div className="flex items-end justify-between mb-4 flex-wrap gap-2">
+    <section className="rounded-3xl bg-card border border-border p-5 md:p-7">
+      <div className="flex items-end justify-between mb-5 flex-wrap gap-2">
         <div>
           <div className="text-xs uppercase tracking-widest font-bold text-mint-700">Dine tendenser</div>
-          <h3 className="font-display font-black text-2xl md:text-3xl tracking-tight">Hvad har ændret sig i år?</h3>
-          <p className="text-sm text-muted-foreground mt-1">Tryk på <span className="font-semibold">+ Følg</span> for at få en vane med på din oversigt.</p>
+          <h3 className="font-display font-black text-2xl md:text-3xl tracking-tight">Månedsoversigt — sidste 12 mdr.</h3>
+          <p className="text-sm text-muted-foreground mt-1">
+            Indekseret til 100 = start. Klik en kategori for detaljer, følg/afmeld og notifikationer.
+          </p>
         </div>
-        <a href="#" className="text-sm font-semibold text-mint-700">Se alle kategorier →</a>
       </div>
-      <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
-        {trends.map(t => (
-          <TrendCard key={t.name} t={t} isFollowed={followed.includes(t.name)} onToggle={() => onToggle(t.name)} />
-        ))}
+
+      <div className="grid lg:grid-cols-[1fr_280px] gap-6">
+        {/* Combined chart */}
+        <div className="h-72">
+          <ResponsiveContainer width="100%" height="100%">
+            <LineChart data={data} margin={{ top: 8, right: 16, left: 0, bottom: 0 }}>
+              <CartesianGrid strokeDasharray="3 3" stroke="#e8dfd1" vertical={false} />
+              <XAxis dataKey="m" tickLine={false} axisLine={false} fontSize={11} stroke="#9a8f7f" />
+              <YAxis
+                tickLine={false}
+                axisLine={false}
+                fontSize={11}
+                stroke="#9a8f7f"
+                tickFormatter={(v) => `${v}`}
+                width={40}
+              />
+              <Tooltip
+                contentStyle={{
+                  borderRadius: 12,
+                  border: "1px solid #e8dfd1",
+                  fontFamily: "Hyperlegible Sans",
+                }}
+                formatter={(v: any, name: any) => [`${v} (indeks)`, name]}
+                labelFormatter={(l) => `Måned: ${l}`}
+              />
+              {trends.map((t) => {
+                const isHover = hovered === t.name;
+                const dimmed = hovered && !isHover;
+                return (
+                  <Line
+                    key={t.name}
+                    type="monotone"
+                    dataKey={t.name}
+                    stroke={t.color}
+                    strokeWidth={isHover ? 3.5 : 2.25}
+                    strokeOpacity={dimmed ? 0.18 : 1}
+                    dot={false}
+                    activeDot={{ r: 4, stroke: t.color, strokeWidth: 2, fill: "#fff" }}
+                    isAnimationActive={false}
+                  />
+                );
+              })}
+            </LineChart>
+          </ResponsiveContainer>
+        </div>
+
+        {/* Legend / category list */}
+        <ul className="flex flex-col gap-1.5">
+          {trends.map((t) => {
+            const Icon = t.icon;
+            const delta = t.prev === 0 ? 0 : Math.round(((t.now - t.prev) / t.prev) * 100);
+            const isImprovement = t.tone === "down";
+            const badgeCls = isImprovement ? "bg-mint-100 text-mint-700" : "bg-sun-100 text-sun-700";
+            const arrow =
+              delta >= 0 ? <ArrowUpRight className="h-3 w-3" /> : <ArrowDownRight className="h-3 w-3" />;
+            const isFollowed = followed.includes(t.name);
+            const isNotify = notify.includes(t.name);
+            const isOpen = open === t.name;
+            return (
+              <li
+                key={t.name}
+                onMouseEnter={() => setHovered(t.name)}
+                onMouseLeave={() => setHovered(null)}
+              >
+                <Popover
+                  open={isOpen}
+                  onOpenChange={(o) => setOpen(o ? t.name : null)}
+                >
+                  <PopoverTrigger asChild>
+                    <button
+                      type="button"
+                      className={`w-full flex items-center gap-2.5 rounded-xl px-2.5 py-2 text-left transition-colors ${
+                        isOpen ? "bg-cream-200" : "hover:bg-cream-100"
+                      }`}
+                      aria-label={`Vis detaljer for ${t.name}`}
+                    >
+                      <span
+                        className="h-2.5 w-2.5 rounded-full flex-shrink-0"
+                        style={{ backgroundColor: t.color }}
+                        aria-hidden
+                      />
+                      <Icon className="h-4 w-4 text-foreground/70" aria-hidden />
+                      <span className="font-semibold text-sm flex-1 truncate">{t.name}</span>
+                      <span className="font-sans font-bold text-xs tabular-nums text-foreground/70">
+                        {t.now.toLocaleString("da-DK")}
+                      </span>
+                      <span
+                        className={`inline-flex items-center gap-0.5 text-[10px] font-bold rounded-full px-1.5 py-0.5 tabular-nums ${badgeCls}`}
+                      >
+                        {arrow}
+                        {Math.abs(delta)}%
+                      </span>
+                    </button>
+                  </PopoverTrigger>
+                  <PopoverContent
+                    align="end"
+                    side="left"
+                    sideOffset={8}
+                    className="w-80 p-0 overflow-hidden rounded-2xl border-border"
+                  >
+                    <TrendPopover
+                      t={t}
+                      isFollowed={isFollowed}
+                      isNotify={isNotify}
+                      onToggleFollow={() => onToggle(t.name)}
+                      onToggleNotify={() => onToggleNotify(t.name)}
+                    />
+                  </PopoverContent>
+                </Popover>
+              </li>
+            );
+          })}
+        </ul>
       </div>
     </section>
   );
 }
 
-function TrendCard({ t, isFollowed, onToggle }: { t: Trend; isFollowed: boolean; onToggle: () => void }) {
+function TrendPopover({
+  t,
+  isFollowed,
+  isNotify,
+  onToggleFollow,
+  onToggleNotify,
+}: {
+  t: Trend;
+  isFollowed: boolean;
+  isNotify: boolean;
+  onToggleFollow: () => void;
+  onToggleNotify: () => void;
+}) {
+  const Icon = t.icon;
   const delta = t.prev === 0 ? 0 : Math.round(((t.now - t.prev) / t.prev) * 100);
   const isImprovement = t.tone === "down";
-  const arrow = delta >= 0 ? <ArrowUpRight className="h-3.5 w-3.5" /> : <ArrowDownRight className="h-3.5 w-3.5" />;
-  const badgeCls = isImprovement
-    ? "bg-mint-100 text-mint-700"
-    : "bg-sun-100 text-sun-700";
-  const lineColor = isImprovement ? "#10b981" : "#fbbf24";
-  const data = t.series.map((v, i) => ({ i, v }));
+  const data = t.series.map((v, i) => ({ m: MONTHS[i], v }));
+  const yearTotal = t.unit.startsWith("kr") ? t.series.reduce((a, b) => a + b, 0) : null;
+  const min = Math.min(...t.series);
+  const max = Math.max(...t.series);
+
   return (
-    <div className="rounded-3xl bg-card border border-border p-5 flex flex-col">
-      <div className="flex items-center justify-between">
-        <div className="flex items-center gap-3">
-          <div className="h-10 w-10 rounded-2xl bg-cream-200 grid place-items-center text-xl">{t.emoji}</div>
+    <div>
+      {/* Header band in category color */}
+      <div className="p-4" style={{ background: `${t.color}14` }}>
+        <div className="flex items-center gap-2.5">
+          <span
+            className="h-9 w-9 rounded-xl grid place-items-center text-lg"
+            style={{ backgroundColor: `${t.color}26`, color: t.color }}
+            aria-hidden
+          >
+            <Icon className="h-5 w-5" />
+          </span>
+          <div className="flex-1 min-w-0">
+            <div className="font-display font-bold text-base leading-tight">{t.name}</div>
+            <div className="text-[11px] text-muted-foreground">Sidste 12 mdr.</div>
+          </div>
+          <span
+            className={`text-[11px] font-bold rounded-full px-2 py-0.5 tabular-nums ${
+              isImprovement ? "bg-mint-100 text-mint-700" : "bg-sun-100 text-sun-700"
+            }`}
+          >
+            {delta >= 0 ? "+" : ""}
+            {delta}%
+          </span>
+        </div>
+      </div>
+
+      <div className="p-4 space-y-3">
+        <div className="flex items-end justify-between gap-3">
           <div>
-            <div className="font-display font-bold text-lg leading-tight">{t.name}</div>
-            <div className="text-xs text-muted-foreground">Sidste 12 mdr.</div>
+            <div className="text-[11px] uppercase tracking-wider text-muted-foreground font-bold">Nu</div>
+            <div className="font-sans font-bold text-2xl tabular-nums leading-none">
+              {t.now.toLocaleString("da-DK")}
+            </div>
+            <div className="text-[11px] text-muted-foreground mt-0.5 tabular-nums">
+              {t.unit} · før {t.prev.toLocaleString("da-DK")}
+            </div>
+          </div>
+          <div className="h-14 w-32">
+            <ResponsiveContainer width="100%" height="100%">
+              <LineChart data={data}>
+                <Line type="monotone" dataKey="v" stroke={t.color} strokeWidth={2.25} dot={false} isAnimationActive={false} />
+              </LineChart>
+            </ResponsiveContainer>
           </div>
         </div>
-        <span className={`inline-flex items-center gap-0.5 text-xs font-bold rounded-full px-2 py-1 tabular-nums ${badgeCls}`}>
-          {arrow}{Math.abs(delta)}%
-        </span>
-      </div>
 
-      <div className="mt-4 flex items-end justify-between">
-        <div>
-          <div className="font-sans font-bold text-3xl tabular-nums leading-none">
-            {t.now.toLocaleString("da-DK")}
+        <div className="grid grid-cols-3 gap-2 text-center">
+          <div className="rounded-lg bg-cream-100 px-2 py-1.5">
+            <div className="text-[10px] uppercase tracking-wider text-muted-foreground font-bold">Min</div>
+            <div className="text-xs font-bold tabular-nums">{min.toLocaleString("da-DK")}</div>
           </div>
-          <div className="text-xs text-muted-foreground mt-1 tabular-nums">{t.unit} · før {t.prev.toLocaleString("da-DK")}</div>
+          <div className="rounded-lg bg-cream-100 px-2 py-1.5">
+            <div className="text-[10px] uppercase tracking-wider text-muted-foreground font-bold">Maks</div>
+            <div className="text-xs font-bold tabular-nums">{max.toLocaleString("da-DK")}</div>
+          </div>
+          <div className="rounded-lg bg-cream-100 px-2 py-1.5">
+            <div className="text-[10px] uppercase tracking-wider text-muted-foreground font-bold">
+              {yearTotal !== null ? "År" : "Snit"}
+            </div>
+            <div className="text-xs font-bold tabular-nums">
+              {yearTotal !== null
+                ? `${yearTotal.toLocaleString("da-DK")}`
+                : Math.round(t.series.reduce((a, b) => a + b, 0) / t.series.length).toLocaleString("da-DK")}
+            </div>
+          </div>
         </div>
-        <div className="h-14 w-32">
-          <ResponsiveContainer width="100%" height="100%">
-            <LineChart data={data}>
-              <Line type="monotone" dataKey="v" stroke={lineColor} strokeWidth={2.5} dot={false} />
-            </LineChart>
-          </ResponsiveContainer>
+
+        <p className="text-xs text-foreground/80 leading-snug">{t.insight}</p>
+
+        <div className="flex gap-2 pt-1">
+          <button
+            type="button"
+            onClick={onToggleFollow}
+            className={`flex-1 inline-flex items-center justify-center gap-1.5 rounded-full text-xs font-bold px-3 py-2 transition-colors ${
+              isFollowed
+                ? "bg-rose-100 text-rose-600 hover:bg-rose-100/80"
+                : "bg-mint-950 text-mint-100 hover:bg-mint-900"
+            }`}
+          >
+            {isFollowed ? (
+              <>
+                <X className="h-3.5 w-3.5" /> Stop med at følge
+              </>
+            ) : (
+              <>
+                <Plus className="h-3.5 w-3.5" /> Følg vane
+              </>
+            )}
+          </button>
+          <button
+            type="button"
+            onClick={onToggleNotify}
+            aria-pressed={isNotify}
+            aria-label={isNotify ? "Slå notifikation fra" : "Slå notifikation til ved stigninger"}
+            title={isNotify ? "Notifikation til (stigninger)" : "Få besked ved stigninger"}
+            className={`inline-flex items-center justify-center rounded-full h-9 w-9 transition-colors ${
+              isNotify
+                ? "bg-mint-500 text-mint-950 hover:bg-mint-400"
+                : "bg-cream-200 text-mint-950 hover:bg-cream-300"
+            }`}
+          >
+            {isNotify ? <BellRing className="h-4 w-4" /> : <Bell className="h-4 w-4" />}
+          </button>
         </div>
+        {isNotify && (
+          <p className="text-[11px] text-mint-700 font-semibold flex items-center gap-1">
+            <BellRing className="h-3 w-3" /> Du får besked hvis {t.name.toLowerCase()}-forbruget stiger.
+          </p>
+        )}
       </div>
-
-      <p className="mt-4 text-sm text-foreground/80 leading-snug">{t.insight}</p>
-
-      <button
-        onClick={onToggle}
-        className={`mt-4 inline-flex items-center justify-center gap-1.5 rounded-full text-xs font-bold px-3 py-2 transition-colors ${
-          isFollowed
-            ? "bg-mint-950 text-mint-100 hover:bg-mint-900"
-            : "bg-cream-200 text-mint-950 hover:bg-cream-300"
-        }`}
-      >
-        {isFollowed ? <><Check className="h-3.5 w-3.5" /> Følger</> : <><Plus className="h-3.5 w-3.5" /> Følg vane</>}
-      </button>
     </div>
   );
 }

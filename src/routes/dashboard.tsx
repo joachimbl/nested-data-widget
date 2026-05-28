@@ -210,7 +210,7 @@ function Sidebar() {
   return (
     <aside className="hidden md:flex flex-col w-60 bg-sidebar text-sidebar-foreground p-5 sticky top-0 h-screen">
       <Link to="/" className="flex items-center">
-        <img src={myntrLogo} alt="Myntr" className="h-7 w-auto invert brightness-0 opacity-95" />
+        <img src={myntrWordmarkWhite} alt="Myntr" className="h-7 w-auto opacity-95" />
       </Link>
       <nav className="mt-8 space-y-1 text-sm">
         {items.map(i => {

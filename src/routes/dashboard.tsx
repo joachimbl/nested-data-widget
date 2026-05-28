@@ -184,6 +184,7 @@ function Dashboard() {
           </div>
           <DeepDive />
           <TopMerchants />
+          <Subscriptions />
           <div className="grid lg:grid-cols-3 gap-6">
             <CashflowChart />
             <Goals followed={followed} />
@@ -1020,6 +1021,188 @@ function TopMerchants() {
           );
         })}
       </ul>
+    </section>
+  );
+}
+
+// ---------- SUBSCRIPTIONS / FASTE UDGIFTER ----------
+type Sub = {
+  name: string;
+  domain: string;
+  category: string;
+  price: number;        // kr/md
+  cadence: string;
+  lastUsed: string;
+  color: string;
+  alert?: { type: "duplicate" | "unused" | "raise"; text: string; save: number };
+};
+
+const subscriptions: Sub[] = [
+  {
+    name: "Disney+", domain: "disneyplus.com", category: "Streaming",
+    price: 89, cadence: "Månedligt", lastUsed: "Ikke åbnet i 4 mdr.", color: "#0c2a6b",
+    alert: {
+      type: "duplicate",
+      text: "Vi kan se du betaler for Disney+, men det er allerede inkluderet i dit YouSee-abonnement.",
+      save: 89,
+    },
+  },
+  {
+    name: "Viaplay", domain: "viaplay.dk", category: "Streaming",
+    price: 129, cadence: "Månedligt", lastUsed: "Ikke åbnet i 2 mdr.", color: "#001a70",
+    alert: {
+      type: "unused",
+      text: "Du har ikke streamet på Viaplay siden juli. Pause eller opsig?",
+      save: 129,
+    },
+  },
+  {
+    name: "Spotify Family", domain: "spotify.com", category: "Musik",
+    price: 169, cadence: "Månedligt", lastUsed: "Brugt i dag", color: "#1db954",
+  },
+  {
+    name: "Netflix Standard", domain: "netflix.com", category: "Streaming",
+    price: 119, cadence: "Månedligt", lastUsed: "Brugt i går", color: "#e50914",
+    alert: {
+      type: "raise",
+      text: "Netflix har hævet prisen fra 99 til 119 kr/md. Skift til reklame-tier og spar 60 kr/md.",
+      save: 60,
+    },
+  },
+  {
+    name: "iCloud 200 GB", domain: "icloud.com", category: "Cloud",
+    price: 29, cadence: "Månedligt", lastUsed: "Aktiv backup", color: "#0a84ff",
+  },
+  {
+    name: "Fitness World", domain: "fitnessworld.com", category: "Fitness",
+    price: 299, cadence: "Månedligt", lastUsed: "Sidste besøg: 38 dage", color: "#e30613",
+    alert: {
+      type: "unused",
+      text: "Du har ikke været i Fitness World i over en måned. Frys medlemskab og spar 299 kr/md.",
+      save: 299,
+    },
+  },
+  {
+    name: "YouSee Mobil + TV", domain: "yousee.dk", category: "Tele",
+    price: 449, cadence: "Månedligt", lastUsed: "Aktiv", color: "#005fab",
+  },
+];
+
+function SubscriptionLogo({ name, domain, color, size = 11 }: { name: string; domain: string; color: string; size?: number }) {
+  const [failed, setFailed] = useState(false);
+  const sizeCls = size === 11 ? "h-11 w-11" : "h-9 w-9";
+  const imgCls = size === 11 ? "h-7 w-7" : "h-6 w-6";
+  if (failed) {
+    return (
+      <div className={`${sizeCls} rounded-2xl grid place-items-center font-display font-black text-white shrink-0`} style={{ background: color }}>
+        {name.charAt(0)}
+      </div>
+    );
+  }
+  return (
+    <div className={`${sizeCls} rounded-2xl bg-white border border-border grid place-items-center overflow-hidden shrink-0`}>
+      <img
+        src={`https://logo.clearbit.com/${domain}`}
+        alt={`${name} logo`}
+        className={`${imgCls} object-contain`}
+        loading="lazy"
+        onError={() => setFailed(true)}
+      />
+    </div>
+  );
+}
+
+function Subscriptions() {
+  const [cancelled, setCancelled] = useState<string[]>([]);
+  const active = subscriptions.filter(s => !cancelled.includes(s.name));
+  const totalMonth = active.reduce((s, x) => s + x.price, 0);
+  const potentialSave = active.reduce((s, x) => s + (x.alert?.save ?? 0), 0);
+  const alerts = active.filter(s => s.alert);
+
+  return (
+    <section className="rounded-3xl bg-card border border-border p-6">
+      <div className="flex items-end justify-between flex-wrap gap-3">
+        <div>
+          <div className="text-xs uppercase tracking-widest font-bold text-mint-700">Faste udgifter</div>
+          <h3 className="font-display font-black text-2xl md:text-3xl tracking-tight mt-1">
+            Dine abonnementer
+          </h3>
+          <p className="text-sm text-muted-foreground mt-1">
+            {active.length} aktive · <span className="font-sans font-bold tabular-nums text-foreground">{kr(totalMonth)}</span> /md ·{" "}
+            <span className="font-sans font-bold tabular-nums text-foreground">{kr(totalMonth * 12)}</span> /år
+          </p>
+        </div>
+        {potentialSave > 0 && (
+          <div className="rounded-2xl bg-mint-100 border border-mint-300 px-4 py-2">
+            <div className="text-[10px] uppercase tracking-widest font-bold text-mint-700">Du kan spare</div>
+            <div className="font-sans font-black text-xl tabular-nums text-mint-950">{kr(potentialSave)} /md</div>
+          </div>
+        )}
+      </div>
+
+      {/* Smart alerts */}
+      {alerts.length > 0 && (
+        <div className="mt-5 space-y-3">
+          {alerts.map(s => (
+            <div key={s.name} className="rounded-2xl border border-sun-300 bg-sun-100/50 p-4 flex flex-col sm:flex-row gap-3 sm:items-center">
+              <div className="flex items-start gap-3 flex-1 min-w-0">
+                <SubscriptionLogo name={s.name} domain={s.domain} color={s.color} />
+                <div className="flex-1 min-w-0">
+                  <div className="flex items-center gap-2 flex-wrap">
+                    <Sparkles className="h-3.5 w-3.5 text-sun-700" />
+                    <span className="text-[10px] uppercase tracking-widest font-bold text-sun-700">
+                      {s.alert!.type === "duplicate" ? "Dobbelt-abonnement" : s.alert!.type === "unused" ? "Bruges ikke" : "Pris hævet"}
+                    </span>
+                  </div>
+                  <p className="text-sm text-mint-950 mt-1 leading-snug">{s.alert!.text}</p>
+                  <div className="text-xs text-mint-700 font-bold mt-1 tabular-nums">
+                    Spar {kr(s.alert!.save)} /md · {kr(s.alert!.save * 12)} /år
+                  </div>
+                </div>
+              </div>
+              <button
+                type="button"
+                onClick={() => setCancelled(c => [...c, s.name])}
+                className="inline-flex items-center justify-center gap-1.5 rounded-full text-xs font-bold px-4 py-2.5 bg-mint-950 text-mint-100 hover:bg-mint-900 transition-colors shrink-0"
+              >
+                <X className="h-3.5 w-3.5" /> Opsig abonnement
+              </button>
+            </div>
+          ))}
+        </div>
+      )}
+
+      {/* Full list */}
+      <ul className="mt-5 divide-y divide-border border-t border-border">
+        {active.map(s => (
+          <li key={s.name} className="flex items-center gap-3 py-3">
+            <SubscriptionLogo name={s.name} domain={s.domain} color={s.color} size={9} />
+            <div className="flex-1 min-w-0">
+              <div className="font-semibold truncate">{s.name}</div>
+              <div className="text-xs text-muted-foreground truncate">{s.category} · {s.lastUsed}</div>
+            </div>
+            <div className="text-right shrink-0">
+              <div className="font-sans font-bold tabular-nums text-sm">{kr(s.price)}</div>
+              <div className="text-[10px] text-muted-foreground uppercase tracking-wider">/md</div>
+            </div>
+            <button
+              type="button"
+              onClick={() => setCancelled(c => [...c, s.name])}
+              className="ml-2 inline-flex items-center justify-center h-8 w-8 rounded-full bg-cream-100 text-muted-foreground hover:bg-rose-100 hover:text-rose-600 transition-colors shrink-0"
+              aria-label={`Opsig ${s.name}`}
+              title={`Opsig ${s.name}`}
+            >
+              <X className="h-3.5 w-3.5" />
+            </button>
+          </li>
+        ))}
+      </ul>
+
+      {cancelled.length > 0 && (
+        <div className="mt-4 text-xs text-mint-700 font-semibold flex items-center gap-1.5">
+          <Check className="h-3.5 w-3.5" /> {cancelled.length} abonnement{cancelled.length === 1 ? "" : "er"} opsagt.
+        </div>
+      )}
     </section>
   );
 }

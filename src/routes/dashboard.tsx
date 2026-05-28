@@ -572,27 +572,36 @@ function TrendsOverview({
                   </div>
 
                   <div className="mt-3 pt-3 border-t border-border flex items-center justify-between gap-2">
-                    <span
-                      className={`inline-flex items-center gap-1 text-[10px] font-bold rounded-full px-2 py-0.5 ${
+                    <button
+                      type="button"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        onToggle(t.name);
+                      }}
+                      className={`inline-flex items-center gap-1 text-[10px] font-bold rounded-full px-2.5 py-1 transition-colors ${
                         isFollowed
                           ? "bg-mint-100 text-mint-700"
-                          : "bg-cream-100 text-muted-foreground"
+                          : "bg-mint-950 text-mint-100 hover:bg-mint-900"
                       }`}
                     >
                       {isFollowed ? <Check className="h-3 w-3" /> : <Plus className="h-3 w-3" />}
                       {isFollowed ? "Følger" : "Følg"}
-                    </span>
-                    <div className="flex items-center gap-1">
-                      <span
-                        role="img"
-                        aria-label={isNotify ? "Notifikation til" : "Notifikation fra"}
-                        className={`inline-flex items-center justify-center h-6 w-6 rounded-full ${
-                          isNotify ? "bg-mint-500 text-mint-950" : "bg-cream-100 text-muted-foreground"
-                        }`}
-                      >
-                        {isNotify ? <BellRing className="h-3 w-3" /> : <Bell className="h-3 w-3" />}
-                      </span>
-                    </div>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        onToggleNotify(t.name);
+                      }}
+                      aria-label={isNotify ? "Slå notifikation fra" : "Få besked ved stigninger"}
+                      className={`inline-flex items-center justify-center h-7 w-7 rounded-full transition-colors ${
+                        isNotify
+                          ? "bg-mint-500 text-mint-950"
+                          : "bg-cream-200 text-mint-950 hover:bg-cream-300"
+                      }`}
+                    >
+                      {isNotify ? <BellRing className="h-3.5 w-3.5" /> : <Bell className="h-3.5 w-3.5" />}
+                    </button>
                   </div>
                 </button>
               </PopoverTrigger>

@@ -330,7 +330,7 @@ function Raaderum() {
             width={500}
             height={1000}
             loading="lazy"
-            className="relative z-10 w-full max-w-[380px] drop-shadow-[0_30px_60px_rgba(0,0,0,0.4)]"
+            className="relative z-10 w-full max-w-[380px] drop-shadow-[0_30px_60px_rgba(2,44,34,0.45)]"
           />
         </motion.div>
       </div>

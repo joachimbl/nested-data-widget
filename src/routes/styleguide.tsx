@@ -393,7 +393,7 @@ Myntr is a Danish personal-finance brand. Visual tone: warm, calm, confident —
 
 ## Buttons
 
-All buttons are pills (\`rounded-full\`), bold weight, three sizes:
+All buttons are pills (\`rounded-full\`), bold weight, three sizes. **Button text is always Gabarito (\`font-display\`) — even when it contains numbers** (e.g. "Flyt 500 kr nu"). Numbers in display copy follow the parent font; numbers in standalone data/values use \`font-numeric\` (Hyperlegible Sans).
 
 | Size | Classes |
 | --- | --- |

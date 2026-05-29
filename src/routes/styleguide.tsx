@@ -876,7 +876,7 @@ function StyleguidePage() {
             <h2 className="font-display text-3xl font-bold text-[#111111]">Typografi</h2>
             <p className="text-[#111111]/70 mt-2 max-w-2xl">
               To skrifter: <strong>Gabarito</strong> til display/overskrifter og{" "}
-              <strong>Atkinson Hyperlegible Sans</strong> til brødtekst, UI og tal.
+              <strong>Hyperlegible Sans</strong> til brødtekst, UI og tal.
             </p>
           </div>
 
@@ -900,7 +900,7 @@ function StyleguidePage() {
               <div className="text-[#111111] space-y-3">
                 <div className="text-5xl">Aa Bb Cc</div>
                 <div className="text-base">
-                  Atkinson Hyperlegible er optimeret til læsbarhed. Brug 400/500/700 i regular og italic.
+                  Hyperlegible Sans er optimeret til læsbarhed. Brug 400/500/700 i regular og italic.
                 </div>
               </div>
             </div>

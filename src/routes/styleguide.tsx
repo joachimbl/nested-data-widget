@@ -1,6 +1,28 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useState } from "react";
+import {
+  LineChart,
+  Line,
+  XAxis,
+  YAxis,
+  Tooltip,
+  ResponsiveContainer,
+  CartesianGrid,
+  Legend,
+} from "recharts";
 import { SiteHeader, SiteFooter } from "@/components/site-chrome";
+import {
+  ArrowUpRight,
+  ArrowDownRight,
+  Wallet,
+  PiggyBank,
+  TrendingUp,
+  Coffee,
+  ShoppingBag,
+  Car,
+  Target,
+  Sparkles,
+} from "@/components/icon";
 import newIcon from "@/assets/new-icon.svg";
 import myntrMark from "@/assets/myntr-mark.svg";
 import myntrLogo from "@/assets/myntr-logo.svg";

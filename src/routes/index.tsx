@@ -1364,7 +1364,7 @@ function SwapCard({
       {/* savings badge */}
       <motion.div
         style={{ opacity: badgeOpacity, scale: badgeScale }}
-        className="mt-2 sm:mt-3 inline-flex items-center gap-1 rounded-full bg-mint-500 text-mint-950 px-2.5 py-1 text-[10px] sm:text-[11px] font-black tabular-nums whitespace-nowrap"
+        className="mt-2 sm:mt-3 inline-flex items-center gap-1 rounded-full bg-mint-500 text-mint-950 px-2.5 py-1 text-[10px] sm:text-[11px] font-bold tabular-nums whitespace-nowrap"
       >
         + {monthly.toLocaleString("da-DK")} kr/md
       </motion.div>

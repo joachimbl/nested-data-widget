@@ -391,13 +391,46 @@ Myntr is a Danish personal-finance brand. Visual tone: warm, calm, confident —
 | \`bg-sun-300\` | \`text-mint-950\` | Highlight chip |
 | \`bg-rose-500\` | \`text-white\` | Strong alert |
 
+## Buttons
+
+All buttons are pills (\`rounded-full\`), bold weight, three sizes:
+
+| Size | Classes |
+| --- | --- |
+| sm | \`px-4 py-2 text-xs font-bold\` |
+| md (default) | \`px-5 py-2.5 text-sm font-bold\` |
+| lg | \`px-7 py-3.5 text-base font-bold\` |
+
+Variants (all hit WCAG AA or better):
+
+| Variant | Solid | Stroke | Contrast |
+| --- | --- | --- | --- |
+| **Primary** | \`bg-mint-500 text-mint-950 hover:bg-mint-400\` | \`border-2 border-mint-500 text-mint-700 hover:bg-mint-500/10\` | 9.2:1 |
+| **Sun** | \`bg-sun-400 text-mint-950 hover:bg-sun-300\` | \`border-2 border-sun-400 text-sun-700 hover:bg-sun-400/10\` | 10.8:1 |
+| **Iris** | \`bg-iris-700 text-white hover:bg-iris-500\` | \`border-2 border-iris-700 text-iris-700 hover:bg-iris-700/10\` | 7.1:1 |
+| **Dark** | \`bg-mint-950 text-mint-100 hover:bg-mint-900\` | \`border-2 border-mint-950 text-mint-950 hover:bg-mint-950/10\` | 16.5:1 |
+
+Stroke variants: subtract 1px from \`py\` to compensate for the 2px border (e.g. \`py-[9px]\` for md).
+
+## Badges
+
+Pill, \`px-3 py-1 text-xs font-bold\`. Use uppercase + \`tracking-widest\` for eyebrow/status badges. Same color rules as buttons.
+
 ## Components
 
-- **Buttons**: full pill (\`rounded-full\`), bold weight, \`px-5 py-2.5\` (sm) / \`px-6 py-3\` (md).
-- **Cards**: \`rounded-3xl\`, \`border border-mint-950/10\` on light, no border on dark. Generous padding (\`p-7\`+).
-- **Numbers**: display size in \`font-display font-black tabular tracking-tight\`. Unit (\`kr\`) at 40% opacity, smaller.
+- **Cards**: \`rounded-3xl\`, \`border border-mint-950/10\` on light, no border on dark. Padding \`p-6\` (default) or \`p-8\` (hero).
+- **Numbers**: \`font-display font-black tabular tracking-tight\`. Unit (\`kr\`) at 40% opacity, smaller.
 - **Charts**: line color order — mint-500 (total) → sun-300 → sky-500 → iris-500. Grid \`#022c2210\`, axis text \`#022c2266\`.
 - **Icons**: Hugeicons via \`@hugeicons/react\`. Stroke 1.75, \`currentColor\`. Import from \`@/components/icon\`.
+
+## Radius & spacing
+
+- **Radius**: \`rounded-full\` (buttons, badges, chips) · \`rounded-2xl\` (small cards, inputs) · \`rounded-3xl\` (default cards, hero panels). Never square.
+- **Card padding**: \`p-6\` default · \`p-8\` for hero cards.
+- **Stacks**: \`space-y-6\` inside cards · \`space-y-10\` to \`space-y-20\` between sections.
+- **Section vertical rhythm**: \`py-20 md:py-28\`.
+- **Container**: \`mx-auto max-w-7xl px-6\`.
+
 
 ## Don'ts
 

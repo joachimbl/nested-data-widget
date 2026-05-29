@@ -1,4 +1,4 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router";
 import { useState } from "react";
 import {
   LineChart,
@@ -11,6 +11,7 @@ import {
   Legend,
 } from "recharts";
 import { SiteHeader, SiteFooter } from "@/components/site-chrome";
+
 import {
   ArrowUpRight,
   ArrowDownRight,

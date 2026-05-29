@@ -232,6 +232,12 @@
     font-family: var(--font-display);
     letter-spacing: -0.02em;
   }
+  .font-numeric {
+    font-family: var(--font-numeric);
+  }
+  button, .font-display-button {
+    font-family: var(--font-display);
+  }
   .tabular {
     font-variant-numeric: tabular-nums;
   }

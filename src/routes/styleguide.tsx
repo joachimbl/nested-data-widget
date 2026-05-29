@@ -773,7 +773,7 @@ function StyleguidePage() {
             <h2 className="font-display text-3xl font-bold text-[#111111]">Tal</h2>
             <p className="text-[#111111]/70 mt-2 max-w-2xl">
               Beløb sættes altid i <strong>Hyperlegible Sans</strong> med{" "}
-              <code className="font-mono">.tabular</code> for at justere kolonner. Display-tal i Gabarito Black.
+              <code className="font-mono">.tabular</code> for at justere kolonner.
             </p>
           </div>
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
@@ -788,7 +788,7 @@ function StyleguidePage() {
                   {n.label}
                 </div>
                 <div
-                  className={`mt-2 font-display font-black text-4xl tabular tracking-tight ${
+                  className={`mt-2 font-numeric font-black text-4xl tabular tracking-tight ${
                     n.tone === "up"
                       ? "text-mint-700"
                       : n.tone === "down"

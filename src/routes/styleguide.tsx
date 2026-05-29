@@ -503,6 +503,38 @@ function StyleguidePage() {
           </p>
         </header>
 
+        {/* Eksempler — links til sider */}
+        <section className="space-y-6">
+          <div>
+            <h2 className="font-display text-2xl font-bold text-[#111111]">Eksempler</h2>
+            <p className="text-[#111111]/70 mt-2 max-w-2xl">
+              Se hvordan designsystemet bruges i praksis på Myntrs sider.
+            </p>
+          </div>
+          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            {[
+              { to: "/", label: "Landingpage", desc: "Hero, sektioner, CTA & footer." },
+              { to: "/onboarding", label: "Onboarding", desc: "Trinflow med formularer." },
+              { to: "/dashboard", label: "Dashboard", desc: "Kort, tal og grafer." },
+              { to: "/wrapped", label: "Året i tal", desc: "Editorial storytelling." },
+            ].map((p) => (
+              <Link
+                key={p.to}
+                to={p.to}
+                className="group rounded-3xl bg-white border border-[#111111]/10 p-6 hover:border-mint-500 hover:shadow-[0_10px_30px_-12px_rgba(2,44,34,0.25)] transition-all"
+              >
+                <div className="font-display text-2xl font-bold text-[#111111] group-hover:text-mint-700 transition-colors">
+                  {p.label}
+                </div>
+                <div className="mt-2 text-sm text-[#111111]/70">{p.desc}</div>
+                <div className="mt-4 inline-flex items-center gap-1 text-xs font-bold uppercase tracking-widest text-mint-700">
+                  Åbn side →
+                </div>
+              </Link>
+            ))}
+          </div>
+        </section>
+
         {/* Logos */}
         <section className="space-y-6">
           <div className="flex items-end justify-between flex-wrap gap-3">

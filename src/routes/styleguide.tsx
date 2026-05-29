@@ -345,7 +345,7 @@ Myntr is a Danish personal-finance brand. Visual tone: warm, calm, confident —
 ## Typography
 
 - **Gabarito** (\`font-display\`) — display & headings only. Weights 700/800/900. Tight tracking.
-- **Atkinson Hyperlegible Sans** (\`font-sans\`) — body, UI, numbers. Weights 400/500/700.
+- **Hyperlegible Sans** (\`font-sans\`) — body, UI, numbers. Weights 400/500/700.
 - Amounts use \`.tabular\` for aligned columns.
 
 ## Color tokens (Tailwind v4)

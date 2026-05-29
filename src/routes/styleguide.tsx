@@ -763,18 +763,51 @@ function StyleguidePage() {
           <CodeBlock code={tailwindSpec} />
         </section>
 
-        {/* Usage rules */}
-        <section className="rounded-3xl bg-[#111111] text-cream-100 p-10 space-y-4">
-          <h2 className="font-display text-3xl font-bold text-mint-100">Brug</h2>
-          <ul className="space-y-2 text-cream-100/80 text-sm leading-relaxed list-disc pl-5">
-            <li>Brug <strong>mint-500</strong> som primær CTA på lyse flader, <strong>mint-400</strong> som highlight på mørke.</li>
-            <li>Brug <strong>cream-50/100</strong> som standard baggrund. Hvid kun til kort og overflader.</li>
-            <li>Sort er altid <code className="font-mono text-mint-300">#111111</code> — aldrig rent <code className="font-mono text-mint-300">#000</code>.</li>
-            <li>Begræns accentfarver (sun, rose, iris) til ét element pr. sektion.</li>
-            <li>Gabarito kun til overskrifter og display-tal. Hyperlegible til alt andet.</li>
-            <li>Tabular-tal: brug <code className="font-mono text-mint-300">.tabular</code> på beløb.</li>
-          </ul>
+        {/* Eksempler i appen */}
+        <section className="space-y-6">
+          <div>
+            <h2 className="font-display text-3xl font-bold text-mint-950">Eksempler i appen</h2>
+            <p className="text-mint-950/70 mt-2 max-w-2xl">
+              Se hvordan systemet bruges i praksis på Myntrs sider.
+            </p>
+          </div>
+          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            {[
+              { to: "/", label: "Landing", desc: "Hero, sektioner, CTA & footer." },
+              { to: "/onboarding", label: "Onboarding", desc: "Trinflow med formularer." },
+              { to: "/dashboard", label: "Dashboard", desc: "Kort, tal og grafer." },
+              { to: "/wrapped", label: "Wrapped", desc: "Editorial storytelling." },
+            ].map((p) => (
+              <Link
+                key={p.to}
+                to={p.to}
+                className="group rounded-3xl bg-white border border-mint-950/10 p-6 hover:border-mint-500 hover:shadow-[0_10px_30px_-12px_rgba(2,44,34,0.25)] transition-all"
+              >
+                <div className="font-display text-2xl font-bold text-mint-950 group-hover:text-mint-700 transition-colors">
+                  {p.label}
+                </div>
+                <div className="mt-2 text-sm text-mint-950/70">{p.desc}</div>
+                <div className="mt-4 inline-flex items-center gap-1 text-xs font-bold uppercase tracking-widest text-mint-700">
+                  Åbn side →
+                </div>
+              </Link>
+            ))}
+          </div>
         </section>
+
+        {/* Brug — SKILL.md */}
+        <section className="space-y-4">
+          <div>
+            <h2 className="font-display text-3xl font-bold text-mint-950">Brug — SKILL.md</h2>
+            <p className="text-mint-950/70 mt-2 max-w-2xl">
+              Hele brand-reglen som en Claude/Lovable design-skill. Kopiér og gem som{" "}
+              <code className="font-mono">.claude/skills/myntr-design/SKILL.md</code> (eller{" "}
+              <code className="font-mono">.agents/skills/myntr-design/SKILL.md</code>).
+            </p>
+          </div>
+          <CodeBlock code={skillMd} />
+        </section>
+
       </main>
       <SiteFooter />
     </div>

@@ -1,4 +1,4 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router";
 import { useState } from "react";
 import {
   LineChart,
@@ -11,6 +11,7 @@ import {
   Legend,
 } from "recharts";
 import { SiteHeader, SiteFooter } from "@/components/site-chrome";
+
 import {
   ArrowUpRight,
   ArrowDownRight,
@@ -301,6 +302,92 @@ function CodeBlock({ code }: { code: string }) {
     </div>
   );
 }
+
+const skillMd = `---
+name: myntr-design
+description: Myntr brand & design system. Use whenever you build or refine UI for Myntr (web, in-app, marketing). Defines colors, typography, components and the rules for combining them.
+---
+
+# Myntr Design System
+
+Myntr is a Danish personal-finance brand. Visual tone: warm, calm, confident — built on cream surfaces with mint as the signature color. Never generic, never harsh.
+
+## Core rules
+
+- **Black is not used.** Default "dark" is **mint-950 \`#022c22\`** (the darkest mint). Use it for headings, dark surfaces, footers and primary text on light backgrounds.
+- If a near-black is unavoidable (charts, code blocks, hard system UI), use **\`#111111\`** — never \`#000\`.
+- Primary CTA on light surface: \`bg-mint-500\` + \`text-mint-950\`.
+- Primary CTA on dark surface: \`bg-mint-400\` + \`text-mint-950\`.
+- Default page background: \`bg-cream-50\`. Cards/surfaces: \`bg-white\` or \`bg-cream-100\`.
+- Limit accent colors (sun, rose, iris) to **one per section**.
+- Use opacity tokens (\`text-mint-950/70\`, \`bg-white/10\`) for borders, overlays and muted text — never invent new greys.
+
+## Typography
+
+- **Gabarito** (\`font-display\`) — display & headings only. Weights 700/800/900. Tight tracking.
+- **Atkinson Hyperlegible Sans** (\`font-sans\`) — body, UI, numbers. Weights 400/500/700.
+- Amounts use \`.tabular\` for aligned columns.
+
+## Color tokens (Tailwind v4)
+
+\`\`\`css
+@theme {
+  --font-display: "Gabarito", ui-sans-serif, system-ui, sans-serif;
+  --font-sans:    "Hyperlegible Sans", ui-sans-serif, system-ui, sans-serif;
+
+  /* Mint — primary (mint-950 replaces black) */
+  --color-mint-50:  #e5fff3;  --color-mint-100: #ccffe7;
+  --color-mint-200: #99ffcf;  --color-mint-300: #72e3ad;
+  --color-mint-400: #33ffa0;  --color-mint-500: #10b981;
+  --color-mint-600: #059669;  --color-mint-700: #047857;
+  --color-mint-800: #065f46;  --color-mint-900: #064e3b;
+  --color-mint-950: #022c22;  /* default "dark" */
+
+  /* Cream — surfaces */
+  --color-cream-50:  #faf8f4;  --color-cream-100: #f7f4ed;
+  --color-cream-200: #f5efe4;  --color-cream-300: #e8dfd1;
+  --color-cream-500: #9a8f7f;  --color-cream-700: #36544b;
+
+  /* Accents — use sparingly */
+  --color-sun-300:  #fcd34d;  --color-sun-500:  #f59e0b;  /* warmth, highlight */
+  --color-rose-500: #fc0307;  --color-rose-100: #ffd5e0;  /* alert, "closing" */
+  --color-sky-500:  #3b82f6;                              /* info */
+  --color-iris-500: #8b5cf6;  --color-iris-100: #ede9fe;  /* secondary accent */
+
+  /* Near-black fallback — only when truly needed */
+  --color-black: #111111;
+}
+\`\`\`
+
+## Approved combinations
+
+| Surface | Foreground | Use |
+| --- | --- | --- |
+| \`bg-cream-50\` | \`text-mint-950\` | Default page |
+| \`bg-white\` | \`text-mint-950\` / \`text-mint-950/70\` | Cards, content |
+| \`bg-mint-950\` | \`text-mint-100\` / \`text-cream-100\` | Dark sections, footer |
+| \`bg-mint-500\` | \`text-mint-950\` | Primary CTA (light) |
+| \`bg-mint-400\` | \`text-mint-950\` | Primary CTA (dark) |
+| \`bg-sun-300\` | \`text-mint-950\` | Highlight chip |
+| \`bg-rose-500\` | \`text-white\` | Strong alert |
+
+## Components
+
+- **Buttons**: full pill (\`rounded-full\`), bold weight, \`px-5 py-2.5\` (sm) / \`px-6 py-3\` (md).
+- **Cards**: \`rounded-3xl\`, \`border border-mint-950/10\` on light, no border on dark. Generous padding (\`p-7\`+).
+- **Numbers**: display size in \`font-display font-black tabular tracking-tight\`. Unit (\`kr\`) at 40% opacity, smaller.
+- **Charts**: line color order — mint-500 (total) → sun-300 → sky-500 → iris-500. Grid \`#022c2210\`, axis text \`#022c2266\`.
+- **Icons**: Hugeicons via \`@hugeicons/react\`. Stroke 1.75, \`currentColor\`. Import from \`@/components/icon\`.
+
+## Don'ts
+
+- ❌ No pure black (\`#000\`, \`bg-black\`, \`text-black\`).
+- ❌ No new greys outside the cream/mint opacity ladders.
+- ❌ No mixing 2+ accent colors in the same card.
+- ❌ No system fonts in display copy — always Gabarito.
+- ❌ No square corners on cards/CTAs — pill or \`rounded-3xl\`.
+`;
+
 
 type LogoItem = { src: string; name: string; file: string; dark?: boolean };
 
@@ -676,18 +763,51 @@ function StyleguidePage() {
           <CodeBlock code={tailwindSpec} />
         </section>
 
-        {/* Usage rules */}
-        <section className="rounded-3xl bg-[#111111] text-cream-100 p-10 space-y-4">
-          <h2 className="font-display text-3xl font-bold text-mint-100">Brug</h2>
-          <ul className="space-y-2 text-cream-100/80 text-sm leading-relaxed list-disc pl-5">
-            <li>Brug <strong>mint-500</strong> som primær CTA på lyse flader, <strong>mint-400</strong> som highlight på mørke.</li>
-            <li>Brug <strong>cream-50/100</strong> som standard baggrund. Hvid kun til kort og overflader.</li>
-            <li>Sort er altid <code className="font-mono text-mint-300">#111111</code> — aldrig rent <code className="font-mono text-mint-300">#000</code>.</li>
-            <li>Begræns accentfarver (sun, rose, iris) til ét element pr. sektion.</li>
-            <li>Gabarito kun til overskrifter og display-tal. Hyperlegible til alt andet.</li>
-            <li>Tabular-tal: brug <code className="font-mono text-mint-300">.tabular</code> på beløb.</li>
-          </ul>
+        {/* Eksempler i appen */}
+        <section className="space-y-6">
+          <div>
+            <h2 className="font-display text-3xl font-bold text-mint-950">Eksempler i appen</h2>
+            <p className="text-mint-950/70 mt-2 max-w-2xl">
+              Se hvordan systemet bruges i praksis på Myntrs sider.
+            </p>
+          </div>
+          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            {[
+              { to: "/", label: "Landing", desc: "Hero, sektioner, CTA & footer." },
+              { to: "/onboarding", label: "Onboarding", desc: "Trinflow med formularer." },
+              { to: "/dashboard", label: "Dashboard", desc: "Kort, tal og grafer." },
+              { to: "/wrapped", label: "Wrapped", desc: "Editorial storytelling." },
+            ].map((p) => (
+              <Link
+                key={p.to}
+                to={p.to}
+                className="group rounded-3xl bg-white border border-mint-950/10 p-6 hover:border-mint-500 hover:shadow-[0_10px_30px_-12px_rgba(2,44,34,0.25)] transition-all"
+              >
+                <div className="font-display text-2xl font-bold text-mint-950 group-hover:text-mint-700 transition-colors">
+                  {p.label}
+                </div>
+                <div className="mt-2 text-sm text-mint-950/70">{p.desc}</div>
+                <div className="mt-4 inline-flex items-center gap-1 text-xs font-bold uppercase tracking-widest text-mint-700">
+                  Åbn side →
+                </div>
+              </Link>
+            ))}
+          </div>
         </section>
+
+        {/* Brug — SKILL.md */}
+        <section className="space-y-4">
+          <div>
+            <h2 className="font-display text-3xl font-bold text-mint-950">Brug — SKILL.md</h2>
+            <p className="text-mint-950/70 mt-2 max-w-2xl">
+              Hele brand-reglen som en Claude/Lovable design-skill. Kopiér og gem som{" "}
+              <code className="font-mono">.claude/skills/myntr-design/SKILL.md</code> (eller{" "}
+              <code className="font-mono">.agents/skills/myntr-design/SKILL.md</code>).
+            </p>
+          </div>
+          <CodeBlock code={skillMd} />
+        </section>
+
       </main>
       <SiteFooter />
     </div>

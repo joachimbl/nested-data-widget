@@ -521,6 +521,123 @@ function StyleguidePage() {
           </div>
         </section>
 
+        {/* Buttons & Badges */}
+        <section className="space-y-8">
+          <div>
+            <h2 className="font-display text-3xl font-bold text-mint-950">Knapper & badges</h2>
+            <p className="text-mint-950/70 mt-2 max-w-2xl">
+              Alle knapper er fuldt afrundede (<code className="font-mono">rounded-full</code>) og findes
+              i tre størrelser — <strong>sm</strong>, <strong>md</strong> (default) og <strong>lg</strong> —
+              som solid og stroke. Primær er <code className="font-mono">mint-500</code> på{" "}
+              <code className="font-mono">mint-950</code> tekst (kontrast 9.2:1 — AAA).
+            </p>
+          </div>
+
+          <div className="rounded-3xl bg-white border border-mint-950/10 p-6 md:p-8 space-y-8">
+            {[
+              {
+                name: "Primær (mint)",
+                solid: "bg-mint-500 hover:bg-mint-400 text-mint-950",
+                stroke: "border-2 border-mint-500 text-mint-700 hover:bg-mint-500/10",
+                contrast: "9.2:1 AAA",
+              },
+              {
+                name: "Sun",
+                solid: "bg-sun-400 hover:bg-sun-300 text-mint-950",
+                stroke: "border-2 border-sun-400 text-sun-700 hover:bg-sun-400/10",
+                contrast: "10.8:1 AAA",
+              },
+              {
+                name: "Iris",
+                solid: "bg-iris-700 hover:bg-iris-500 text-white",
+                stroke: "border-2 border-iris-700 text-iris-700 hover:bg-iris-700/10",
+                contrast: "7.1:1 AAA",
+              },
+              {
+                name: "Mørk",
+                solid: "bg-mint-950 hover:bg-mint-900 text-mint-100",
+                stroke: "border-2 border-mint-950 text-mint-950 hover:bg-mint-950/10",
+                contrast: "16.5:1 AAA",
+              },
+            ].map((v) => (
+              <div key={v.name} className="space-y-3">
+                <div className="flex items-baseline justify-between gap-3 flex-wrap">
+                  <div className="font-display text-lg font-bold text-mint-950">{v.name}</div>
+                  <div className="font-mono text-[11px] uppercase tracking-widest text-mint-700">
+                    Kontrast {v.contrast}
+                  </div>
+                </div>
+                <div className="grid gap-4 lg:grid-cols-2">
+                  <div className="flex items-center gap-3 flex-wrap">
+                    <button className={`${v.solid} rounded-full px-4 py-2 text-xs font-bold transition-colors`}>Small</button>
+                    <button className={`${v.solid} rounded-full px-5 py-2.5 text-sm font-bold transition-colors`}>Medium</button>
+                    <button className={`${v.solid} rounded-full px-7 py-3.5 text-base font-bold transition-colors`}>Large</button>
+                  </div>
+                  <div className="flex items-center gap-3 flex-wrap">
+                    <button className={`${v.stroke} rounded-full px-4 py-[7px] text-xs font-bold bg-transparent transition-colors`}>Small</button>
+                    <button className={`${v.stroke} rounded-full px-5 py-[9px] text-sm font-bold bg-transparent transition-colors`}>Medium</button>
+                    <button className={`${v.stroke} rounded-full px-7 py-[13px] text-base font-bold bg-transparent transition-colors`}>Large</button>
+                  </div>
+                </div>
+              </div>
+            ))}
+          </div>
+
+          <div className="space-y-4">
+            <h3 className="font-display text-xl font-bold text-mint-950">Badges</h3>
+            <div className="rounded-3xl bg-white border border-mint-950/10 p-6 flex flex-wrap items-center gap-3">
+              <span className="inline-flex items-center gap-1.5 rounded-full bg-mint-100 text-mint-900 px-3 py-1 text-xs font-bold uppercase tracking-widest">Ny</span>
+              <span className="inline-flex items-center gap-1.5 rounded-full bg-mint-500 text-mint-950 px-3 py-1 text-xs font-bold">Aktiv</span>
+              <span className="inline-flex items-center gap-1.5 rounded-full bg-sun-300 text-mint-950 px-3 py-1 text-xs font-bold">Highlight</span>
+              <span className="inline-flex items-center gap-1.5 rounded-full bg-iris-100 text-iris-700 px-3 py-1 text-xs font-bold">Beta</span>
+              <span className="inline-flex items-center gap-1.5 rounded-full bg-rose-500 text-white px-3 py-1 text-xs font-bold uppercase tracking-widest">Lukker</span>
+              <span className="inline-flex items-center gap-1.5 rounded-full border border-mint-950/20 text-mint-950 px-3 py-1 text-xs font-bold">Stroke</span>
+              <span className="inline-flex items-center gap-1.5 rounded-full bg-mint-950 text-mint-100 px-3 py-1 text-xs font-bold uppercase tracking-widest">Mørk</span>
+            </div>
+          </div>
+        </section>
+
+        {/* Radius & spacing */}
+        <section className="space-y-6">
+          <div>
+            <h2 className="font-display text-3xl font-bold text-mint-950">Radius & spacing</h2>
+            <p className="text-mint-950/70 mt-2 max-w-2xl">
+              Standard Tailwind-skala. Knapper og chips bruger altid <code className="font-mono">rounded-full</code>.
+              Kort bruger <code className="font-mono">rounded-2xl</code> til <code className="font-mono">rounded-3xl</code>.
+              Sektioner bruger <code className="font-mono">space-y-6</code> til <code className="font-mono">space-y-10</code>.
+            </p>
+          </div>
+          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            {[
+              { name: "rounded-lg", px: "8 px", cls: "rounded-lg" },
+              { name: "rounded-2xl", px: "16 px", cls: "rounded-2xl" },
+              { name: "rounded-3xl", px: "24 px — default kort", cls: "rounded-3xl" },
+              { name: "rounded-full", px: "pill — CTA & badges", cls: "rounded-full" },
+            ].map((r) => (
+              <div key={r.name} className="space-y-2">
+                <div className={`${r.cls} h-20 bg-mint-500/15 border border-mint-500/40`} />
+                <div className="font-mono text-xs text-mint-950">{r.name}</div>
+                <div className="text-xs text-mint-950/60">{r.px}</div>
+              </div>
+            ))}
+          </div>
+          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            {[
+              { name: "p-4 / gap-4", v: "16 px", use: "Tæt UI, små kort" },
+              { name: "p-6 / gap-6", v: "24 px", use: "Standard kort" },
+              { name: "p-8 / gap-8", v: "32 px", use: "Hero-kort" },
+              { name: "py-20 md:py-28", v: "80–112 px", use: "Sektion-rytme" },
+            ].map((s) => (
+              <div key={s.name} className="rounded-2xl bg-white border border-mint-950/10 p-5">
+                <div className="font-mono text-xs text-mint-700">{s.name}</div>
+                <div className="mt-1 font-display text-2xl font-bold text-mint-950">{s.v}</div>
+                <div className="mt-1 text-xs text-mint-950/60">{s.use}</div>
+              </div>
+            ))}
+          </div>
+        </section>
+
+
         {/* Cards */}
         <section className="space-y-6">
           <div>

@@ -1,6 +1,28 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useState } from "react";
+import {
+  LineChart,
+  Line,
+  XAxis,
+  YAxis,
+  Tooltip,
+  ResponsiveContainer,
+  CartesianGrid,
+  Legend,
+} from "recharts";
 import { SiteHeader, SiteFooter } from "@/components/site-chrome";
+import {
+  ArrowUpRight,
+  ArrowDownRight,
+  Wallet,
+  PiggyBank,
+  TrendingUp,
+  Coffee,
+  ShoppingBag,
+  Car,
+  Target,
+  Sparkles,
+} from "@/components/icon";
 import newIcon from "@/assets/new-icon.svg";
 import myntrMark from "@/assets/myntr-mark.svg";
 import myntrLogo from "@/assets/myntr-logo.svg";
@@ -412,6 +434,185 @@ function StyleguidePage() {
           </div>
         </section>
 
+        {/* Cards */}
+        <section className="space-y-6">
+          <div>
+            <h2 className="font-display text-3xl font-bold text-[#111111]">Kort & copy</h2>
+            <p className="text-[#111111]/70 mt-2 max-w-2xl">
+              Tre eksempler på hvordan kort kombinerer overskrift, brødtekst, tal og ikoner.
+            </p>
+          </div>
+          <div className="grid gap-5 md:grid-cols-3">
+            {/* Card 1 — light surface */}
+            <div className="rounded-3xl bg-white p-7 border border-[#111111]/10 space-y-4">
+              <div className="flex items-center gap-3">
+                <div className="h-10 w-10 rounded-2xl bg-mint-100 text-mint-700 grid place-items-center">
+                  <Wallet size={20} />
+                </div>
+                <div className="text-xs font-bold uppercase tracking-widest text-[#111111]/60">Råderum</div>
+              </div>
+              <div>
+                <div className="font-display text-5xl font-black text-[#111111] tabular tracking-tight">
+                  4.280<span className="text-2xl text-[#111111]/50 ml-1">kr</span>
+                </div>
+                <div className="mt-1 inline-flex items-center gap-1 text-mint-700 text-sm font-bold">
+                  <ArrowUpRight size={16} /> +12% vs. sidste måned
+                </div>
+              </div>
+              <p className="text-sm text-[#111111]/70 leading-relaxed">
+                Tilbage til drømme efter faste udgifter er trukket. Opdateret kl. 09:14.
+              </p>
+            </div>
+
+            {/* Card 2 — dark CTA */}
+            <div className="rounded-3xl bg-[#111111] p-7 text-cream-100 space-y-4 relative overflow-hidden">
+              <div className="absolute -top-10 -right-10 h-32 w-32 rounded-full bg-mint-400/20 blur-2xl" />
+              <div className="flex items-center gap-3 relative">
+                <div className="h-10 w-10 rounded-2xl bg-mint-400 text-mint-950 grid place-items-center">
+                  <PiggyBank size={20} />
+                </div>
+                <div className="text-xs font-bold uppercase tracking-widest text-mint-300">Drøm: Tokyo 2027</div>
+              </div>
+              <div className="relative">
+                <div className="font-display text-5xl font-black tabular tracking-tight">
+                  18.420<span className="text-2xl text-cream-100/50 ml-1">kr</span>
+                </div>
+                <div className="text-sm text-cream-100/70 mt-1">af 45.000 kr · 41%</div>
+                <div className="mt-3 h-2 rounded-full bg-white/10 overflow-hidden">
+                  <div className="h-full w-[41%] bg-mint-400 rounded-full" />
+                </div>
+              </div>
+              <button className="relative w-full rounded-full bg-mint-400 hover:bg-mint-300 text-mint-950 px-5 py-3 font-bold text-sm transition-colors">
+                Flyt 500 kr nu
+              </button>
+            </div>
+
+            {/* Card 3 — alert / cream */}
+            <div className="rounded-3xl bg-cream-100 p-7 border border-[#111111]/10 space-y-4">
+              <div className="flex items-center gap-3">
+                <div className="h-10 w-10 rounded-2xl bg-rose-100 text-rose-600 grid place-items-center">
+                  <TrendingUp size={20} />
+                </div>
+                <div className="text-xs font-bold uppercase tracking-widest text-rose-600">Forbrug stiger</div>
+              </div>
+              <div>
+                <div className="font-display text-5xl font-black text-[#111111] tabular tracking-tight">
+                  2.140<span className="text-2xl text-[#111111]/50 ml-1">kr</span>
+                </div>
+                <div className="mt-1 inline-flex items-center gap-1 text-rose-600 text-sm font-bold">
+                  <ArrowDownRight size={16} /> +34% på café denne uge
+                </div>
+              </div>
+              <p className="text-sm text-[#111111]/70 leading-relaxed">
+                Du har drukket kaffe ude 11 gange — det er 7 mere end normalt.
+              </p>
+            </div>
+          </div>
+        </section>
+
+        {/* Numbers */}
+        <section className="space-y-6">
+          <div>
+            <h2 className="font-display text-3xl font-bold text-[#111111]">Tal</h2>
+            <p className="text-[#111111]/70 mt-2 max-w-2xl">
+              Beløb sættes altid i <strong>Hyperlegible Sans</strong> med{" "}
+              <code className="font-mono">.tabular</code> for at justere kolonner. Display-tal i Gabarito Black.
+            </p>
+          </div>
+          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            {[
+              { label: "Saldo", value: "12.430", unit: "kr", tone: "default" },
+              { label: "Indtægt", value: "+34.250", unit: "kr", tone: "up" },
+              { label: "Forbrug", value: "−18.420", unit: "kr", tone: "down" },
+              { label: "Sparet", value: "1.250", unit: "kr", tone: "accent" },
+            ].map((n) => (
+              <div key={n.label} className="rounded-2xl bg-white border border-[#111111]/10 p-5">
+                <div className="text-xs font-bold uppercase tracking-widest text-[#111111]/60">
+                  {n.label}
+                </div>
+                <div
+                  className={`mt-2 font-display font-black text-4xl tabular tracking-tight ${
+                    n.tone === "up"
+                      ? "text-mint-700"
+                      : n.tone === "down"
+                        ? "text-rose-600"
+                        : n.tone === "accent"
+                          ? "text-iris-700"
+                          : "text-[#111111]"
+                  }`}
+                >
+                  {n.value}
+                  <span className="text-base text-[#111111]/40 font-bold ml-1">{n.unit}</span>
+                </div>
+              </div>
+            ))}
+          </div>
+        </section>
+
+        {/* Chart */}
+        <section className="space-y-6">
+          <div>
+            <h2 className="font-display text-3xl font-bold text-[#111111]">Graf — flere farver</h2>
+            <p className="text-[#111111]/70 mt-2 max-w-2xl">
+              Linjegrafer bruger brandets accentfarver til at adskille kategorier. Mint er altid
+              primær/total — øvrige farver supplerer.
+            </p>
+          </div>
+          <div className="rounded-3xl bg-white border border-[#111111]/10 p-6">
+            <ChartDemo />
+          </div>
+        </section>
+
+        {/* Icons */}
+        <section className="space-y-6">
+          <div className="flex items-end justify-between flex-wrap gap-3">
+            <div>
+              <h2 className="font-display text-3xl font-bold text-[#111111]">Ikoner</h2>
+              <p className="text-[#111111]/70 mt-2 max-w-2xl">
+                Vi bruger <strong>Hugeicons</strong> (free pack) via{" "}
+                <code className="font-mono">@hugeicons/react</code>. Stroke 1.75, currentColor.
+              </p>
+            </div>
+            <a
+              href="https://hugeicons.com/icons"
+              target="_blank"
+              rel="noreferrer"
+              className="rounded-full bg-[#111111] hover:bg-[#111111]/90 text-mint-100 px-4 py-2 text-xs font-bold uppercase tracking-widest transition-colors"
+            >
+              hugeicons.com ↗
+            </a>
+          </div>
+          <div className="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-6 gap-3">
+            {[
+              { Icon: Wallet, name: "Wallet" },
+              { Icon: PiggyBank, name: "PiggyBank" },
+              { Icon: TrendingUp, name: "TrendingUp" },
+              { Icon: ArrowUpRight, name: "ArrowUpRight" },
+              { Icon: ArrowDownRight, name: "ArrowDownRight" },
+              { Icon: Coffee, name: "Coffee" },
+              { Icon: ShoppingBag, name: "ShoppingBag" },
+              { Icon: Car, name: "Car" },
+              { Icon: Target, name: "Target" },
+              { Icon: Sparkles, name: "Sparkles" },
+            ].map(({ Icon, name }) => (
+              <div
+                key={name}
+                className="rounded-2xl bg-white border border-[#111111]/10 p-4 flex flex-col items-center gap-2 text-[#111111]"
+              >
+                <Icon size={28} />
+                <div className="text-[10px] font-mono text-[#111111]/60 truncate w-full text-center">
+                  {name}
+                </div>
+              </div>
+            ))}
+          </div>
+          <div className="rounded-2xl bg-[#111111] text-mint-100 p-5 font-mono text-xs overflow-x-auto">
+            <pre>{`import { Wallet } from "@/components/icon";\n\n<Wallet size={24} />`}</pre>
+          </div>
+        </section>
+
+
+
         {/* Typography */}
         <section className="space-y-8">
           <div>
@@ -519,6 +720,48 @@ function Row({
       >
         {sample}
       </div>
+    </div>
+  );
+}
+
+const chartData = [
+  { m: "Jan", total: 12400, mad: 4200, transport: 1800, drømme: 800 },
+  { m: "Feb", total: 13100, mad: 4500, transport: 1700, drømme: 1100 },
+  { m: "Mar", total: 11800, mad: 3900, transport: 2100, drømme: 1400 },
+  { m: "Apr", total: 14200, mad: 4800, transport: 1950, drømme: 1700 },
+  { m: "Maj", total: 13600, mad: 4400, transport: 2050, drømme: 2100 },
+  { m: "Jun", total: 15100, mad: 5100, transport: 2200, drømme: 2600 },
+  { m: "Jul", total: 14400, mad: 4900, transport: 2350, drømme: 3100 },
+];
+
+function ChartDemo() {
+  return (
+    <div className="h-72 w-full">
+      <ResponsiveContainer width="100%" height="100%">
+        <LineChart data={chartData} margin={{ top: 10, right: 10, left: -10, bottom: 0 }}>
+          <CartesianGrid stroke="#11111110" vertical={false} />
+          <XAxis dataKey="m" stroke="#11111166" fontSize={12} tickLine={false} axisLine={false} />
+          <YAxis stroke="#11111166" fontSize={12} tickLine={false} axisLine={false} />
+          <Tooltip
+            contentStyle={{
+              background: "#111111",
+              border: "none",
+              borderRadius: 12,
+              color: "#ccffe7",
+              fontSize: 12,
+            }}
+            labelStyle={{ color: "#ffffff", fontWeight: 700 }}
+          />
+          <Legend
+            wrapperStyle={{ fontSize: 12, paddingTop: 8 }}
+            iconType="circle"
+          />
+          <Line type="monotone" dataKey="total" name="Total" stroke="#10b981" strokeWidth={3} dot={false} />
+          <Line type="monotone" dataKey="mad" name="Mad" stroke="#fcd34d" strokeWidth={2.5} dot={false} />
+          <Line type="monotone" dataKey="transport" name="Transport" stroke="#3b82f6" strokeWidth={2.5} dot={false} />
+          <Line type="monotone" dataKey="drømme" name="Drømme" stroke="#8b5cf6" strokeWidth={2.5} dot={false} />
+        </LineChart>
+      </ResponsiveContainer>
     </div>
   );
 }

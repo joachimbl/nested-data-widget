@@ -419,7 +419,7 @@ Pill, \`px-3 py-1 text-xs font-bold\`. Use uppercase + \`tracking-widest\` for e
 ## Components
 
 - **Cards**: \`rounded-3xl\`, \`border border-mint-950/10\` on light, no border on dark. Padding \`p-6\` (default) or \`p-8\` (hero).
-- **Numbers**: standalone data values use \`font-numeric font-bold tabular tracking-tight\` (Hyperlegible Sans, e.g. "4.280 kr" in cards/dashboards). Unit (\`kr\`) at 40% opacity, smaller. Numbers inside button labels stay in Gabarito.
+- **Numbers**: standalone data values use \`font-numeric font-bold tabular tracking-tight\` (Hyperlegible Sans, e.g. "4.280 kr" in cards/dashboards). Unit (\`kr\`) at 40% opacity, smaller. Numbers inside button labels stay in Gabarito. **Hyperlegible Sans findes kun i vægtene 400 / 500 / 700 — brug aldrig \`font-black\` eller \`font-extrabold\` på tal; det giver fallback til system-sans og mister den karakteristiske skråstregede 0.**
 - **Charts**: line color order — mint-500 (total) → sun-300 → sky-500 → iris-500. Grid \`#022c2210\`, axis text \`#022c2266\`.
 - **Icons**: Hugeicons via \`@hugeicons/react\`. Stroke 1.75, \`currentColor\`. Import from \`@/components/icon\`.
 

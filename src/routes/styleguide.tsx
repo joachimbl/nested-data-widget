@@ -723,3 +723,45 @@ function Row({
     </div>
   );
 }
+
+const chartData = [
+  { m: "Jan", total: 12400, mad: 4200, transport: 1800, drømme: 800 },
+  { m: "Feb", total: 13100, mad: 4500, transport: 1700, drømme: 1100 },
+  { m: "Mar", total: 11800, mad: 3900, transport: 2100, drømme: 1400 },
+  { m: "Apr", total: 14200, mad: 4800, transport: 1950, drømme: 1700 },
+  { m: "Maj", total: 13600, mad: 4400, transport: 2050, drømme: 2100 },
+  { m: "Jun", total: 15100, mad: 5100, transport: 2200, drømme: 2600 },
+  { m: "Jul", total: 14400, mad: 4900, transport: 2350, drømme: 3100 },
+];
+
+function ChartDemo() {
+  return (
+    <div className="h-72 w-full">
+      <ResponsiveContainer width="100%" height="100%">
+        <LineChart data={chartData} margin={{ top: 10, right: 10, left: -10, bottom: 0 }}>
+          <CartesianGrid stroke="#11111110" vertical={false} />
+          <XAxis dataKey="m" stroke="#11111166" fontSize={12} tickLine={false} axisLine={false} />
+          <YAxis stroke="#11111166" fontSize={12} tickLine={false} axisLine={false} />
+          <Tooltip
+            contentStyle={{
+              background: "#111111",
+              border: "none",
+              borderRadius: 12,
+              color: "#ccffe7",
+              fontSize: 12,
+            }}
+            labelStyle={{ color: "#ffffff", fontWeight: 700 }}
+          />
+          <Legend
+            wrapperStyle={{ fontSize: 12, paddingTop: 8 }}
+            iconType="circle"
+          />
+          <Line type="monotone" dataKey="total" name="Total" stroke="#10b981" strokeWidth={3} dot={false} />
+          <Line type="monotone" dataKey="mad" name="Mad" stroke="#fcd34d" strokeWidth={2.5} dot={false} />
+          <Line type="monotone" dataKey="transport" name="Transport" stroke="#3b82f6" strokeWidth={2.5} dot={false} />
+          <Line type="monotone" dataKey="drømme" name="Drømme" stroke="#8b5cf6" strokeWidth={2.5} dot={false} />
+        </LineChart>
+      </ResponsiveContainer>
+    </div>
+  );
+}

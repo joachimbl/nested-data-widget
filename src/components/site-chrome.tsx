@@ -15,6 +15,7 @@ export function SiteHeader() {
           <a href="#droemme" className="px-3 py-2 text-mint-950/70 hover:text-mint-950 text-sm font-bold transition-colors rounded-full">Drømme</a>
           <a href="#indsigter" className="px-3 py-2 text-mint-950/70 hover:text-mint-950 text-sm font-bold transition-colors rounded-full">Indsigter</a>
           <a href="#sikkerhed" className="px-3 py-2 text-mint-950/70 hover:text-mint-950 text-sm font-bold transition-colors rounded-full">Sikkerhed</a>
+          <Link to="/styleguide" className="px-3 py-2 text-mint-950/70 hover:text-mint-950 text-sm font-bold transition-colors rounded-full">Design guide</Link>
         </div>
         <div className="w-px h-4 bg-mint-950/10 mx-1" />
         <Link

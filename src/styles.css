@@ -5,7 +5,7 @@
 @custom-variant dark (&:is(.dark *));
 
 
-/* Atkinson Hyperlegible Sans — local woff2 files used for all numbers/body */
+/* Hyperlegible Sans — local woff2 files used for all numbers/body */
 @font-face {
   font-family: "Hyperlegible Sans";
   font-style: normal;

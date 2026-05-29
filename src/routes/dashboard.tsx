@@ -1271,7 +1271,7 @@ function Subscriptions() {
         {potentialSave > 0 && (
           <div className="rounded-2xl bg-iris-50 border border-iris-200 px-4 py-2">
             <div className="text-[10px] uppercase tracking-widest font-bold text-iris-700">Du kan spare</div>
-            <div className="font-sans font-black text-xl tabular-nums text-iris-900">{kr(potentialSave)} /md</div>
+            <div className="font-sans font-bold text-xl tabular-nums text-iris-900">{kr(potentialSave)} /md</div>
           </div>
         )}
       </div>

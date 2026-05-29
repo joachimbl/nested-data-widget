@@ -267,15 +267,35 @@ const tailwindSpec = `/* styles.css — paste into a Tailwind v4 project */
   --color-iris-500: #8b5cf6;
   --color-iris-700: #6d28d9;
   --color-iris-900: #4c1d95;
+
+  /* Radius — pill for CTAs, 2xl/3xl for cards */
+  --radius-lg:   0.5rem;   /*  8px */
+  --radius-xl:   0.75rem;  /* 12px */
+  --radius-2xl:  1rem;     /* 16px */
+  --radius-3xl:  1.5rem;   /* 24px — default card */
+
+  /* Spacing rhythm (Tailwind default) */
+  /*  card padding   p-6  / p-8                      */
+  /*  card stack     space-y-6                       */
+  /*  section stack  space-y-10                      */
+  /*  section pad    py-20 md:py-28                  */
 }
 
-/* Usage examples */
-/*  bg: bg-cream-50    fg: text-black                                   */
-/*  bg: bg-mint-500    fg: text-mint-950   (primary CTA)                */
-/*  bg: bg-mint-950    fg: text-mint-100   (dark surface)               */
-/*  bg: bg-white       fg: text-black/70   (subtle body on cards)       */
-/*  overlay on photo:  bg-black/40 / bg-white/60                        */
+/* Components */
+/*  Button — pill, bold, 3 sizes:
+ *    sm:  px-4 py-2   text-xs
+ *    md:  px-5 py-2.5 text-sm   (default)
+ *    lg:  px-7 py-3.5 text-base
+ *  Variants:
+ *    primary  bg-mint-500 text-mint-950   hover bg-mint-400      (9.2:1)
+ *    sun      bg-sun-400  text-mint-950   hover bg-sun-300       (10.8:1)
+ *    iris     bg-iris-700 text-white      hover bg-iris-500      (7.1:1)
+ *    dark     bg-mint-950 text-mint-100   hover bg-mint-900      (16.5:1)
+ *  Stroke = border-2 border-{color}, text-{color}, bg-transparent,
+ *           hover bg-{color}/10. Reduce py by 1px to compensate border.
+ */
 `;
+
 
 function CodeBlock({ code }: { code: string }) {
   const [copied, setCopied] = useState(false);

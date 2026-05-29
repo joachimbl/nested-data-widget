@@ -199,7 +199,7 @@ function Hero() {
           >
             <a
               href="#venteliste"
-              className="bg-mint-500 hover:bg-mint-400 text-mint-950 px-6 md:px-7 py-3 md:py-3.5 rounded-full font-bold text-sm md:text-base transition-all hover:scale-[1.03] active:scale-95 shadow-lg shadow-mint-500/20 bg-yellow-400"
+              className="bg-mint-500 hover:bg-mint-400 text-mint-950 px-6 md:px-7 py-3 md:py-3.5 rounded-full font-bold text-sm md:text-base transition-all hover:scale-[1.03] active:scale-95 shadow-lg shadow-mint-500/20"
             >
               {slide.cta}
             </a>
@@ -330,7 +330,7 @@ function Raaderum() {
             width={500}
             height={1000}
             loading="lazy"
-            className="relative z-10 w-full max-w-[380px] drop-shadow-[0_30px_60px_rgba(0,0,0,0.4)]"
+            className="relative z-10 w-full max-w-[380px] drop-shadow-[0_30px_60px_rgba(2,44,34,0.45)]"
           />
         </motion.div>
       </div>

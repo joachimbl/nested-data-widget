@@ -683,7 +683,7 @@ function StyleguidePage() {
             ].map((s) => (
               <div key={s.name} className="rounded-2xl bg-white border border-mint-950/10 p-5">
                 <div className="font-mono text-xs text-mint-700">{s.name}</div>
-                <div className="mt-1 font-display text-2xl font-bold text-mint-950">{s.v}</div>
+                <div className="mt-1 font-numeric text-2xl font-bold text-mint-950">{s.v}</div>
                 <div className="mt-1 text-xs text-mint-950/60">{s.use}</div>
               </div>
             ))}
@@ -709,7 +709,7 @@ function StyleguidePage() {
                 <div className="text-xs font-bold uppercase tracking-widest text-[#111111]/60">Råderum</div>
               </div>
               <div>
-                <div className="font-display text-5xl font-black text-[#111111] tabular tracking-tight">
+                <div className="font-numeric text-5xl font-black text-[#111111] tabular tracking-tight">
                   4.280<span className="text-2xl text-[#111111]/50 ml-1">kr</span>
                 </div>
                 <div className="mt-1 inline-flex items-center gap-1 text-mint-700 text-sm font-bold">
@@ -731,7 +731,7 @@ function StyleguidePage() {
                 <div className="text-xs font-bold uppercase tracking-widest text-mint-300">Drøm: Tokyo 2027</div>
               </div>
               <div className="relative">
-                <div className="font-display text-5xl font-black tabular tracking-tight">
+                <div className="font-numeric text-5xl font-black tabular tracking-tight">
                   18.420<span className="text-2xl text-cream-100/50 ml-1">kr</span>
                 </div>
                 <div className="text-sm text-cream-100/70 mt-1">af 45.000 kr · 41%</div>
@@ -753,7 +753,7 @@ function StyleguidePage() {
                 <div className="text-xs font-bold uppercase tracking-widest text-rose-600">Forbrug stiger</div>
               </div>
               <div>
-                <div className="font-display text-5xl font-black text-[#111111] tabular tracking-tight">
+                <div className="font-numeric text-5xl font-black text-[#111111] tabular tracking-tight">
                   2.140<span className="text-2xl text-[#111111]/50 ml-1">kr</span>
                 </div>
                 <div className="mt-1 inline-flex items-center gap-1 text-rose-600 text-sm font-bold">

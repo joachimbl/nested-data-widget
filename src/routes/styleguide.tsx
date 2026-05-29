@@ -393,7 +393,7 @@ Myntr is a Danish personal-finance brand. Visual tone: warm, calm, confident —
 
 ## Buttons
 
-All buttons are pills (\`rounded-full\`), bold weight, three sizes:
+All buttons are pills (\`rounded-full\`), bold weight, three sizes. **Button text is always Gabarito (\`font-display\`) — even when it contains numbers** (e.g. "Flyt 500 kr nu"). Numbers in display copy follow the parent font; numbers in standalone data/values use \`font-numeric\` (Hyperlegible Sans).
 
 | Size | Classes |
 | --- | --- |
@@ -419,7 +419,7 @@ Pill, \`px-3 py-1 text-xs font-bold\`. Use uppercase + \`tracking-widest\` for e
 ## Components
 
 - **Cards**: \`rounded-3xl\`, \`border border-mint-950/10\` on light, no border on dark. Padding \`p-6\` (default) or \`p-8\` (hero).
-- **Numbers**: \`font-numeric font-black tabular tracking-tight\`. Unit (\`kr\`) at 40% opacity, smaller.
+- **Numbers**: standalone data values use \`font-numeric font-black tabular tracking-tight\` (Hyperlegible Sans, e.g. "4.280 kr" in cards/dashboards). Unit (\`kr\`) at 40% opacity, smaller. Numbers inside button labels stay in Gabarito.
 - **Charts**: line color order — mint-500 (total) → sun-300 → sky-500 → iris-500. Grid \`#022c2210\`, axis text \`#022c2266\`.
 - **Icons**: Hugeicons via \`@hugeicons/react\`. Stroke 1.75, \`currentColor\`. Import from \`@/components/icon\`.
 

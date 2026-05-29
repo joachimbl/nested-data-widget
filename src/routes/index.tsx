@@ -454,7 +454,7 @@ function Droemme() {
                     </div>
                   </div>
                   <div className="text-right flex-shrink-0">
-                    <div className="font-sans font-black text-lg tabular-nums leading-none">
+                    <div className="font-sans font-bold text-lg tabular-nums leading-none">
                       {pct}%
                     </div>
                     <div className="text-[9px] text-cream-50/60 mt-0.5 font-semibold uppercase tracking-wider">
@@ -1260,7 +1260,7 @@ function SmartBytter() {
                 <div className="text-[10px] sm:text-[11px] font-bold uppercase tracking-widest text-mint-300">
                   Du sparer
                 </div>
-                <div className="mt-1 sm:mt-2 font-sans font-black text-4xl sm:text-5xl md:text-6xl tabular-nums text-mint-400 leading-none">
+                <div className="mt-1 sm:mt-2 font-sans font-bold text-4xl sm:text-5xl md:text-6xl tabular-nums text-mint-400 leading-none">
                   {saveNow.toLocaleString("da-DK")}
                   <span className="text-base sm:text-xl text-mint-300 ml-1">kr/md</span>
                 </div>
@@ -1364,7 +1364,7 @@ function SwapCard({
       {/* savings badge */}
       <motion.div
         style={{ opacity: badgeOpacity, scale: badgeScale }}
-        className="mt-2 sm:mt-3 inline-flex items-center gap-1 rounded-full bg-mint-500 text-mint-950 px-2.5 py-1 text-[10px] sm:text-[11px] font-black tabular-nums whitespace-nowrap"
+        className="mt-2 sm:mt-3 inline-flex items-center gap-1 rounded-full bg-mint-500 text-mint-950 px-2.5 py-1 text-[10px] sm:text-[11px] font-bold tabular-nums whitespace-nowrap"
       >
         + {monthly.toLocaleString("da-DK")} kr/md
       </motion.div>
@@ -1463,7 +1463,7 @@ function AbonnementsDetektiv() {
               {potentialSave > 0 && (
                 <div className="rounded-2xl bg-iris-50 border border-iris-200 px-4 py-2">
                   <div className="text-[10px] uppercase tracking-widest font-bold text-iris-700">Du kan spare</div>
-                  <div className="font-sans font-black text-xl tabular-nums text-iris-900">{kr(potentialSave)} /md</div>
+                  <div className="font-sans font-bold text-xl tabular-nums text-iris-900">{kr(potentialSave)} /md</div>
                 </div>
               )}
             </div>

@@ -1,4 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { useState } from "react";
 import { SiteHeader, SiteFooter } from "@/components/site-chrome";
 import newIcon from "@/assets/new-icon.svg";
 import myntrMark from "@/assets/myntr-mark.svg";
@@ -22,6 +23,21 @@ export const Route = createFileRoute("/styleguide")({
 
 type Swatch = { name: string; var: string; hex: string };
 
+const neutralScale: Swatch[] = [
+  { name: "white", var: "bg-white", hex: "#ffffff" },
+  { name: "neutral-50", var: "bg-neutral-50", hex: "#fafafa" },
+  { name: "neutral-100", var: "bg-neutral-100", hex: "#f4f4f4" },
+  { name: "neutral-200", var: "bg-neutral-200", hex: "#e5e5e5" },
+  { name: "neutral-300", var: "bg-neutral-300", hex: "#d4d4d4" },
+  { name: "neutral-400", var: "bg-neutral-400", hex: "#a3a3a3" },
+  { name: "neutral-500", var: "bg-neutral-500", hex: "#737373" },
+  { name: "neutral-600", var: "bg-neutral-600", hex: "#525252" },
+  { name: "neutral-700", var: "bg-neutral-700", hex: "#3f3f3f" },
+  { name: "neutral-800", var: "bg-neutral-800", hex: "#262626" },
+  { name: "neutral-900", var: "bg-neutral-900", hex: "#1c1c1c" },
+  { name: "black", var: "bg-black", hex: "#111111" },
+];
+
 const mintScale: Swatch[] = [
   { name: "mint-50", var: "bg-mint-50", hex: "#e5fff3" },
   { name: "mint-100", var: "bg-mint-100", hex: "#ccffe7" },
@@ -43,7 +59,7 @@ const creamScale: Swatch[] = [
   { name: "cream-300", var: "bg-cream-300", hex: "#e8dfd1" },
   { name: "cream-500", var: "bg-cream-500", hex: "#9a8f7f" },
   { name: "cream-700", var: "bg-cream-700", hex: "#36544b" },
-  { name: "cream-900", var: "bg-cream-900", hex: "#111827" },
+  { name: "cream-900", var: "bg-cream-900", hex: "#111111" },
 ];
 
 const sunScale: Swatch[] = [
@@ -82,6 +98,8 @@ const irisScale: Swatch[] = [
   { name: "iris-900", var: "bg-iris-900", hex: "#4c1d95" },
 ];
 
+const opacityShades = [5, 10, 20, 40, 60, 80];
+
 function isDark(hex: string) {
   const c = hex.replace("#", "");
   const r = parseInt(c.slice(0, 2), 16);
@@ -93,20 +111,44 @@ function isDark(hex: string) {
 function Scale({ title, scale }: { title: string; scale: Swatch[] }) {
   return (
     <div className="space-y-3">
-      <h3 className="font-display text-xl font-bold text-mint-950">{title}</h3>
+      <h3 className="font-display text-xl font-bold text-[#111111]">{title}</h3>
       <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-3">
         {scale.map((s) => (
-          <div key={s.name} className="rounded-2xl overflow-hidden border border-mint-950/10 bg-white">
+          <div key={s.name} className="rounded-2xl overflow-hidden border border-[#111111]/10 bg-white">
             <div
               className="h-20 w-full"
-              style={{ backgroundColor: s.hex, color: isDark(s.hex) ? "#fff" : "#022c22" }}
+              style={{ backgroundColor: s.hex, color: isDark(s.hex) ? "#fff" : "#111111" }}
             >
               <div className="p-2 text-xs font-bold">Aa</div>
             </div>
             <div className="p-2.5 text-[11px] leading-tight">
-              <div className="font-bold text-mint-950">{s.name}</div>
-              <div className="font-mono text-mint-950/60 uppercase">{s.hex}</div>
+              <div className="font-bold text-[#111111]">{s.name}</div>
+              <div className="font-mono text-[#111111]/60 uppercase">{s.hex}</div>
             </div>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+function OpacityRow({
+  label,
+  color,
+  bg,
+}: {
+  label: string;
+  color: string;
+  bg: string;
+}) {
+  return (
+    <div>
+      <div className="text-xs font-bold uppercase tracking-widest text-[#111111]/60 mb-2">{label}</div>
+      <div className="grid grid-cols-6 gap-2 rounded-2xl p-3" style={{ backgroundColor: bg }}>
+        {opacityShades.map((o) => (
+          <div key={o} className="rounded-xl overflow-hidden border border-black/5">
+            <div className="h-14" style={{ backgroundColor: color, opacity: o / 100 }} />
+            <div className="p-1.5 text-[10px] font-mono text-center bg-white/80">/{o}</div>
           </div>
         ))}
       </div>
@@ -117,7 +159,7 @@ function Scale({ title, scale }: { title: string; scale: Swatch[] }) {
 function Combo({ bg, fg, label, sub }: { bg: string; fg: string; label: string; sub: string }) {
   return (
     <div
-      className="rounded-2xl p-5 border border-mint-950/10"
+      className="rounded-2xl p-5 border border-[#111111]/10"
       style={{ backgroundColor: bg, color: fg }}
     >
       <div className="font-display text-2xl font-bold">{label}</div>
@@ -129,6 +171,157 @@ function Combo({ bg, fg, label, sub }: { bg: string; fg: string; label: string; 
   );
 }
 
+const tailwindSpec = `/* styles.css — paste into a Tailwind v4 project */
+@import "tailwindcss";
+
+@theme {
+  --font-display: "Gabarito", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: "Hyperlegible Sans", ui-sans-serif, system-ui, sans-serif;
+
+  /* Neutrals (black = #111111) */
+  --color-black: #111111;
+  --color-neutral-50:  #fafafa;
+  --color-neutral-100: #f4f4f4;
+  --color-neutral-200: #e5e5e5;
+  --color-neutral-300: #d4d4d4;
+  --color-neutral-400: #a3a3a3;
+  --color-neutral-500: #737373;
+  --color-neutral-600: #525252;
+  --color-neutral-700: #3f3f3f;
+  --color-neutral-800: #262626;
+  --color-neutral-900: #1c1c1c;
+
+  /* Mint — primary */
+  --color-mint-50:  #e5fff3;
+  --color-mint-100: #ccffe7;
+  --color-mint-200: #99ffcf;
+  --color-mint-300: #72e3ad;
+  --color-mint-400: #33ffa0;
+  --color-mint-500: #10b981;
+  --color-mint-600: #059669;
+  --color-mint-700: #047857;
+  --color-mint-800: #065f46;
+  --color-mint-900: #064e3b;
+  --color-mint-950: #022c22;
+
+  /* Cream — surfaces */
+  --color-cream-50:  #faf8f4;
+  --color-cream-100: #f7f4ed;
+  --color-cream-200: #f5efe4;
+  --color-cream-300: #e8dfd1;
+  --color-cream-500: #9a8f7f;
+  --color-cream-700: #36544b;
+  --color-cream-900: #111111;
+
+  /* Sun — accent */
+  --color-sun-50:  #fffbeb;
+  --color-sun-100: #fef3c7;
+  --color-sun-200: #fde68a;
+  --color-sun-300: #fcd34d;
+  --color-sun-400: #fbbf24;
+  --color-sun-500: #f59e0b;
+  --color-sun-700: #b45309;
+
+  /* Rose — alert */
+  --color-rose-50:  #fff1f5;
+  --color-rose-100: #ffd5e0;
+  --color-rose-400: #fb7185;
+  --color-rose-500: #fc0307;
+  --color-rose-600: #dc2626;
+
+  /* Sky — info */
+  --color-sky-50:  #eff6ff;
+  --color-sky-100: #dbeafe;
+  --color-sky-300: #93c5fd;
+  --color-sky-500: #3b82f6;
+  --color-sky-700: #1d4ed8;
+  --color-sky-900: #1e3a8a;
+
+  /* Iris — secondary accent */
+  --color-iris-50:  #f5f3ff;
+  --color-iris-100: #ede9fe;
+  --color-iris-300: #c4b5fd;
+  --color-iris-500: #8b5cf6;
+  --color-iris-700: #6d28d9;
+  --color-iris-900: #4c1d95;
+}
+
+/* Usage examples */
+/*  bg: bg-cream-50    fg: text-black                                   */
+/*  bg: bg-mint-500    fg: text-mint-950   (primary CTA)                */
+/*  bg: bg-mint-950    fg: text-mint-100   (dark surface)               */
+/*  bg: bg-white       fg: text-black/70   (subtle body on cards)       */
+/*  overlay on photo:  bg-black/40 / bg-white/60                        */
+`;
+
+function CodeBlock({ code }: { code: string }) {
+  const [copied, setCopied] = useState(false);
+  const copy = async () => {
+    try {
+      await navigator.clipboard.writeText(code);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 1500);
+    } catch {
+      /* noop */
+    }
+  };
+  return (
+    <div className="relative rounded-3xl overflow-hidden border border-[#111111]/10 bg-[#111111]">
+      <button
+        onClick={copy}
+        className="absolute top-3 right-3 z-10 rounded-full bg-mint-400 hover:bg-mint-300 text-[#111111] px-3.5 py-1.5 text-xs font-bold transition-colors"
+      >
+        {copied ? "Kopieret ✓" : "Kopiér"}
+      </button>
+      <pre className="overflow-x-auto p-6 pt-12 text-xs leading-relaxed text-mint-100 font-mono">
+        <code>{code}</code>
+      </pre>
+    </div>
+  );
+}
+
+type LogoItem = { src: string; name: string; file: string; dark?: boolean };
+
+function LogoCard({ item }: { item: LogoItem }) {
+  return (
+    <div
+      className={`rounded-3xl p-8 border flex flex-col items-center justify-between gap-5 min-h-56 ${
+        item.dark ? "bg-[#111111] border-[#111111]" : "bg-white border-[#111111]/10"
+      }`}
+    >
+      <div className="flex-1 flex items-center justify-center">
+        <img src={item.src} alt={item.name} className="max-h-20 w-auto" />
+      </div>
+      <div className="w-full flex items-center justify-between gap-3">
+        <div
+          className={`text-xs font-bold uppercase tracking-widest ${
+            item.dark ? "text-mint-300" : "text-[#111111]/60"
+          }`}
+        >
+          {item.name}
+        </div>
+        <a
+          href={item.src}
+          download={item.file}
+          className="rounded-full bg-mint-500 hover:bg-mint-400 text-mint-950 px-3.5 py-1.5 text-xs font-bold transition-colors"
+        >
+          Download
+        </a>
+      </div>
+    </div>
+  );
+}
+
+const logos: LogoItem[] = [
+  { src: newIcon, name: "Primært ikon", file: "myntr-icon.svg" },
+  { src: myntrMark, name: "Mark", file: "myntr-mark.svg" },
+  { src: myntrLogo, name: "Logo", file: "myntr-logo.svg" },
+  { src: myntrWordmark, name: "Wordmark", file: "myntr-wordmark.svg" },
+  { src: myntrWordmarkWhite, name: "Wordmark hvid", file: "myntr-wordmark-white.svg", dark: true },
+  { src: myntrStacked, name: "Stacked", file: "myntr-stacked.svg" },
+  { src: myntrFull, name: "Fuldt lockup", file: "myntr-full.svg" },
+];
+
 function StyleguidePage() {
   return (
     <div className="bg-cream-50 min-h-screen">
@@ -139,10 +332,10 @@ function StyleguidePage() {
           <span className="inline-flex items-center gap-2 rounded-full bg-mint-100 text-mint-900 px-3 py-1 text-xs font-bold uppercase tracking-widest">
             Designsystem
           </span>
-          <h1 className="font-display text-5xl md:text-7xl font-black text-mint-950 tracking-tight">
+          <h1 className="font-display text-5xl md:text-7xl font-black text-[#111111] tracking-tight">
             Myntr Styleguide
           </h1>
-          <p className="max-w-2xl text-lg text-mint-950/70">
+          <p className="max-w-2xl text-lg text-[#111111]/70">
             Brandets visuelle sprog — farver, typografi og logoer. Brug kun disse tokens og
             kombinationer for at holde Myntr genkendeligt og konsistent.
           </p>
@@ -150,71 +343,69 @@ function StyleguidePage() {
 
         {/* Logos */}
         <section className="space-y-6">
-          <h2 className="font-display text-3xl font-bold text-mint-950">Logoer</h2>
+          <div className="flex items-end justify-between flex-wrap gap-3">
+            <h2 className="font-display text-3xl font-bold text-[#111111]">Logoer</h2>
+            <span className="text-xs font-mono text-[#111111]/60 uppercase tracking-widest">SVG · download</span>
+          </div>
           <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-            <div className="rounded-3xl bg-white p-8 border border-mint-950/10 flex flex-col items-center justify-center gap-4 min-h-48">
-              <img src={newIcon} alt="Myntr ikon" className="h-16 w-auto" />
-              <div className="text-xs font-bold text-mint-950/60 uppercase tracking-widest">Primært ikon</div>
-            </div>
-            <div className="rounded-3xl bg-white p-8 border border-mint-950/10 flex flex-col items-center justify-center gap-4 min-h-48">
-              <img src={myntrMark} alt="Myntr mark" className="h-16 w-auto" />
-              <div className="text-xs font-bold text-mint-950/60 uppercase tracking-widest">Mark</div>
-            </div>
-            <div className="rounded-3xl bg-white p-8 border border-mint-950/10 flex flex-col items-center justify-center gap-4 min-h-48">
-              <img src={myntrLogo} alt="Myntr logo" className="h-12 w-auto" />
-              <div className="text-xs font-bold text-mint-950/60 uppercase tracking-widest">Logo</div>
-            </div>
-            <div className="rounded-3xl bg-white p-8 border border-mint-950/10 flex flex-col items-center justify-center gap-4 min-h-48">
-              <img src={myntrWordmark} alt="Myntr wordmark" className="h-10 w-auto" />
-              <div className="text-xs font-bold text-mint-950/60 uppercase tracking-widest">Wordmark</div>
-            </div>
-            <div className="rounded-3xl bg-mint-950 p-8 border border-mint-950/10 flex flex-col items-center justify-center gap-4 min-h-48">
-              <img src={myntrWordmarkWhite} alt="Myntr wordmark hvid" className="h-10 w-auto" />
-              <div className="text-xs font-bold text-mint-300 uppercase tracking-widest">Wordmark (mørk bg)</div>
-            </div>
-            <div className="rounded-3xl bg-white p-8 border border-mint-950/10 flex flex-col items-center justify-center gap-4 min-h-48">
-              <img src={myntrStacked} alt="Myntr stacked" className="h-20 w-auto" />
-              <div className="text-xs font-bold text-mint-950/60 uppercase tracking-widest">Stacked</div>
-            </div>
-            <div className="rounded-3xl bg-white p-8 border border-mint-950/10 flex flex-col items-center justify-center gap-4 min-h-48 sm:col-span-2">
-              <img src={myntrFull} alt="Myntr full lockup" className="h-16 w-auto" />
-              <div className="text-xs font-bold text-mint-950/60 uppercase tracking-widest">Fuldt lockup</div>
-            </div>
+            {logos.map((l) => (
+              <LogoCard key={l.file} item={l} />
+            ))}
           </div>
         </section>
 
         {/* Colors */}
         <section className="space-y-10">
           <div>
-            <h2 className="font-display text-3xl font-bold text-mint-950">Farver</h2>
-            <p className="text-mint-950/70 mt-2 max-w-2xl">
+            <h2 className="font-display text-3xl font-bold text-[#111111]">Farver</h2>
+            <p className="text-[#111111]/70 mt-2 max-w-2xl">
               Mint er brandets primære farve. Cream er baggrund og overflader. Sun er accent.
-              Rose, Sky og Iris bruges sparsomt til kategorisering og status.
+              Rose, Sky og Iris bruges sparsomt til kategorisering og status. Sort er{" "}
+              <code className="font-mono">#111111</code> — aldrig rent <code className="font-mono">#000</code>.
             </p>
           </div>
+          <Scale title="Neutral — hvid → sort (#111111)" scale={neutralScale} />
           <Scale title="Mint — primær" scale={mintScale} />
-          <Scale title="Cream — neutrale" scale={creamScale} />
+          <Scale title="Cream — overflader" scale={creamScale} />
           <Scale title="Sun — accent" scale={sunScale} />
           <Scale title="Rose — alert / lukker" scale={roseScale} />
           <Scale title="Sky — info" scale={skyScale} />
           <Scale title="Iris — sekundær accent" scale={irisScale} />
         </section>
 
+        {/* Opacity overlays */}
+        <section className="space-y-6">
+          <div>
+            <h2 className="font-display text-3xl font-bold text-[#111111]">Opaciteter</h2>
+            <p className="text-[#111111]/70 mt-2 max-w-2xl">
+              Brug opaciterede farver til borders, overlays, hover-tilstande og lag der skal blande
+              sig med baggrunden. Brug <code className="font-mono">text-black/60</code>,{" "}
+              <code className="font-mono">bg-white/10</code> osv.
+            </p>
+          </div>
+          <div className="grid gap-5 lg:grid-cols-2">
+            <OpacityRow label="Sort på cream-50" color="#111111" bg="#faf8f4" />
+            <OpacityRow label="Hvid på mint-950" color="#ffffff" bg="#022c22" />
+            <OpacityRow label="Mint-500 på hvid" color="#10b981" bg="#ffffff" />
+            <OpacityRow label="Sort på sun-300" color="#111111" bg="#fcd34d" />
+          </div>
+        </section>
+
         {/* Combinations */}
         <section className="space-y-6">
           <div>
-            <h2 className="font-display text-3xl font-bold text-mint-950">Anbefalede kombinationer</h2>
-            <p className="text-mint-950/70 mt-2 max-w-2xl">
+            <h2 className="font-display text-3xl font-bold text-[#111111]">Anbefalede kombinationer</h2>
+            <p className="text-[#111111]/70 mt-2 max-w-2xl">
               Brug disse forgrund/baggrund-par for tilstrækkelig kontrast (WCAG AA på brødtekst).
             </p>
           </div>
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
             <Combo bg="#022c22" fg="#ccffe7" label="Primær mørk" sub="mint-950 + mint-100" />
             <Combo bg="#10b981" fg="#022c22" label="CTA primær" sub="mint-500 + mint-950" />
-            <Combo bg="#33ffa0" fg="#022c22" label="CTA highlight" sub="mint-400 + mint-950" />
-            <Combo bg="#faf8f4" fg="#022c22" label="Brødtekst" sub="cream-50 + mint-950" />
+            <Combo bg="#33ffa0" fg="#111111" label="CTA highlight" sub="mint-400 + black" />
+            <Combo bg="#faf8f4" fg="#111111" label="Brødtekst" sub="cream-50 + black" />
             <Combo bg="#f7f4ed" fg="#36544b" label="Sekundær flade" sub="cream-100 + cream-700" />
-            <Combo bg="#fcd34d" fg="#022c22" label="Accent" sub="sun-300 + mint-950" />
+            <Combo bg="#fcd34d" fg="#111111" label="Accent" sub="sun-300 + black" />
             <Combo bg="#ffd5e0" fg="#9b1c2c" label="Alert blød" sub="rose-100 + rose-mørk" />
             <Combo bg="#fc0307" fg="#ffffff" label="Alert stærk" sub="rose-500 + hvid" />
             <Combo bg="#ede9fe" fg="#4c1d95" label="Sekundær blød" sub="iris-100 + iris-900" />
@@ -224,31 +415,31 @@ function StyleguidePage() {
         {/* Typography */}
         <section className="space-y-8">
           <div>
-            <h2 className="font-display text-3xl font-bold text-mint-950">Typografi</h2>
-            <p className="text-mint-950/70 mt-2 max-w-2xl">
+            <h2 className="font-display text-3xl font-bold text-[#111111]">Typografi</h2>
+            <p className="text-[#111111]/70 mt-2 max-w-2xl">
               To skrifter: <strong>Gabarito</strong> til display/overskrifter og{" "}
               <strong>Atkinson Hyperlegible Sans</strong> til brødtekst, UI og tal.
             </p>
           </div>
 
           <div className="grid gap-6 lg:grid-cols-2">
-            <div className="rounded-3xl bg-white p-8 border border-mint-950/10 space-y-4">
+            <div className="rounded-3xl bg-white p-8 border border-[#111111]/10 space-y-4">
               <div className="flex items-baseline justify-between">
                 <div className="text-xs font-bold uppercase tracking-widest text-mint-700">Display</div>
-                <div className="font-mono text-xs text-mint-950/60">Gabarito</div>
+                <div className="font-mono text-xs text-[#111111]/60">Gabarito</div>
               </div>
-              <div className="font-display text-mint-950 space-y-3">
+              <div className="font-display text-[#111111] space-y-3">
                 <div className="text-6xl font-black tracking-tight">Aa Bb Cc</div>
                 <div className="text-2xl font-bold">Vægt: 400 · 500 · 600 · 700 · 800 · 900</div>
               </div>
             </div>
 
-            <div className="rounded-3xl bg-white p-8 border border-mint-950/10 space-y-4">
+            <div className="rounded-3xl bg-white p-8 border border-[#111111]/10 space-y-4">
               <div className="flex items-baseline justify-between">
                 <div className="text-xs font-bold uppercase tracking-widest text-mint-700">Brødtekst</div>
-                <div className="font-mono text-xs text-mint-950/60">Hyperlegible Sans</div>
+                <div className="font-mono text-xs text-[#111111]/60">Hyperlegible Sans</div>
               </div>
-              <div className="text-mint-950 space-y-3">
+              <div className="text-[#111111] space-y-3">
                 <div className="text-5xl">Aa Bb Cc</div>
                 <div className="text-base">
                   Atkinson Hyperlegible er optimeret til læsbarhed. Brug 400/500/700 i regular og italic.
@@ -257,7 +448,7 @@ function StyleguidePage() {
             </div>
           </div>
 
-          <div className="rounded-3xl bg-white p-8 border border-mint-950/10 space-y-6">
+          <div className="rounded-3xl bg-white p-8 border border-[#111111]/10 space-y-6">
             <div className="text-xs font-bold uppercase tracking-widest text-mint-700">Skala</div>
             <div className="space-y-5">
               <Row size="text-6xl md:text-7xl" weight="font-black" display token="display / 6xl–7xl" use="Hero" sample="500.000 danskere skifter." />
@@ -272,12 +463,25 @@ function StyleguidePage() {
           </div>
         </section>
 
+        {/* Spec / code */}
+        <section className="space-y-4">
+          <div>
+            <h2 className="font-display text-3xl font-bold text-[#111111]">Spec — kopiér til Tailwind v4</h2>
+            <p className="text-[#111111]/70 mt-2 max-w-2xl">
+              Hele tokens-laget som <code className="font-mono">@theme</code>-blok. Indsæt i din{" "}
+              <code className="font-mono">styles.css</code>.
+            </p>
+          </div>
+          <CodeBlock code={tailwindSpec} />
+        </section>
+
         {/* Usage rules */}
-        <section className="rounded-3xl bg-mint-950 text-cream-100 p-10 space-y-4">
+        <section className="rounded-3xl bg-[#111111] text-cream-100 p-10 space-y-4">
           <h2 className="font-display text-3xl font-bold text-mint-100">Brug</h2>
           <ul className="space-y-2 text-cream-100/80 text-sm leading-relaxed list-disc pl-5">
             <li>Brug <strong>mint-500</strong> som primær CTA på lyse flader, <strong>mint-400</strong> som highlight på mørke.</li>
             <li>Brug <strong>cream-50/100</strong> som standard baggrund. Hvid kun til kort og overflader.</li>
+            <li>Sort er altid <code className="font-mono text-mint-300">#111111</code> — aldrig rent <code className="font-mono text-mint-300">#000</code>.</li>
             <li>Begræns accentfarver (sun, rose, iris) til ét element pr. sektion.</li>
             <li>Gabarito kun til overskrifter og display-tal. Hyperlegible til alt andet.</li>
             <li>Tabular-tal: brug <code className="font-mono text-mint-300">.tabular</code> på beløb.</li>
@@ -307,11 +511,11 @@ function Row({
   upper?: boolean;
 }) {
   return (
-    <div className="grid grid-cols-1 md:grid-cols-[160px_140px_1fr] gap-3 md:gap-6 items-baseline border-t border-mint-950/10 pt-5 first:border-0 first:pt-0">
+    <div className="grid grid-cols-1 md:grid-cols-[160px_140px_1fr] gap-3 md:gap-6 items-baseline border-t border-[#111111]/10 pt-5 first:border-0 first:pt-0">
       <div className="font-mono text-[11px] uppercase tracking-widest text-mint-700">{token}</div>
-      <div className="text-xs text-mint-950/60">{use}</div>
+      <div className="text-xs text-[#111111]/60">{use}</div>
       <div
-        className={`${size} ${weight} ${display ? "font-display" : ""} ${upper ? "uppercase tracking-widest" : ""} text-mint-950`}
+        className={`${size} ${weight} ${display ? "font-display" : ""} ${upper ? "uppercase tracking-widest" : ""} text-[#111111]`}
       >
         {sample}
       </div>

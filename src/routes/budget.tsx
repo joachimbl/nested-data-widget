@@ -864,7 +864,7 @@ function ColumnShell({
   variant?: "default" | "dark";
 }) {
   const isTab = mode === "tab";
-  const borderClass = first ? "" : "border-l border-cream-200";
+  const borderClass = "";
   const bodyBg = variant === "dark" ? "bg-mint-950" : "bg-white";
 
   return (

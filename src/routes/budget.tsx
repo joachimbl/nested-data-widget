@@ -2067,11 +2067,11 @@ function CalendarView({
                   })}
                   {postRows.map(({ post: p, postMonthly }) => (
                     renderRow({
+                      key: `${c.key}-${p.key}`,
                       name: p.name,
                       indent: true,
                       onNameClick: () => onNavigate({ level: "post", cat: c.key, post: p.key }),
                       monthly: postMonthly,
-                      muted: true,
                     })
                   ))}
                 </React.Fragment>

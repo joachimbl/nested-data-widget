@@ -347,13 +347,12 @@ export function ProgressBar({ spent, budget, status }: { spent: number; budget: 
 }
 
 export function StatusPill({ status }: { status: Status }) {
+  if (status !== "over") return null;
   const c = statusColor(status);
-  const label = status === "over" ? "Overforbrug" : "På sporet";
-  const Icon = status === "over" ? ArrowUpRight : status === "warn" ? TrendingUp : ArrowDownRight;
   return (
     <span className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-bold border ${c.pill}`}>
-      <Icon className="h-3 w-3" />
-      {label}
+      <ArrowUpRight className="h-3 w-3" />
+      Overforbrug
     </span>
   );
 }

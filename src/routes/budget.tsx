@@ -678,7 +678,7 @@ function RowButton({
   return (
     <button
       onClick={onClick}
-      className="w-full text-left px-5 sm:px-6 py-5 hover:bg-cream-50 transition-colors group flex items-center gap-5"
+      className="w-full text-left px-5 sm:px-6 py-5 hover:bg-cream-50 transition-colors group flex items-center gap-5 outline-none focus-visible:ring-2 focus-visible:ring-mint-500 focus-visible:ring-inset focus-visible:bg-cream-50"
     >
       {left && <div className="shrink-0 h-11 w-11 rounded-2xl bg-cream-100 flex items-center justify-center text-mint-950">{left}</div>}
       <div className="flex-1 min-w-0">
@@ -796,8 +796,10 @@ function ExploreRow({
     <button
       onClick={onClick}
       aria-current={isActive ? "true" : undefined}
-      className={`relative w-full text-left px-4 sm:px-5 py-3 transition-all group flex items-center gap-3 ${
-        isActive ? "bg-white" : "bg-transparent opacity-50 hover:opacity-100"
+      className={`relative w-full text-left px-4 sm:px-5 py-3 transition-all group flex items-center gap-3 outline-none focus-visible:ring-2 focus-visible:ring-mint-500 focus-visible:ring-inset focus-visible:z-10 ${
+        isActive
+          ? "bg-white hover:bg-cream-50 focus-visible:bg-white"
+          : "bg-transparent opacity-50 hover:opacity-100 hover:bg-white/60 focus-visible:opacity-100 focus-visible:bg-white/60"
       }`}
     >
       {isActive && (

@@ -700,6 +700,95 @@ function BudgetVsSpentChart<T extends { key: string; name: string; budget: numbe
   );
 }
 
+function CategoryPostsTabs({
+  categories: cats,
+  onNavigate,
+}: {
+  categories: Category[];
+  onNavigate: (v: View) => void;
+}) {
+  const [activeKey, setActiveKey] = useState<string>(cats[0]?.key ?? "");
+  const active = cats.find((c) => c.key === activeKey) ?? cats[0];
+  if (!active) return null;
+  return (
+    <section className="bg-white rounded-3xl border border-cream-300 p-5 sm:p-6">
+      <div className="flex items-end justify-between gap-4 mb-5">
+        <div>
+          <div className="text-xs uppercase tracking-[0.18em] text-mint-950/50 font-bold">Kategorier &amp; poster</div>
+          <h2 className="font-display text-2xl font-bold mt-1 tracking-tight">Udforsk en kategori</h2>
+        </div>
+      </div>
+      <div className="grid md:grid-cols-2 gap-5">
+        {/* Left: category tabs */}
+        <div className="space-y-2">
+          {cats.map((c) => {
+            const isActive = c.key === active.key;
+            const pct = Math.min(100, Math.round((c.spent / c.budget) * 100));
+            const barColor =
+              c.status === "over" ? "bg-rose-500" : c.status === "warn" ? "bg-amber-400" : "bg-mint-500";
+            return (
+              <button
+                key={c.key}
+                onClick={() => setActiveKey(c.key)}
+                className={`w-full text-left rounded-2xl px-4 py-3 transition-colors border ${
+                  isActive
+                    ? "bg-cream-200 border-cream-300"
+                    : "bg-cream-50 border-cream-200 hover:bg-cream-100"
+                }`}
+              >
+                <div className="flex items-center gap-3">
+                  <div className="shrink-0 h-9 w-9 rounded-xl bg-white flex items-center justify-center text-mint-950 border border-cream-200">
+                    <c.icon className="h-4 w-4" />
+                  </div>
+                  <div className="flex-1 min-w-0">
+                    <div className="flex items-baseline justify-between gap-2">
+                      <span className="font-bold text-mint-950 truncate">{c.name}</span>
+                      <span className="font-numeric tabular text-xs text-mint-950/60 font-bold whitespace-nowrap">
+                        {krShort(c.spent)} / {krShort(c.budget)}
+                      </span>
+                    </div>
+                    <div className="mt-2 h-2 rounded-full bg-white overflow-hidden border border-cream-200">
+                      <div className={`h-full ${barColor}`} style={{ width: `${pct}%` }} />
+                    </div>
+                  </div>
+                </div>
+              </button>
+            );
+          })}
+        </div>
+        {/* Right: posts of active category */}
+        <div className="space-y-3">
+          {active.posts.map((p) => {
+            const pct = Math.min(100, Math.round((p.spent / p.budget) * 100));
+            const barColor =
+              p.status === "over" ? "bg-rose-500" : p.status === "warn" ? "bg-amber-400" : "bg-mint-500";
+            return (
+              <button
+                key={p.key}
+                onClick={() => onNavigate({ level: "post", cat: active.key, post: p.key })}
+                className="w-full text-left rounded-2xl px-4 py-3 hover:bg-cream-50 transition-colors group"
+              >
+                <div className="flex items-baseline justify-between gap-2">
+                  <span className="font-bold text-mint-950 truncate">{p.name}</span>
+                  <span className="font-numeric tabular text-xs text-mint-950/60 font-bold whitespace-nowrap">
+                    {krShort(p.spent)} / {krShort(p.budget)}
+                  </span>
+                </div>
+                {p.helper && (
+                  <div className="text-xs text-mint-950/50 font-bold mt-0.5">{p.helper}</div>
+                )}
+                <div className="mt-2 h-2 rounded-full bg-cream-100 overflow-hidden">
+                  <div className={`h-full ${barColor}`} style={{ width: `${pct}%` }} />
+                </div>
+              </button>
+            );
+          })}
+        </div>
+      </div>
+    </section>
+  );
+}
+
 function OverviewView({
   categories: cats,
   onPick,

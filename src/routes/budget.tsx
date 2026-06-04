@@ -680,41 +680,46 @@ function OverviewView({
   const status: Status = totSpent > totBudget ? "over" : totSpent / totBudget > 0.9 ? "warn" : "ok";
   return (
     <div className="space-y-6">
+      <div className="px-1">
+        <div className="text-xs uppercase tracking-[0.18em] text-mint-950/50 font-bold">Marts 2026</div>
+        <h1 className="font-display text-4xl sm:text-5xl font-bold mt-2 tracking-tight">Dit budget</h1>
+      </div>
+
       <div className="grid lg:grid-cols-3 gap-6">
-        <div className="lg:col-span-2 order-1">
-          <HeaderCard
-            eyebrow="Marts 2026"
-            title="Dit budget"
-            spent={totSpent}
-            budget={totBudget}
-            status={status}
-            trendData={totalTrend}
-            color="#10b981"
-          >
-            <div className="space-y-3">
-              <div className="flex items-center justify-between px-1">
-                <h2 className="font-display text-base font-bold">Kategorier</h2>
-                <span className="text-xs text-mint-950/50 font-bold">{cats.length} kategorier</span>
-              </div>
-              <ListCard
-                items={cats}
-                render={(c) => (
-                  <RowButton
-                    onClick={() => onPick(c.key)}
-                    left={<c.icon className="h-5 w-5" />}
-                    name={c.name}
-                    spent={c.spent}
-                    budget={c.budget}
-                    status={c.status}
-                    trendData={c.trend}
-                  />
-                )}
+        <div className="lg:col-span-2 space-y-4 order-1">
+          <div className="flex items-center justify-between px-1">
+            <h2 className="font-display text-xl font-bold">Kategorier</h2>
+            <span className="text-xs text-mint-950/50 font-bold">{cats.length} kategorier</span>
+          </div>
+          <ListCard
+            items={cats}
+            render={(c) => (
+              <RowButton
+                onClick={() => onPick(c.key)}
+                left={<c.icon className="h-5 w-5" />}
+                name={c.name}
+                spent={c.spent}
+                budget={c.budget}
+                status={c.status}
+                trendData={c.trend}
               />
-            </div>
-          </HeaderCard>
+            )}
+          />
         </div>
         <aside className="lg:col-span-1 order-2">
-          <OverviewKpis categories={cats} />
+          <div className="lg:sticky lg:top-32 space-y-6">
+            <HeaderCard
+              eyebrow="Marts 2026"
+              title="Dit budget"
+              hideTitle
+              spent={totSpent}
+              budget={totBudget}
+              status={status}
+              trendData={totalTrend}
+              color="#10b981"
+            />
+            <OverviewKpis categories={cats} />
+          </div>
         </aside>
       </div>
       <BudgetVsSpentChart items={cats} onPick={onPick} />

@@ -2343,9 +2343,7 @@ function CalendarView({
                           <button
                             key={idx}
                             onClick={() => {
-                              const itemKey = r.itemKey;
-                              const receiptIdx = 0; // simplified — first receipt for the item this month
-                              onNavigate({ level: "receipt", cat: d.catKey, post: d.postKey, item: itemKey, receiptIndex: receiptIdx });
+                              onNavigate({ level: "receipt", cat: d.catKey, post: d.postKey, item: r.itemKey, receiptIndex: r.receiptIndex });
                               setCellDetail(null);
                             }}
                             className="w-full px-4 py-3 flex items-start gap-3 hover:bg-cream-50 transition-colors text-left border-t border-cream-200 first:border-t-0"

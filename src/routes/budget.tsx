@@ -718,9 +718,12 @@ function CategoryPostsTabs({
           <h2 className="font-display text-2xl font-bold mt-1 tracking-tight">Udforsk en kategori</h2>
         </div>
       </div>
-      <div className="grid md:grid-cols-2 gap-5">
-        {/* Left: category tabs */}
-        <div className="space-y-2">
+      <div className="grid md:grid-cols-5 gap-6">
+        {/* Left: category tabs (compact nav) */}
+        <nav className="md:col-span-2 space-y-1.5" aria-label="Kategorier">
+          <div className="text-[11px] uppercase tracking-[0.18em] text-mint-950/40 font-bold px-2 mb-2">
+            Kategori
+          </div>
           {cats.map((c) => {
             const isActive = c.key === active.key;
             const pct = Math.min(100, Math.round((c.spent / c.budget) * 100));
@@ -730,59 +733,111 @@ function CategoryPostsTabs({
               <button
                 key={c.key}
                 onClick={() => setActiveKey(c.key)}
-                className={`w-full text-left rounded-2xl px-4 py-3 transition-colors border ${
+                aria-current={isActive ? "true" : undefined}
+                className={`relative w-full text-left rounded-xl pl-4 pr-3 py-2.5 transition-all flex items-center gap-3 ${
                   isActive
-                    ? "bg-cream-200 border-cream-300"
-                    : "bg-cream-50 border-cream-200 hover:bg-cream-100"
+                    ? "bg-mint-950 text-cream-50 shadow-sm"
+                    : "text-mint-950 hover:bg-cream-100"
                 }`}
               >
-                <div className="flex items-center gap-3">
-                  <div className="shrink-0 h-9 w-9 rounded-xl bg-white flex items-center justify-center text-mint-950 border border-cream-200">
-                    <c.icon className="h-4 w-4" />
-                  </div>
-                  <div className="flex-1 min-w-0">
-                    <div className="flex items-baseline justify-between gap-2">
-                      <span className="font-bold text-mint-950 truncate">{c.name}</span>
-                      <span className="font-numeric tabular text-xs text-mint-950/60 font-bold whitespace-nowrap">
-                        {krShort(c.spent)} / {krShort(c.budget)}
-                      </span>
-                    </div>
-                    <div className="mt-2 h-2 rounded-full bg-white overflow-hidden border border-cream-200">
-                      <div className={`h-full ${barColor}`} style={{ width: `${pct}%` }} />
-                    </div>
-                  </div>
-                </div>
-              </button>
-            );
-          })}
-        </div>
-        {/* Right: posts of active category */}
-        <div className="space-y-3">
-          {active.posts.map((p) => {
-            const pct = Math.min(100, Math.round((p.spent / p.budget) * 100));
-            const barColor =
-              p.status === "over" ? "bg-rose-500" : p.status === "warn" ? "bg-amber-400" : "bg-mint-500";
-            return (
-              <button
-                key={p.key}
-                onClick={() => onNavigate({ level: "post", cat: active.key, post: p.key })}
-                className="w-full text-left rounded-2xl px-4 py-3 hover:bg-cream-50 transition-colors group"
-              >
-                <div className="flex items-baseline justify-between gap-2">
-                  <span className="font-bold text-mint-950 truncate">{p.name}</span>
-                  <span className="font-numeric tabular text-xs text-mint-950/60 font-bold whitespace-nowrap">
-                    {krShort(p.spent)} / {krShort(p.budget)}
-                  </span>
-                </div>
-                {p.helper && (
-                  <div className="text-xs text-mint-950/50 font-bold mt-0.5">{p.helper}</div>
+                {isActive && (
+                  <span className="absolute left-0 top-2 bottom-2 w-1 rounded-r-full bg-mint-400" aria-hidden />
                 )}
-                <div className="mt-2 h-2 rounded-full bg-cream-100 overflow-hidden">
-                  <div className={`h-full ${barColor}`} style={{ width: `${pct}%` }} />
+                <div
+                  className={`shrink-0 h-8 w-8 rounded-lg flex items-center justify-center ${
+                    isActive ? "bg-mint-900 text-cream-50" : "bg-cream-100 text-mint-950"
+                  }`}
+                >
+                  <c.icon className="h-4 w-4" />
                 </div>
+                <div className="flex-1 min-w-0">
+                  <div className="flex items-baseline justify-between gap-2">
+                    <span className="font-bold text-sm truncate">{c.name}</span>
+                    <span className={`font-numeric tabular text-[11px] font-bold whitespace-nowrap ${isActive ? "text-cream-50/70" : "text-mint-950/50"}`}>
+                      {pct}%
+                    </span>
+                  </div>
+                  <div className={`mt-1.5 h-1 rounded-full overflow-hidden ${isActive ? "bg-mint-900" : "bg-cream-100"}`}>
+                    <div className={`h-full ${barColor}`} style={{ width: `${pct}%` }} />
+                  </div>
+                </div>
+                {isActive && (
+                  <ArrowRight className="h-4 w-4 text-cream-50 shrink-0 hidden md:block" aria-hidden />
+                )}
               </button>
             );
           })}
+        </nav>
+        {/* Right: posts of active category */}
+        <div className="md:col-span-3">
+          <div className="rounded-2xl bg-cream-50 border border-cream-200 p-4 sm:p-5">
+            <div className="flex items-center justify-between gap-3 mb-4">
+              <div className="flex items-center gap-2.5 min-w-0">
+                <div className="shrink-0 h-7 w-7 rounded-lg bg-white border border-cream-200 flex items-center justify-center text-mint-950">
+                  <active.icon className="h-3.5 w-3.5" />
+                </div>
+                <div className="min-w-0">
+                  <div className="text-[11px] uppercase tracking-[0.18em] text-mint-950/40 font-bold">Poster i</div>
+                  <div className="font-display text-lg font-bold tracking-tight truncate -mt-0.5">{active.name}</div>
+                </div>
+              </div>
+              <span className="font-numeric tabular text-[11px] text-mint-950/50 font-bold whitespace-nowrap">
+                {active.posts.length} {active.posts.length === 1 ? "post" : "poster"}
+              </span>
+            </div>
+
+            {active.posts.length === 0 ? (
+              <div className="text-center py-10 px-4">
+                <div className="mx-auto h-12 w-12 rounded-2xl bg-white border border-dashed border-cream-300 flex items-center justify-center text-mint-950/40 mb-3">
+                  <Plus className="h-5 w-5" />
+                </div>
+                <h3 className="font-display text-lg font-bold tracking-tight text-mint-950">
+                  Ingen poster i {active.name} endnu
+                </h3>
+                <p className="text-sm text-mint-950/60 mt-1 max-w-xs mx-auto">
+                  Tilføj din første post for at begynde at følge dit forbrug i denne kategori.
+                </p>
+                <button
+                  onClick={() => onNavigate({ level: "category", cat: active.key })}
+                  className="mt-4 inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-mint-950 text-cream-50 text-sm font-bold hover:bg-mint-900 transition-colors"
+                >
+                  <Plus className="h-4 w-4" /> Tilføj første post
+                </button>
+              </div>
+            ) : (
+              <ul className="space-y-2">
+                {active.posts.map((p) => {
+                  const pct = Math.min(100, Math.round((p.spent / p.budget) * 100));
+                  const barColor =
+                    p.status === "over" ? "bg-rose-500" : p.status === "warn" ? "bg-amber-400" : "bg-mint-500";
+                  return (
+                    <li key={p.key}>
+                      <button
+                        onClick={() => onNavigate({ level: "post", cat: active.key, post: p.key })}
+                        className="w-full text-left rounded-xl px-4 py-3 bg-white border border-cream-200 hover:border-mint-300 hover:shadow-sm transition-all group flex items-center gap-4"
+                      >
+                        <div className="flex-1 min-w-0">
+                          <div className="flex items-baseline justify-between gap-2">
+                            <span className="font-bold text-mint-950 truncate">{p.name}</span>
+                            <span className="font-numeric tabular text-xs text-mint-950/70 font-bold whitespace-nowrap">
+                              {krShort(p.spent)} <span className="text-mint-950/40">/ {krShort(p.budget)}</span>
+                            </span>
+                          </div>
+                          {p.helper && (
+                            <div className="text-xs text-mint-950/50 font-bold mt-0.5 truncate">{p.helper}</div>
+                          )}
+                          <div className="mt-2 h-1.5 rounded-full bg-cream-100 overflow-hidden">
+                            <div className={`h-full ${barColor}`} style={{ width: `${pct}%` }} />
+                          </div>
+                        </div>
+                        <ArrowRight className="h-4 w-4 text-mint-950/30 group-hover:text-mint-950 shrink-0 transition-colors" />
+                      </button>
+                    </li>
+                  );
+                })}
+              </ul>
+            )}
+          </div>
         </div>
       </div>
     </section>

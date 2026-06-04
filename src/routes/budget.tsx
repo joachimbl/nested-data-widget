@@ -1854,7 +1854,6 @@ function CalendarView({
   onBack: () => void;
   onNavigate: (v: View) => void;
 }) {
-  const [expanded, setExpanded] = useState<Record<string, boolean>>({});
   const [compareLY, setCompareLY] = useState(false);
 
   const catColor = useMemo(() => {

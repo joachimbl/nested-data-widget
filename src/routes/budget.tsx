@@ -2272,3 +2272,164 @@ function UnexpectedPanel({
     </section>
   );
 }
+
+// =================================================================
+// Servicefradrag / håndværkerfradrag suggestion.
+// =================================================================
+
+type DeductionMatch = {
+  catKey: string;
+  postKey: string;
+  itemKey: string;
+  itemName: string;
+  catName: string;
+  spent: number;
+  kind: "service" | "haandvaerker";
+};
+
+// Keyword map → deduction type (mock heuristic).
+const SERVICE_KEYWORDS = ["havehjælp", "have", "rengøring", "vinduespudser", "børnepasning", "babysitter"];
+const HAANDVAERKER_KEYWORDS = ["maling", "vvs", "elektriker", "tag", "isolering", "vinduer", "varmepumpe"];
+
+function findDeductions(cats: Category[]): DeductionMatch[] {
+  const out: DeductionMatch[] = [];
+  cats.forEach((c) => c.posts.forEach((p) => {
+    const items = p.items ?? [];
+    items.forEach((it) => {
+      if (it.spent <= 0) return;
+      const n = it.name.toLowerCase();
+      if (SERVICE_KEYWORDS.some((k) => n.includes(k))) {
+        out.push({ catKey: c.key, postKey: p.key, itemKey: it.key, itemName: it.name, catName: c.name, spent: it.spent, kind: "service" });
+      } else if (HAANDVAERKER_KEYWORDS.some((k) => n.includes(k))) {
+        out.push({ catKey: c.key, postKey: p.key, itemKey: it.key, itemName: it.name, catName: c.name, spent: it.spent, kind: "haandvaerker" });
+      }
+    });
+  }));
+  return out;
+}
+
+function ServiceDeductionSuggestion({
+  categories: cats,
+  onNavigate,
+}: {
+  categories: Category[];
+  onNavigate: (v: View) => void;
+}) {
+  const [open, setOpen] = useState(false);
+  const matches = useMemo(() => findDeductions(cats), [cats]);
+  if (matches.length === 0) return null;
+
+  // Pick the largest match to feature in the headline.
+  const primary = [...matches].sort((a, b) => b.spent - a.spent)[0];
+  const totalSpent = matches.reduce((a, m) => a + m.spent, 0);
+
+  // Servicefradrag: op til 11.900 kr/person (2026, mock-tal). Refusion ~25%.
+  const SERVICE_CAP = 11900;
+  const HAANDV_CAP = 27800;
+  const REFUND_PCT = 0.25;
+  const estRefund = matches.reduce((a, m) => {
+    const cap = m.kind === "service" ? SERVICE_CAP : HAANDV_CAP;
+    return a + Math.min(m.spent, cap) * REFUND_PCT;
+  }, 0);
+
+  const kindLabel = primary.kind === "service" ? "servicefradrag" : "håndværkerfradrag";
+
+  return (
+    <>
+      <MyntrSuggestion>
+        <div className="flex items-start gap-4 flex-wrap">
+          <div className="flex-1 min-w-0">
+            <div className="font-display text-lg font-bold text-mint-950">
+              Du kan få {kindLabel} for {primary.itemName.toLowerCase()}
+            </div>
+            <p className="text-sm text-mint-950/70 font-bold mt-1 leading-relaxed">
+              Du har brugt <span className="font-numeric tabular">{kr(totalSpent)}</span> i år på
+              {matches.length > 1 ? ` ${matches.length} poster` : " en post"} der giver fradrag.
+              Vi anslår at du kan få ca. <span className="font-numeric tabular text-mint-950">{kr(Math.round(estRefund))}</span> retur via skat.
+            </p>
+            <div className="mt-3 flex flex-wrap gap-2">
+              {matches.slice(0, 4).map((m) => (
+                <button
+                  key={`${m.catKey}/${m.postKey}/${m.itemKey}`}
+                  onClick={() => onNavigate({ level: "item", cat: m.catKey, post: m.postKey, item: m.itemKey })}
+                  className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-cream-100 hover:bg-cream-200 text-[11px] font-bold text-mint-950 transition-colors"
+                >
+                  {m.itemName} · {kr(m.spent)}
+                  <ArrowRight className="h-3 w-3" />
+                </button>
+              ))}
+            </div>
+          </div>
+          <div className="flex items-center gap-2 shrink-0">
+            <button
+              onClick={() => setOpen(true)}
+              className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-mint-950 text-cream-50 text-sm font-bold hover:bg-mint-900 transition-colors"
+            >
+              Se hvordan <ArrowRight className="h-4 w-4" />
+            </button>
+          </div>
+        </div>
+      </MyntrSuggestion>
+
+      <Dialog open={open} onOpenChange={setOpen}>
+        <DialogContent className="max-w-lg">
+          <DialogHeader>
+            <DialogTitle className="font-display text-2xl">Sådan får du {kindLabel}</DialogTitle>
+            <DialogDescription>
+              Hvis du har betalt for service eller håndværk i hjemmet, kan du trække en del fra i skat.
+            </DialogDescription>
+          </DialogHeader>
+
+          <div className="space-y-4 text-sm text-mint-950">
+            <div className="bg-cream-50 rounded-2xl p-4 border border-cream-200">
+              <div className="text-[11px] uppercase tracking-[0.16em] text-mint-950/50 font-bold">Anslået refusion</div>
+              <div className="mt-1 font-numeric font-bold tabular text-2xl text-mint-950">
+                ≈ {kr(Math.round(estRefund))}
+              </div>
+              <div className="text-xs text-mint-950/50 font-bold mt-1">
+                ud af {kr(totalSpent)} i år · ca. 25% retur
+              </div>
+            </div>
+
+            <ol className="space-y-3 list-none">
+              {[
+                { n: 1, t: "Gem dine kvitteringer", d: "Du finder dine relevante betalinger nedenfor — vi har allerede markeret dem." },
+                { n: 2, t: "Tjek at arbejdet kvalificerer", d: `${primary.kind === "service" ? "Servicefradrag dækker rengøring, havehjælp, børnepasning m.m." : "Håndværkerfradrag dækker grøn renovering: isolering, varmepumpe, vinduer m.m."}` },
+                { n: 3, t: "Indberet til SKAT", d: "Log ind på skat.dk og tilføj fradraget under \"Servicefradrag\" på din forskudsopgørelse eller årsopgørelse." },
+              ].map((s) => (
+                <li key={s.n} className="flex items-start gap-3">
+                  <span className="h-7 w-7 rounded-full bg-mint-950 text-cream-50 flex items-center justify-center font-bold text-xs font-numeric tabular shrink-0">
+                    {s.n}
+                  </span>
+                  <div>
+                    <div className="font-bold">{s.t}</div>
+                    <div className="text-xs text-mint-950/70 font-bold mt-0.5 leading-relaxed">{s.d}</div>
+                  </div>
+                </li>
+              ))}
+            </ol>
+
+            <div className="text-xs text-mint-950/50 font-bold leading-relaxed border-t border-cream-200 pt-3">
+              Beløb er vejledende. Loft i 2026: {kr(SERVICE_CAP)}/person for servicefradrag, {kr(HAANDV_CAP)}/person for håndværkerfradrag.
+            </div>
+          </div>
+
+          <DialogFooter className="gap-2">
+            <Button variant="ghost" onClick={() => setOpen(false)} className="rounded-full font-bold">
+              Luk
+            </Button>
+            <Button
+              onClick={() => {
+                setOpen(false);
+                toast.success("Påmindelse oprettet", { description: "Vi minder dig om at indberette næste gang du åbner Myntr." });
+              }}
+              className="bg-mint-950 hover:bg-mint-900 text-cream-50 rounded-full font-bold gap-2"
+            >
+              <Check className="h-4 w-4" /> Mind mig om det
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+    </>
+  );
+}

@@ -1,12 +1,11 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useMemo, useState } from "react";
 import * as AccordionPrimitive from "@radix-ui/react-accordion";
-import { ArrowRight as ChevronRight, Flame } from "@/components/icon";
+import { ArrowRight as ChevronRight, ArrowLeft, ArrowRight, Flame, Plus } from "@/components/icon";
 import {
   categories,
   totalBudget,
   totalSpent,
-  totalTrend,
   kr,
   krShort,
   statusColor,
@@ -14,12 +13,10 @@ import {
   TrendChart,
   ProgressBar,
   StatusPill,
-  HeaderCard,
   Stat,
   ReceiptView,
   type Status,
   type Category,
-  
   type Item,
   type Receipt,
 } from "./budget";

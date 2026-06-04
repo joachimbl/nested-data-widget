@@ -866,7 +866,7 @@ function ColumnShell({
       animate={MODE_STYLE[mode]}
       transition={SHELL_SPRING}
       style={{ minWidth: 0 }}
-      className={`${borderClass} relative overflow-hidden ${isTab ? "bg-cream-50/40 hover:bg-cream-100 cursor-pointer transition-colors" : "bg-white"}`}
+      className={`${borderClass} relative overflow-hidden ${isTab ? "bg-cream-50 hover:bg-cream-100 cursor-pointer transition-colors" : "bg-white"}`}
       onClick={isTab ? onTabClick : undefined}
       role={isTab ? "button" : undefined}
       aria-label={isTab && title ? `Tilbage til ${title}` : undefined}

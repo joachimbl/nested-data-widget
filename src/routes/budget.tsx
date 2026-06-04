@@ -1074,7 +1074,7 @@ function CategoryPostsTabs({
       columns.push(
         <ColumnShellBody
           key={`items-${post.key}`}
-          tabTitle={post.name}
+          tabTitle={item?.name ?? post.name}
           onTabClick={() => setPath({ cat: path.cat, post: post.key })}
         >
           {post.items.map((it, i) => (

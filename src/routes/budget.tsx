@@ -969,6 +969,7 @@ function CategoryPostsTabs({
         <h2 className="font-display text-2xl font-bold mt-1 tracking-tight">Udforsk en kategori</h2>
       </div>
 
+      <LayoutGroup>
       <div className="bg-white rounded-3xl border border-cream-300 overflow-hidden">
         <div
           ref={scrollerRef}

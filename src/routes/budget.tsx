@@ -762,29 +762,35 @@ function ExploreRow({
 }
 
 function ColumnShell({
-  title, onBack, children,
-}: { title?: string; onBack?: () => void; children: React.ReactNode }) {
+  title, onBack, children, first,
+}: { title?: string; onBack?: () => void; children: React.ReactNode; first?: boolean }) {
   return (
-    <div className="bg-white rounded-3xl border border-cream-300 overflow-hidden flex-none w-full md:w-[calc(50%-0.5rem)]">
+    <div
+      className={`flex-none w-full md:w-1/2 ${
+        first ? "" : "border-l border-cream-200 animate-in fade-in slide-in-from-right-4 duration-300"
+      }`}
+    >
       {(title || onBack) && (
         <div className="flex items-center gap-2 px-5 sm:px-6 pt-5 pb-2">
           {onBack && (
             <button
               onClick={onBack}
-              className="h-6 w-6 -ml-1 rounded-full flex items-center justify-center text-mint-950/60 hover:text-mint-950 hover:bg-cream-100 transition-colors"
+              className="h-6 w-6 -ml-1 rounded-full flex items-center justify-center text-mint-950/60 hover:text-mint-950 hover:bg-cream-100 transition-all duration-200 hover:-translate-x-0.5"
               aria-label="Tilbage"
             >
               <ArrowLeft className="h-4 w-4" />
             </button>
           )}
           {title && (
-            <div className="text-[11px] uppercase tracking-[0.18em] text-mint-950/40 font-bold truncate">
+            <div className="text-[11px] uppercase tracking-[0.18em] text-mint-950/40 font-bold truncate animate-in fade-in duration-300">
               {title}
             </div>
           )}
         </div>
       )}
-      {children}
+      <div className={first ? "" : "animate-in fade-in duration-500"}>
+        {children}
+      </div>
     </div>
   );
 }

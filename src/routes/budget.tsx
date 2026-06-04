@@ -1173,6 +1173,7 @@ function CategoryPostsTabs({
         )}
         </div>
       </div>
+      </LayoutGroup>
     </section>
   );
 }

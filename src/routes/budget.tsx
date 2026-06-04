@@ -1088,8 +1088,8 @@ function CategoryPostsTabs({
     </ColumnShellBody>
   );
 
-  // Col: Posts in cat
-  if (cat) {
+  // Col: Posts in cat — skipped for merged categories (use filter chips instead)
+  if (cat && !isMerged) {
     columns.push(
       <ColumnShellBody key={`posts-${cat.key}`} tabTitle={post?.name ?? cat.name} onTabClick={() => setPath({ cat: cat.key })}>
         {cat.posts.length === 0 ? (
@@ -1106,7 +1106,7 @@ function CategoryPostsTabs({
             </button>
           </div>
         ) : (
-          cat.posts.map((p, i) => {
+          cat.posts.map((p) => {
             const overItems = p.items?.filter((it) => it.status === "over") ?? [];
             const alertLabel = overItems.length
               ? overItems.length === 1
@@ -1138,8 +1138,66 @@ function CategoryPostsTabs({
     );
   }
 
-  // Col: items (if post has items) OR receipts (if post has direct seneste)
-  if (post) {
+  // Col: merged receipts for "merged" categories (post = filter chip)
+  if (cat && isMerged) {
+    columns.push(
+      <ColumnShellBody
+        key={`merged-${cat.key}`}
+        tabTitle={cat.name}
+        onTabClick={() => setPath({ cat: cat.key })}
+      >
+        <div className="px-4 sm:px-5 pt-4 pb-3 flex flex-wrap gap-1.5 border-b border-cream-100">
+          <button
+            onClick={() => setPath({ cat: cat.key })}
+            aria-pressed={!path.post}
+            className={`px-2.5 py-1 rounded-full text-[11px] font-bold border transition-colors ${
+              !path.post
+                ? "bg-mint-950 text-cream-50 border-mint-950"
+                : "bg-transparent text-mint-950/70 border-cream-300 hover:bg-cream-50 hover:text-mint-950"
+            }`}
+          >
+            Alle
+          </button>
+          {cat.posts.map((p) => {
+            const active = path.post === p.key;
+            return (
+              <button
+                key={p.key}
+                onClick={() =>
+                  setPath((cur) => ({
+                    cat: cur.cat,
+                    post: active ? undefined : p.key,
+                  }))
+                }
+                aria-pressed={active}
+                className={`px-2.5 py-1 rounded-full text-[11px] font-bold border transition-colors ${
+                  active
+                    ? "bg-mint-950 text-cream-50 border-mint-950"
+                    : "bg-transparent text-mint-950/70 border-cream-300 hover:bg-cream-50 hover:text-mint-950"
+                }`}
+              >
+                {p.name}
+              </button>
+            );
+          })}
+        </div>
+        <ReceiptList
+          list={filteredMerged}
+          activeIndex={path.receipt}
+          onPick={(i) =>
+            setPath((cur) =>
+              cur.receipt === i
+                ? { cat: cur.cat, post: cur.post }
+                : { cat: cur.cat, post: cur.post, receipt: i }
+            )
+          }
+        />
+      </ColumnShellBody>
+    );
+  }
+
+  // Col: items (if post has items) OR receipts (if post has direct seneste) — skipped for merged cats
+  if (post && !isMerged) {
     if (post.items && post.items.length > 0) {
       columns.push(
         <ColumnShellBody
@@ -1147,7 +1205,7 @@ function CategoryPostsTabs({
           tabTitle={item?.name ?? post.name}
           onTabClick={() => setPath({ cat: path.cat, post: post.key })}
         >
-          {post.items.map((it, i) => (
+          {post.items.map((it) => (
             <div key={it.key} className={""}>
               <ExploreRow
                 onClick={() =>

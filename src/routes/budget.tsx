@@ -2345,7 +2345,7 @@ function ServiceDeductionSuggestion({
   return (
     <>
       <MyntrSuggestion>
-        <div className="flex items-start gap-4 flex-wrap">
+        <div className="p-5 sm:p-6 pt-7 flex items-start gap-4 flex-wrap">
           <div className="flex-1 min-w-0">
             <div className="font-display text-lg font-bold text-mint-950">
               Du kan få {kindLabel} for {primary.itemName.toLowerCase()}

@@ -530,29 +530,48 @@ export function HeaderCard({
   const diff = spent - budget;
   return (
     <section className="bg-white rounded-3xl border border-cream-300 p-6 sm:p-8 shadow-[0_2px_0_rgba(2,44,34,0.04)]">
-      <div className="flex items-start justify-between gap-6 flex-wrap">
+      {hideTitle ? (
         <div>
-          {!hideTitle && (
-            <>
-              <div className="text-xs uppercase tracking-[0.18em] text-mint-950/50 font-bold">{eyebrow}</div>
-              <h1 className="font-display text-4xl sm:text-5xl font-bold mt-2 tracking-tight">{title}</h1>
-            </>
-          )}
-          <div className={`flex items-center gap-3 ${hideTitle ? "" : "mt-3"}`}>
+          <div className="flex items-center justify-between gap-3">
+            <div className="text-[11px] uppercase tracking-[0.16em] text-mint-950/50 font-bold">{eyebrow}</div>
             <StatusPill status={status} />
-            <span className="text-sm text-mint-950/60 font-bold">
-              {diff >= 0 ? `${kr(diff)} over budget` : `${kr(-diff)} tilbage`}
-            </span>
+          </div>
+          <div className={`font-display font-bold tabular font-numeric tracking-tight mt-3 text-3xl sm:text-4xl ${c.text}`}>
+            {kr(spent)}
+          </div>
+          <div className="text-sm text-mint-950/50 font-bold mt-1 font-numeric tabular">
+            af {kr(budget)} budgetteret
+          </div>
+          <div className="text-xs text-mint-950/60 font-bold mt-2 font-numeric tabular">
+            {diff >= 0 ? `${kr(diff)} over budget` : `${kr(-diff)} tilbage i måneden`}
+          </div>
+          <div className="mt-5">
+            <ProgressBar spent={spent} budget={budget} status={status} />
           </div>
         </div>
-        <div className="text-right">
-          <div className={`font-numeric font-bold tabular tracking-tight ${hideTitle ? "text-2xl sm:text-3xl" : "text-4xl sm:text-5xl"} ${c.text}`}>{kr(spent)}</div>
-          <div className="text-sm text-mint-950/50 font-bold mt-1 font-numeric tabular">af {kr(budget)} budgetteret</div>
-        </div>
-      </div>
-      <div className="mt-6">
-        <ProgressBar spent={spent} budget={budget} status={status} />
-      </div>
+      ) : (
+        <>
+          <div className="flex items-start justify-between gap-6 flex-wrap">
+            <div>
+              <div className="text-xs uppercase tracking-[0.18em] text-mint-950/50 font-bold">{eyebrow}</div>
+              <h1 className="font-display text-4xl sm:text-5xl font-bold mt-2 tracking-tight">{title}</h1>
+              <div className="flex items-center gap-3 mt-3">
+                <StatusPill status={status} />
+                <span className="text-sm text-mint-950/60 font-bold">
+                  {diff >= 0 ? `${kr(diff)} over budget` : `${kr(-diff)} tilbage`}
+                </span>
+              </div>
+            </div>
+            <div className="text-right">
+              <div className={`font-numeric font-bold tabular tracking-tight text-4xl sm:text-5xl ${c.text}`}>{kr(spent)}</div>
+              <div className="text-sm text-mint-950/50 font-bold mt-1 font-numeric tabular">af {kr(budget)} budgetteret</div>
+            </div>
+          </div>
+          <div className="mt-6">
+            <ProgressBar spent={spent} budget={budget} status={status} />
+          </div>
+        </>
+      )}
       {children && <div className="mt-6">{children}</div>}
     </section>
   );
@@ -598,17 +617,17 @@ function RowButton({
           )}
         </div>
         {helper && <div className="text-xs text-mint-950/50 font-bold mt-0.5">{helper}</div>}
-        <div className="mt-3 flex items-center gap-3">
+        <div className="mt-3 flex items-center gap-4">
           <div className="flex-1"><ProgressBar spent={spent} budget={budget} status={status} /></div>
-          <div className="shrink-0 text-right">
+          <div className="shrink-0 text-right w-24">
             <div className={`font-numeric font-bold tabular text-sm ${c.text}`}>{krShort(spent)}</div>
-            <div className="text-[11px] text-mint-950/40 font-bold font-numeric tabular">af {krShort(budget)}</div>
+            <div className="text-[11px] text-mint-950/40 font-bold font-numeric tabular mt-0.5">af {krShort(budget)}</div>
           </div>
         </div>
       </div>
       {trendData && (
-        <div className="hidden sm:block w-28 shrink-0">
-          <Sparkline data={trendData} color={status === "over" ? "#fb7185" : status === "warn" ? "#fbbf24" : "#10b981"} height={48} />
+        <div className="hidden sm:block w-24 shrink-0">
+          <Sparkline data={trendData} color={status === "over" ? "#fb7185" : status === "warn" ? "#fbbf24" : "#10b981"} height={44} />
         </div>
       )}
       <ArrowRight className="h-4 w-4 text-mint-950/30 group-hover:text-mint-950 transition-colors shrink-0" />
@@ -1371,14 +1390,14 @@ function KpiCard({
     tone === "warn" ? "#fbbf24" :
     "#10b981";
   return (
-    <div className="bg-white rounded-3xl border border-cream-300 p-5 flex items-start gap-4">
+    <div className="bg-white rounded-3xl border border-cream-300 p-5 flex items-center gap-4">
       <div className={`h-10 w-10 rounded-2xl bg-cream-100 ${toneCls} flex items-center justify-center shrink-0`}>
         {icon}
       </div>
       <div className="flex-1 min-w-0">
         <div className="text-[11px] uppercase tracking-[0.16em] text-mint-950/50 font-bold">{label}</div>
-        <div className={`font-display text-2xl font-bold tabular font-numeric mt-0.5 ${toneCls}`}>{value}</div>
-        {sub && <div className="text-xs text-mint-950/50 font-bold mt-0.5">{sub}</div>}
+        <div className={`font-display text-2xl font-bold tabular font-numeric mt-1 leading-tight ${toneCls}`}>{value}</div>
+        {sub && <div className="text-xs text-mint-950/50 font-bold mt-1.5 font-numeric tabular">{sub}</div>}
       </div>
       {spark && (
         <div className="w-20 shrink-0">

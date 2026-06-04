@@ -1095,7 +1095,7 @@ function OverviewView({
                 <div key={d.key} className="border-t border-cream-200">
                   <button
                     onClick={() => toast.info("Drømme-detaljer kommer snart")}
-                    className="w-full text-left px-5 sm:px-6 py-5 hover:bg-rose-50/40 transition-colors group flex items-center gap-5"
+                    className="w-full text-left px-5 sm:px-6 py-5 hover:bg-purple-50/40 transition-colors group flex items-center gap-5"
                   >
                     <div className="shrink-0 h-11 w-11 rounded-2xl bg-rose-100 flex items-center justify-center text-rose-700">
                       <Sparkles className="h-5 w-5" />

@@ -1864,6 +1864,33 @@ function aggregate(rows: CellAmount[][]): CellAmount[] {
   }));
 }
 
+type CellDetail = {
+  catName: string;
+  postName: string;
+  postKey: string;
+  catKey: string;
+  monthIndex: number;
+  amount: number;
+  lastYear: number;
+  monthlyBudget: number;
+  cadenceLabel: string;
+  paymentsPerYear: number;
+  annualBudget: number;
+  annualPaid: number;
+  annualExpected: number;
+  receipts: { receipt: Receipt; itemName: string; itemKey: string }[];
+  items: { name: string; key: string; amount: number }[];
+};
+
+function cadenceFromMonthly(monthly: CellAmount[]): { label: string; count: number } {
+  const count = monthly.filter((m) => m.amount > 0).length;
+  if (count <= 1) return { label: "Årligt", count };
+  if (count === 2) return { label: "Halvårligt", count };
+  if (count >= 3 && count <= 4) return { label: "Kvartalsvis", count };
+  if (count >= 11) return { label: "Månedligt", count };
+  return { label: `${count} betalinger/år`, count };
+}
+
 function CalendarView({
   categories: cats,
   onBack,
@@ -1874,6 +1901,8 @@ function CalendarView({
   onNavigate: (v: View) => void;
 }) {
   const [compareLY, setCompareLY] = useState(false);
+  const [cellDetail, setCellDetail] = useState<CellDetail | null>(null);
+
 
   const catColor = useMemo(() => {
     const m: Record<string, string> = {};

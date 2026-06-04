@@ -1940,8 +1940,8 @@ function BudgetByPostPanel({
               </AccordionTrigger>
               <AccordionContent className="px-5 sm:px-6 pb-5">
                 <div className="pl-12">
-                  <div className="h-1.5 rounded-full bg-rose-100 overflow-hidden">
-                    <div className="h-full bg-rose-500" style={{ width: `${pct}%` }} />
+                  <div className="h-1.5 rounded-full bg-purple-100 overflow-hidden">
+                    <div className="h-full bg-purple-500" style={{ width: `${pct}%` }} />
                   </div>
                   <div className="flex items-center justify-between mt-1.5 text-xs text-mint-950/60 font-bold font-numeric tabular">
                     <span>{kr(d.saved)} sparet</span><span>Mål: {kr(d.target)}</span>

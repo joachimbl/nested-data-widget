@@ -1,78 +1,109 @@
-# Alternativ budgetside — `/budget-flat`
-
-En anden tilgang til samme data: i stedet for 5 drill-down niveauer foldes alt ud inline på én side. Brugeren scanner overblikket og folder ud kun dér, hvor noget kræver opmærksomhed.
 
 ## Mål
 
-- Færre views, mindre navigation, mere kontekst.
-- Overforbrug skal være synligt uden klik.
-- Detaljer (kvitteringer, faste betalinger) skal kunne nås uden at forlade siden.
+På `/budget` (drill-down udgaven, ikke `/budget-flat`) tilføjes tre ting:
 
-## Struktur (én side, tre niveauer foldet ind i hinanden)
+1. Bedre overblik øverst på oversigtssiden med grafer.
+2. "Juster post"-handling på en post (fx når en fast betaling er steget).
+3. Rebalance-forslag baseret på sidste 12 mdr.: flyt budget fra poster med underforbrug til poster med overforbrug.
 
+Alt er rent frontend / mock-data — ingen backend, ingen ny route. Tilstand holdes lokalt i komponenten med `useState`.
+
+---
+
+## 1) Oversigtsside — nye visualiseringer
+
+I `OverviewView` (i `src/routes/budget.tsx`) tilføjes en ny sektion `<OverviewInsights />` mellem `HeaderCard` og `BudgetVsSpentChart`:
+
+- **Donut: fordeling af forbrug pr. kategori** (Recharts `PieChart`) — viser hvor pengene faktisk gik hen i indeværende måned. Klik → drill ind i kategori.
+- **Stacked area: 12 mdr. budget vs. forbrug** (Recharts `AreaChart`) — to lag: lyst loft + farvet faktisk forbrug; markerer måneder med overforbrug i rosa.
+- **3 KPI-kort** ovenfor graferne:
+  - "Tilbage i måneden" (budget − forbrugt)
+  - "Snit pr. dag tilbage" (tilbage / resterende dage i md.)
+  - "Måneder over budget i år" (tal + lille sparkline)
+
+Layout: `grid lg:grid-cols-3` — donut tager 1 col, area tager 2 col, KPI-rækken er fuld bredde over.
+
+`BudgetVsSpentChart` beholdes som den er (vandret bar) — den fungerer som "klik dig videre"-listen.
+
+---
+
+## 2) Rebalance-forslag (årets data → forslag)
+
+Ny sektion `<RebalancePanel />` på oversigtssiden under `BudgetVsSpentChart`.
+
+Logik (mock, kører på `categories` + `trend`-arrays vi allerede har):
+
+```text
+for hver kategori:
+  avg12   = gennemsnit af trend[]
+  budget  = c.budget
+  delta   = avg12 - budget         // positiv = typisk overforbrug
+  posters med delta > 0  → "Foreslå +X kr"
+  posters med delta < 0  → "Foreslå −X kr"
+total justering balanceres så sum = 0 (skalér ned hvis nødvendigt)
 ```
-[ Header: Marts 2026 — Dit budget + total progress + sparkline ]
-[ Tabs: Alle · Kun overforbrug · Faste · Variable ]    (filter, ikke navigation)
 
-▼ Bolig                    12.735 / 12.800 kr   [Tæt på]   ◀ accordion lvl 1
-   ▼ Forsyning             1.955 / 1.940 kr     [Over]    ◀ accordion lvl 2
-      ▸ El                 945 / 800 kr         [Over]    ◀ accordion lvl 3
-         · Hvorfor over?-callout
-         · Nøgletal-stribe (Loft / Typisk / Fast / Buffer)
-         · Trend-graf
-         · Faste betalinger (liste)
-         · Seneste kvitteringer → åbner kvittering i Sheet/Drawer
-      ▸ Vand               198 / 240 kr         [OK]
-      ▸ Varme              812 / 900 kr         [OK]
-   ▸ Faste ejerudgifter    ...
-   ▸ Vedligeholdelse       ...
-   ▸ Husleje               ... (ingen børn → ren række, ikke accordion)
-▸ Mad                      ...
-▸ Transport                ...
-▸ Fritid                   ...
-```
+UI:
 
-## UX-principper
+- Korthoved: "Justér budgettet — baseret på sidste 12 måneder"
+- Liste af rækker (over→under sorteret efter |delta|):
+  - Kategori-ikon · navn
+  - Nuværende budget → foreslået budget (med pil)
+  - Tone: rosa for posters der får mere, mint for posters der afgiver
+- Knapper: **"Anvend forslag"** (primær) · **"Tilpas selv"** (åbner inline-stepper på rækken) · **"Afvis"**
+- Toast via `sonner` ved Anvend: "Budget opdateret efter 12 måneders forbrug."
 
-1. **Progressive disclosure** — alt er kollapset by default undtagen poster med `status: "over"`, som er åbne fra start (auto-expand på det vigtigste).
-2. **Affordance via chevron + hel række er klikbar** — standard accordion-pattern.
-3. **Status synligt i kollapseret tilstand** — progress-bar, beløb og status-pill vises altid, så man ikke behøver folde ud for at se sundhed.
-4. **Sticky kontekst-header** — når man scroller dybt, fryser den aktuelle kategori- og post-titel øverst (som iOS section headers).
-5. **Filter-chips i toppen** — "Kun overforbrug" springer direkte til problemerne uden at miste konteksten.
-6. **Kvittering i Sheet/Drawer** — eneste modale interaktion; kvitteringen er detalje-niveau, der ikke bør tage hele siden.
-7. **Deep-link friendly** — accordion-state i URL hash (`#bolig/forsyning/el`) så man kan dele og refreshe uden at miste sted.
-8. **Tastatur** — pil ned/op skifter mellem rækker, højre/venstre folder ud/ind, Enter åbner kvittering.
+Når brugeren trykker Anvend → lokal state opdaterer `budget`-tal på kategorierne (kopi i `useState` overskriver imports til visning). Vi vedligeholder ikke persistens.
 
-## Genbrug
+---
 
-- `HeaderCard`, `ProgressBar`, `StatusPill`, `Sparkline`, `TrendChart`, `Stat`, `ReceiptView` genbruges fra `/budget`.
-- Samme mock-data fra `src/routes/budget.tsx` flyttes til `src/lib/budget-data.ts` så begge sider deler kilden.
-- Accordion bygger på shadcn `Accordion` (allerede i projektet) — nested ved at lægge `Accordion` inde i `AccordionContent`.
-- Kvittering vises i shadcn `Sheet` (side-panel desktop, bottom-sheet mobil).
+## 3) Juster post — fast betaling steget
 
-## Teknisk plan
+På `PostView` / `ItemView` (drill-down) tilføjes en ny handling i header-området:
 
-1. Flyt `categories`, `Category/Post/Item/Receipt`-typer og mock-data fra `src/routes/budget.tsx` til ny `src/lib/budget-data.ts`. Opdater `/budget` til at importere derfra.
-2. Flyt `HeaderCard`, `ProgressBar`, `StatusPill`, `Sparkline`, `TrendChart`, `Stat`, `ReceiptView`, `statusColor`, formatters (`kr`, `krShort`) til `src/components/budget/` som genbrugelige komponenter.
-3. Ny route `src/routes/budget-flat.tsx`:
-   - Filter-state (`all | over | faste | variable`).
-   - Nested shadcn `Accordion type="multiple"` så flere kan være åbne samtidig.
-   - Auto-åbn alle grene der indeholder `status: "over"` på mount.
-   - Sticky sub-header der reflekterer øverste synlige kategori.
-   - `Sheet` til kvittering, åbnet fra item-niveauets seneste-betalinger-liste.
-   - URL-hash sync til åbne accordions.
-4. Tilføj link i `site-chrome.tsx` nav: "Budget (flat)" ved siden af "Budget", samt i styleguidens "Eksempler"-grid.
+- Knap **"Justér beløb"** ved siden af status-pillen (vises kun på items/poster der har `faste[]`).
+- Klik åbner en `Dialog` (shadcn) `AdjustFixedPaymentDialog`:
+  - Felter: vælg fast betaling (hvis flere), nyt beløb, "gælder fra".
+  - Auto-beregnet: gammel md.-effekt → ny md.-effekt → differens.
+  - Knap: **"Justér post"**.
 
-## Hvad sider IKKE deler
+### Efter brugeren har bekræftet — overførselskvittering
 
-- `/budget` beholder drill-down + breadcrumb + sidebar-chart.
-- `/budget-flat` har ingen breadcrumb, ingen sidebar-chart (chart-konteksten ligger i hver folded-out række via mini TrendChart).
+Dialog skifter til et bekræftelses-step (ikke en ny dialog, samme `Dialog` med ny content) der viser en sammenkædet info-boks:
 
-## Filer der røres
+> **Husk din månedlige overførsel**
+> Din overførsel til budgetkontoen bør gå fra **{gammel} kr** til **{ny} kr** for at dække den nye faste betaling. Husk at opdatere det i din bank.
 
-- ny: `src/lib/budget-data.ts`
-- ny: `src/components/budget/` (HeaderCard, ProgressBar, StatusPill, Sparkline, TrendChart, Stat, ReceiptView, helpers)
-- ny: `src/routes/budget-flat.tsx`
-- edit: `src/routes/budget.tsx` (importerer fra de nye filer)
-- edit: `src/components/site-chrome.tsx` (nav-link)
-- edit: `src/routes/styleguide.tsx` (eksempel-grid)
+Under boksen to knapper:
+
+- **"Justér automatisk i banken"** (primær, mint) — åbner et ekstra confirm-step med advarsel:
+  > Det vil reducere dit rådighedsbeløb med **{differens} kr/md**. Vil du fortsætte?
+  > **Ja, justér** · **Annullér**
+- **"Jeg gør det selv"** (sekundær) — lukker, viser toast "Husk at justere overførslen i din bank".
+
+Hele bank-integrationen er ren UI/mock — der trigges kun et `toast.success(...)` ved confirm.
+
+---
+
+## Tekniske noter
+
+- Filer der røres: kun `src/routes/budget.tsx` (alt holdes i én fil, samme stil som resten af siden).
+- Nye lokale komponenter i samme fil: `OverviewInsights`, `RebalancePanel`, `AdjustFixedPaymentDialog`.
+- Genbrug `Dialog` fra `@/components/ui/dialog`, `Button` fra `@/components/ui/button`, `toast` fra `sonner`.
+- Grafer: Recharts (allerede brugt på siden).
+- Lokal state for budget-overrides:
+  ```ts
+  const [budgetOverrides, setBudgetOverrides] = useState<Record<string, number>>({})
+  ```
+  Helper `effBudget(c)` bruges alle steder vi viser et budget på oversigten/rebalance.
+- Ingen ændringer i `/budget-flat`, dashboard, eller delte typer.
+
+---
+
+## Hvad vi IKKE bygger nu
+
+- Ingen ægte bank-integration / Open Banking.
+- Ingen persistens (refresh nulstiller justeringer).
+- Ingen ændringer i drill-down (`ItemView`s lange detaljevisning) ud over den ene "Justér beløb"-knap.
+- Ingen "rådighedsbeløb"-tal på dashboardet — kun advarslens differens vises.

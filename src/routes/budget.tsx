@@ -237,40 +237,31 @@ export const categories: Category[] = [
     trend: trend(3800, 320),
     posts: [
       { key: "dagligvarer", name: "Dagligvarer", helper: "Netto, Rema, Brugsen", budget: 3600, spent: 3180, status: "ok", trend: trend(3000, 220),
-        items: [
-          { key: "netto", name: "Netto", budget: 2000, spent: 1820, status: "ok", trend: trend(1700, 140),
-            seneste: [
-              { date: "3/3-2026", vendor: "Netto Nørrebro", amount: 412, account: "Lønkonto · 3409",
-                lines: [{ label: "Dagligvarer", amount: 380 }, { label: "Pant retur", amount: -8 }, { label: "Pose", amount: 4 }, { label: "Afrunding", amount: 36 }] },
-              { date: "27/2-2026", vendor: "Netto Nørrebro", amount: 286, account: "Lønkonto · 3409",
-                lines: [{ label: "Dagligvarer", amount: 274 }, { label: "Pose", amount: 4 }, { label: "Afrunding", amount: 8 }] },
-            ] },
-          { key: "rema", name: "Rema 1000", budget: 1200, spent: 1080, status: "ok", trend: trend(1000, 90),
-            seneste: [
-              { date: "1/3-2026", vendor: "Rema 1000", amount: 318, account: "Lønkonto · 3409",
-                lines: [{ label: "Dagligvarer", amount: 312 }, { label: "Pose", amount: 6 }] },
-            ] },
-          { key: "brugsen", name: "Brugsen", budget: 400, spent: 280, status: "ok", trend: trend(260, 30) },
+        seneste: [
+          { date: "3/3-2026", vendor: "Netto Nørrebro", amount: 412, account: "Lønkonto · 3409",
+            lines: [{ label: "Dagligvarer", amount: 380 }, { label: "Pant retur", amount: -8 }, { label: "Pose", amount: 4 }, { label: "Afrunding", amount: 36 }] },
+          { date: "1/3-2026", vendor: "Rema 1000", amount: 318, account: "Lønkonto · 3409",
+            lines: [{ label: "Dagligvarer", amount: 312 }, { label: "Pose", amount: 6 }] },
+          { date: "27/2-2026", vendor: "Netto Nørrebro", amount: 286, account: "Lønkonto · 3409",
+            lines: [{ label: "Dagligvarer", amount: 274 }, { label: "Pose", amount: 4 }, { label: "Afrunding", amount: 8 }] },
+          { date: "22/2-2026", vendor: "Brugsen", amount: 164, account: "Lønkonto · 3409",
+            lines: [{ label: "Dagligvarer", amount: 158 }, { label: "Pose", amount: 6 }] },
         ] },
       { key: "takeaway", name: "Take-away", helper: "Wolt, pizza, sushi", budget: 800, spent: 620, status: "ok", trend: trend(540, 110),
-        items: [
-          { key: "wolt", name: "Wolt", budget: 500, spent: 410, status: "ok", trend: trend(380, 70),
-            seneste: [
-              { date: "28/2-2026", vendor: "Wolt", amount: 184, account: "Lønkonto · 3409",
-                lines: [{ label: "Sushi Lovers", amount: 152 }, { label: "Leveringsgebyr", amount: 25 }, { label: "Drikkepenge", amount: 7 }] },
-              { date: "21/2-2026", vendor: "Wolt", amount: 142, account: "Lønkonto · 3409",
-                lines: [{ label: "Hanoi Street", amount: 118 }, { label: "Leveringsgebyr", amount: 18 }, { label: "Drikkepenge", amount: 6 }] },
-            ] },
-          { key: "pizza", name: "Pizza & kebab", budget: 300, spent: 210, status: "ok", trend: trend(180, 40) },
+        seneste: [
+          { date: "28/2-2026", vendor: "Wolt · Sushi Lovers", amount: 184, account: "Lønkonto · 3409",
+            lines: [{ label: "Sushi Lovers", amount: 152 }, { label: "Leveringsgebyr", amount: 25 }, { label: "Drikkepenge", amount: 7 }] },
+          { date: "21/2-2026", vendor: "Wolt · Hanoi Street", amount: 142, account: "Lønkonto · 3409",
+            lines: [{ label: "Hanoi Street", amount: 118 }, { label: "Leveringsgebyr", amount: 18 }, { label: "Drikkepenge", amount: 6 }] },
+          { date: "14/2-2026", vendor: "Pizza Roma", amount: 210, account: "Lønkonto · 3409",
+            lines: [{ label: "2 pizzaer", amount: 198 }, { label: "Levering", amount: 12 }] },
         ] },
-      { key: "cafe", name: "Café & ude", budget: 400, spent: 320, status: "ok", trend: trend(290, 70),
-        items: [
-          { key: "kaffe", name: "Kaffe", budget: 200, spent: 180, status: "ok", trend: trend(160, 30),
-            seneste: [
-              { date: "2/3-2026", vendor: "Coffee Collective", amount: 48, account: "Lønkonto · 3409",
-                lines: [{ label: "Filter coffee", amount: 42 }, { label: "Pant", amount: 6 }] },
-            ] },
-          { key: "brunch", name: "Brunch & frokost", budget: 200, spent: 140, status: "ok", trend: trend(120, 30) },
+      { key: "cafe", name: "Café & ude", helper: "Kaffe, brunch", budget: 400, spent: 320, status: "ok", trend: trend(290, 70),
+        seneste: [
+          { date: "2/3-2026", vendor: "Coffee Collective", amount: 48, account: "Lønkonto · 3409",
+            lines: [{ label: "Filter coffee", amount: 42 }, { label: "Pant", amount: 6 }] },
+          { date: "23/2-2026", vendor: "Mad & Kaffe", amount: 215, account: "Lønkonto · 3409",
+            lines: [{ label: "Brunch", amount: 195 }, { label: "Drikkepenge", amount: 20 }] },
         ] },
     ],
   },

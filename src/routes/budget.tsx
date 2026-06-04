@@ -435,10 +435,10 @@ function Breadcrumb({
 
 // ---------- views ----------
 export function HeaderCard({
-  eyebrow, title, spent, budget, status, trendData, color, loft,
+  eyebrow, title, spent, budget, status, trendData, color, loft, hideTitle,
 }: {
   eyebrow: string; title: string; spent: number; budget: number; status: Status;
-  trendData: { m: number; v: number }[]; color: string; loft?: number;
+  trendData: { m: number; v: number }[]; color: string; loft?: number; hideTitle?: boolean;
 }) {
   const c = statusColor(status);
   const diff = spent - budget;
@@ -446,9 +446,13 @@ export function HeaderCard({
     <section className="bg-white rounded-3xl border border-cream-300 p-6 sm:p-8 shadow-[0_2px_0_rgba(2,44,34,0.04)]">
       <div className="flex items-start justify-between gap-6 flex-wrap">
         <div>
-          <div className="text-xs uppercase tracking-[0.18em] text-mint-950/50 font-bold">{eyebrow}</div>
-          <h1 className="font-display text-4xl sm:text-5xl font-bold mt-2 tracking-tight">{title}</h1>
-          <div className="mt-3 flex items-center gap-3">
+          {!hideTitle && (
+            <>
+              <div className="text-xs uppercase tracking-[0.18em] text-mint-950/50 font-bold">{eyebrow}</div>
+              <h1 className="font-display text-4xl sm:text-5xl font-bold mt-2 tracking-tight">{title}</h1>
+            </>
+          )}
+          <div className={`flex items-center gap-3 ${hideTitle ? "" : "mt-3"}`}>
             <StatusPill status={status} />
             <span className="text-sm text-mint-950/60 font-bold">
               {diff >= 0 ? `${kr(diff)} over budget` : `${kr(-diff)} tilbage`}
@@ -456,7 +460,7 @@ export function HeaderCard({
           </div>
         </div>
         <div className="text-right">
-          <div className={`font-numeric font-bold tabular tracking-tight text-4xl sm:text-5xl ${c.text}`}>{kr(spent)}</div>
+          <div className={`font-numeric font-bold tabular tracking-tight ${hideTitle ? "text-2xl sm:text-3xl" : "text-4xl sm:text-5xl"} ${c.text}`}>{kr(spent)}</div>
           <div className="text-sm text-mint-950/50 font-bold mt-1 font-numeric tabular">af {kr(budget)} budgetteret</div>
         </div>
       </div>
@@ -624,38 +628,45 @@ function OverviewView({ onPick }: { onPick: (key: string) => void }) {
 
 function CategoryView({ cat, onPick }: { cat: Category; onPick: (key: string) => void }) {
   return (
-    <div className="grid lg:grid-cols-3 gap-6">
-      <div className="lg:col-span-2 space-y-4 order-1">
-        <h2 className="font-display text-xl font-bold px-1">Poster</h2>
-        <ListCard
-          items={cat.posts}
-          render={(p) => (
-            <RowButton
-              onClick={() => onPick(p.key)}
-              name={p.name}
-              helper={p.helper}
-              spent={p.spent}
-              budget={p.budget}
-              status={p.status}
-              trendData={p.trend}
-            />
-          )}
-        />
+    <div className="space-y-6">
+      <div className="px-1">
+        <div className="text-xs uppercase tracking-[0.18em] text-mint-950/50 font-bold">Kategori</div>
+        <h1 className="font-display text-4xl sm:text-5xl font-bold mt-2 tracking-tight">{cat.name}</h1>
       </div>
-      <aside className="lg:col-span-1 order-2">
-        <div className="lg:sticky lg:top-32 space-y-6">
-          <HeaderCard
-            eyebrow="Kategori"
-            title={cat.name}
-            spent={cat.spent}
-            budget={cat.budget}
-            status={cat.status}
-            trendData={cat.trend}
-            color={cat.status === "over" ? "#fb7185" : cat.status === "warn" ? "#fbbf24" : "#10b981"}
+
+      <div className="grid lg:grid-cols-3 gap-6">
+        <div className="lg:col-span-2 space-y-4 order-1">
+          <ListCard
+            items={cat.posts}
+            render={(p) => (
+              <RowButton
+                onClick={() => onPick(p.key)}
+                name={p.name}
+                helper={p.helper}
+                spent={p.spent}
+                budget={p.budget}
+                status={p.status}
+                trendData={p.trend}
+              />
+            )}
           />
-          <BudgetVsSpentChart items={cat.posts} onPick={onPick} />
         </div>
-      </aside>
+        <aside className="lg:col-span-1 order-2">
+          <div className="lg:sticky lg:top-32 space-y-6">
+            <HeaderCard
+              eyebrow="Kategori"
+              title={cat.name}
+              hideTitle
+              spent={cat.spent}
+              budget={cat.budget}
+              status={cat.status}
+              trendData={cat.trend}
+              color={cat.status === "over" ? "#fb7185" : cat.status === "warn" ? "#fbbf24" : "#10b981"}
+            />
+            <BudgetVsSpentChart items={cat.posts} onPick={onPick} />
+          </div>
+        </aside>
+      </div>
     </div>
   );
 }
@@ -663,6 +674,11 @@ function CategoryView({ cat, onPick }: { cat: Category; onPick: (key: string) =>
 function PostView({ cat, post, onPick }: { cat: Category; post: Post; onPick: (key: string) => void }) {
   return (
     <div className="space-y-6">
+      <div className="px-1">
+        <div className="text-xs uppercase tracking-[0.18em] text-mint-950/50 font-bold">{cat.name}</div>
+        <h1 className="font-display text-4xl sm:text-5xl font-bold mt-2 tracking-tight">{post.name}</h1>
+      </div>
+
       {post.status === "over" && (
         <div className="rounded-2xl border border-rose-200 bg-rose-50 p-5 flex items-start gap-4">
           <Flame className="h-5 w-5 text-rose-600 mt-0.5 shrink-0" />
@@ -677,7 +693,6 @@ function PostView({ cat, post, onPick }: { cat: Category; post: Post; onPick: (k
 
       <div className="grid lg:grid-cols-3 gap-6">
         <div className="lg:col-span-2 space-y-4 order-1">
-          <h2 className="font-display text-xl font-bold px-1">Underposter</h2>
           <ListCard
             items={post.items ?? []}
             render={(it) => (
@@ -697,6 +712,7 @@ function PostView({ cat, post, onPick }: { cat: Category; post: Post; onPick: (k
             <HeaderCard
               eyebrow={cat.name}
               title={post.name}
+              hideTitle
               spent={post.spent}
               budget={post.budget}
               status={post.status}

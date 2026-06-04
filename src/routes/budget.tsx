@@ -523,7 +523,7 @@ export function HeaderCard({
   eyebrow, title, spent, budget, status, trendData, color, loft, hideTitle, children,
 }: {
   eyebrow: string; title: string; spent: number; budget: number; status: Status;
-  trendData: { m: number; v: number }[]; color: string; loft?: number; hideTitle?: boolean;
+  trendData?: { m: number; v: number }[]; color: string; loft?: number; hideTitle?: boolean;
   children?: React.ReactNode;
 }) {
   const c = statusColor(status);

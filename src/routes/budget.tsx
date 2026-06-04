@@ -530,29 +530,48 @@ export function HeaderCard({
   const diff = spent - budget;
   return (
     <section className="bg-white rounded-3xl border border-cream-300 p-6 sm:p-8 shadow-[0_2px_0_rgba(2,44,34,0.04)]">
-      <div className="flex items-start justify-between gap-6 flex-wrap">
+      {hideTitle ? (
         <div>
-          {!hideTitle && (
-            <>
-              <div className="text-xs uppercase tracking-[0.18em] text-mint-950/50 font-bold">{eyebrow}</div>
-              <h1 className="font-display text-4xl sm:text-5xl font-bold mt-2 tracking-tight">{title}</h1>
-            </>
-          )}
-          <div className={`flex items-center gap-3 ${hideTitle ? "" : "mt-3"}`}>
+          <div className="flex items-center justify-between gap-3">
+            <div className="text-[11px] uppercase tracking-[0.16em] text-mint-950/50 font-bold">{eyebrow}</div>
             <StatusPill status={status} />
-            <span className="text-sm text-mint-950/60 font-bold">
-              {diff >= 0 ? `${kr(diff)} over budget` : `${kr(-diff)} tilbage`}
-            </span>
+          </div>
+          <div className={`font-display font-bold tabular font-numeric tracking-tight mt-3 text-3xl sm:text-4xl ${c.text}`}>
+            {kr(spent)}
+          </div>
+          <div className="text-sm text-mint-950/50 font-bold mt-1 font-numeric tabular">
+            af {kr(budget)} budgetteret
+          </div>
+          <div className="text-xs text-mint-950/60 font-bold mt-2 font-numeric tabular">
+            {diff >= 0 ? `${kr(diff)} over budget` : `${kr(-diff)} tilbage i måneden`}
+          </div>
+          <div className="mt-5">
+            <ProgressBar spent={spent} budget={budget} status={status} />
           </div>
         </div>
-        <div className="text-right">
-          <div className={`font-numeric font-bold tabular tracking-tight ${hideTitle ? "text-2xl sm:text-3xl" : "text-4xl sm:text-5xl"} ${c.text}`}>{kr(spent)}</div>
-          <div className="text-sm text-mint-950/50 font-bold mt-1 font-numeric tabular">af {kr(budget)} budgetteret</div>
-        </div>
-      </div>
-      <div className="mt-6">
-        <ProgressBar spent={spent} budget={budget} status={status} />
-      </div>
+      ) : (
+        <>
+          <div className="flex items-start justify-between gap-6 flex-wrap">
+            <div>
+              <div className="text-xs uppercase tracking-[0.18em] text-mint-950/50 font-bold">{eyebrow}</div>
+              <h1 className="font-display text-4xl sm:text-5xl font-bold mt-2 tracking-tight">{title}</h1>
+              <div className="flex items-center gap-3 mt-3">
+                <StatusPill status={status} />
+                <span className="text-sm text-mint-950/60 font-bold">
+                  {diff >= 0 ? `${kr(diff)} over budget` : `${kr(-diff)} tilbage`}
+                </span>
+              </div>
+            </div>
+            <div className="text-right">
+              <div className={`font-numeric font-bold tabular tracking-tight text-4xl sm:text-5xl ${c.text}`}>{kr(spent)}</div>
+              <div className="text-sm text-mint-950/50 font-bold mt-1 font-numeric tabular">af {kr(budget)} budgetteret</div>
+            </div>
+          </div>
+          <div className="mt-6">
+            <ProgressBar spent={spent} budget={budget} status={status} />
+          </div>
+        </>
+      )}
       {children && <div className="mt-6">{children}</div>}
     </section>
   );

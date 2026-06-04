@@ -1205,9 +1205,11 @@ function CategoryPostsTabs({
                   mode={modeAt(i)}
                   title={props.tabTitle}
                   onTabClick={props.onTabClick}
+                  variant={props.variant}
                 >
                   {props.children}
                 </ColumnShell>
+
               );
             })}
           </div>

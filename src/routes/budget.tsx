@@ -275,6 +275,7 @@ export const totalTrend = trend(18000, 1200, 1800);
 // ---------- view state ----------
 type View =
   | { level: "overview" }
+  | { level: "calendar" }
   | { level: "category"; cat: string }
   | { level: "post"; cat: string; post: string }
   | { level: "item"; cat: string; post: string; item: string }
@@ -365,7 +366,7 @@ function BudgetPage() {
   const [itemFastDelta, setItemFastDelta] = useState<Record<string, { fasteIndex: number; oldAmount: number; newAmount: number }>>({});
 
   // Scroll til top når man går dybere (frem), ikke når man går tilbage.
-  const depthMap: Record<View["level"], number> = { overview: 0, category: 1, post: 2, item: 3, receipt: 4 };
+  const depthMap: Record<View["level"], number> = { overview: 0, calendar: 1, category: 1, post: 2, item: 3, receipt: 4 };
   const prevDepth = useRef(depthMap[view.level]);
   const viewKey = JSON.stringify(view);
   useEffect(() => {
@@ -445,6 +446,14 @@ function BudgetPage() {
             categories={effCategories}
             onPick={(k) => setView({ level: "category", cat: k })}
             onRebalance={applyRebalance}
+            onOpenCalendar={() => setView({ level: "calendar" })}
+          />
+        )}
+        {view.level === "calendar" && (
+          <CalendarView
+            categories={effCategories}
+            onBack={() => setView({ level: "overview" })}
+            onNavigate={(v) => setView(v)}
           />
         )}
         {view.level === "category" && cat && (
@@ -485,6 +494,7 @@ function Breadcrumb({
   if (cat && post) crumbs.push({ label: post.name, v: { level: "post", cat: cat.key, post: post.key } });
   if (cat && post && item) crumbs.push({ label: item.name, v: { level: "item", cat: cat.key, post: post.key, item: item.key } });
   if (view.level === "receipt") crumbs.push({ label: "Kvittering", v: view });
+  if (view.level === "calendar") crumbs.push({ label: "Kalender", v: { level: "calendar" } });
 
   return (
     <div className="flex items-center gap-1.5 text-xs font-bold flex-wrap">
@@ -673,19 +683,29 @@ function OverviewView({
   categories: cats,
   onPick,
   onRebalance,
+  onOpenCalendar,
 }: {
   categories: Category[];
   onPick: (key: string) => void;
   onRebalance: (next: Record<string, number>) => void;
+  onOpenCalendar: () => void;
 }) {
   const totBudget = cats.reduce((a, c) => a + c.budget, 0);
   const totSpent = cats.reduce((a, c) => a + c.spent, 0);
   const status: Status = totSpent > totBudget ? "over" : totSpent / totBudget > 0.9 ? "warn" : "ok";
   return (
     <div className="space-y-6">
-      <div className="px-1">
-        <div className="text-xs uppercase tracking-[0.18em] text-mint-950/50 font-bold">Marts 2026</div>
-        <h1 className="font-display text-4xl sm:text-5xl font-bold mt-2 tracking-tight">Dit budget</h1>
+      <div className="px-1 flex items-end justify-between gap-4 flex-wrap">
+        <div>
+          <div className="text-xs uppercase tracking-[0.18em] text-mint-950/50 font-bold">Marts 2026</div>
+          <h1 className="font-display text-4xl sm:text-5xl font-bold mt-2 tracking-tight">Dit budget</h1>
+        </div>
+        <button
+          onClick={onOpenCalendar}
+          className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-mint-950 text-cream-50 text-sm font-bold hover:bg-mint-900 transition-colors"
+        >
+          Kalender <ArrowRight className="h-4 w-4" />
+        </button>
       </div>
 
       <div className="grid lg:grid-cols-3 gap-6">
@@ -1744,5 +1764,230 @@ function AdjustFixedPaymentDialog({
         )}
       </DialogContent>
     </Dialog>
+  );
+}
+
+// =================================================================
+// Calendar view: payments per day, per category, with drill-down.
+// =================================================================
+
+type DayPayment = {
+  date: Date;
+  amount: number;
+  vendor: string;
+  catKey: string;
+  postKey: string;
+  itemKey: string;
+  receiptIndex?: number;
+};
+
+const CURRENT_MONTH = 2; // 0-indexed: 2 = Marts
+const CURRENT_YEAR = 2026;
+
+function parseDanishDate(s: string): Date | null {
+  // "2/3-2026"
+  const m = s.match(/^(\d{1,2})\/(\d{1,2})-(\d{4})$/);
+  if (!m) return null;
+  return new Date(Number(m[3]), Number(m[2]) - 1, Number(m[1]));
+}
+
+// Deterministic small hash so synthetic payments are stable across renders.
+function hash(str: string) {
+  let h = 0;
+  for (let i = 0; i < str.length; i++) h = (h * 31 + str.charCodeAt(i)) | 0;
+  return Math.abs(h);
+}
+
+function collectPayments(cats: Category[]): DayPayment[] {
+  const payments: DayPayment[] = [];
+  const daysInMonth = new Date(CURRENT_YEAR, CURRENT_MONTH + 1, 0).getDate();
+
+  cats.forEach((c) => {
+    c.posts.forEach((p) => {
+      const items = p.items ?? [{ key: p.key, name: p.name, budget: p.budget, spent: p.spent, status: p.status, trend: p.trend } as Item];
+      items.forEach((it) => {
+        // Real receipts (only if in current month)
+        const real = (it.seneste ?? []).map((r, i) => {
+          const d = parseDanishDate(r.date);
+          if (!d || d.getMonth() !== CURRENT_MONTH || d.getFullYear() !== CURRENT_YEAR) return null;
+          return {
+            date: d, amount: r.amount, vendor: r.vendor,
+            catKey: c.key, postKey: p.key, itemKey: it.key,
+            receiptIndex: i,
+          } as DayPayment;
+        }).filter((x): x is DayPayment => x !== null);
+        payments.push(...real);
+
+        // Synthesize a few additional payments so the calendar feels alive.
+        // Skip if item already has real receipts this month.
+        if (real.length > 0) return;
+        if (it.spent <= 0) return;
+        const seed = hash(`${c.key}/${p.key}/${it.key}`);
+        const n = (seed % 4) + 2; // 2..5 payments
+        const avg = Math.round(it.spent / n);
+        for (let k = 0; k < n; k++) {
+          const day = ((seed * (k + 7)) % daysInMonth) + 1;
+          // Skip future days (after "today" = 15th feels arbitrary, but allow all)
+          const variance = 0.6 + ((hash(`${it.key}-${k}`) % 80) / 100); // 0.6..1.4
+          payments.push({
+            date: new Date(CURRENT_YEAR, CURRENT_MONTH, day),
+            amount: Math.max(20, Math.round(avg * variance)),
+            vendor: it.name,
+            catKey: c.key, postKey: p.key, itemKey: it.key,
+          });
+        }
+      });
+    });
+  });
+
+  return payments;
+}
+
+function CalendarView({
+  categories: cats,
+  onBack,
+  onNavigate,
+}: {
+  categories: Category[];
+  onBack: () => void;
+  onNavigate: (v: View) => void;
+}) {
+  const payments = useMemo(() => collectPayments(cats), [cats]);
+  const catColor = useMemo(() => {
+    const m: Record<string, string> = {};
+    cats.forEach((c, i) => { m[c.key] = INSIGHT_COLORS[i % INSIGHT_COLORS.length]; });
+    return m;
+  }, [cats]);
+
+  const daysInMonth = new Date(CURRENT_YEAR, CURRENT_MONTH + 1, 0).getDate();
+  // First weekday Mon=0..Sun=6
+  const firstDow = (new Date(CURRENT_YEAR, CURRENT_MONTH, 1).getDay() + 6) % 7;
+  const leadingBlanks = firstDow;
+
+  const byDay = useMemo(() => {
+    const m: Record<number, DayPayment[]> = {};
+    payments.forEach((p) => {
+      const d = p.date.getDate();
+      (m[d] ||= []).push(p);
+    });
+    return m;
+  }, [payments]);
+
+  const monthTotal = payments.reduce((a, p) => a + p.amount, 0);
+  const monthCount = payments.length;
+
+  function navigateForDay(ps: DayPayment[]) {
+    if (!ps.length) return;
+    const catKeys = new Set(ps.map((p) => p.catKey));
+    const postKeys = new Set(ps.map((p) => `${p.catKey}/${p.postKey}`));
+    const itemKeys = new Set(ps.map((p) => `${p.catKey}/${p.postKey}/${p.itemKey}`));
+    if (itemKeys.size === 1) {
+      const first = ps[0];
+      onNavigate({ level: "item", cat: first.catKey, post: first.postKey, item: first.itemKey });
+      return;
+    }
+    if (postKeys.size === 1) {
+      const first = ps[0];
+      onNavigate({ level: "post", cat: first.catKey, post: first.postKey });
+      return;
+    }
+    if (catKeys.size === 1) {
+      onNavigate({ level: "category", cat: ps[0].catKey });
+      return;
+    }
+    // Mixed categories — pick the one with highest spend
+    const totals: Record<string, number> = {};
+    ps.forEach((p) => { totals[p.catKey] = (totals[p.catKey] ?? 0) + p.amount; });
+    const top = Object.entries(totals).sort((a, b) => b[1] - a[1])[0][0];
+    onNavigate({ level: "category", cat: top });
+  }
+
+  const weekdayLabels = ["Man", "Tirs", "Ons", "Tors", "Fre", "Lør", "Søn"];
+
+  return (
+    <div className="space-y-6">
+      <div className="px-1">
+        <BackButton onClick={onBack} label="Tilbage til overblik" />
+        <div className="text-xs uppercase tracking-[0.18em] text-mint-950/50 font-bold">Kalender</div>
+        <h1 className="font-display text-4xl sm:text-5xl font-bold mt-2 tracking-tight">Marts 2026</h1>
+      </div>
+
+      <div className="grid lg:grid-cols-4 gap-6">
+        <section className="lg:col-span-3 bg-white rounded-3xl border border-cream-300 p-5 sm:p-6">
+          <div className="grid grid-cols-7 gap-2 mb-3">
+            {weekdayLabels.map((w) => (
+              <div key={w} className="text-[11px] uppercase tracking-[0.14em] text-mint-950/40 font-bold text-center">{w}</div>
+            ))}
+          </div>
+          <div className="grid grid-cols-7 gap-2">
+            {Array.from({ length: leadingBlanks }).map((_, i) => (
+              <div key={`b-${i}`} className="aspect-square" />
+            ))}
+            {Array.from({ length: daysInMonth }, (_, i) => i + 1).map((day) => {
+              const ps = byDay[day] ?? [];
+              const total = ps.reduce((a, p) => a + p.amount, 0);
+              const cats = Array.from(new Set(ps.map((p) => p.catKey)));
+              const empty = ps.length === 0;
+              return (
+                <button
+                  key={day}
+                  disabled={empty}
+                  onClick={() => navigateForDay(ps)}
+                  className={`aspect-square rounded-2xl border text-left p-2 sm:p-2.5 flex flex-col justify-between transition-all ${
+                    empty
+                      ? "bg-cream-50 border-cream-200 text-mint-950/30"
+                      : "bg-white border-cream-300 hover:border-mint-950 hover:shadow-[0_2px_0_rgba(2,44,34,0.06)] cursor-pointer"
+                  }`}
+                >
+                  <div className="flex items-start justify-between gap-1">
+                    <span className="text-xs font-bold font-numeric tabular">{day}</span>
+                    {!empty && (
+                      <span className="text-[10px] font-bold text-mint-950/50 font-numeric tabular truncate">{krShort(total)}</span>
+                    )}
+                  </div>
+                  {!empty && (
+                    <div className="flex flex-wrap gap-1">
+                      {cats.slice(0, 4).map((k) => (
+                        <span key={k} className="h-1.5 w-1.5 rounded-full" style={{ background: catColor[k] }} />
+                      ))}
+                      {cats.length > 4 && (
+                        <span className="text-[9px] font-bold text-mint-950/40">+{cats.length - 4}</span>
+                      )}
+                    </div>
+                  )}
+                </button>
+              );
+            })}
+          </div>
+        </section>
+
+        <aside className="lg:col-span-1 space-y-4">
+          <div className="bg-white rounded-3xl border border-cream-300 p-5">
+            <div className="text-[11px] uppercase tracking-[0.16em] text-mint-950/50 font-bold">Måneden i alt</div>
+            <div className="mt-1 font-numeric font-bold tabular text-2xl text-mint-950">{kr(monthTotal)}</div>
+            <div className="text-xs text-mint-950/50 font-bold mt-0.5">på {monthCount} betalinger</div>
+          </div>
+          <div className="bg-white rounded-3xl border border-cream-300 p-5">
+            <div className="text-[11px] uppercase tracking-[0.16em] text-mint-950/50 font-bold mb-3">Kategorier</div>
+            <div className="space-y-1">
+              {cats.map((c) => (
+                <button
+                  key={c.key}
+                  onClick={() => onNavigate({ level: "category", cat: c.key })}
+                  className="w-full flex items-center gap-2 text-xs font-bold px-2 py-1.5 rounded-lg hover:bg-cream-50 transition-colors"
+                >
+                  <span className="h-2.5 w-2.5 rounded-sm shrink-0" style={{ background: catColor[c.key] }} />
+                  <span className="text-mint-950 truncate flex-1 text-left">{c.name}</span>
+                  <ArrowRight className="h-3 w-3 text-mint-950/30" />
+                </button>
+              ))}
+            </div>
+          </div>
+          <p className="text-xs text-mint-950/50 font-bold px-1 leading-relaxed">
+            Tryk på en dag for at se hvad der blev brugt. Vi åbner det mest specifikke view — fra én post helt ned til kvitteringen.
+          </p>
+        </aside>
+      </div>
+    </div>
   );
 }

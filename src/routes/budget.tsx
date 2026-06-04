@@ -494,6 +494,7 @@ function Breadcrumb({
   if (cat && post) crumbs.push({ label: post.name, v: { level: "post", cat: cat.key, post: post.key } });
   if (cat && post && item) crumbs.push({ label: item.name, v: { level: "item", cat: cat.key, post: post.key, item: item.key } });
   if (view.level === "receipt") crumbs.push({ label: "Kvittering", v: view });
+  if (view.level === "calendar") crumbs.push({ label: "Kalender", v: { level: "calendar" } });
 
   return (
     <div className="flex items-center gap-1.5 text-xs font-bold flex-wrap">

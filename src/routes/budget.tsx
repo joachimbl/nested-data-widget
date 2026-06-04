@@ -1444,7 +1444,7 @@ function BudgetByPostPanel({
           onClick={() => setOpen(true)}
           className="bg-mint-950 hover:bg-mint-800 text-cream-50 rounded-full font-bold gap-2 shrink-0"
         >
-          <Sparkles className="h-4 w-4" /> Simulér redigering
+          <Sparkles className="h-4 w-4" /> Rediger
         </Button>
       </div>
 

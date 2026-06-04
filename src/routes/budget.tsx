@@ -1959,14 +1959,16 @@ function CalendarView({
     indent?: boolean;
     color?: string;
     onNameClick?: () => void;
+    onCellClick?: (i: number) => void;
     monthly: CellAmount[];
+    annualBudget: number;
     bold?: boolean;
     muted?: boolean;
     key?: string;
   }) {
     const total = opts.monthly.reduce((a, m) => a + m.amount, 0);
     const totalLY = opts.monthly.reduce((a, m) => a + m.lastYear, 0);
-    const avg = Math.round(total / 12);
+    const budgetDelta = total - opts.annualBudget;
     const rowBg = opts.bold ? "bg-cream-100" : "bg-white";
     const textWeight = opts.bold ? "font-bold text-mint-950" : "font-semibold text-mint-950/80";
     return (
@@ -1987,12 +1989,15 @@ function CalendarView({
           const isThis = i === CURRENT_MONTH;
           const empty = m.amount === 0;
           const diff = m.amount - m.lastYear;
+          const clickable = !!opts.onCellClick && !empty;
+          const baseTone = empty ? "text-mint-950/20" : opts.bold ? "text-mint-950 font-bold" : "text-mint-950/80";
           return (
             <td
               key={i}
               className={`px-3 py-3.5 text-right border-b border-cream-200 font-numeric tabular text-xs ${
                 isThis ? "bg-mint-50/40" : ""
-              } ${empty ? "text-mint-950/20" : opts.bold ? "text-mint-950 font-bold" : "text-mint-950/80"}`}
+              } ${baseTone} ${clickable ? "cursor-pointer hover:bg-mint-50/70 transition-colors" : ""}`}
+              onClick={clickable ? () => opts.onCellClick!(i) : undefined}
             >
               <div className="leading-tight">{fmt(m.amount) || "·"}</div>
               {compareLY && !empty && (
@@ -2015,8 +2020,17 @@ function CalendarView({
             </div>
           )}
         </td>
-        <td className={`px-4 py-3.5 text-right border-b border-cream-200 ${opts.bold ? "bg-cream-200" : "bg-cream-50"} font-numeric tabular text-xs ${opts.bold ? "font-bold text-mint-950/80" : "text-mint-950/60"}`}>
-          {fmt(avg) || "·"}
+        <td className={`px-4 py-3.5 text-right border-b border-cream-200 ${opts.bold ? "bg-cream-200" : "bg-cream-50"} font-numeric tabular text-xs`}>
+          <div className={`${opts.bold ? "font-bold text-mint-950/80" : "text-mint-950/60"}`}>
+            {fmt(opts.annualBudget) || "·"}
+          </div>
+          {opts.annualBudget > 0 && (
+            <div className={`text-[10px] font-bold leading-tight mt-0.5 ${
+              budgetDelta > 0 ? "text-rose-500" : budgetDelta < 0 ? "text-mint-700" : "text-mint-950/30"
+            }`}>
+              {budgetDelta > 0 ? "+" : ""}{fmt(budgetDelta)}
+            </div>
+          )}
         </td>
       </tr>
     );

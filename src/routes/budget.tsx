@@ -1995,3 +1995,132 @@ function CalendarView({
     </div>
   );
 }
+
+// =================================================================
+// Uventede udgifter: items hvor faktisk forbrug afviger fra budget.
+// =================================================================
+
+type Unexpected = {
+  catKey: string;
+  postKey: string;
+  itemKey: string;
+  catName: string;
+  postName: string;
+  itemName: string;
+  budget: number;
+  spent: number;
+  delta: number; // spent - budget
+  pct: number;   // delta / max(budget, 1)
+  kind: "over" | "under" | "unbudgeted";
+};
+
+function collectUnexpected(cats: Category[]): Unexpected[] {
+  const out: Unexpected[] = [];
+  const THRESHOLD = 0.15; // 15% deviation
+
+  cats.forEach((c) => {
+    c.posts.forEach((p) => {
+      const items = p.items ?? [{ key: p.key, name: p.name, budget: p.budget, spent: p.spent, status: p.status, trend: p.trend } as Item];
+      items.forEach((it) => {
+        const delta = it.spent - it.budget;
+        if (it.budget <= 0 && it.spent > 0) {
+          out.push({
+            catKey: c.key, postKey: p.key, itemKey: it.key,
+            catName: c.name, postName: p.name, itemName: it.name,
+            budget: it.budget, spent: it.spent, delta, pct: 1, kind: "unbudgeted",
+          });
+          return;
+        }
+        const pct = delta / Math.max(it.budget, 1);
+        if (Math.abs(pct) < THRESHOLD) return;
+        out.push({
+          catKey: c.key, postKey: p.key, itemKey: it.key,
+          catName: c.name, postName: p.name, itemName: it.name,
+          budget: it.budget, spent: it.spent, delta, pct,
+          kind: delta > 0 ? "over" : "under",
+        });
+      });
+    });
+  });
+
+  return out.sort((a, b) => Math.abs(b.delta) - Math.abs(a.delta));
+}
+
+function UnexpectedPanel({
+  categories: cats,
+  onNavigate,
+}: {
+  categories: Category[];
+  onNavigate: (v: View) => void;
+}) {
+  const items = useMemo(() => collectUnexpected(cats), [cats]);
+
+  const overs = items.filter((i) => i.kind !== "under");
+  const unders = items.filter((i) => i.kind === "under");
+  const totalOver = overs.reduce((a, i) => a + Math.max(0, i.delta), 0);
+  const totalUnder = unders.reduce((a, i) => a + Math.abs(i.delta), 0);
+
+  if (!items.length) return null;
+
+  return (
+    <section className="bg-white rounded-3xl border border-cream-300 p-5 sm:p-6">
+      <div className="flex items-end justify-between mb-4 px-1 gap-4 flex-wrap">
+        <div>
+          <h2 className="font-display text-xl font-bold">Uventede udgifter</h2>
+          <p className="text-xs text-mint-950/50 font-bold mt-1">
+            Poster hvor det faktiske forbrug afviger fra dit budget med mere end 15%.
+          </p>
+        </div>
+        <div className="flex items-center gap-4 text-xs font-bold">
+          <span className="inline-flex items-center gap-1.5 text-rose-700">
+            <span className="h-2 w-2 rounded-full bg-rose-400" />
+            +{kr(totalOver)} over
+          </span>
+          <span className="inline-flex items-center gap-1.5 text-mint-900">
+            <span className="h-2 w-2 rounded-full bg-mint-500" />
+            −{kr(totalUnder)} under
+          </span>
+        </div>
+      </div>
+
+      <div className="divide-y divide-cream-200 border border-cream-200 rounded-2xl overflow-hidden">
+        {items.map((i) => {
+          const isOver = i.kind !== "under";
+          const isUnbudgeted = i.kind === "unbudgeted";
+          const tone = isOver ? "text-rose-600" : "text-mint-900";
+          const bgTone = isOver ? "bg-rose-50 border-rose-200 text-rose-700" : "bg-mint-50 border-mint-200 text-mint-900";
+          const label = isUnbudgeted ? "Ikke budgetteret" : isOver ? "Over budget" : "Under budget";
+          const pctLabel = isUnbudgeted ? "+100%" : `${i.pct > 0 ? "+" : ""}${Math.round(i.pct * 100)}%`;
+          return (
+            <button
+              key={`${i.catKey}/${i.postKey}/${i.itemKey}`}
+              onClick={() => onNavigate({ level: "item", cat: i.catKey, post: i.postKey, item: i.itemKey })}
+              className="w-full text-left px-4 sm:px-5 py-4 hover:bg-cream-50 transition-colors flex items-center gap-4 group"
+            >
+              <div className="flex-1 min-w-0">
+                <div className="flex items-center gap-2 flex-wrap">
+                  <span className="font-bold text-mint-950 truncate">{i.itemName}</span>
+                  <span className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-bold border ${bgTone}`}>
+                    {label} · {pctLabel}
+                  </span>
+                </div>
+                <div className="text-xs text-mint-950/50 font-bold mt-0.5 truncate">
+                  {i.catName} · {i.postName}
+                </div>
+              </div>
+              <div className="text-right shrink-0">
+                <div className="text-xs text-mint-950/40 font-bold font-numeric tabular">
+                  {kr(i.budget)} budget
+                </div>
+                <div className={`font-numeric font-bold tabular text-sm ${tone}`}>
+                  {i.delta > 0 ? "+" : ""}{kr(i.delta)}
+                </div>
+              </div>
+              <ArrowRight className="h-4 w-4 text-mint-950/30 group-hover:text-mint-950 transition-colors shrink-0" />
+            </button>
+          );
+        })}
+      </div>
+    </section>
+  );
+}

@@ -1240,7 +1240,11 @@ function CategoryPostsTabs({
 
       <LayoutGroup>
         <div className="bg-white rounded-3xl border border-cream-300 overflow-hidden">
-          <div ref={scrollerRef} className="flex overflow-x-auto scroll-smooth">
+          <div
+            ref={scrollerRef}
+            className="flex overflow-x-auto scroll-smooth overscroll-x-contain"
+            style={{ scrollSnapType: "x mandatory", WebkitOverflowScrolling: "touch" }}
+          >
             {columns.map((node, i) => {
               const props = (node as React.ReactElement<ColumnShellBodyProps>).props;
               return (

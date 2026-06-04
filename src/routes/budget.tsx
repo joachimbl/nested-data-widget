@@ -931,8 +931,9 @@ function CategoryPostsTabs({
   const totDiff = totSpent - totBudget;
 
   columns.push(
-    <ColumnShellBody key="overblik" tabTitle="Marts 2026" onTabClick={() => setPath({})} variant="dark">
-      <div className="px-5 sm:px-6 py-5 space-y-5 text-cream-50">
+    <ColumnShellBody key="overblik-cats" tabTitle={cat?.name ?? "Marts 2026"} onTabClick={() => setPath({})}>
+      {/* Forbrugs-overblik */}
+      <div className="mx-3 mt-3 rounded-2xl bg-mint-950 text-cream-50 px-5 py-5 space-y-5">
         <div>
           <div className="text-[11px] uppercase tracking-[0.18em] text-cream-50/60 font-bold">Marts 2026</div>
           <div className="font-display font-bold tabular font-numeric tracking-tight mt-2 text-3xl flex items-center gap-3 text-cream-50">
@@ -949,36 +950,33 @@ function CategoryPostsTabs({
           </div>
         </div>
 
-        <div className="grid grid-cols-1 gap-2.5">
-          <div className="rounded-2xl border border-mint-900 bg-mint-900/50 p-4 flex items-center gap-3">
-            <div className="h-9 w-9 rounded-full bg-mint-900 flex items-center justify-center text-cream-50 shrink-0">
-              <Wallet className="h-4 w-4" />
+        <div className="grid grid-cols-2 gap-2.5">
+          <div className="rounded-2xl border border-mint-900 bg-mint-900/50 p-3 flex items-center gap-2.5">
+            <div className="h-8 w-8 rounded-full bg-mint-900 flex items-center justify-center text-cream-50 shrink-0">
+              <Wallet className="h-3.5 w-3.5" />
             </div>
             <div className="min-w-0">
-              <div className="text-[10px] uppercase tracking-[0.16em] text-cream-50/60 font-bold">Tilbage i måneden</div>
-              <div className={`font-display font-bold tabular font-numeric text-xl mt-0.5 ${tilbage === 0 ? "text-rose-300" : "text-cream-50"}`}>{kr(tilbage)}</div>
+              <div className="text-[10px] uppercase tracking-[0.14em] text-cream-50/60 font-bold">Tilbage</div>
+              <div className={`font-display font-bold tabular font-numeric text-base mt-0.5 ${tilbage === 0 ? "text-rose-300" : "text-cream-50"}`}>{kr(tilbage)}</div>
             </div>
           </div>
-          <div className="rounded-2xl border border-mint-900 bg-mint-900/50 p-4 flex items-center gap-3">
-            <div className="h-9 w-9 rounded-full bg-mint-900 flex items-center justify-center text-cream-50 shrink-0">
-              <Target className="h-4 w-4" />
+          <div className="rounded-2xl border border-mint-900 bg-mint-900/50 p-3 flex items-center gap-2.5">
+            <div className="h-8 w-8 rounded-full bg-mint-900 flex items-center justify-center text-cream-50 shrink-0">
+              <Target className="h-3.5 w-3.5" />
             </div>
             <div className="min-w-0">
-              <div className="text-[10px] uppercase tracking-[0.16em] text-cream-50/60 font-bold">Snit pr. dag tilbage</div>
-              <div className="font-display font-bold tabular font-numeric text-xl mt-0.5 text-cream-50">{kr(perDay)}</div>
-              <div className="text-[11px] text-cream-50/60 font-bold mt-0.5 font-numeric tabular">{daysLeft} dage tilbage</div>
+              <div className="text-[10px] uppercase tracking-[0.14em] text-cream-50/60 font-bold">Pr. dag</div>
+              <div className="font-display font-bold tabular font-numeric text-base mt-0.5 text-cream-50">{kr(perDay)}</div>
             </div>
           </div>
         </div>
       </div>
-    </ColumnShellBody>
-  );
 
-
-  // Col: Categories
-  columns.push(
-    <ColumnShellBody key="cats" onTabClick={() => setPath({})} tabTitle={cat?.name ?? "Kategorier"}>
-      {cats.map((c, i) => {
+      {/* Kategorier */}
+      <div className="px-1 pt-4 pb-2">
+        <div className="px-4 text-[10px] uppercase tracking-[0.18em] text-mint-950/50 font-bold">Kategorier</div>
+      </div>
+      {cats.map((c) => {
         const overPosts = c.posts.filter((p) =>
           p.status === "over" || (p.items?.some((it) => it.status === "over") ?? false)
         );
@@ -988,7 +986,7 @@ function CategoryPostsTabs({
             : `${overPosts.length} poster over budget`
           : undefined;
         return (
-          <div key={c.key} className={""}>
+          <div key={c.key}>
             <ExploreRow
               onClick={() => setPath((p) => (p.cat === c.key ? {} : { cat: c.key }))}
               left={<c.icon className="h-5 w-5" />}
@@ -1005,6 +1003,7 @@ function CategoryPostsTabs({
       })}
     </ColumnShellBody>
   );
+
 
   // Col: Posts in cat — skipped for merged categories (use filter chips instead)
   if (cat && !isMerged) {

@@ -838,7 +838,8 @@ function ExploreRow({
 
 type ColMode = "full" | "main" | "secondary" | "tab";
 
-const SHELL_SPRING = { type: "spring" as const, stiffness: 320, damping: 34, mass: 0.7 };
+const SHELL_TRANSITION = { duration: 0.45, ease: [0.32, 0.72, 0, 1] as [number, number, number, number] };
+const CONTENT_TRANSITION = { duration: 0.4, ease: [0.32, 0.72, 0, 1] as [number, number, number, number] };
 
 const MODE_STYLE: Record<ColMode, { flexBasis: string; flexGrow: number; flexShrink: number }> = {
   full:      { flexBasis: "100%", flexGrow: 1, flexShrink: 1 },
@@ -861,50 +862,48 @@ function ColumnShell({
 
   return (
     <motion.div
-      layout
       initial={false}
       animate={MODE_STYLE[mode]}
-      transition={SHELL_SPRING}
+      transition={SHELL_TRANSITION}
       style={{ minWidth: 0 }}
-      className={`${borderClass} relative overflow-hidden ${isTab ? "bg-cream-50 hover:bg-cream-100 cursor-pointer transition-colors" : "bg-white"}`}
+      className={`${borderClass} relative overflow-hidden ${isTab ? "bg-cream-50 hover:bg-cream-100 cursor-pointer" : "bg-white"}`}
       onClick={isTab ? onTabClick : undefined}
       role={isTab ? "button" : undefined}
       aria-label={isTab && title ? `Tilbage til ${title}` : undefined}
       tabIndex={isTab ? 0 : undefined}
       onKeyDown={isTab ? (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); onTabClick?.(); } } : undefined}
     >
-      <AnimatePresence mode="wait" initial={false}>
-        {isTab ? (
-          <motion.div
-            key="tab"
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            transition={{ duration: 0.18, ease: "easeOut" }}
-            className="absolute inset-0 flex items-start justify-center pt-5 pb-4 group"
-          >
-            {title && (
-              <div className="text-[10px] uppercase tracking-[0.18em] text-mint-950/50 font-bold group-hover:text-mint-950 transition-colors [writing-mode:vertical-rl] rotate-180 truncate max-h-[14rem]">
-                {title}
-              </div>
-            )}
-          </motion.div>
-        ) : (
-          <motion.div
-            key="content"
-            initial={{ opacity: 0, x: 12 }}
-            animate={{ opacity: 1, x: 0 }}
-            exit={{ opacity: 0, x: -8 }}
-            transition={{ duration: 0.24, ease: [0.22, 1, 0.36, 1] }}
-            className="min-w-0"
-          >
-            <div>{children}</div>
-          </motion.div>
+      {/* Tab label — fades in/out, stays in DOM so width and label animate together */}
+      <motion.div
+        initial={false}
+        animate={{ opacity: isTab ? 1 : 0 }}
+        transition={CONTENT_TRANSITION}
+        style={{ pointerEvents: isTab ? "auto" : "none" }}
+        className="absolute inset-0 flex items-start justify-center pt-5 pb-4 group"
+        aria-hidden={!isTab}
+      >
+        {title && (
+          <div className="text-[10px] uppercase tracking-[0.18em] text-mint-950/50 font-bold group-hover:text-mint-950 transition-colors [writing-mode:vertical-rl] rotate-180 truncate max-h-[14rem]">
+            {title}
+          </div>
         )}
-      </AnimatePresence>
+      </motion.div>
+
+      {/* Body content — fades and stays mounted, so the column resizes with the content riding along */}
+      <motion.div
+        initial={false}
+        animate={{ opacity: isTab ? 0 : 1 }}
+        transition={CONTENT_TRANSITION}
+        style={{ pointerEvents: isTab ? "none" : "auto" }}
+        className="min-w-0"
+        aria-hidden={isTab}
+      >
+        {children}
+      </motion.div>
     </motion.div>
   );
 }
+
 
 
 function CategoryPostsTabs({

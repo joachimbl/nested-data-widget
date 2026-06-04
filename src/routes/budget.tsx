@@ -980,9 +980,20 @@ function CategoryPostsTabs({
   const cat = path.cat ? cats.find((c) => c.key === path.cat) ?? null : null;
   const post = cat && path.post ? cat.posts.find((p) => p.key === path.post) ?? null : null;
   const item = post && path.item ? post.items?.find((it) => it.key === path.item) ?? null : null;
-  // Receipts source: item-level if drilled to an item, else post-level when post has no items
-  const receiptSource: Receipt[] | undefined =
-    item?.seneste ?? (post && !post.items ? post.seneste : undefined);
+
+  // A category is "merged" when none of its posts have items — we then skip
+  // the posts slide and go straight to receipts with posts as filter chips.
+  const isMerged = !!cat && cat.posts.length > 0 && cat.posts.every((p) => !p.items || p.items.length === 0);
+  const mergedReceipts: (Receipt & { label?: string; __postKey?: string })[] = isMerged && cat
+    ? cat.posts.flatMap((p) => (p.seneste ?? []).map((r) => ({ ...r, label: p.name, __postKey: p.key })))
+    : [];
+  const filteredMerged = path.post
+    ? mergedReceipts.filter((r) => r.__postKey === path.post)
+    : mergedReceipts;
+
+  // Receipts source: merged list for merged cats, else item-level / post-level.
+  const receiptSource: (Receipt & { label?: string })[] | undefined =
+    isMerged ? filteredMerged : item?.seneste ?? (post && !post.items ? post.seneste : undefined);
   const receipt =
     typeof path.receipt === "number" ? receiptSource?.[path.receipt] ?? null : null;
 

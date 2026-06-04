@@ -542,9 +542,6 @@ export function HeaderCard({
       <div className="mt-6">
         <ProgressBar spent={spent} budget={budget} status={status} />
       </div>
-      <div className="mt-6">
-        <TrendChart data={trendData} color={color} loft={loft} />
-      </div>
       {children && <div className="mt-6">{children}</div>}
     </section>
   );

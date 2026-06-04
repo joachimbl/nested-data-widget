@@ -685,11 +685,13 @@ function OverviewView({
   onPick,
   onRebalance,
   onOpenCalendar,
+  onNavigate,
 }: {
   categories: Category[];
   onPick: (key: string) => void;
   onRebalance: (next: Record<string, number>) => void;
   onOpenCalendar: () => void;
+  onNavigate: (v: View) => void;
 }) {
   const totBudget = cats.reduce((a, c) => a + c.budget, 0);
   const totSpent = cats.reduce((a, c) => a + c.spent, 0);

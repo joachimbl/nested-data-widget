@@ -1920,7 +1920,7 @@ function BudgetByPostPanel({
               <AccordionTrigger className="px-5 sm:px-6 py-4 hover:no-underline hover:bg-purple-50/70 [&>svg]:text-mint-950/40">
                 <div className="flex items-center justify-between gap-3 flex-1 pr-3">
                   <div className="flex items-center gap-3">
-                    <div className="h-9 w-9 rounded-2xl bg-rose-100 text-rose-700 flex items-center justify-center shrink-0 ring-1 ring-rose-200">
+                    <div className="h-9 w-9 rounded-2xl bg-purple-100 text-purple-700 flex items-center justify-center shrink-0 ring-1 ring-purple-200">
                       <Sparkles className="h-4 w-4" />
                     </div>
                     <div className="text-left">

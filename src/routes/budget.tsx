@@ -1218,13 +1218,15 @@ function OverviewInsights({ categories: cats, onPick }: { categories: Category[]
 
   const months = ["Jan", "Feb", "Mar", "Apr", "Maj", "Jun", "Jul", "Aug", "Sep", "Okt", "Nov", "Dec"];
   const areaData = useMemo(() => {
+    const expected = totalMonthlyExpected(cats);
     return Array.from({ length: 12 }, (_, i) => {
       const spent = cats.reduce((a, c) => a + (c.trend[i]?.v ?? 0), 0);
+      const budget = expected[i] || totBudget;
       return {
         month: months[i],
-        budget: totBudget,
+        budget,
         spent,
-        over: spent > totBudget ? spent - totBudget : 0,
+        over: spent > budget ? spent - budget : 0,
       };
     });
   }, [cats, totBudget]);

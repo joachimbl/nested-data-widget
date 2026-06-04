@@ -2020,7 +2020,7 @@ function CalendarView({
 
       {suggestions.length > 0 && (
         <MyntrSuggestion>
-          <div className="flex items-start gap-4 flex-wrap">
+          <div className="p-5 sm:p-6 pt-7 flex items-start gap-4 flex-wrap">
             <div className="flex-1 min-w-0">
               <div className="font-display text-lg font-bold text-mint-950">
                 Dine {suggestions[0].itemName.toLowerCase()} er steget med {Math.round(suggestions[0].pct * 100)}%

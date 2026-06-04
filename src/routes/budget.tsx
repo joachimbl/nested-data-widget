@@ -1099,6 +1099,7 @@ function CategoryPostsTabs({
                 budget={it.budget}
                 status={it.status}
                 isActive={it.key === path.item}
+                hasSelection={!!path.item}
               />
             </div>
           ))}

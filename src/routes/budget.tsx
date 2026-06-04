@@ -802,6 +802,7 @@ function ExploreRow({
   isActive?: boolean;
   alertLabel?: string;
 }) {
+  const c = statusColor(status);
   const remaining = Math.max(budget - spent, 0);
   const over = Math.max(spent - budget, 0);
   const pct = budget > 0 ? Math.round((spent / budget) * 100) : 0;

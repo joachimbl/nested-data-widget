@@ -816,6 +816,7 @@ function OverviewView({
           </div>
         </aside>
       </div>
+      <CategoryPostsTabs categories={cats} onNavigate={onNavigate} />
       <OverviewInsights categories={cats} onPick={onPick} />
       <BudgetByPostPanel categories={cats} onPick={onPick} />
       <UnexpectedPanel categories={cats} onNavigate={onNavigate} />

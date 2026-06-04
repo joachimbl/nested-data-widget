@@ -532,12 +532,10 @@ export function HeaderCard({
     <section className="bg-white rounded-3xl border border-cream-300 p-6 sm:p-8 shadow-[0_2px_0_rgba(2,44,34,0.04)]">
       {hideTitle ? (
         <div>
-          <div className="flex items-center justify-between gap-3">
-            <div className="text-[11px] uppercase tracking-[0.16em] text-mint-950/50 font-bold">{eyebrow}</div>
-            <StatusPill status={status} />
-          </div>
-          <div className={`font-display font-bold tabular font-numeric tracking-tight mt-3 text-3xl sm:text-4xl ${c.text}`}>
+          <div className="text-[11px] uppercase tracking-[0.16em] text-mint-950/50 font-bold">{eyebrow}</div>
+          <div className={`font-display font-bold tabular font-numeric tracking-tight mt-3 text-3xl sm:text-4xl flex items-center gap-3 ${c.text}`}>
             {kr(spent)}
+            {status === "over" && <StatusPill status={status} />}
           </div>
           <div className="text-sm text-mint-950/50 font-bold mt-1 font-numeric tabular">
             af {kr(budget)} budgetteret
@@ -556,14 +554,16 @@ export function HeaderCard({
               <div className="text-xs uppercase tracking-[0.18em] text-mint-950/50 font-bold">{eyebrow}</div>
               <h1 className="font-display text-4xl sm:text-5xl font-bold mt-2 tracking-tight">{title}</h1>
               <div className="flex items-center gap-3 mt-3">
-                <StatusPill status={status} />
                 <span className="text-sm text-mint-950/60 font-bold">
                   {diff >= 0 ? `${kr(diff)} over budget` : `${kr(-diff)} tilbage`}
                 </span>
               </div>
             </div>
             <div className="text-right">
-              <div className={`font-numeric font-bold tabular tracking-tight text-4xl sm:text-5xl ${c.text}`}>{kr(spent)}</div>
+              <div className={`font-numeric font-bold tabular tracking-tight text-4xl sm:text-5xl flex items-center justify-end gap-3 ${c.text}`}>
+                {status === "over" && <StatusPill status={status} />}
+                {kr(spent)}
+              </div>
               <div className="text-sm text-mint-950/50 font-bold mt-1 font-numeric tabular">af {kr(budget)} budgetteret</div>
             </div>
           </div>
@@ -609,7 +609,6 @@ function RowButton({
       <div className="flex-1 min-w-0">
         <div className="flex items-center gap-2 flex-wrap">
           <span className="font-bold text-mint-950">{name}</span>
-          {status === "over" && <StatusPill status={status} />}
           {alertLabel && status !== "over" && (
             <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-bold bg-rose-50 text-rose-700 border border-rose-200">
               <Flame className="h-3 w-3" /> {alertLabel}
@@ -620,7 +619,10 @@ function RowButton({
         <div className="mt-3 flex items-center gap-4">
           <div className="flex-1"><ProgressBar spent={spent} budget={budget} status={status} /></div>
           <div className="shrink-0 text-right w-24">
-            <div className={`font-numeric font-bold tabular text-sm ${c.text}`}>{krShort(spent)}</div>
+            <div className={`font-numeric font-bold tabular text-sm flex items-center justify-end gap-1.5 ${c.text}`}>
+              {status === "over" && <StatusPill status={status} />}
+              {krShort(spent)}
+            </div>
             <div className="text-[11px] text-mint-950/40 font-bold font-numeric tabular mt-0.5">af {krShort(budget)}</div>
           </div>
         </div>

@@ -1813,7 +1813,7 @@ function collectPayments(cats: Category[]): DayPayment[] {
           return {
             date: d, amount: r.amount, vendor: r.vendor,
             catKey: c.key, postKey: p.key, itemKey: it.key,
-            receiptIndex: it.seneste === r ? i : i,
+            receiptIndex: i,
           } as DayPayment;
         }).filter((x): x is DayPayment => x !== null);
         payments.push(...real);

@@ -658,7 +658,7 @@ function ListCard<T extends { key: string }>({
   return (
     <div className="bg-white rounded-3xl border border-cream-300 overflow-hidden">
       {items.map((x, i) => (
-        <div key={x.key} className={i === 0 ? "" : "border-t border-cream-200"}>
+        <div key={x.key} className={i === 0 ? "" : "relative before:content-[&apos;&apos;] before:absolute before:top-0 before:left-4 sm:before:left-5 before:right-4 sm:before:right-5 before:h-px before:bg-cream-200"}>
           {render(x)}
         </div>
       ))}
@@ -1007,7 +1007,7 @@ function CategoryPostsTabs({
             : `${overPosts.length} poster over budget`
           : undefined;
         return (
-          <div key={c.key} className={i === 0 ? "" : "border-t border-cream-200"}>
+          <div key={c.key} className={i === 0 ? "" : "relative before:content-[&apos;&apos;] before:absolute before:top-0 before:left-4 sm:before:left-5 before:right-4 sm:before:right-5 before:h-px before:bg-cream-200"}>
             <ExploreRow
               onClick={() => setPath((p) => (p.cat === c.key ? {} : { cat: c.key }))}
               left={<c.icon className="h-5 w-5" />}
@@ -1051,7 +1051,7 @@ function CategoryPostsTabs({
                 : `${overItems.length} ting over budget`
               : undefined;
             return (
-              <div key={p.key} className={i === 0 ? "" : "border-t border-cream-200"}>
+              <div key={p.key} className={i === 0 ? "" : "relative before:content-[&apos;&apos;] before:absolute before:top-0 before:left-4 sm:before:left-5 before:right-4 sm:before:right-5 before:h-px before:bg-cream-200"}>
                 <ExploreRow
                   onClick={() =>
                     setPath((cur) =>
@@ -1085,7 +1085,7 @@ function CategoryPostsTabs({
           onTabClick={() => setPath({ cat: path.cat, post: post.key })}
         >
           {post.items.map((it, i) => (
-            <div key={it.key} className={i === 0 ? "" : "border-t border-cream-200"}>
+            <div key={it.key} className={i === 0 ? "" : "relative before:content-[&apos;&apos;] before:absolute before:top-0 before:left-4 sm:before:left-5 before:right-4 sm:before:right-5 before:h-px before:bg-cream-200"}>
               <ExploreRow
                 onClick={() =>
                   setPath((cur) =>
@@ -1264,7 +1264,7 @@ function ReceiptList({
             onClick={() => onPick(i)}
             aria-current={isActive ? "true" : undefined}
             className={`relative w-full text-left px-4 sm:px-5 py-3 flex items-center gap-3 transition-colors ${
-              i === 0 ? "" : "border-t border-cream-200"
+              i === 0 ? "" : "relative before:content-[&apos;&apos;] before:absolute before:top-0 before:left-4 sm:before:left-5 before:right-4 sm:before:right-5 before:h-px before:bg-cream-200"
             } ${isActive ? "bg-cream-50" : "hover:bg-cream-50"}`}
           >
             {isActive && (
@@ -1327,7 +1327,7 @@ function OverviewView({
                   : `${overPosts.length} poster over budget`
                 : undefined;
               return (
-                <div key={c.key} className={i === 0 ? "" : "border-t border-cream-200"}>
+                <div key={c.key} className={i === 0 ? "" : "relative before:content-[&apos;&apos;] before:absolute before:top-0 before:left-4 sm:before:left-5 before:right-4 sm:before:right-5 before:h-px before:bg-cream-200"}>
                   <RowButton
                     onClick={() => onPick(c.key)}
                     left={<c.icon className="h-5 w-5" />}
@@ -1602,7 +1602,7 @@ function ItemView({
               <h3 className="font-display text-lg font-bold px-1 mb-3">Faste betalinger</h3>
               <div className="bg-white rounded-3xl border border-cream-300 overflow-hidden">
                 {item.faste.map((f, i) => (
-                  <div key={i} className={`px-5 sm:px-6 py-4 flex items-center justify-between gap-4 ${i === 0 ? "" : "border-t border-cream-200"}`}>
+                  <div key={i} className={`px-5 sm:px-6 py-4 flex items-center justify-between gap-4 ${i === 0 ? "" : "relative before:content-[&apos;&apos;] before:absolute before:top-0 before:left-4 sm:before:left-5 before:right-4 sm:before:right-5 before:h-px before:bg-cream-200"}`}>
                     <div className="flex items-center gap-3">
                       <div className="h-9 w-9 rounded-full bg-mint-100 text-mint-700 flex items-center justify-center text-xs font-bold">
                         {f.name.slice(0, 1)}
@@ -1631,7 +1631,7 @@ function ItemView({
                   <button
                     key={i}
                     onClick={() => onReceipt(i)}
-                    className={`w-full text-left px-5 sm:px-6 py-4 flex items-center justify-between gap-4 hover:bg-cream-50 transition-colors group ${i === 0 ? "" : "border-t border-cream-200"}`}
+                    className={`w-full text-left px-5 sm:px-6 py-4 flex items-center justify-between gap-4 hover:bg-cream-50 transition-colors group ${i === 0 ? "" : "relative before:content-[&apos;&apos;] before:absolute before:top-0 before:left-4 sm:before:left-5 before:right-4 sm:before:right-5 before:h-px before:bg-cream-200"}`}
                   >
                     <div className="flex items-center gap-3">
                       <div className="h-9 w-9 rounded-full bg-cream-100 flex items-center justify-center">
@@ -2527,7 +2527,7 @@ function RebalancePanel({
           return (
             <li
               key={s.key}
-              className={`px-5 sm:px-6 py-4 flex items-center gap-4 ${i === 0 ? "" : "border-t border-cream-200"}`}
+              className={`px-5 sm:px-6 py-4 flex items-center gap-4 ${i === 0 ? "" : "relative before:content-[&apos;&apos;] before:absolute before:top-0 before:left-4 sm:before:left-5 before:right-4 sm:before:right-5 before:h-px before:bg-cream-200"}`}
             >
               <div className="h-9 w-9 rounded-2xl bg-cream-100 flex items-center justify-center text-mint-950 shrink-0">
                 <Icon className="h-4 w-4" />

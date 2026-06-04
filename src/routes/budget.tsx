@@ -1306,18 +1306,22 @@ function ReceiptList({
       </div>
     );
   }
+  const hasSelection = activeIndex !== undefined;
   return (
     <>
       {list.map((r, i) => {
         const isActive = activeIndex === i;
+        const stateClass = !hasSelection
+          ? "bg-transparent hover:bg-cream-50 focus-visible:bg-cream-50"
+          : isActive
+            ? "bg-white hover:bg-cream-50 focus-visible:bg-white"
+            : "bg-cream-50 opacity-50 hover:opacity-100 hover:bg-cream-100 focus-visible:opacity-100 focus-visible:bg-cream-100";
         return (
           <button
             key={i}
             onClick={() => onPick(i)}
             aria-current={isActive ? "true" : undefined}
-            className={`relative w-full text-left px-4 sm:px-5 py-3 flex items-center gap-3 transition-colors ${
-              ""
-            } ${isActive ? "bg-cream-50" : "hover:bg-cream-50"}`}
+            className={`relative w-full text-left px-4 sm:px-5 py-3 flex items-center gap-3 transition-all outline-none focus-visible:ring-2 focus-visible:ring-mint-500 focus-visible:ring-inset focus-visible:z-10 ${stateClass}`}
           >
             {isActive && (
               <span aria-hidden className="absolute left-0 top-2 bottom-2 w-[3px] rounded-r-full bg-mint-500" />

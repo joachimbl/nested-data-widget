@@ -682,19 +682,29 @@ function OverviewView({
   categories: cats,
   onPick,
   onRebalance,
+  onOpenCalendar,
 }: {
   categories: Category[];
   onPick: (key: string) => void;
   onRebalance: (next: Record<string, number>) => void;
+  onOpenCalendar: () => void;
 }) {
   const totBudget = cats.reduce((a, c) => a + c.budget, 0);
   const totSpent = cats.reduce((a, c) => a + c.spent, 0);
   const status: Status = totSpent > totBudget ? "over" : totSpent / totBudget > 0.9 ? "warn" : "ok";
   return (
     <div className="space-y-6">
-      <div className="px-1">
-        <div className="text-xs uppercase tracking-[0.18em] text-mint-950/50 font-bold">Marts 2026</div>
-        <h1 className="font-display text-4xl sm:text-5xl font-bold mt-2 tracking-tight">Dit budget</h1>
+      <div className="px-1 flex items-end justify-between gap-4 flex-wrap">
+        <div>
+          <div className="text-xs uppercase tracking-[0.18em] text-mint-950/50 font-bold">Marts 2026</div>
+          <h1 className="font-display text-4xl sm:text-5xl font-bold mt-2 tracking-tight">Dit budget</h1>
+        </div>
+        <button
+          onClick={onOpenCalendar}
+          className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-mint-950 text-cream-50 text-sm font-bold hover:bg-mint-900 transition-colors"
+        >
+          Kalender <ArrowRight className="h-4 w-4" />
+        </button>
       </div>
 
       <div className="grid lg:grid-cols-3 gap-6">

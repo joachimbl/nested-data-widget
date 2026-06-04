@@ -19,7 +19,7 @@ import {
   ReceiptView,
   type Status,
   type Category,
-  type Post,
+  
   type Item,
   type Receipt,
 } from "./budget";

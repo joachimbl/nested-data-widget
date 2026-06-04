@@ -322,15 +322,14 @@ export const categories: Category[] = [
             ] },
           { key: "nyt", name: "Avis & podcast", budget: 100, spent: 100, status: "ok", trend: trend(100, 0) },
         ] },
-      { key: "oplevelser", name: "Oplevelser", budget: 1200, spent: 720, status: "ok", trend: trend(600, 180),
-        items: [
-          { key: "biograf", name: "Biograf & teater", budget: 400, spent: 240, status: "ok", trend: trend(200, 60),
-            seneste: [
-              { date: "22/2-2026", vendor: "Empire Bio", amount: 220, account: "Lønkonto · 3409",
-                lines: [{ label: "2 billetter", amount: 180 }, { label: "Popcorn", amount: 40 }] },
-            ] },
-          { key: "konsert", name: "Koncert", budget: 500, spent: 320, status: "ok", trend: trend(280, 80) },
-          { key: "rejse", name: "Mindre rejser", budget: 300, spent: 160, status: "ok", trend: trend(120, 50) },
+      { key: "oplevelser", name: "Oplevelser", helper: "Biograf, koncert, rejser", budget: 1200, spent: 720, status: "ok", trend: trend(600, 180),
+        seneste: [
+          { date: "22/2-2026", vendor: "Empire Bio", amount: 220, account: "Lønkonto · 3409",
+            lines: [{ label: "2 billetter", amount: 180 }, { label: "Popcorn", amount: 40 }] },
+          { date: "14/2-2026", vendor: "Vega · Koncert", amount: 480, account: "Lønkonto · 3409",
+            lines: [{ label: "2 billetter", amount: 460 }, { label: "Gebyr", amount: 20 }] },
+          { date: "5/2-2026", vendor: "DSB · Aarhus tur", amount: 320, account: "Lønkonto · 3409",
+            lines: [{ label: "Returbillet", amount: 320 }] },
         ] },
       { key: "sport", name: "Sport", budget: 450, spent: 212, status: "ok", trend: trend(180, 30),
         items: [

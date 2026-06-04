@@ -634,22 +634,30 @@ function CategoryView({ cat, onPick }: { cat: Category; onPick: (key: string) =>
         trendData={cat.trend}
         color={cat.status === "over" ? "#fb7185" : cat.status === "warn" ? "#fbbf24" : "#10b981"}
       />
-      <BudgetVsSpentChart items={cat.posts} onPick={onPick} />
-      <h2 className="font-display text-xl font-bold px-1">Poster</h2>
-      <ListCard
-        items={cat.posts}
-        render={(p) => (
-          <RowButton
-            onClick={() => onPick(p.key)}
-            name={p.name}
-            helper={p.helper}
-            spent={p.spent}
-            budget={p.budget}
-            status={p.status}
-            trendData={p.trend}
+      <div className="grid lg:grid-cols-3 gap-6">
+        <div className="lg:col-span-2 space-y-4 order-1">
+          <h2 className="font-display text-xl font-bold px-1">Poster</h2>
+          <ListCard
+            items={cat.posts}
+            render={(p) => (
+              <RowButton
+                onClick={() => onPick(p.key)}
+                name={p.name}
+                helper={p.helper}
+                spent={p.spent}
+                budget={p.budget}
+                status={p.status}
+                trendData={p.trend}
+              />
+            )}
           />
-        )}
-      />
+        </div>
+        <aside className="lg:col-span-1 order-2">
+          <div className="lg:sticky lg:top-32">
+            <BudgetVsSpentChart items={cat.posts} onPick={onPick} />
+          </div>
+        </aside>
+      </div>
     </div>
   );
 }
@@ -679,20 +687,29 @@ function PostView({ cat, post, onPick }: { cat: Category; post: Post; onPick: (k
         </div>
       )}
 
-      <h2 className="font-display text-xl font-bold px-1">Underposter</h2>
-      <ListCard
-        items={post.items ?? []}
-        render={(it) => (
-          <RowButton
-            onClick={() => onPick(it.key)}
-            name={it.name}
-            spent={it.spent}
-            budget={it.budget}
-            status={it.status}
-            trendData={it.trend}
+      <div className="grid lg:grid-cols-3 gap-6">
+        <div className="lg:col-span-2 space-y-4 order-1">
+          <h2 className="font-display text-xl font-bold px-1">Underposter</h2>
+          <ListCard
+            items={post.items ?? []}
+            render={(it) => (
+              <RowButton
+                onClick={() => onPick(it.key)}
+                name={it.name}
+                spent={it.spent}
+                budget={it.budget}
+                status={it.status}
+                trendData={it.trend}
+              />
+            )}
           />
-        )}
-      />
+        </div>
+        <aside className="lg:col-span-1 order-2">
+          <div className="lg:sticky lg:top-32">
+            <BudgetVsSpentChart items={post.items ?? []} onPick={onPick} />
+          </div>
+        </aside>
+      </div>
     </div>
   );
 }

@@ -919,7 +919,14 @@ function CategoryPostsTabs({
   const receipt = item && typeof path.receipt === "number" ? item.seneste?.[path.receipt] ?? null : null;
 
   const scrollerRef = useRef<HTMLDivElement>(null);
-  const depth = (path.cat ? 1 : 0) + (path.post ? 1 : 0) + (path.item ? 1 : 0) + (typeof path.receipt === "number" ? 1 : 0);
+  const visibleCount = 1 + (cat ? 1 : 0) + (post ? 1 : 0) + (item ? 1 : 0) + (receipt ? 1 : 0);
+  const depth = visibleCount - 1;
+  const modeAt = (i: number): ColMode => {
+    if (visibleCount === 1) return "full";
+    if (i === visibleCount - 1) return "main";
+    if (i === visibleCount - 2) return "secondary";
+    return "tab";
+  };
 
   useEffect(() => {
     const el = scrollerRef.current;
@@ -939,10 +946,15 @@ function CategoryPostsTabs({
       <div className="bg-white rounded-3xl border border-cream-300 overflow-hidden">
         <div
           ref={scrollerRef}
-          className="flex overflow-x-auto scroll-smooth snap-x snap-mandatory md:snap-none"
+          className="flex overflow-x-auto scroll-smooth"
         >
           {/* Column 1: Categories */}
-          <ColumnShell first expanded={!cat}>
+          <ColumnShell
+            first
+            mode={modeAt(0)}
+            title="Kategorier"
+            onTabClick={() => setPath({})}
+          >
           {cats.map((c, i) => {
             const overPosts = c.posts.filter((p) =>
               p.status === "over" || (p.items?.some((it) => it.status === "over") ?? false)

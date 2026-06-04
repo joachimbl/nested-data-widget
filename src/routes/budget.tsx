@@ -1041,8 +1041,9 @@ function CategoryPostsTabs({
         {/* Column 3: Items (forbrug) in post */}
         {post && (
           <ColumnShell
-            title={`Forbrug i ${post.name}`}
-            onBack={() => setPath((cur) => ({ cat: cur.cat }))}
+            title={post.name}
+            mode={modeAt(2)}
+            onTabClick={() => setPath({ cat: path.cat, post: path.post })}
           >
             {!post.items || post.items.length === 0 ? (
               <div className="text-center py-10 px-5 text-sm text-mint-950/60 font-bold">

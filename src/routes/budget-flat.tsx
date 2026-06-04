@@ -427,3 +427,201 @@ function ItemDetails({ item, onReceipt }: { item: Item; onReceipt: (r: Receipt) 
     </div>
   );
 }
+
+// ============================================================
+// OverviewCard — top-of-page summary à la Oversigt
+// ============================================================
+function OverviewCard({
+  monthLabel,
+  shortMonth,
+  spent,
+  loft,
+  outsideBudget,
+}: {
+  monthLabel: string;
+  shortMonth: string;
+  spent: number;
+  loft: number;
+  outsideBudget: number;
+}) {
+  const [showDistribution, setShowDistribution] = useState(false);
+
+  // pr. dag = tilbage / dage tilbage i juni (mock: 0 hvis ingen plads)
+  const tilbage = Math.max(0, loft - spent);
+  const daysLeft = 24; // juni har 30 dage, mock: 6. juni
+  const prDag = tilbage > 0 ? Math.round(tilbage / daysLeft / 10) * 10 : 0;
+  const overspent = spent > loft;
+
+  // segmented progress: brugt-andel og en mørkere "fast" del i starten
+  const pct = Math.min(100, (spent / loft) * 100);
+  const fastPct = Math.min(pct, 25); // de første 25% er "faste"
+  const variablePct = Math.max(0, pct - fastPct);
+
+  return (
+    <section className="bg-white rounded-3xl border border-cream-300 overflow-hidden">
+      {/* Måned-navigation */}
+      <div className="flex items-center justify-between px-5 sm:px-6 pt-5">
+        <div className="flex items-center gap-2 text-sm font-bold text-mint-950">
+          <button
+            type="button"
+            aria-label="Forrige måned"
+            className="h-7 w-7 rounded-full hover:bg-cream-100 flex items-center justify-center"
+          >
+            <ArrowLeft className="h-4 w-4" />
+          </button>
+          <span className="font-numeric tabular px-1">{monthLabel}</span>
+          <button
+            type="button"
+            aria-label="Næste måned"
+            className="h-7 w-7 rounded-full hover:bg-cream-100 flex items-center justify-center"
+          >
+            <ArrowRight className="h-4 w-4" />
+          </button>
+        </div>
+        <div className="flex items-center gap-2">
+          <Link
+            to="/dashboard"
+            className="text-sm font-bold text-mint-700 hover:text-mint-800 inline-flex items-center gap-1 px-2 py-1.5 rounded-full hover:bg-mint-50"
+          >
+            Årsoversigt <ArrowRight className="h-3.5 w-3.5" />
+          </Link>
+          <button
+            type="button"
+            className="inline-flex items-center gap-1.5 bg-mint-500 hover:bg-mint-600 text-white text-sm font-bold rounded-full pl-3 pr-4 py-1.5 transition-colors"
+          >
+            <Plus className="h-4 w-4" /> Tilføj
+          </button>
+        </div>
+      </div>
+
+      {/* Budget · måned + loft */}
+      <div className="px-5 sm:px-6 pt-5">
+        <div className="flex items-end justify-between gap-3">
+          <div className="text-[11px] uppercase tracking-[0.18em] text-mint-700 font-bold">
+            Budget · {shortMonth}
+          </div>
+          <div className="text-sm font-bold text-mint-950">
+            <span className="font-numeric tabular">{krShort(loft)}</span>{" "}
+            <span className="text-mint-950/50">loft</span>
+          </div>
+        </div>
+
+        {/* Segmenteret progress */}
+        <div className="mt-3 h-2.5 w-full rounded-full bg-cream-200 overflow-hidden flex">
+          <div
+            className="h-full bg-[#a85a2a]"
+            style={{ width: `${fastPct}%` }}
+            aria-hidden
+          />
+          <div
+            className={`h-full ${overspent ? "bg-rose-500" : "bg-[#c87a3e]"}`}
+            style={{ width: `${variablePct}%` }}
+            aria-hidden
+          />
+          <div
+            className="h-full bg-cream-300"
+            style={{
+              width: `${Math.max(0, 100 - pct)}%`,
+              backgroundImage:
+                "repeating-linear-gradient(45deg, transparent 0 4px, rgba(0,0,0,0.04) 4px 8px)",
+            }}
+            aria-hidden
+          />
+        </div>
+      </div>
+
+      {/* Stat-kort: brugt / tilbage / pr. dag */}
+      <div className="px-5 sm:px-6 pt-4 grid grid-cols-1 sm:grid-cols-3 gap-2">
+        <StatBox label="Brugt" value={kr(spent)} tone="ink" />
+        <StatBox label="Tilbage" value={kr(tilbage)} tone={overspent ? "rose" : "mint"} />
+        <StatBox label="Pr. dag" value={kr(prDag)} tone={prDag === 0 ? "muted" : "mint"} />
+      </div>
+
+      {/* Se Oversigt + uden for budget */}
+      <div className="px-5 sm:px-6 pt-4 flex items-center justify-between gap-3 flex-wrap">
+        <Link
+          to="/dashboard"
+          className="text-sm font-bold text-mint-700 hover:text-mint-800 inline-flex items-center gap-1"
+        >
+          Se Oversigt <ArrowRight className="h-3.5 w-3.5" />
+        </Link>
+        <div className="text-sm text-mint-950/60 font-bold">
+          <span className="font-numeric tabular text-mint-950/70">
+            {krShort(outsideBudget)}
+          </span>{" "}
+          uden for budget
+        </div>
+      </div>
+
+      {/* Vis fordeling */}
+      <div className="mt-4 border-t border-cream-200">
+        <button
+          type="button"
+          onClick={() => setShowDistribution((v) => !v)}
+          className="w-full px-5 sm:px-6 py-3 flex items-center justify-between text-sm font-bold text-mint-950/70 hover:bg-cream-50 transition-colors"
+          aria-expanded={showDistribution}
+        >
+          <span>Vis fordeling</span>
+          <ChevronRight
+            className={`h-4 w-4 transition-transform duration-200 ${
+              showDistribution ? "rotate-90" : ""
+            }`}
+          />
+        </button>
+        {showDistribution && (
+          <div className="px-5 sm:px-6 pb-5 space-y-2">
+            {categories.map((c) => {
+              const cPct = (c.spent / c.budget) * 100;
+              const col = statusColor(c.status);
+              return (
+                <div key={c.key} className="flex items-center gap-3">
+                  <div className="w-28 shrink-0 text-sm font-bold text-mint-950">
+                    {c.name}
+                  </div>
+                  <div className="flex-1 h-2 rounded-full bg-cream-200 overflow-hidden">
+                    <div
+                      className={`h-full ${col.bar}`}
+                      style={{ width: `${Math.min(100, cPct)}%` }}
+                    />
+                  </div>
+                  <div className="w-32 shrink-0 text-right text-xs font-bold font-numeric tabular text-mint-950/70">
+                    {krShort(c.spent)} / {krShort(c.budget)}
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        )}
+      </div>
+    </section>
+  );
+}
+
+function StatBox({
+  label,
+  value,
+  tone,
+}: {
+  label: string;
+  value: string;
+  tone: "mint" | "rose" | "ink" | "muted";
+}) {
+  const valueCls =
+    tone === "rose"
+      ? "text-rose-600"
+      : tone === "mint"
+      ? "text-mint-700"
+      : tone === "muted"
+      ? "text-mint-950/40"
+      : "text-mint-950";
+  return (
+    <div className="rounded-2xl bg-cream-50 border border-cream-200 px-4 py-3">
+      <div className="text-[10px] uppercase tracking-[0.18em] text-mint-950/50 font-bold">
+        {label}
+      </div>
+      <div className={`mt-1 text-2xl font-numeric font-bold tabular ${valueCls}`}>
+        {value}
+      </div>
+    </div>
+  );
+}

@@ -2145,10 +2145,10 @@ function CalendarView({
                           const annualExpected = postMonthly.slice(CURRENT_MONTH + 1).reduce((a, m) => a + m.amount, 0);
                           const receipts: CellDetail["receipts"] = [];
                           items.forEach((it) => {
-                            (it.seneste ?? []).forEach((r) => {
+                            (it.seneste ?? []).forEach((r, ri) => {
                               const parts = r.date.split("/");
                               const mm = parts[1] ? parseInt(parts[1].split("-")[0], 10) - 1 : -1;
-                              if (mm === monthIndex) receipts.push({ receipt: r, itemName: it.name, itemKey: it.key });
+                              if (mm === monthIndex) receipts.push({ receipt: r, itemName: it.name, itemKey: it.key, receiptIndex: ri });
                             });
                           });
                           const itemBreakdown = items.map((it, idx) => ({

@@ -991,7 +991,7 @@ function CategoryPostsTabs({
 
   // Col: Categories
   columns.push(
-    <ColumnShellBody key="cats" onTabClick={() => setPath({})} tabTitle="Kategorier">
+    <ColumnShellBody key="cats" onTabClick={() => setPath({})} tabTitle={cat?.name ?? "Kategorier"}>
       {cats.map((c, i) => {
         const overPosts = c.posts.filter((p) =>
           p.status === "over" || (p.items?.some((it) => it.status === "over") ?? false)

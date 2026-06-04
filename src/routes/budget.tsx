@@ -733,13 +733,8 @@ function OverviewView({
 
       <div className="grid lg:grid-cols-3 gap-6">
         <div className="lg:col-span-2 space-y-4 order-1">
-          <div className="flex items-center justify-between px-1">
-            <h2 className="font-display text-xl font-bold">Kategorier</h2>
-            <span className="text-xs text-mint-950/50 font-bold">{cats.length} kategorier</span>
-          </div>
-          <ListCard
-            items={cats}
-            render={(c) => {
+          <div className="bg-white rounded-3xl border border-cream-300 overflow-hidden">
+            {cats.map((c, i) => {
               const overPosts = c.posts.filter((p) =>
                 p.status === "over" || (p.items?.some((i) => i.status === "over") ?? false)
               );
@@ -749,19 +744,61 @@ function OverviewView({
                   : `${overPosts.length} poster over budget`
                 : undefined;
               return (
-                <RowButton
-                  onClick={() => onPick(c.key)}
-                  left={<c.icon className="h-5 w-5" />}
-                  name={c.name}
-                  spent={c.spent}
-                  budget={c.budget}
-                  status={c.status}
-                  trendData={c.trend}
-                  alertLabel={alertLabel}
-                />
+                <div key={c.key} className={i === 0 ? "" : "border-t border-cream-200"}>
+                  <RowButton
+                    onClick={() => onPick(c.key)}
+                    left={<c.icon className="h-5 w-5" />}
+                    name={c.name}
+                    spent={c.spent}
+                    budget={c.budget}
+                    status={c.status}
+                    trendData={c.trend}
+                    alertLabel={alertLabel}
+                  />
+                </div>
               );
-            }}
-          />
+            })}
+            {INITIAL_DREAMS.map((d) => {
+              const pct = Math.min(100, Math.round((d.saved / d.target) * 100));
+              return (
+                <div key={d.key} className="border-t border-cream-200">
+                  <button
+                    onClick={() => toast.info("Drømme-detaljer kommer snart")}
+                    className="w-full text-left px-5 sm:px-6 py-5 hover:bg-rose-50/40 transition-colors group flex items-center gap-5"
+                  >
+                    <div className="shrink-0 h-11 w-11 rounded-2xl bg-rose-100 flex items-center justify-center text-rose-700">
+                      <Sparkles className="h-5 w-5" />
+                    </div>
+                    <div className="flex-1 min-w-0">
+                      <div className="flex items-center gap-2 flex-wrap">
+                        <span className="font-bold text-mint-950">{d.name}</span>
+                        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-bold bg-rose-50 text-rose-700 border border-rose-200">
+                          Mål
+                        </span>
+                      </div>
+                      <div className="text-xs text-mint-950/50 font-bold mt-0.5">
+                        {pct}% sparet op · {d.deadline}
+                      </div>
+                      <div className="mt-3 flex items-center gap-4">
+                        <div className="flex-1">
+                          <div className="h-2 rounded-full bg-rose-100 overflow-hidden">
+                            <div className="h-full bg-rose-500" style={{ width: `${pct}%` }} />
+                          </div>
+                        </div>
+                        <div className="shrink-0 text-right w-24">
+                          <div className="font-numeric font-bold tabular text-sm text-rose-700 flex items-center justify-end gap-1.5">
+                            {krShort(d.monthly)}
+                          </div>
+                          <div className="text-[11px] text-mint-950/40 font-bold font-numeric tabular mt-0.5">/md</div>
+                        </div>
+                      </div>
+                    </div>
+                    <ArrowRight className="h-4 w-4 text-mint-950/30 group-hover:text-mint-950 transition-colors shrink-0" />
+                  </button>
+                </div>
+              );
+            })}
+          </div>
         </div>
         <aside className="lg:col-span-1 order-2">
           <div className="lg:sticky lg:top-32 space-y-6">

@@ -850,13 +850,13 @@ function ExploreRow({
 }
 
 function ColumnShell({
-  title, onBack, children, first,
-}: { title?: string; onBack?: () => void; children: React.ReactNode; first?: boolean }) {
+  title, onBack, children, first, expanded,
+}: { title?: string; onBack?: () => void; children: React.ReactNode; first?: boolean; expanded?: boolean }) {
   return (
     <div
-      className={`flex-none w-full md:w-1/2 ${
-        first ? "" : "border-l border-cream-200 animate-in fade-in slide-in-from-right-4 duration-300"
-      }`}
+      className={`flex-none transition-[width] duration-300 ease-out ${
+        expanded ? "w-full" : "w-full md:w-1/2"
+      } ${first ? "" : "border-l border-cream-200 animate-in fade-in slide-in-from-right-4 duration-300"}`}
     >
       {(title || onBack) && (
         <div className="flex items-center gap-2 px-5 sm:px-6 pt-5 pb-2">

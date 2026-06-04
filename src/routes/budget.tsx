@@ -2205,6 +2205,9 @@ function CalendarView({
                     <td className="px-3 py-3 text-right font-numeric tabular text-sm font-bold italic bg-mint-100/50">
                       {fmt(yearTotal)}
                     </td>
+                    <td className="px-3 py-3 text-right font-numeric tabular text-xs font-bold bg-mint-100/50 text-mint-950/70">
+                      {fmt(Math.round(yearTotal / 12))}
+                    </td>
                     <td className="px-3 py-3 text-right font-numeric tabular text-xs font-bold bg-mint-100/50">
                       <div className="italic text-mint-950/70">{fmt(totalAnnualBudget)}</div>
                       {totalAnnualBudget > 0 && (

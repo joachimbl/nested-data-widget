@@ -776,7 +776,7 @@ function BudgetVsSpentChart<T extends { key: string; name: string; budget: numbe
 }
 
 function ExploreRow({
-  onClick, left, name, helper, spent, budget, status, isActive, alertLabel,
+  onClick, left, name, helper, spent, budget, status, isActive, hasSelection, alertLabel,
 }: {
   onClick: () => void;
   left?: React.ReactNode;
@@ -786,21 +786,23 @@ function ExploreRow({
   budget: number;
   status: Status;
   isActive?: boolean;
+  hasSelection?: boolean;
   alertLabel?: string;
 }) {
   const c = statusColor(status);
   const remaining = Math.max(budget - spent, 0);
   const over = Math.max(spent - budget, 0);
   const pct = budget > 0 ? Math.round((spent / budget) * 100) : 0;
+  const stateClass = !hasSelection
+    ? "bg-transparent hover:bg-cream-50 focus-visible:bg-cream-50"
+    : isActive
+      ? "bg-white hover:bg-cream-50 focus-visible:bg-white"
+      : "bg-cream-50 opacity-50 hover:opacity-100 hover:bg-cream-100 focus-visible:opacity-100 focus-visible:bg-cream-100";
   return (
     <button
       onClick={onClick}
       aria-current={isActive ? "true" : undefined}
-      className={`relative w-full text-left px-4 sm:px-5 py-3 transition-all group flex items-center gap-3 outline-none focus-visible:ring-2 focus-visible:ring-mint-500 focus-visible:ring-inset focus-visible:z-10 ${
-        isActive
-          ? "bg-white hover:bg-cream-50 focus-visible:bg-white"
-          : "bg-transparent opacity-50 hover:opacity-100 hover:bg-white/60 focus-visible:opacity-100 focus-visible:bg-white/60"
-      }`}
+      className={`relative w-full text-left px-4 sm:px-5 py-3 transition-all group flex items-center gap-3 outline-none focus-visible:ring-2 focus-visible:ring-mint-500 focus-visible:ring-inset focus-visible:z-10 ${stateClass}`}
     >
       {isActive && (
         <span

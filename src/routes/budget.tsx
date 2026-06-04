@@ -2020,6 +2020,9 @@ function CalendarView({
             </div>
           )}
         </td>
+        <td className={`px-4 py-3.5 text-right border-b border-cream-200 ${opts.bold ? "bg-cream-200" : "bg-cream-50"} font-numeric tabular text-xs ${opts.bold ? "font-bold text-mint-950/80" : "text-mint-950/60"}`}>
+          {fmt(Math.round(total / 12)) || "·"}
+        </td>
         <td className={`px-4 py-3.5 text-right border-b border-cream-200 ${opts.bold ? "bg-cream-200" : "bg-cream-50"} font-numeric tabular text-xs`}>
           <div className={`${opts.bold ? "font-bold text-mint-950/80" : "text-mint-950/60"}`}>
             {fmt(opts.annualBudget) || "·"}

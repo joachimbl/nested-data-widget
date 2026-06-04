@@ -1016,6 +1016,7 @@ function CategoryPostsTabs({
               budget={c.budget}
               status={c.status}
               isActive={c.key === path.cat}
+              hasSelection={!!path.cat}
               alertLabel={alertLabel}
             />
           </div>

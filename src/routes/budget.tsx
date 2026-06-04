@@ -921,8 +921,15 @@ function CategoryPostsTabs({
   // A post is "merged" when it has items — we then skip the items slide
   // and go straight to receipts with items as filter chips.
   const isPostMerged = !!post && !!post.items && post.items.length > 0;
-  const mergedPostReceipts: (Receipt & { label?: string; __itemKey?: string })[] = isPostMerged && post
-    ? (post.items ?? []).flatMap((it) => (it.seneste ?? []).map((r) => ({ ...r, label: it.name, __itemKey: it.key })))
+  const mergedPostReceipts: (Receipt & { label?: string; __itemKey?: string; cadence?: string; expected?: number })[] = isPostMerged && post
+    ? (post.items ?? []).flatMap((it) =>
+        (it.seneste ?? []).map((r) => {
+          const f = it.faste?.find(
+            (x) => r.vendor === x.name || r.vendor.toLowerCase().includes(x.name.toLowerCase())
+          );
+          return { ...r, label: it.name, __itemKey: it.key, cadence: f?.cadence, expected: f?.amount };
+        })
+      )
     : [];
   const filteredPostMerged = path.item
     ? mergedPostReceipts.filter((r) => r.__itemKey === path.item)
@@ -1316,7 +1323,7 @@ function ColumnShellBody(_props: ColumnShellBodyProps) {
 function ReceiptList({
   list, activeIndex, onPick,
 }: {
-  list: (Receipt & { label?: string })[];
+  list: (Receipt & { label?: string; cadence?: string; expected?: number })[];
   activeIndex?: number;
   onPick: (i: number) => void;
 }) {
@@ -1337,6 +1344,11 @@ function ReceiptList({
           : isActive
             ? "bg-white hover:bg-cream-50 focus-visible:bg-white"
             : "bg-cream-50 opacity-50 hover:opacity-100 hover:bg-cream-100 focus-visible:opacity-100 focus-visible:bg-cream-100";
+        const diff = typeof r.expected === "number" ? r.amount - r.expected : 0;
+        const diffPct = typeof r.expected === "number" && r.expected > 0 ? Math.abs(diff) / r.expected : 0;
+        // Treat tiny variances (<2%) as on plan.
+        const showDiff = typeof r.expected === "number" && diffPct >= 0.02;
+        const over = diff > 0;
         return (
           <button
             key={i}
@@ -1348,21 +1360,42 @@ function ReceiptList({
               <span aria-hidden className="absolute left-0 top-2 bottom-2 w-[3px] rounded-r-full bg-mint-500" />
             )}
             <div className="flex-1 min-w-0">
-              <div className="font-bold text-mint-950 truncate text-[15px] flex items-center gap-2">
+              <div className="font-bold text-mint-950 truncate text-[15px] flex items-center gap-2 flex-wrap">
                 {r.vendor}
                 {r.label && (
                   <span className="inline-flex items-center rounded-full bg-cream-100 px-2.5 py-0.5 text-[11px] font-bold text-mint-950/60 tracking-wide">{r.label}</span>
                 )}
+                {r.cadence && (
+                  <span className="inline-flex items-center rounded-full bg-mint-50 text-mint-950/70 border border-mint-100 px-2 py-0.5 text-[10px] font-bold tracking-wide">{r.cadence}</span>
+                )}
               </div>
               <div className="text-[11px] text-mint-950/50 font-bold mt-0.5 font-numeric tabular">{r.date}</div>
             </div>
-            <div className="font-numeric tabular font-bold text-[15px] text-mint-950 shrink-0">{kr(r.amount)}</div>
+            <div className="flex flex-col items-end gap-0.5 shrink-0">
+              <div className="font-numeric tabular font-bold text-[15px] text-mint-950">{kr(r.amount)}</div>
+              {showDiff ? (
+                <span
+                  className={`inline-flex items-center gap-0.5 rounded-full px-1.5 py-0.5 text-[10px] font-bold font-numeric tabular ${
+                    over
+                      ? "bg-rose-50 text-rose-700 border border-rose-200"
+                      : "bg-emerald-50 text-emerald-700 border border-emerald-200"
+                  }`}
+                  title={`Forventet ${kr(r.expected!)}`}
+                >
+                  {over ? <ArrowUpRight className="h-2.5 w-2.5" /> : <ArrowDownRight className="h-2.5 w-2.5" />}
+                  {over ? "+" : "−"}{kr(Math.abs(diff))}
+                </span>
+              ) : typeof r.expected === "number" ? (
+                <span className="text-[10px] text-mint-950/45 font-bold">som forventet</span>
+              ) : null}
+            </div>
           </button>
         );
       })}
     </>
   );
 }
+
 
 
 function OverviewView({

@@ -1273,8 +1273,8 @@ function RebalancePanel({
   }
 
   return (
-    <section className="bg-white rounded-3xl border border-cream-300 overflow-hidden">
-      <div className="p-5 sm:p-6 flex items-start justify-between gap-4 flex-wrap border-b border-cream-200">
+    <MyntrSuggestion>
+      <div className="p-5 sm:p-6 pt-7 flex items-start justify-between gap-4 flex-wrap border-b border-cream-200">
         <div className="flex items-start gap-3">
           <div className="h-10 w-10 rounded-2xl bg-sun-100 text-sun-700 flex items-center justify-center shrink-0">
             <Sparkles className="h-4 w-4" />
@@ -1327,7 +1327,7 @@ function RebalancePanel({
           );
         })}
       </ul>
-    </section>
+    </MyntrSuggestion>
   );
 }
 

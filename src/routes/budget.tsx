@@ -448,24 +448,25 @@ function BudgetPage() {
           />
         )}
         {view.level === "category" && cat && (
-          <CategoryView cat={cat} onPick={(k) => setView({ level: "post", cat: cat.key, post: k })} />
+          <CategoryView cat={cat} onPick={(k) => setView({ level: "post", cat: cat.key, post: k })} onBack={() => setView({ level: "overview" })} />
         )}
         {view.level === "post" && cat && post && (
-          <PostView cat={cat} post={post} onPick={(k) => setView({ level: "item", cat: cat.key, post: post.key, item: k })} />
+          <PostView cat={cat} post={post} onPick={(k) => setView({ level: "item", cat: cat.key, post: post.key, item: k })} onBack={() => setView({ level: "category", cat: cat.key })} />
         )}
         {view.level === "item" && cat && post && item && (
           <ItemView
             cat={cat}
             post={post}
             item={item}
+            onBack={() => setView({ level: "post", cat: cat.key, post: post.key })}
             onReceipt={(i) => setView({ level: "receipt", cat: cat.key, post: post.key, item: item.key, receiptIndex: i })}
             onAdjustFixed={(fasteIndex, oldAmount, newAmount, monthlyDelta) =>
               applyFixedAdjust(cat.key, post.key, item.key, fasteIndex, oldAmount, newAmount, monthlyDelta)
             }
           />
         )}
-        {view.level === "receipt" && receipt && (
-          <ReceiptView receipt={receipt} />
+        {view.level === "receipt" && receipt && cat && post && item && (
+          <ReceiptView receipt={receipt} onBack={() => setView({ level: "item", cat: cat.key, post: post.key, item: item.key })} />
         )}
       </main>
     </div>
@@ -722,13 +723,26 @@ function OverviewView({
   );
 }
 
-function CategoryView({ cat, onPick }: { cat: Category; onPick: (key: string) => void }) {
+function BackButton({ onClick, label }: { onClick: () => void; label: string }) {
+  return (
+    <button
+      onClick={onClick}
+      className="inline-flex items-center gap-1.5 text-xs font-bold text-mint-950/60 hover:text-mint-950 px-2 py-1 -ml-2 rounded-md hover:bg-cream-100 transition-colors mb-2"
+    >
+      <ArrowLeft className="h-3.5 w-3.5" /> {label}
+    </button>
+  );
+}
+
+function CategoryView({ cat, onPick, onBack }: { cat: Category; onPick: (key: string) => void; onBack: () => void }) {
   return (
     <div className="space-y-6">
       <div className="px-1">
+        <BackButton onClick={onBack} label="Tilbage til overblik" />
         <div className="text-xs uppercase tracking-[0.18em] text-mint-950/50 font-bold">Kategori</div>
         <h1 className="font-display text-4xl sm:text-5xl font-bold mt-2 tracking-tight">{cat.name}</h1>
       </div>
+
 
       <div className="grid lg:grid-cols-3 gap-6">
         <div className="lg:col-span-2 space-y-4 order-1">
@@ -767,13 +781,15 @@ function CategoryView({ cat, onPick }: { cat: Category; onPick: (key: string) =>
   );
 }
 
-function PostView({ cat, post, onPick }: { cat: Category; post: Post; onPick: (key: string) => void }) {
+function PostView({ cat, post, onPick, onBack }: { cat: Category; post: Post; onPick: (key: string) => void; onBack: () => void }) {
   return (
     <div className="space-y-6">
       <div className="px-1">
+        <BackButton onClick={onBack} label={`Tilbage til ${cat.name}`} />
         <div className="text-xs uppercase tracking-[0.18em] text-mint-950/50 font-bold">{cat.name}</div>
         <h1 className="font-display text-4xl sm:text-5xl font-bold mt-2 tracking-tight">{post.name}</h1>
       </div>
+
 
       {post.status === "over" && (
         <div className="rounded-2xl border border-rose-200 bg-rose-50 p-5 flex items-start gap-4">
@@ -824,11 +840,12 @@ function PostView({ cat, post, onPick }: { cat: Category; post: Post; onPick: (k
 }
 
 function ItemView({
-  cat, post, item, onReceipt, onAdjustFixed,
+  cat, post, item, onReceipt, onAdjustFixed, onBack,
 }: {
   cat: Category; post: Post; item: Item;
   onReceipt: (i: number) => void;
   onAdjustFixed: (fasteIndex: number, oldAmount: number, newAmount: number, monthlyDelta: number) => void;
+  onBack: () => void;
 }) {
   const c = statusColor(item.status);
   const fast = item.faste?.reduce((a, f) => a + f.amount, 0) ?? 0;
@@ -842,6 +859,7 @@ function ItemView({
     <div className="space-y-6">
       <div className="px-1 flex items-start justify-between gap-4 flex-wrap">
         <div>
+          <BackButton onClick={onBack} label={`Tilbage til ${post.name}`} />
           <div className="text-xs uppercase tracking-[0.18em] text-mint-950/50 font-bold">{cat.name} · {post.name}</div>
           <h1 className="font-display text-4xl sm:text-5xl font-bold mt-2 tracking-tight">{item.name}</h1>
         </div>
@@ -1036,9 +1054,14 @@ export function Stat({ label, value, sub, tone = "mint" }: { label: string; valu
   );
 }
 
-export function ReceiptView({ receipt }: { receipt: Receipt }) {
+export function ReceiptView({ receipt, onBack }: { receipt: Receipt; onBack?: () => void }) {
   return (
     <div className="max-w-md mx-auto">
+      {onBack && (
+        <div className="mb-3">
+          <BackButton onClick={onBack} label="Tilbage" />
+        </div>
+      )}
       <div className="bg-white rounded-3xl border border-cream-300 p-8 shadow-[0_8px_40px_-12px_rgba(2,44,34,0.15)]">
         <div className="flex items-start justify-between gap-4">
           <div>

@@ -617,17 +617,17 @@ function RowButton({
           )}
         </div>
         {helper && <div className="text-xs text-mint-950/50 font-bold mt-0.5">{helper}</div>}
-        <div className="mt-3 flex items-center gap-3">
+        <div className="mt-3 flex items-center gap-4">
           <div className="flex-1"><ProgressBar spent={spent} budget={budget} status={status} /></div>
-          <div className="shrink-0 text-right">
+          <div className="shrink-0 text-right w-24">
             <div className={`font-numeric font-bold tabular text-sm ${c.text}`}>{krShort(spent)}</div>
-            <div className="text-[11px] text-mint-950/40 font-bold font-numeric tabular">af {krShort(budget)}</div>
+            <div className="text-[11px] text-mint-950/40 font-bold font-numeric tabular mt-0.5">af {krShort(budget)}</div>
           </div>
         </div>
       </div>
       {trendData && (
-        <div className="hidden sm:block w-28 shrink-0">
-          <Sparkline data={trendData} color={status === "over" ? "#fb7185" : status === "warn" ? "#fbbf24" : "#10b981"} height={48} />
+        <div className="hidden sm:block w-24 shrink-0">
+          <Sparkline data={trendData} color={status === "over" ? "#fb7185" : status === "warn" ? "#fbbf24" : "#10b981"} height={44} />
         </div>
       )}
       <ArrowRight className="h-4 w-4 text-mint-950/30 group-hover:text-mint-950 transition-colors shrink-0" />

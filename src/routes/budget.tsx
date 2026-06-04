@@ -348,7 +348,7 @@ export function ProgressBar({ spent, budget, status }: { spent: number; budget: 
 
 export function StatusPill({ status }: { status: Status }) {
   const c = statusColor(status);
-  const label = status === "over" ? "Overforbrug" : status === "warn" ? "Tæt på" : "På sporet";
+  const label = status === "over" ? "Overforbrug" : "På sporet";
   const Icon = status === "over" ? ArrowUpRight : status === "warn" ? TrendingUp : ArrowDownRight;
   return (
     <span className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-bold border ${c.pill}`}>
@@ -693,7 +693,6 @@ function BudgetVsSpentChart<T extends { key: string; name: string; budget: numbe
       <div className="mt-3 flex items-center gap-4 text-xs font-bold text-mint-950/60 px-1">
         <span className="flex items-center gap-1.5"><span className="h-2 w-3 rounded-sm bg-cream-300" /> Budget</span>
         <span className="flex items-center gap-1.5"><span className="h-2 w-3 rounded-sm bg-mint-500" /> På sporet</span>
-        <span className="flex items-center gap-1.5"><span className="h-2 w-3 rounded-sm bg-sun-400" /> Tæt på</span>
         <span className="flex items-center gap-1.5"><span className="h-2 w-3 rounded-sm bg-rose-500" /> Overforbrug</span>
       </div>
     </section>

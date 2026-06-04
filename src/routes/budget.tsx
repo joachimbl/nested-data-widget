@@ -1191,6 +1191,32 @@ function KpiCard({
 }
 
 // =================================================================
+// MyntrSuggestion — branded wrapper for all proactive suggestions
+// =================================================================
+function MyntrSuggestion({
+  children,
+  tone = "default",
+}: {
+  children: React.ReactNode;
+  tone?: "default" | "muted";
+}) {
+  return (
+    <section
+      className={`relative rounded-3xl border p-[2px] ${
+        tone === "muted"
+          ? "border-cream-300 bg-gradient-to-br from-cream-200 to-cream-100"
+          : "border-transparent bg-gradient-to-br from-sun-300 via-mint-300 to-mint-500"
+      } shadow-[0_8px_30px_-12px_rgba(2,44,34,0.15)]`}
+    >
+      <div className="absolute -top-3 left-5 sm:left-6 z-10 inline-flex items-center gap-1.5 bg-mint-950 text-cream-50 px-3 py-1 rounded-full text-[11px] font-bold tracking-wide uppercase shadow-[0_2px_8px_rgba(2,44,34,0.25)]">
+        <Sparkles className="h-3 w-3" /> Myntr forslag
+      </div>
+      <div className="rounded-[1.4rem] bg-white overflow-hidden">{children}</div>
+    </section>
+  );
+}
+
+// =================================================================
 // RebalancePanel — forslag baseret på 12 mdr. snit
 // =================================================================
 function RebalancePanel({
@@ -1221,17 +1247,19 @@ function RebalancePanel({
 
   if (!anyChange) {
     return (
-      <section className="bg-white rounded-3xl border border-cream-300 p-6 flex items-start gap-4">
-        <div className="h-10 w-10 rounded-2xl bg-mint-100 text-mint-700 flex items-center justify-center shrink-0">
-          <Check className="h-4 w-4" />
+      <MyntrSuggestion tone="muted">
+        <div className="p-6 pt-7 flex items-start gap-4">
+          <div className="h-10 w-10 rounded-2xl bg-mint-100 text-mint-700 flex items-center justify-center shrink-0">
+            <Check className="h-4 w-4" />
+          </div>
+          <div>
+            <h3 className="font-display text-lg font-bold">Dit budget matcher dit forbrug</h3>
+            <p className="text-sm text-mint-950/60 font-bold mt-1">
+              Vi ser ingen markante skævheder de sidste 12 måneder. Intet at rebalancere lige nu.
+            </p>
+          </div>
         </div>
-        <div>
-          <h3 className="font-display text-lg font-bold">Dit budget matcher dit forbrug</h3>
-          <p className="text-sm text-mint-950/60 font-bold mt-1">
-            Vi ser ingen markante skævheder de sidste 12 måneder. Intet at rebalancere lige nu.
-          </p>
-        </div>
-      </section>
+      </MyntrSuggestion>
     );
   }
 
@@ -1245,8 +1273,8 @@ function RebalancePanel({
   }
 
   return (
-    <section className="bg-white rounded-3xl border border-cream-300 overflow-hidden">
-      <div className="p-5 sm:p-6 flex items-start justify-between gap-4 flex-wrap border-b border-cream-200">
+    <MyntrSuggestion>
+      <div className="p-5 sm:p-6 pt-7 flex items-start justify-between gap-4 flex-wrap border-b border-cream-200">
         <div className="flex items-start gap-3">
           <div className="h-10 w-10 rounded-2xl bg-sun-100 text-sun-700 flex items-center justify-center shrink-0">
             <Sparkles className="h-4 w-4" />
@@ -1299,7 +1327,7 @@ function RebalancePanel({
           );
         })}
       </ul>
-    </section>
+    </MyntrSuggestion>
   );
 }
 

@@ -1,5 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { useEffect, useMemo, useRef, useState } from "react";
+import React, { useEffect, useMemo, useRef, useState } from "react";
 import {
   AreaChart, Area, BarChart, Bar, Cell, XAxis, YAxis, Tooltip, ResponsiveContainer, ReferenceLine,
   PieChart, Pie, ComposedChart, Line, Legend,
@@ -1218,13 +1218,15 @@ function OverviewInsights({ categories: cats, onPick }: { categories: Category[]
 
   const months = ["Jan", "Feb", "Mar", "Apr", "Maj", "Jun", "Jul", "Aug", "Sep", "Okt", "Nov", "Dec"];
   const areaData = useMemo(() => {
+    const expected = totalMonthlyExpected(cats);
     return Array.from({ length: 12 }, (_, i) => {
       const spent = cats.reduce((a, c) => a + (c.trend[i]?.v ?? 0), 0);
+      const budget = expected[i] || totBudget;
       return {
         month: months[i],
-        budget: totBudget,
+        budget,
         spent,
-        over: spent > totBudget ? spent - totBudget : 0,
+        over: spent > budget ? spent - budget : 0,
       };
     });
   }, [cats, totBudget]);
@@ -1772,79 +1774,72 @@ function AdjustFixedPaymentDialog({
 }
 
 // =================================================================
-// Calendar view: payments per day, per category, with drill-down.
+// Calendar view (yearly grid): months × categories, foldable to posts,
+// with year-over-year comparison and embedded Myntr-forslag.
 // =================================================================
 
-type DayPayment = {
-  date: Date;
-  amount: number;
-  vendor: string;
-  catKey: string;
-  postKey: string;
-  itemKey: string;
-  receiptIndex?: number;
-};
+const MONTH_LABELS = ["Jan", "Feb", "Mar", "Apr", "Maj", "Jun", "Jul", "Aug", "Sep", "Okt", "Nov", "Dec"];
+const CURRENT_MONTH = 2; // Marts (0-indexed)
 
-const CURRENT_MONTH = 2; // 0-indexed: 2 = Marts
-const CURRENT_YEAR = 2026;
-
-function parseDanishDate(s: string): Date | null {
-  // "2/3-2026"
-  const m = s.match(/^(\d{1,2})\/(\d{1,2})-(\d{4})$/);
-  if (!m) return null;
-  return new Date(Number(m[3]), Number(m[2]) - 1, Number(m[1]));
-}
-
-// Deterministic small hash so synthetic payments are stable across renders.
-function hash(str: string) {
+// Deterministic small hash
+function hashStr(s: string) {
   let h = 0;
-  for (let i = 0; i < str.length; i++) h = (h * 31 + str.charCodeAt(i)) | 0;
+  for (let i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) | 0;
   return Math.abs(h);
 }
 
-function collectPayments(cats: Category[]): DayPayment[] {
-  const payments: DayPayment[] = [];
-  const daysInMonth = new Date(CURRENT_YEAR, CURRENT_MONTH + 1, 0).getDate();
+// Infer a payment cadence from item characteristics so the calendar shows
+// realistic spikes (insurance quarterly, rent monthly, etc.) instead of a
+// smooth trend.
+type Cadence = { months: number[]; perPayment: number };
+function paymentSchedule(itemKey: string, itemName: string, monthlyBudget: number): Cadence {
+  const annual = monthlyBudget * 12;
+  const name = itemName.toLowerCase();
+  const h = hashStr(itemKey + itemName);
 
-  cats.forEach((c) => {
-    c.posts.forEach((p) => {
-      const items = p.items ?? [{ key: p.key, name: p.name, budget: p.budget, spent: p.spent, status: p.status, trend: p.trend } as Item];
-      items.forEach((it) => {
-        // Real receipts (only if in current month)
-        const real = (it.seneste ?? []).map((r, i) => {
-          const d = parseDanishDate(r.date);
-          if (!d || d.getMonth() !== CURRENT_MONTH || d.getFullYear() !== CURRENT_YEAR) return null;
-          return {
-            date: d, amount: r.amount, vendor: r.vendor,
-            catKey: c.key, postKey: p.key, itemKey: it.key,
-            receiptIndex: i,
-          } as DayPayment;
-        }).filter((x): x is DayPayment => x !== null);
-        payments.push(...real);
+  // Yearly
+  if (/ejendomsskat|abonnement.*år|årlig/.test(name)) {
+    return { months: [h % 12], perPayment: annual };
+  }
+  // Half-yearly
+  if (/forsikring|husfors/.test(name)) {
+    const start = h % 6;
+    return { months: [start, start + 6], perPayment: annual / 2 };
+  }
+  // Quarterly
+  if (/vand|varme|hofor|kvartal/.test(name)) {
+    const start = h % 3;
+    return { months: [start, start + 3, start + 6, start + 9], perPayment: annual / 4 };
+  }
+  // Sparse (3-5 a year) for "vedligehold"/oplevelser
+  if (/vedlige|maling|oplevelser|have/.test(name)) {
+    const n = 3 + (h % 3);
+    const ms: number[] = [];
+    for (let i = 0; i < n; i++) ms.push(Math.floor((i * 12 + (h % 4)) / n) % 12);
+    return { months: Array.from(new Set(ms)), perPayment: annual / n };
+  }
+  // Default: monthly
+  return { months: Array.from({ length: 12 }, (_, i) => i), perPayment: monthlyBudget };
+}
 
-        // Synthesize a few additional payments so the calendar feels alive.
-        // Skip if item already has real receipts this month.
-        if (real.length > 0) return;
-        if (it.spent <= 0) return;
-        const seed = hash(`${c.key}/${p.key}/${it.key}`);
-        const n = (seed % 4) + 2; // 2..5 payments
-        const avg = Math.round(it.spent / n);
-        for (let k = 0; k < n; k++) {
-          const day = ((seed * (k + 7)) % daysInMonth) + 1;
-          // Skip future days (after "today" = 15th feels arbitrary, but allow all)
-          const variance = 0.6 + ((hash(`${it.key}-${k}`) % 80) / 100); // 0.6..1.4
-          payments.push({
-            date: new Date(CURRENT_YEAR, CURRENT_MONTH, day),
-            amount: Math.max(20, Math.round(avg * variance)),
-            vendor: it.name,
-            catKey: c.key, postKey: p.key, itemKey: it.key,
-          });
-        }
-      });
-    });
+type CellAmount = { amount: number; lastYear: number };
+
+function monthlyForItem(it: Item): CellAmount[] {
+  const sched = paymentSchedule(it.key, it.name, it.budget);
+  const ly: CellAmount[] = Array.from({ length: 12 }, () => ({ amount: 0, lastYear: 0 }));
+  sched.months.forEach((m) => {
+    const variance = 0.92 + ((hashStr(`${it.key}-${m}`) % 20) / 100); // 0.92..1.11
+    ly[m % 12].amount = Math.round(sched.perPayment * variance);
+    ly[m % 12].lastYear = Math.round(sched.perPayment * (0.85 + ((hashStr(`${it.key}-ly-${m}`) % 25) / 100)));
   });
+  return ly;
+}
 
-  return payments;
+function aggregate(rows: CellAmount[][]): CellAmount[] {
+  return Array.from({ length: 12 }, (_, i) => ({
+    amount: rows.reduce((a, r) => a + r[i].amount, 0),
+    lastYear: rows.reduce((a, r) => a + r[i].lastYear, 0),
+  }));
 }
 
 function CalendarView({
@@ -1856,144 +1851,296 @@ function CalendarView({
   onBack: () => void;
   onNavigate: (v: View) => void;
 }) {
-  const payments = useMemo(() => collectPayments(cats), [cats]);
+  const [expanded, setExpanded] = useState<Record<string, boolean>>({});
+  const [compareLY, setCompareLY] = useState(false);
+
   const catColor = useMemo(() => {
     const m: Record<string, string> = {};
     cats.forEach((c, i) => { m[c.key] = INSIGHT_COLORS[i % INSIGHT_COLORS.length]; });
     return m;
   }, [cats]);
 
-  const daysInMonth = new Date(CURRENT_YEAR, CURRENT_MONTH + 1, 0).getDate();
-  // First weekday Mon=0..Sun=6
-  const firstDow = (new Date(CURRENT_YEAR, CURRENT_MONTH, 1).getDay() + 6) % 7;
-  const leadingBlanks = firstDow;
-
-  const byDay = useMemo(() => {
-    const m: Record<number, DayPayment[]> = {};
-    payments.forEach((p) => {
-      const d = p.date.getDate();
-      (m[d] ||= []).push(p);
+  // Build row data
+  const data = useMemo(() => {
+    return cats.map((c) => {
+      const postRows = c.posts.map((p) => {
+        const items = p.items ?? [{ key: p.key, name: p.name, budget: p.budget, spent: p.spent, status: p.status, trend: p.trend } as Item];
+        const itemMonthly = items.map((it) => monthlyForItem(it));
+        const postMonthly = aggregate(itemMonthly);
+        return { post: p, items, itemMonthly, postMonthly };
+      });
+      const catMonthly = aggregate(postRows.map((pr) => pr.postMonthly));
+      return { cat: c, postRows, catMonthly };
     });
-    return m;
-  }, [payments]);
+  }, [cats]);
 
-  const monthTotal = payments.reduce((a, p) => a + p.amount, 0);
-  const monthCount = payments.length;
+  const totalMonthly = useMemo(() => aggregate(data.map((d) => d.catMonthly)), [data]);
+  const yearTotal = totalMonthly.reduce((a, m) => a + m.amount, 0);
+  const yearTotalLY = totalMonthly.reduce((a, m) => a + m.lastYear, 0);
+  const yearDelta = yearTotal - yearTotalLY;
 
-  function navigateForDay(ps: DayPayment[]) {
-    if (!ps.length) return;
-    const catKeys = new Set(ps.map((p) => p.catKey));
-    const postKeys = new Set(ps.map((p) => `${p.catKey}/${p.postKey}`));
-    const itemKeys = new Set(ps.map((p) => `${p.catKey}/${p.postKey}/${p.itemKey}`));
-    if (itemKeys.size === 1) {
-      const first = ps[0];
-      onNavigate({ level: "item", cat: first.catKey, post: first.postKey, item: first.itemKey });
-      return;
-    }
-    if (postKeys.size === 1) {
-      const first = ps[0];
-      onNavigate({ level: "post", cat: first.catKey, post: first.postKey });
-      return;
-    }
-    if (catKeys.size === 1) {
-      onNavigate({ level: "category", cat: ps[0].catKey });
-      return;
-    }
-    // Mixed categories — pick the one with highest spend
-    const totals: Record<string, number> = {};
-    ps.forEach((p) => { totals[p.catKey] = (totals[p.catKey] ?? 0) + p.amount; });
-    const top = Object.entries(totals).sort((a, b) => b[1] - a[1])[0][0];
-    onNavigate({ level: "category", cat: top });
+  // Detect items that have risen vs last year for the Myntr suggestion.
+  const suggestions = useMemo(() => {
+    const out: { itemName: string; catKey: string; postKey: string; itemKey: string; rise: number; pct: number }[] = [];
+    data.forEach(({ cat: c, postRows }) => {
+      postRows.forEach(({ post: p, items, itemMonthly }) => {
+        items.forEach((it, idx) => {
+          const cur = itemMonthly[idx].reduce((a, m) => a + m.amount, 0);
+          const last = itemMonthly[idx].reduce((a, m) => a + m.lastYear, 0);
+          if (last > 0 && (cur - last) / last > 0.10) {
+            out.push({
+              itemName: it.name, catKey: c.key, postKey: p.key, itemKey: it.key,
+              rise: cur - last, pct: (cur - last) / last,
+            });
+          }
+        });
+      });
+    });
+    return out.sort((a, b) => b.rise - a.rise).slice(0, 1);
+  }, [data]);
+
+  function fmt(n: number) {
+    if (n === 0) return "";
+    return n.toLocaleString("da-DK");
   }
 
-  const weekdayLabels = ["Man", "Tirs", "Ons", "Tors", "Fre", "Lør", "Søn"];
+  function renderRow(opts: {
+    name: string;
+    indent?: boolean;
+    color?: string;
+    expandable?: boolean;
+    expanded?: boolean;
+    onToggle?: () => void;
+    onNameClick?: () => void;
+    monthly: CellAmount[];
+    bold?: boolean;
+    muted?: boolean;
+  }) {
+    const total = opts.monthly.reduce((a, m) => a + m.amount, 0);
+    const totalLY = opts.monthly.reduce((a, m) => a + m.lastYear, 0);
+    const avg = Math.round(total / 12);
+    return (
+      <tr className={`${opts.bold ? "bg-cream-50" : ""} ${opts.muted ? "text-mint-950/60" : ""}`}>
+        <th className={`sticky left-0 z-10 bg-white text-left px-3 py-2 border-b border-cream-200 ${opts.bold ? "bg-cream-50" : ""}`}>
+          <div className={`flex items-center gap-2 ${opts.indent ? "pl-5" : ""}`}>
+            {opts.color && <span className="h-2.5 w-2.5 rounded-sm shrink-0" style={{ background: opts.color }} />}
+            {opts.expandable && (
+              <button
+                onClick={opts.onToggle}
+                className="h-5 w-5 -ml-1 rounded-md hover:bg-cream-200 flex items-center justify-center text-mint-950/60"
+                aria-label={opts.expanded ? "Skjul" : "Vis poster"}
+              >
+                <ArrowRight className={`h-3 w-3 transition-transform ${opts.expanded ? "rotate-90" : ""}`} />
+              </button>
+            )}
+            <button
+              onClick={opts.onNameClick}
+              disabled={!opts.onNameClick}
+              className={`text-xs font-bold truncate text-left ${opts.onNameClick ? "hover:underline" : ""} ${opts.bold ? "text-mint-950" : "text-mint-950"}`}
+            >
+              {opts.name}
+            </button>
+          </div>
+        </th>
+        {opts.monthly.map((m, i) => {
+          const isThis = i === CURRENT_MONTH;
+          const empty = m.amount === 0;
+          const diff = m.amount - m.lastYear;
+          return (
+            <td
+              key={i}
+              className={`px-2 py-2 text-right border-b border-cream-200 font-numeric tabular text-xs ${
+                isThis ? "bg-mint-50/40" : ""
+              } ${empty ? "text-mint-950/20" : "text-mint-950"}`}
+            >
+              <div className="leading-tight">{fmt(m.amount) || "·"}</div>
+              {compareLY && !empty && (
+                <div className={`text-[10px] font-bold leading-tight ${
+                  diff > 0 ? "text-rose-500" : diff < 0 ? "text-mint-700" : "text-mint-950/30"
+                }`}>
+                  {diff > 0 ? "▲" : diff < 0 ? "▼" : "·"} {fmt(Math.abs(diff))}
+                </div>
+              )}
+            </td>
+          );
+        })}
+        <td className="px-3 py-2 text-right border-b border-cream-200 bg-cream-50 font-numeric tabular text-xs font-bold italic">
+          {fmt(total) || "·"}
+          {compareLY && totalLY > 0 && (
+            <div className={`text-[10px] font-bold not-italic ${
+              total - totalLY > 0 ? "text-rose-500" : total - totalLY < 0 ? "text-mint-700" : "text-mint-950/30"
+            }`}>
+              {total - totalLY > 0 ? "▲" : "▼"} {fmt(Math.abs(total - totalLY))}
+            </div>
+          )}
+        </td>
+        <td className="px-3 py-2 text-right border-b border-cream-200 bg-cream-50 font-numeric tabular text-xs italic text-mint-950/70">
+          {fmt(avg) || "·"}
+        </td>
+      </tr>
+    );
+  }
+
+  const monthCols = 12;
 
   return (
     <div className="space-y-6">
-      <div className="px-1">
-        <BackButton onClick={onBack} label="Tilbage til overblik" />
-        <div className="text-xs uppercase tracking-[0.18em] text-mint-950/50 font-bold">Kalender</div>
-        <h1 className="font-display text-4xl sm:text-5xl font-bold mt-2 tracking-tight">Marts 2026</h1>
+      <div className="px-1 flex items-end justify-between gap-4 flex-wrap">
+        <div>
+          <BackButton onClick={onBack} label="Tilbage til overblik" />
+          <div className="text-xs uppercase tracking-[0.18em] text-mint-950/50 font-bold">Årskalender</div>
+          <h1 className="font-display text-4xl sm:text-5xl font-bold mt-2 tracking-tight">2026</h1>
+        </div>
+        <div className="flex items-center gap-2">
+          <button
+            onClick={() => setCompareLY((v) => !v)}
+            className={`inline-flex items-center gap-2 px-4 py-2 rounded-full text-sm font-bold transition-colors ${
+              compareLY
+                ? "bg-mint-950 text-cream-50 hover:bg-mint-900"
+                : "bg-white border border-cream-300 text-mint-950 hover:bg-cream-100"
+            }`}
+          >
+            <TrendingUp className="h-4 w-4" />
+            {compareLY ? "Skjul sidste år" : "Sammenlign med sidste år"}
+          </button>
+        </div>
       </div>
 
-      <div className="grid lg:grid-cols-4 gap-6">
-        <section className="lg:col-span-3 bg-white rounded-3xl border border-cream-300 p-5 sm:p-6">
-          <div className="grid grid-cols-7 gap-2 mb-3">
-            {weekdayLabels.map((w) => (
-              <div key={w} className="text-[11px] uppercase tracking-[0.14em] text-mint-950/40 font-bold text-center">{w}</div>
-            ))}
-          </div>
-          <div className="grid grid-cols-7 gap-2">
-            {Array.from({ length: leadingBlanks }).map((_, i) => (
-              <div key={`b-${i}`} className="aspect-square" />
-            ))}
-            {Array.from({ length: daysInMonth }, (_, i) => i + 1).map((day) => {
-              const ps = byDay[day] ?? [];
-              const total = ps.reduce((a, p) => a + p.amount, 0);
-              const cats = Array.from(new Set(ps.map((p) => p.catKey)));
-              const empty = ps.length === 0;
-              return (
-                <button
-                  key={day}
-                  disabled={empty}
-                  onClick={() => navigateForDay(ps)}
-                  className={`aspect-square rounded-2xl border text-left p-2 sm:p-2.5 flex flex-col justify-between transition-all ${
-                    empty
-                      ? "bg-cream-50 border-cream-200 text-mint-950/30"
-                      : "bg-white border-cream-300 hover:border-mint-950 hover:shadow-[0_2px_0_rgba(2,44,34,0.06)] cursor-pointer"
-                  }`}
-                >
-                  <div className="flex items-start justify-between gap-1">
-                    <span className="text-xs font-bold font-numeric tabular">{day}</span>
-                    {!empty && (
-                      <span className="text-[10px] font-bold text-mint-950/50 font-numeric tabular truncate">{krShort(total)}</span>
-                    )}
-                  </div>
-                  {!empty && (
-                    <div className="flex flex-wrap gap-1">
-                      {cats.slice(0, 4).map((k) => (
-                        <span key={k} className="h-1.5 w-1.5 rounded-full" style={{ background: catColor[k] }} />
-                      ))}
-                      {cats.length > 4 && (
-                        <span className="text-[9px] font-bold text-mint-950/40">+{cats.length - 4}</span>
-                      )}
-                    </div>
-                  )}
-                </button>
-              );
-            })}
-          </div>
-        </section>
-
-        <aside className="lg:col-span-1 space-y-4">
-          <div className="bg-white rounded-3xl border border-cream-300 p-5">
-            <div className="text-[11px] uppercase tracking-[0.16em] text-mint-950/50 font-bold">Måneden i alt</div>
-            <div className="mt-1 font-numeric font-bold tabular text-2xl text-mint-950">{kr(monthTotal)}</div>
-            <div className="text-xs text-mint-950/50 font-bold mt-0.5">på {monthCount} betalinger</div>
-          </div>
-          <div className="bg-white rounded-3xl border border-cream-300 p-5">
-            <div className="text-[11px] uppercase tracking-[0.16em] text-mint-950/50 font-bold mb-3">Kategorier</div>
-            <div className="space-y-1">
-              {cats.map((c) => (
-                <button
-                  key={c.key}
-                  onClick={() => onNavigate({ level: "category", cat: c.key })}
-                  className="w-full flex items-center gap-2 text-xs font-bold px-2 py-1.5 rounded-lg hover:bg-cream-50 transition-colors"
-                >
-                  <span className="h-2.5 w-2.5 rounded-sm shrink-0" style={{ background: catColor[c.key] }} />
-                  <span className="text-mint-950 truncate flex-1 text-left">{c.name}</span>
-                  <ArrowRight className="h-3 w-3 text-mint-950/30" />
-                </button>
-              ))}
+      {suggestions.length > 0 && (
+        <MyntrSuggestion>
+          <div className="flex items-start gap-4 flex-wrap">
+            <div className="flex-1 min-w-0">
+              <div className="font-display text-lg font-bold text-mint-950">
+                Dine {suggestions[0].itemName.toLowerCase()} er steget med {Math.round(suggestions[0].pct * 100)}%
+              </div>
+              <p className="text-sm text-mint-950/70 font-bold mt-1 leading-relaxed">
+                I år koster {suggestions[0].itemName} <span className="font-numeric tabular">{kr(suggestions[0].rise)}</span> mere end sidste år.
+                Vi anbefaler at justere både dit budget og din månedlige overførsel til budgetkontoen, så du undgår at komme bagud.
+              </p>
+            </div>
+            <div className="flex items-center gap-2 shrink-0">
+              <button
+                onClick={() => onNavigate({ level: "item", cat: suggestions[0].catKey, post: suggestions[0].postKey, item: suggestions[0].itemKey })}
+                className="px-3 py-2 rounded-full text-xs font-bold text-mint-950 hover:bg-mint-50 transition-colors"
+              >
+                Se posten
+              </button>
+              <button
+                onClick={() => {
+                  toast.success("Budget justeret automatisk", {
+                    description: `Vi har øget dit budget og månedlige overførsel til ${suggestions[0].itemName.toLowerCase()} med ${kr(Math.round(suggestions[0].rise / 12))}/md.`,
+                  });
+                }}
+                className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-mint-950 text-cream-50 text-sm font-bold hover:bg-mint-900 transition-colors"
+              >
+                <Check className="h-4 w-4" /> Justér budget
+              </button>
             </div>
           </div>
-          <p className="text-xs text-mint-950/50 font-bold px-1 leading-relaxed">
-            Tryk på en dag for at se hvad der blev brugt. Vi åbner det mest specifikke view — fra én post helt ned til kvitteringen.
-          </p>
-        </aside>
-      </div>
+        </MyntrSuggestion>
+      )}
+
+      <section className="bg-white rounded-3xl border border-cream-300 overflow-hidden">
+        <div className="overflow-x-auto">
+          <table className="min-w-full border-collapse">
+            <thead>
+              <tr className="bg-mint-950 text-cream-50">
+                <th className="sticky left-0 z-20 bg-mint-950 text-left px-3 py-3 text-xs font-bold uppercase tracking-wider">
+                  Kategori
+                </th>
+                {MONTH_LABELS.map((m, i) => (
+                  <th
+                    key={m}
+                    className={`px-2 py-3 text-right text-[11px] font-bold uppercase tracking-wider ${
+                      i === CURRENT_MONTH ? "bg-mint-900" : ""
+                    }`}
+                  >
+                    {m}
+                  </th>
+                ))}
+                <th className="px-3 py-3 text-right text-[11px] font-bold uppercase tracking-wider bg-mint-900">I alt/år</th>
+                <th className="px-3 py-3 text-right text-[11px] font-bold uppercase tracking-wider bg-mint-900">Gns./md</th>
+              </tr>
+            </thead>
+            <tbody>
+              {data.map(({ cat: c, postRows, catMonthly }) => (
+                <React.Fragment key={c.key}>
+                  {renderRow({
+                    name: c.name,
+                    color: catColor[c.key],
+                    expandable: true,
+                    expanded: !!expanded[c.key],
+                    onToggle: () => setExpanded((m) => ({ ...m, [c.key]: !m[c.key] })),
+                    onNameClick: () => onNavigate({ level: "category", cat: c.key }),
+                    monthly: catMonthly,
+                    bold: true,
+                  })}
+                  {expanded[c.key] && postRows.map(({ post: p, postMonthly }) => (
+                    renderRow({
+                      name: p.name,
+                      indent: true,
+                      onNameClick: () => onNavigate({ level: "post", cat: c.key, post: p.key }),
+                      monthly: postMonthly,
+                      muted: false,
+                    })
+                  ))}
+                </React.Fragment>
+              ))}
+              {/* Total row */}
+              <tr className="bg-mint-50/50 border-t-2 border-mint-950">
+                <th className="sticky left-0 z-10 bg-mint-50 text-left px-3 py-3 text-xs font-bold uppercase tracking-wider text-mint-950">
+                  I alt
+                </th>
+                {totalMonthly.map((m, i) => (
+                  <td
+                    key={i}
+                    className={`px-2 py-3 text-right font-numeric tabular text-xs font-bold ${
+                      i === CURRENT_MONTH ? "bg-mint-100/50" : ""
+                    }`}
+                  >
+                    {fmt(m.amount) || "·"}
+                  </td>
+                ))}
+                <td className="px-3 py-3 text-right font-numeric tabular text-sm font-bold italic bg-mint-100/50">
+                  {fmt(yearTotal)}
+                </td>
+                <td className="px-3 py-3 text-right font-numeric tabular text-xs font-bold italic text-mint-950/70 bg-mint-100/50">
+                  {fmt(Math.round(yearTotal / 12))}
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      {compareLY && (
+        <div className="px-1 text-xs font-bold text-mint-950/60">
+          År-til-dato: {kr(yearTotal)} ·{" "}
+          <span className={yearDelta > 0 ? "text-rose-600" : "text-mint-700"}>
+            {yearDelta > 0 ? "+" : ""}{kr(yearDelta)} vs. sidste år
+          </span>
+        </div>
+      )}
+
+      <p className="text-xs text-mint-950/50 font-bold px-1 leading-relaxed">
+        Klik på en kategori-pil for at folde poster ud, eller på navnet for at dykke ind. Beløb der falder i nuværende måned er markeret.
+      </p>
     </div>
   );
+}
+
+// Expose the per-item schedule so the overview area chart can show the same
+// expected budget loft (instead of a flat line).
+export function totalMonthlyExpected(cats: Category[]): number[] {
+  const out = Array.from({ length: 12 }, () => 0);
+  cats.forEach((c) => c.posts.forEach((p) => {
+    const items = p.items ?? [{ key: p.key, name: p.name, budget: p.budget } as Item];
+    items.forEach((it) => {
+      const sched = paymentSchedule(it.key, it.name, it.budget);
+      sched.months.forEach((m) => { out[m % 12] += sched.perPayment; });
+    });
+  }));
+  return out.map((n) => Math.round(n));
 }
 
 // =================================================================

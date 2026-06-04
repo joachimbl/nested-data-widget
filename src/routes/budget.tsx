@@ -1240,7 +1240,7 @@ function CategoryPostsTabs({
       </div>
 
       <LayoutGroup>
-        <div className="bg-white rounded-3xl border border-cream-300 overflow-hidden">
+        <div className="bg-cream-50 rounded-3xl border border-cream-300 overflow-hidden">
           <div
             ref={scrollerRef}
             className="flex overflow-x-auto scroll-smooth overscroll-x-contain"

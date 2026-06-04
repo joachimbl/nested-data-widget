@@ -562,11 +562,12 @@ function ListCard<T extends { key: string }>({
 }
 
 function RowButton({
-  onClick, left, name, helper, spent, budget, status, trendData,
+  onClick, left, name, helper, spent, budget, status, trendData, alertLabel,
 }: {
   onClick: () => void; left?: React.ReactNode;
   name: string; helper?: string; spent: number; budget: number; status: Status;
   trendData?: { m: number; v: number }[];
+  alertLabel?: string;
 }) {
   const c = statusColor(status);
   return (
@@ -579,6 +580,11 @@ function RowButton({
         <div className="flex items-center gap-2 flex-wrap">
           <span className="font-bold text-mint-950">{name}</span>
           {status !== "ok" && <StatusPill status={status} />}
+          {alertLabel && status !== "over" && (
+            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-bold bg-rose-50 text-rose-700 border border-rose-200">
+              <Flame className="h-3 w-3" /> {alertLabel}
+            </span>
+          )}
         </div>
         {helper && <div className="text-xs text-mint-950/50 font-bold mt-0.5">{helper}</div>}
         <div className="mt-3 flex items-center gap-3">

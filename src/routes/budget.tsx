@@ -1878,7 +1878,7 @@ type CellDetail = {
   annualBudget: number;
   annualPaid: number;
   annualExpected: number;
-  receipts: { receipt: Receipt; itemName: string; itemKey: string }[];
+  receipts: { receipt: Receipt; itemName: string; itemKey: string; receiptIndex: number }[];
   items: { name: string; key: string; amount: number }[];
 };
 

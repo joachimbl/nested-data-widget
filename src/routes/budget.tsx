@@ -761,6 +761,7 @@ function OverviewView({
       </div>
       <OverviewInsights categories={cats} onPick={onPick} />
       <BudgetVsSpentChart items={cats} onPick={onPick} />
+      <UnexpectedPanel categories={cats} onNavigate={onNavigate} />
       <RebalancePanel categories={cats} onApply={onRebalance} />
     </div>
   );

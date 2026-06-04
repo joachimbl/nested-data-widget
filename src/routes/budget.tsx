@@ -849,16 +849,18 @@ const MODE_STYLE: Record<ColMode, { flexBasis: string; flexGrow: number; flexShr
 };
 
 function ColumnShell({
-  title, children, mode, first, onTabClick,
+  title, children, mode, first, onTabClick, variant = "default",
 }: {
   title?: string;
   children: React.ReactNode;
   mode: ColMode;
   first?: boolean;
   onTabClick?: () => void;
+  variant?: "default" | "dark";
 }) {
   const isTab = mode === "tab";
   const borderClass = first ? "" : "border-l border-cream-200";
+  const bodyBg = variant === "dark" ? "bg-mint-950" : "bg-white";
 
   return (
     <motion.div
@@ -866,13 +868,14 @@ function ColumnShell({
       animate={MODE_STYLE[mode]}
       transition={SHELL_TRANSITION}
       style={{ minWidth: 0 }}
-      className={`${borderClass} relative overflow-hidden ${isTab ? "bg-cream-50 hover:bg-cream-100 cursor-pointer" : "bg-white"}`}
+      className={`${borderClass} relative overflow-hidden ${isTab ? "bg-cream-50 hover:bg-cream-100 cursor-pointer" : bodyBg}`}
       onClick={isTab ? onTabClick : undefined}
       role={isTab ? "button" : undefined}
       aria-label={isTab && title ? `Tilbage til ${title}` : undefined}
       tabIndex={isTab ? 0 : undefined}
       onKeyDown={isTab ? (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); onTabClick?.(); } } : undefined}
     >
+
       {/* Tab label — fades in/out, stays in DOM so width and label animate together */}
       <motion.div
         initial={false}

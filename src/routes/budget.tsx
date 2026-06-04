@@ -359,11 +359,58 @@ export function StatusPill({ status }: { status: Status }) {
 // ---------- main ----------
 function BudgetPage() {
   const [view, setView] = useState<View>({ level: "overview" });
+  // Lokale justeringer (rebalance + faste betalinger). Holdes pr. side.
+  const [catBudget, setCatBudget] = useState<Record<string, number>>({});
+  const [itemBudget, setItemBudget] = useState<Record<string, number>>({});
+  const [itemFastDelta, setItemFastDelta] = useState<Record<string, { fasteIndex: number; oldAmount: number; newAmount: number }>>({});
 
-  const cat = "cat" in view ? categories.find((c) => c.key === view.cat) : undefined;
+  const effCategories = useMemo<Category[]>(() => {
+    return categories.map((c) => {
+      const posts = c.posts.map((p) => {
+        const items = p.items?.map((it) => {
+          const id = `${c.key}/${p.key}/${it.key}`;
+          const newBudget = itemBudget[id] ?? it.budget;
+          const faste = it.faste ? it.faste.map((f, i) => {
+            const adj = itemFastDelta[id];
+            return adj && adj.fasteIndex === i ? { ...f, amount: adj.newAmount } : f;
+          }) : it.faste;
+          return { ...it, budget: newBudget, faste };
+        });
+        const newPostBudget = items ? items.reduce((a, x) => a + x.budget, 0) : p.budget;
+        return { ...p, budget: newPostBudget, items };
+      });
+      const newCatBudget = catBudget[c.key] ?? posts.reduce((a, p) => a + p.budget, 0);
+      return { ...c, budget: newCatBudget, posts };
+    });
+  }, [catBudget, itemBudget, itemFastDelta]);
+
+  const cat = "cat" in view ? effCategories.find((c) => c.key === view.cat) : undefined;
   const post = cat && "post" in view ? cat.posts.find((p) => p.key === view.post) : undefined;
   const item = post && "item" in view ? post.items?.find((i) => i.key === view.item) : undefined;
   const receipt = item && "receiptIndex" in view ? item.seneste?.[view.receiptIndex] : undefined;
+
+  function applyRebalance(next: Record<string, number>) {
+    setCatBudget(next);
+  }
+
+  function applyFixedAdjust(
+    catKey: string, postKey: string, itemKey: string,
+    fasteIndex: number, oldAmount: number, newAmount: number, monthlyDelta: number,
+  ) {
+    const id = `${catKey}/${postKey}/${itemKey}`;
+    setItemFastDelta((m) => ({ ...m, [id]: { fasteIndex, oldAmount, newAmount } }));
+    setItemBudget((m) => {
+      const baseItem = categories.find((c) => c.key === catKey)?.posts.find((p) => p.key === postKey)?.items?.find((i) => i.key === itemKey);
+      const current = m[id] ?? baseItem?.budget ?? 0;
+      return { ...m, [id]: current + monthlyDelta };
+    });
+    // hæv også kategori-budget med samme delta så loft følger med
+    setCatBudget((m) => {
+      const baseCat = categories.find((c) => c.key === catKey);
+      const current = m[catKey] ?? baseCat?.budget ?? 0;
+      return { ...m, [catKey]: current + monthlyDelta };
+    });
+  }
 
   return (
     <div className="min-h-screen bg-cream-50 text-mint-950">
@@ -382,7 +429,13 @@ function BudgetPage() {
       </header>
 
       <main className="mx-auto max-w-6xl px-6 py-10">
-        {view.level === "overview" && <OverviewView onPick={(k) => setView({ level: "category", cat: k })} />}
+        {view.level === "overview" && (
+          <OverviewView
+            categories={effCategories}
+            onPick={(k) => setView({ level: "category", cat: k })}
+            onRebalance={applyRebalance}
+          />
+        )}
         {view.level === "category" && cat && (
           <CategoryView cat={cat} onPick={(k) => setView({ level: "post", cat: cat.key, post: k })} />
         )}
@@ -395,6 +448,9 @@ function BudgetPage() {
             post={post}
             item={item}
             onReceipt={(i) => setView({ level: "receipt", cat: cat.key, post: post.key, item: item.key, receiptIndex: i })}
+            onAdjustFixed={(fasteIndex, oldAmount, newAmount, monthlyDelta) =>
+              applyFixedAdjust(cat.key, post.key, item.key, fasteIndex, oldAmount, newAmount, monthlyDelta)
+            }
           />
         )}
         {view.level === "receipt" && receipt && (

@@ -2070,20 +2070,17 @@ function CalendarView({
                   {renderRow({
                     name: c.name,
                     color: catColor[c.key],
-                    expandable: true,
-                    expanded: !!expanded[c.key],
-                    onToggle: () => setExpanded((m) => ({ ...m, [c.key]: !m[c.key] })),
                     onNameClick: () => onNavigate({ level: "category", cat: c.key }),
                     monthly: catMonthly,
                     bold: true,
                   })}
-                  {expanded[c.key] && postRows.map(({ post: p, postMonthly }) => (
+                  {postRows.map(({ post: p, postMonthly }) => (
                     renderRow({
                       name: p.name,
                       indent: true,
                       onNameClick: () => onNavigate({ level: "post", cat: c.key, post: p.key }),
                       monthly: postMonthly,
-                      muted: false,
+                      muted: true,
                     })
                   ))}
                 </React.Fragment>

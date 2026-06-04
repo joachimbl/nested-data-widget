@@ -15,6 +15,7 @@ import {
 } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { Accordion, AccordionItem, AccordionTrigger, AccordionContent } from "@/components/ui/accordion";
+import { useIsMobile } from "@/hooks/use-mobile";
 
 export const Route = createFileRoute("/budget")({
   head: () => ({
@@ -846,9 +847,15 @@ type ColMode = "full" | "main" | "secondary";
 const SHELL_TRANSITION = { duration: 0.45, ease: [0.32, 0.72, 0, 1] as [number, number, number, number] };
 
 const MODE_STYLE: Record<ColMode, { flexBasis: string; flexGrow: number; flexShrink: number }> = {
-  full:      { flexBasis: "100%",            flexGrow: 1, flexShrink: 1 },
-  main:      { flexBasis: "calc(55% - 22px)", flexGrow: 1, flexShrink: 0 },
-  secondary: { flexBasis: "calc(45% - 18px)", flexGrow: 0, flexShrink: 0 },
+  full:      { flexBasis: "100%",             flexGrow: 1, flexShrink: 1 },
+  main:      { flexBasis: "calc(50% - 20px)", flexGrow: 1, flexShrink: 0 },
+  secondary: { flexBasis: "calc(50% - 20px)", flexGrow: 0, flexShrink: 0 },
+};
+
+const MODE_STYLE_MOBILE: Record<ColMode, { flexBasis: string; flexGrow: number; flexShrink: number }> = {
+  full:      { flexBasis: "100%", flexGrow: 1, flexShrink: 0 },
+  main:      { flexBasis: "100%", flexGrow: 1, flexShrink: 0 },
+  secondary: { flexBasis: "100%", flexGrow: 0, flexShrink: 0 },
 };
 
 function ColumnShell({
@@ -862,16 +869,18 @@ function ColumnShell({
   onTabClick?: () => void;
   variant?: "default" | "dark";
 }) {
+  const isMobile = useIsMobile();
   const isActive = mode === "main" || mode === "full";
-  const bodyBg = variant === "dark" ? "bg-mint-950" : isActive ? "bg-white" : "bg-transparent";
+  const bodyBg = variant === "dark" ? "bg-mint-950" : isActive || isMobile ? "bg-white" : "bg-transparent";
   const borderClass = isLast ? "" : "border-r border-cream-300";
+  const animate = isMobile ? MODE_STYLE_MOBILE[mode] : MODE_STYLE[mode];
 
   return (
     <motion.div
       initial={false}
-      animate={MODE_STYLE[mode]}
+      animate={animate}
       transition={SHELL_TRANSITION}
-      style={{ minWidth: 0, scrollSnapAlign: "end", scrollSnapStop: "always" }}
+      style={{ minWidth: 0, scrollSnapAlign: isMobile ? "center" : "end", scrollSnapStop: "always" }}
       className={`relative overflow-hidden ${bodyBg} ${borderClass}`}
     >
       <div className="min-w-0 w-full">

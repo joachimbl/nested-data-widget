@@ -767,17 +767,26 @@ function CategoryView({ cat, onPick, onBack }: { cat: Category; onPick: (key: st
         <div className="lg:col-span-2 space-y-4 order-1">
           <ListCard
             items={cat.posts}
-            render={(p) => (
-              <RowButton
-                onClick={() => onPick(p.key)}
-                name={p.name}
-                helper={p.helper}
-                spent={p.spent}
-                budget={p.budget}
-                status={p.status}
-                trendData={p.trend}
-              />
-            )}
+            render={(p) => {
+              const overItems = p.items?.filter((i) => i.status === "over") ?? [];
+              const alertLabel = overItems.length
+                ? overItems.length === 1
+                  ? `${overItems[0].name} over budget`
+                  : `${overItems.length} ting over budget`
+                : undefined;
+              return (
+                <RowButton
+                  onClick={() => onPick(p.key)}
+                  name={p.name}
+                  helper={p.helper}
+                  spent={p.spent}
+                  budget={p.budget}
+                  status={p.status}
+                  trendData={p.trend}
+                  alertLabel={alertLabel}
+                />
+              );
+            }}
           />
         </div>
         <aside className="lg:col-span-1 order-2">

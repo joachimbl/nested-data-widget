@@ -849,34 +849,53 @@ function ExploreRow({
   );
 }
 
+type ColMode = "full" | "main" | "secondary" | "tab";
 function ColumnShell({
-  title, onBack, children, first, expanded,
-}: { title?: string; onBack?: () => void; children: React.ReactNode; first?: boolean; expanded?: boolean }) {
+  title, children, mode, first, onTabClick,
+}: {
+  title?: string;
+  children: React.ReactNode;
+  mode: ColMode;
+  first?: boolean;
+  onTabClick?: () => void;
+}) {
+  const widthClass =
+    mode === "full" ? "w-full" :
+    mode === "main" ? "flex-1 min-w-0" :
+    mode === "secondary" ? "w-2/5 shrink-0 min-w-0" :
+    "w-11 sm:w-12 shrink-0";
+
+  const borderClass = first ? "" : "border-l border-cream-200";
+
+  if (mode === "tab") {
+    return (
+      <button
+        type="button"
+        onClick={onTabClick}
+        aria-label={title ? `Tilbage til ${title}` : "Tilbage"}
+        className={`${widthClass} ${borderClass} relative bg-cream-50/40 hover:bg-cream-100 transition-all duration-300 ease-out flex items-start justify-center pt-5 pb-4 group cursor-pointer`}
+      >
+        {title && (
+          <div className="text-[10px] uppercase tracking-[0.18em] text-mint-950/50 font-bold group-hover:text-mint-950 transition-colors [writing-mode:vertical-rl] rotate-180 truncate max-h-[14rem]">
+            {title}
+          </div>
+        )}
+      </button>
+    );
+  }
+
   return (
     <div
-      className={`flex-none transition-[width] duration-300 ease-out ${
-        expanded ? "w-full" : "w-full md:w-1/2"
-      } ${first ? "" : "border-l border-cream-200 animate-in fade-in slide-in-from-right-4 duration-300"}`}
+      className={`${widthClass} ${borderClass} transition-all duration-300 ease-out overflow-hidden`}
     >
-      {(title || onBack) && (
-        <div className="flex items-center gap-2 px-5 sm:px-6 pt-5 pb-2">
-          {onBack && (
-            <button
-              onClick={onBack}
-              className="h-6 w-6 -ml-1 rounded-full flex items-center justify-center text-mint-950/60 hover:text-mint-950 hover:bg-cream-100 transition-all duration-200 hover:-translate-x-0.5"
-              aria-label="Tilbage"
-            >
-              <ArrowLeft className="h-4 w-4" />
-            </button>
-          )}
-          {title && (
-            <div className="text-[11px] uppercase tracking-[0.18em] text-mint-950/40 font-bold truncate animate-in fade-in duration-300">
-              {title}
-            </div>
-          )}
+      {title && mode !== "full" && (
+        <div className="px-5 sm:px-6 pt-5 pb-2">
+          <div className="text-[11px] uppercase tracking-[0.18em] text-mint-950/40 font-bold truncate animate-in fade-in duration-300">
+            {title}
+          </div>
         </div>
       )}
-      <div className={first ? "" : "animate-in fade-in duration-500"}>
+      <div className={first && mode === "full" ? "" : "animate-in fade-in duration-500"}>
         {children}
       </div>
     </div>
@@ -900,7 +919,14 @@ function CategoryPostsTabs({
   const receipt = item && typeof path.receipt === "number" ? item.seneste?.[path.receipt] ?? null : null;
 
   const scrollerRef = useRef<HTMLDivElement>(null);
-  const depth = (path.cat ? 1 : 0) + (path.post ? 1 : 0) + (path.item ? 1 : 0) + (typeof path.receipt === "number" ? 1 : 0);
+  const visibleCount = 1 + (cat ? 1 : 0) + (post ? 1 : 0) + (item ? 1 : 0) + (receipt ? 1 : 0);
+  const depth = visibleCount - 1;
+  const modeAt = (i: number): ColMode => {
+    if (visibleCount === 1) return "full";
+    if (i === visibleCount - 1) return "main";
+    if (i === visibleCount - 2) return "secondary";
+    return "tab";
+  };
 
   useEffect(() => {
     const el = scrollerRef.current;
@@ -920,10 +946,15 @@ function CategoryPostsTabs({
       <div className="bg-white rounded-3xl border border-cream-300 overflow-hidden">
         <div
           ref={scrollerRef}
-          className="flex overflow-x-auto scroll-smooth snap-x snap-mandatory md:snap-none"
+          className="flex overflow-x-auto scroll-smooth"
         >
           {/* Column 1: Categories */}
-          <ColumnShell first expanded={!cat}>
+          <ColumnShell
+            first
+            mode={modeAt(0)}
+            title="Kategorier"
+            onTabClick={() => setPath({})}
+          >
           {cats.map((c, i) => {
             const overPosts = c.posts.filter((p) =>
               p.status === "over" || (p.items?.some((it) => it.status === "over") ?? false)
@@ -957,8 +988,9 @@ function CategoryPostsTabs({
         {/* Column 2: Posts in cat */}
         {cat && (
           <ColumnShell
-            title={`Poster i ${cat.name}`}
-            onBack={() => setPath({})}
+            title={cat.name}
+            mode={modeAt(1)}
+            onTabClick={() => setPath({ cat: path.cat })}
           >
             {cat.posts.length === 0 ? (
               <div className="text-center py-10 px-5">
@@ -1009,8 +1041,9 @@ function CategoryPostsTabs({
         {/* Column 3: Items (forbrug) in post */}
         {post && (
           <ColumnShell
-            title={`Forbrug i ${post.name}`}
-            onBack={() => setPath((cur) => ({ cat: cur.cat }))}
+            title={post.name}
+            mode={modeAt(2)}
+            onTabClick={() => setPath({ cat: path.cat, post: path.post })}
           >
             {!post.items || post.items.length === 0 ? (
               <div className="text-center py-10 px-5 text-sm text-mint-950/60 font-bold">
@@ -1042,8 +1075,9 @@ function CategoryPostsTabs({
         {/* Column 4: Payments (seneste betalinger) for item */}
         {item && (
           <ColumnShell
-            title={`Seneste betalinger · ${item.name}`}
-            onBack={() => setPath((cur) => ({ cat: cur.cat, post: cur.post }))}
+            title={item.name}
+            mode={modeAt(3)}
+            onTabClick={() => setPath({ cat: path.cat, post: path.post, item: path.item })}
           >
             {!item.seneste || item.seneste.length === 0 ? (
               <div className="text-center py-10 px-5 text-sm text-mint-950/60 font-bold">
@@ -1087,9 +1121,7 @@ function CategoryPostsTabs({
         {receipt && item && (
           <ColumnShell
             title={`Kvittering · ${receipt.vendor}`}
-            onBack={() =>
-              setPath((cur) => ({ cat: cur.cat, post: cur.post, item: cur.item }))
-            }
+            mode={modeAt(4)}
           >
             <div className="px-5 sm:px-6 py-4 border-t border-cream-200">
               <div className="flex items-baseline justify-between gap-3">

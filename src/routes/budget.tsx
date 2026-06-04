@@ -1022,7 +1022,7 @@ function CategoryPostsTabs({
   // Col: Posts in cat
   if (cat) {
     columns.push(
-      <ColumnShellBody key={`posts-${cat.key}`} tabTitle={cat.name} onTabClick={() => setPath({ cat: cat.key })}>
+      <ColumnShellBody key={`posts-${cat.key}`} tabTitle={post?.name ?? cat.name} onTabClick={() => setPath({ cat: cat.key })}>
         {cat.posts.length === 0 ? (
           <div className="text-center py-10 px-5">
             <div className="mx-auto h-10 w-10 rounded-xl bg-cream-50 border border-dashed border-cream-300 flex items-center justify-center text-mint-950/40 mb-2">

@@ -991,7 +991,7 @@ function CategoryPostsTabs({
 
   // Col: Categories
   columns.push(
-    <ColumnShellBody key="cats" onTabClick={() => setPath({})} tabTitle="Kategorier">
+    <ColumnShellBody key="cats" onTabClick={() => setPath({})} tabTitle={cat?.name ?? "Kategorier"}>
       {cats.map((c, i) => {
         const overPosts = c.posts.filter((p) =>
           p.status === "over" || (p.items?.some((it) => it.status === "over") ?? false)
@@ -1022,7 +1022,7 @@ function CategoryPostsTabs({
   // Col: Posts in cat
   if (cat) {
     columns.push(
-      <ColumnShellBody key={`posts-${cat.key}`} tabTitle={cat.name} onTabClick={() => setPath({ cat: cat.key })}>
+      <ColumnShellBody key={`posts-${cat.key}`} tabTitle={post?.name ?? cat.name} onTabClick={() => setPath({ cat: cat.key })}>
         {cat.posts.length === 0 ? (
           <div className="text-center py-10 px-5">
             <div className="mx-auto h-10 w-10 rounded-xl bg-cream-50 border border-dashed border-cream-300 flex items-center justify-center text-mint-950/40 mb-2">
@@ -1074,7 +1074,7 @@ function CategoryPostsTabs({
       columns.push(
         <ColumnShellBody
           key={`items-${post.key}`}
-          tabTitle={post.name}
+          tabTitle={item?.name ?? post.name}
           onTabClick={() => setPath({ cat: path.cat, post: post.key })}
         >
           {post.items.map((it, i) => (
@@ -1146,7 +1146,7 @@ function CategoryPostsTabs({
   // Col: receipt detail
   if (receipt) {
     columns.push(
-      <ColumnShellBody key={`receipt-${path.receipt}`} tabTitle={`Kvittering`}>
+      <ColumnShellBody key={`receipt-${path.receipt}`} tabTitle={receipt.vendor}>
         <div className="px-5 sm:px-6 py-5">
           <div className="flex items-baseline justify-between gap-3">
             <div className="font-display text-2xl font-bold tracking-tight">{receipt.vendor}</div>

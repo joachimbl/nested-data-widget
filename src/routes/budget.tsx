@@ -796,8 +796,10 @@ function ExploreRow({
     <button
       onClick={onClick}
       aria-current={isActive ? "true" : undefined}
-      className={`relative w-full text-left px-4 sm:px-5 py-3 transition-all group flex items-center gap-3 ${
-        isActive ? "bg-white" : "bg-transparent opacity-50 hover:opacity-100"
+      className={`relative w-full text-left px-4 sm:px-5 py-3 transition-all group flex items-center gap-3 outline-none focus-visible:ring-2 focus-visible:ring-mint-500 focus-visible:ring-inset focus-visible:z-10 ${
+        isActive
+          ? "bg-white hover:bg-cream-50 focus-visible:bg-white"
+          : "bg-transparent opacity-50 hover:opacity-100 hover:bg-white/60 focus-visible:opacity-100 focus-visible:bg-white/60"
       }`}
     >
       {isActive && (

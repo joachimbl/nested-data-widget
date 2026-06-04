@@ -1191,6 +1191,32 @@ function KpiCard({
 }
 
 // =================================================================
+// MyntrSuggestion — branded wrapper for all proactive suggestions
+// =================================================================
+function MyntrSuggestion({
+  children,
+  tone = "default",
+}: {
+  children: React.ReactNode;
+  tone?: "default" | "muted";
+}) {
+  return (
+    <section
+      className={`relative rounded-3xl border p-[2px] ${
+        tone === "muted"
+          ? "border-cream-300 bg-gradient-to-br from-cream-200 to-cream-100"
+          : "border-transparent bg-gradient-to-br from-sun-300 via-mint-300 to-mint-500"
+      } shadow-[0_8px_30px_-12px_rgba(2,44,34,0.15)]`}
+    >
+      <div className="absolute -top-3 left-5 sm:left-6 z-10 inline-flex items-center gap-1.5 bg-mint-950 text-cream-50 px-3 py-1 rounded-full text-[11px] font-bold tracking-wide uppercase shadow-[0_2px_8px_rgba(2,44,34,0.25)]">
+        <Sparkles className="h-3 w-3" /> Myntr forslag
+      </div>
+      <div className="rounded-[1.4rem] bg-white overflow-hidden">{children}</div>
+    </section>
+  );
+}
+
+// =================================================================
 // RebalancePanel — forslag baseret på 12 mdr. snit
 // =================================================================
 function RebalancePanel({

@@ -624,40 +624,38 @@ function OverviewView({ onPick }: { onPick: (key: string) => void }) {
 
 function CategoryView({ cat, onPick }: { cat: Category; onPick: (key: string) => void }) {
   return (
-    <div className="space-y-6">
-      <HeaderCard
-        eyebrow="Kategori"
-        title={cat.name}
-        spent={cat.spent}
-        budget={cat.budget}
-        status={cat.status}
-        trendData={cat.trend}
-        color={cat.status === "over" ? "#fb7185" : cat.status === "warn" ? "#fbbf24" : "#10b981"}
-      />
-      <div className="grid lg:grid-cols-3 gap-6">
-        <div className="lg:col-span-2 space-y-4 order-1">
-          <h2 className="font-display text-xl font-bold px-1">Poster</h2>
-          <ListCard
-            items={cat.posts}
-            render={(p) => (
-              <RowButton
-                onClick={() => onPick(p.key)}
-                name={p.name}
-                helper={p.helper}
-                spent={p.spent}
-                budget={p.budget}
-                status={p.status}
-                trendData={p.trend}
-              />
-            )}
-          />
-        </div>
-        <aside className="lg:col-span-1 order-2">
-          <div className="lg:sticky lg:top-32">
-            <BudgetVsSpentChart items={cat.posts} onPick={onPick} />
-          </div>
-        </aside>
+    <div className="grid lg:grid-cols-3 gap-6">
+      <div className="lg:col-span-2 space-y-4 order-1">
+        <h2 className="font-display text-xl font-bold px-1">Poster</h2>
+        <ListCard
+          items={cat.posts}
+          render={(p) => (
+            <RowButton
+              onClick={() => onPick(p.key)}
+              name={p.name}
+              helper={p.helper}
+              spent={p.spent}
+              budget={p.budget}
+              status={p.status}
+              trendData={p.trend}
+            />
+          )}
+        />
       </div>
+      <aside className="lg:col-span-1 order-2">
+        <div className="lg:sticky lg:top-32 space-y-6">
+          <HeaderCard
+            eyebrow="Kategori"
+            title={cat.name}
+            spent={cat.spent}
+            budget={cat.budget}
+            status={cat.status}
+            trendData={cat.trend}
+            color={cat.status === "over" ? "#fb7185" : cat.status === "warn" ? "#fbbf24" : "#10b981"}
+          />
+          <BudgetVsSpentChart items={cat.posts} onPick={onPick} />
+        </div>
+      </aside>
     </div>
   );
 }
@@ -665,16 +663,6 @@ function CategoryView({ cat, onPick }: { cat: Category; onPick: (key: string) =>
 function PostView({ cat, post, onPick }: { cat: Category; post: Post; onPick: (key: string) => void }) {
   return (
     <div className="space-y-6">
-      <HeaderCard
-        eyebrow={cat.name}
-        title={post.name}
-        spent={post.spent}
-        budget={post.budget}
-        status={post.status}
-        trendData={post.trend}
-        color={post.status === "over" ? "#fb7185" : post.status === "warn" ? "#fbbf24" : "#10b981"}
-      />
-
       {post.status === "over" && (
         <div className="rounded-2xl border border-rose-200 bg-rose-50 p-5 flex items-start gap-4">
           <Flame className="h-5 w-5 text-rose-600 mt-0.5 shrink-0" />
@@ -705,7 +693,16 @@ function PostView({ cat, post, onPick }: { cat: Category; post: Post; onPick: (k
           />
         </div>
         <aside className="lg:col-span-1 order-2">
-          <div className="lg:sticky lg:top-32">
+          <div className="lg:sticky lg:top-32 space-y-6">
+            <HeaderCard
+              eyebrow={cat.name}
+              title={post.name}
+              spent={post.spent}
+              budget={post.budget}
+              status={post.status}
+              trendData={post.trend}
+              color={post.status === "over" ? "#fb7185" : post.status === "warn" ? "#fbbf24" : "#10b981"}
+            />
             <BudgetVsSpentChart items={post.items ?? []} onPick={onPick} />
           </div>
         </aside>

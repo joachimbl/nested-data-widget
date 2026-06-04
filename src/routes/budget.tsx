@@ -663,16 +663,6 @@ function CategoryView({ cat, onPick }: { cat: Category; onPick: (key: string) =>
 function PostView({ cat, post, onPick }: { cat: Category; post: Post; onPick: (key: string) => void }) {
   return (
     <div className="space-y-6">
-      <HeaderCard
-        eyebrow={cat.name}
-        title={post.name}
-        spent={post.spent}
-        budget={post.budget}
-        status={post.status}
-        trendData={post.trend}
-        color={post.status === "over" ? "#fb7185" : post.status === "warn" ? "#fbbf24" : "#10b981"}
-      />
-
       {post.status === "over" && (
         <div className="rounded-2xl border border-rose-200 bg-rose-50 p-5 flex items-start gap-4">
           <Flame className="h-5 w-5 text-rose-600 mt-0.5 shrink-0" />
@@ -703,7 +693,16 @@ function PostView({ cat, post, onPick }: { cat: Category; post: Post; onPick: (k
           />
         </div>
         <aside className="lg:col-span-1 order-2">
-          <div className="lg:sticky lg:top-32">
+          <div className="lg:sticky lg:top-32 space-y-6">
+            <HeaderCard
+              eyebrow={cat.name}
+              title={post.name}
+              spent={post.spent}
+              budget={post.budget}
+              status={post.status}
+              trendData={post.trend}
+              color={post.status === "over" ? "#fb7185" : post.status === "warn" ? "#fbbf24" : "#10b981"}
+            />
             <BudgetVsSpentChart items={post.items ?? []} onPick={onPick} />
           </div>
         </aside>

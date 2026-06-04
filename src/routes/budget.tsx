@@ -1864,6 +1864,33 @@ function aggregate(rows: CellAmount[][]): CellAmount[] {
   }));
 }
 
+type CellDetail = {
+  catName: string;
+  postName: string;
+  postKey: string;
+  catKey: string;
+  monthIndex: number;
+  amount: number;
+  lastYear: number;
+  monthlyBudget: number;
+  cadenceLabel: string;
+  paymentsPerYear: number;
+  annualBudget: number;
+  annualPaid: number;
+  annualExpected: number;
+  receipts: { receipt: Receipt; itemName: string; itemKey: string; receiptIndex: number }[];
+  items: { name: string; key: string; amount: number }[];
+};
+
+function cadenceFromMonthly(monthly: CellAmount[]): { label: string; count: number } {
+  const count = monthly.filter((m) => m.amount > 0).length;
+  if (count <= 1) return { label: "Årligt", count };
+  if (count === 2) return { label: "Halvårligt", count };
+  if (count >= 3 && count <= 4) return { label: "Kvartalsvis", count };
+  if (count >= 11) return { label: "Månedligt", count };
+  return { label: `${count} betalinger/år`, count };
+}
+
 function CalendarView({
   categories: cats,
   onBack,
@@ -1874,6 +1901,8 @@ function CalendarView({
   onNavigate: (v: View) => void;
 }) {
   const [compareLY, setCompareLY] = useState(false);
+  const [cellDetail, setCellDetail] = useState<CellDetail | null>(null);
+
 
   const catColor = useMemo(() => {
     const m: Record<string, string> = {};
@@ -1930,14 +1959,16 @@ function CalendarView({
     indent?: boolean;
     color?: string;
     onNameClick?: () => void;
+    onCellClick?: (i: number) => void;
     monthly: CellAmount[];
+    annualBudget: number;
     bold?: boolean;
     muted?: boolean;
     key?: string;
   }) {
     const total = opts.monthly.reduce((a, m) => a + m.amount, 0);
     const totalLY = opts.monthly.reduce((a, m) => a + m.lastYear, 0);
-    const avg = Math.round(total / 12);
+    const budgetDelta = total - opts.annualBudget;
     const rowBg = opts.bold ? "bg-cream-100" : "bg-white";
     const textWeight = opts.bold ? "font-bold text-mint-950" : "font-semibold text-mint-950/80";
     return (
@@ -1958,12 +1989,15 @@ function CalendarView({
           const isThis = i === CURRENT_MONTH;
           const empty = m.amount === 0;
           const diff = m.amount - m.lastYear;
+          const clickable = !!opts.onCellClick && !empty;
+          const baseTone = empty ? "text-mint-950/20" : opts.bold ? "text-mint-950 font-bold" : "text-mint-950/80";
           return (
             <td
               key={i}
               className={`px-3 py-3.5 text-right border-b border-cream-200 font-numeric tabular text-xs ${
                 isThis ? "bg-mint-50/40" : ""
-              } ${empty ? "text-mint-950/20" : opts.bold ? "text-mint-950 font-bold" : "text-mint-950/80"}`}
+              } ${baseTone} ${clickable ? "cursor-pointer hover:bg-mint-50/70 transition-colors" : ""}`}
+              onClick={clickable ? () => opts.onCellClick!(i) : undefined}
             >
               <div className="leading-tight">{fmt(m.amount) || "·"}</div>
               {compareLY && !empty && (
@@ -1986,8 +2020,17 @@ function CalendarView({
             </div>
           )}
         </td>
-        <td className={`px-4 py-3.5 text-right border-b border-cream-200 ${opts.bold ? "bg-cream-200" : "bg-cream-50"} font-numeric tabular text-xs ${opts.bold ? "font-bold text-mint-950/80" : "text-mint-950/60"}`}>
-          {fmt(avg) || "·"}
+        <td className={`px-4 py-3.5 text-right border-b border-cream-200 ${opts.bold ? "bg-cream-200" : "bg-cream-50"} font-numeric tabular text-xs`}>
+          <div className={`${opts.bold ? "font-bold text-mint-950/80" : "text-mint-950/60"}`}>
+            {fmt(opts.annualBudget) || "·"}
+          </div>
+          {opts.annualBudget > 0 && (
+            <div className={`text-[10px] font-bold leading-tight mt-0.5 ${
+              budgetDelta > 0 ? "text-rose-500" : budgetDelta < 0 ? "text-mint-700" : "text-mint-950/30"
+            }`}>
+              {budgetDelta > 0 ? "+" : ""}{fmt(budgetDelta)}
+            </div>
+          )}
         </td>
       </tr>
     );
@@ -2071,52 +2114,106 @@ function CalendarView({
                   </th>
                 ))}
                 <th className="px-3 py-3 text-right text-[11px] font-bold uppercase tracking-wider bg-mint-900">I alt/år</th>
-                <th className="px-3 py-3 text-right text-[11px] font-bold uppercase tracking-wider bg-mint-900">Gns./md</th>
+                <th className="px-3 py-3 text-right text-[11px] font-bold uppercase tracking-wider bg-mint-900">Budgetteret</th>
               </tr>
             </thead>
             <tbody>
-              {data.map(({ cat: c, postRows, catMonthly }) => (
-                <React.Fragment key={c.key}>
-                  {renderRow({
-                    name: c.name,
-                    color: catColor[c.key],
-                    onNameClick: () => onNavigate({ level: "category", cat: c.key }),
-                    monthly: catMonthly,
-                    bold: true,
-                  })}
-                  {postRows.map(({ post: p, postMonthly }) => (
-                    renderRow({
-                      key: `${c.key}-${p.key}`,
-                      name: p.name,
-                      indent: true,
-                      onNameClick: () => onNavigate({ level: "post", cat: c.key, post: p.key }),
-                      monthly: postMonthly,
-                    })
-                  ))}
-                </React.Fragment>
-              ))}
+              {data.map(({ cat: c, postRows, catMonthly }) => {
+                const catAnnualBudget = postRows.reduce((a, pr) => a + pr.post.budget * 12, 0);
+                return (
+                  <React.Fragment key={c.key}>
+                    {renderRow({
+                      name: c.name,
+                      color: catColor[c.key],
+                      onNameClick: () => onNavigate({ level: "category", cat: c.key }),
+                      monthly: catMonthly,
+                      annualBudget: catAnnualBudget,
+                      bold: true,
+                    })}
+                    {postRows.map(({ post: p, items, itemMonthly, postMonthly }) => {
+                      const cadence = cadenceFromMonthly(postMonthly);
+                      const annualBudget = p.budget * 12;
+                      return renderRow({
+                        key: `${c.key}-${p.key}`,
+                        name: p.name,
+                        indent: true,
+                        onNameClick: () => onNavigate({ level: "post", cat: c.key, post: p.key }),
+                        monthly: postMonthly,
+                        annualBudget,
+                        onCellClick: (monthIndex) => {
+                          const annualPaid = postMonthly.slice(0, CURRENT_MONTH + 1).reduce((a, m) => a + m.amount, 0);
+                          const annualExpected = postMonthly.slice(CURRENT_MONTH + 1).reduce((a, m) => a + m.amount, 0);
+                          const receipts: CellDetail["receipts"] = [];
+                          items.forEach((it) => {
+                            (it.seneste ?? []).forEach((r, ri) => {
+                              const parts = r.date.split("/");
+                              const mm = parts[1] ? parseInt(parts[1].split("-")[0], 10) - 1 : -1;
+                              if (mm === monthIndex) receipts.push({ receipt: r, itemName: it.name, itemKey: it.key, receiptIndex: ri });
+                            });
+                          });
+                          const itemBreakdown = items.map((it, idx) => ({
+                            name: it.name,
+                            key: it.key,
+                            amount: itemMonthly[idx][monthIndex].amount,
+                          })).filter((it) => it.amount > 0);
+                          setCellDetail({
+                            catName: c.name,
+                            postName: p.name,
+                            postKey: p.key,
+                            catKey: c.key,
+                            monthIndex,
+                            amount: postMonthly[monthIndex].amount,
+                            lastYear: postMonthly[monthIndex].lastYear,
+                            monthlyBudget: p.budget,
+                            cadenceLabel: cadence.label,
+                            paymentsPerYear: cadence.count,
+                            annualBudget,
+                            annualPaid,
+                            annualExpected,
+                            receipts,
+                            items: itemBreakdown,
+                          });
+                        },
+                      });
+                    })}
+                  </React.Fragment>
+                );
+              })}
               {/* Total row */}
-              <tr className="bg-mint-50/50 border-t-2 border-mint-950">
-                <th className="sticky left-0 z-10 bg-mint-50 text-left px-3 py-3 text-xs font-bold uppercase tracking-wider text-mint-950">
-                  I alt
-                </th>
-                {totalMonthly.map((m, i) => (
-                  <td
-                    key={i}
-                    className={`px-2 py-3 text-right font-numeric tabular text-xs font-bold ${
-                      i === CURRENT_MONTH ? "bg-mint-100/50" : ""
-                    }`}
-                  >
-                    {fmt(m.amount) || "·"}
-                  </td>
-                ))}
-                <td className="px-3 py-3 text-right font-numeric tabular text-sm font-bold italic bg-mint-100/50">
-                  {fmt(yearTotal)}
-                </td>
-                <td className="px-3 py-3 text-right font-numeric tabular text-xs font-bold italic text-mint-950/70 bg-mint-100/50">
-                  {fmt(Math.round(yearTotal / 12))}
-                </td>
-              </tr>
+              {(() => {
+                const totalAnnualBudget = data.reduce((a, d) => a + d.postRows.reduce((s, pr) => s + pr.post.budget * 12, 0), 0);
+                const totalBudgetDelta = yearTotal - totalAnnualBudget;
+                return (
+                  <tr className="bg-mint-50/50 border-t-2 border-mint-950">
+                    <th className="sticky left-0 z-10 bg-mint-50 text-left px-3 py-3 text-xs font-bold uppercase tracking-wider text-mint-950">
+                      I alt
+                    </th>
+                    {totalMonthly.map((m, i) => (
+                      <td
+                        key={i}
+                        className={`px-2 py-3 text-right font-numeric tabular text-xs font-bold ${
+                          i === CURRENT_MONTH ? "bg-mint-100/50" : ""
+                        }`}
+                      >
+                        {fmt(m.amount) || "·"}
+                      </td>
+                    ))}
+                    <td className="px-3 py-3 text-right font-numeric tabular text-sm font-bold italic bg-mint-100/50">
+                      {fmt(yearTotal)}
+                    </td>
+                    <td className="px-3 py-3 text-right font-numeric tabular text-xs font-bold bg-mint-100/50">
+                      <div className="italic text-mint-950/70">{fmt(totalAnnualBudget)}</div>
+                      {totalAnnualBudget > 0 && (
+                        <div className={`text-[10px] font-bold mt-0.5 ${
+                          totalBudgetDelta > 0 ? "text-rose-600" : totalBudgetDelta < 0 ? "text-mint-700" : "text-mint-950/40"
+                        }`}>
+                          {totalBudgetDelta > 0 ? "+" : ""}{fmt(totalBudgetDelta)}
+                        </div>
+                      )}
+                    </td>
+                  </tr>
+                );
+              })()}
             </tbody>
           </table>
         </div>
@@ -2132,8 +2229,168 @@ function CalendarView({
       )}
 
       <p className="text-xs text-mint-950/50 font-bold px-1 leading-relaxed">
-        Kategori-rækker er markeret med fed. Klik på et navn for at dykke ned i posten. Beløb der falder i nuværende måned er fremhævet.
+        Kategori-rækker er markeret med fed. Klik på et navn for at dykke ned i posten — eller på et beløb for at se detaljer. Beløb i nuværende måned er fremhævet.
       </p>
+
+      <Dialog open={!!cellDetail} onOpenChange={(o) => !o && setCellDetail(null)}>
+        <DialogContent className="max-w-lg">
+          {cellDetail && (() => {
+            const d = cellDetail;
+            const isPast = d.monthIndex <= CURRENT_MONTH;
+            const isCurrent = d.monthIndex === CURRENT_MONTH;
+            const status = isCurrent ? "Denne måned" : isPast ? "Betalt" : "Forventet";
+            const lyDiff = d.amount - d.lastYear;
+            const budDiff = d.amount - d.monthlyBudget;
+            return (
+              <>
+                <DialogHeader>
+                  <div className="text-[11px] uppercase tracking-[0.18em] text-mint-950/50 font-bold">
+                    {MONTH_LABELS[d.monthIndex]} 2026 · {d.catName}
+                  </div>
+                  <DialogTitle className="font-display text-2xl">{d.postName}</DialogTitle>
+                  <DialogDescription className="flex items-center gap-2 flex-wrap text-xs font-bold">
+                    <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full bg-cream-100 text-mint-950">
+                      {d.cadenceLabel}
+                    </span>
+                    <span className={`inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full ${
+                      isPast ? "bg-mint-100 text-mint-900" : "bg-sun-100 text-sun-800"
+                    }`}>
+                      {status}
+                    </span>
+                  </DialogDescription>
+                </DialogHeader>
+
+                <div className="space-y-4">
+                  {/* Big amount */}
+                  <div className="rounded-2xl bg-cream-50 border border-cream-200 p-4">
+                    <div className="text-[11px] uppercase tracking-wider text-mint-950/50 font-bold">
+                      {isPast ? "Betalt" : "Forventet"} denne måned
+                    </div>
+                    <div className="font-numeric tabular text-3xl font-bold text-mint-950 mt-1">
+                      {kr(d.amount)}
+                    </div>
+
+                    <div className="grid grid-cols-2 gap-3 mt-4">
+                      <div>
+                        <div className="text-[10px] uppercase tracking-wider text-mint-950/50 font-bold">vs. budget/md</div>
+                        <div className="font-numeric tabular text-sm font-bold mt-0.5">
+                          {kr(d.monthlyBudget)}
+                        </div>
+                        <div className={`text-[11px] font-bold mt-0.5 ${
+                          budDiff > 0 ? "text-rose-600" : budDiff < 0 ? "text-mint-700" : "text-mint-950/40"
+                        }`}>
+                          {budDiff > 0 ? "▲ over med " : budDiff < 0 ? "▼ under med " : "På budget "}
+                          {budDiff !== 0 && kr(Math.abs(budDiff))}
+                        </div>
+                      </div>
+                      <div>
+                        <div className="text-[10px] uppercase tracking-wider text-mint-950/50 font-bold">vs. sidste år</div>
+                        <div className="font-numeric tabular text-sm font-bold mt-0.5">
+                          {kr(d.lastYear)}
+                        </div>
+                        <div className={`text-[11px] font-bold mt-0.5 ${
+                          lyDiff > 0 ? "text-rose-600" : lyDiff < 0 ? "text-mint-700" : "text-mint-950/40"
+                        }`}>
+                          {lyDiff > 0 ? "▲ steget med " : lyDiff < 0 ? "▼ faldet med " : "Uændret "}
+                          {lyDiff !== 0 && kr(Math.abs(lyDiff))}
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* Year split */}
+                  <div className="rounded-2xl border border-cream-200 p-4">
+                    <div className="text-[11px] uppercase tracking-wider text-mint-950/50 font-bold mb-3">
+                      Året som helhed
+                    </div>
+                    <div className="grid grid-cols-3 gap-3 text-center">
+                      <div>
+                        <div className="text-[10px] uppercase tracking-wider text-mint-950/50 font-bold">Budgetteret</div>
+                        <div className="font-numeric tabular text-sm font-bold mt-1">{kr(d.annualBudget)}</div>
+                      </div>
+                      <div>
+                        <div className="text-[10px] uppercase tracking-wider text-mint-950/50 font-bold">Betalt</div>
+                        <div className="font-numeric tabular text-sm font-bold mt-1 text-mint-950">{kr(d.annualPaid)}</div>
+                      </div>
+                      <div>
+                        <div className="text-[10px] uppercase tracking-wider text-mint-950/50 font-bold">Forventet</div>
+                        <div className="font-numeric tabular text-sm font-bold mt-1 text-mint-950/70">{kr(d.annualExpected)}</div>
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* Item breakdown */}
+                  {d.items.length > 1 && (
+                    <div className="rounded-2xl border border-cream-200 divide-y divide-cream-200">
+                      {d.items.map((it) => (
+                        <div key={it.key} className="flex items-center justify-between px-4 py-2.5">
+                          <span className="text-sm font-bold text-mint-950 truncate">{it.name}</span>
+                          <span className="font-numeric tabular text-sm font-bold">{kr(it.amount)}</span>
+                        </div>
+                      ))}
+                    </div>
+                  )}
+
+                  {/* Receipt snippet */}
+                  {d.receipts.length > 0 && (
+                    <div className="rounded-2xl border border-cream-200 overflow-hidden">
+                      <div className="px-4 py-2 bg-cream-50 text-[11px] uppercase tracking-wider text-mint-950/60 font-bold">
+                        Kvittering{d.receipts.length > 1 ? "er" : ""}
+                      </div>
+                      {d.receipts.slice(0, 2).map((r, idx) => {
+                        return (
+
+                          <button
+                            key={idx}
+                            onClick={() => {
+                              onNavigate({ level: "receipt", cat: d.catKey, post: d.postKey, item: r.itemKey, receiptIndex: r.receiptIndex });
+                              setCellDetail(null);
+                            }}
+                            className="w-full px-4 py-3 flex items-start gap-3 hover:bg-cream-50 transition-colors text-left border-t border-cream-200 first:border-t-0"
+                          >
+                            <div className="flex-1 min-w-0">
+                              <div className="flex items-center justify-between gap-3">
+                                <span className="font-bold text-mint-950 truncate">{r.receipt.vendor}</span>
+                                <span className="font-numeric tabular font-bold shrink-0">{kr(r.receipt.amount)}</span>
+                              </div>
+                              <div className="text-[11px] text-mint-950/50 font-bold mt-0.5">
+                                {r.receipt.date} · {r.itemName}
+                              </div>
+                              <div className="text-[11px] text-mint-950/60 font-bold mt-1 truncate">
+                                {r.receipt.lines.slice(0, 3).map((l) => l.label).join(" · ")}
+                              </div>
+                            </div>
+                            <ArrowRight className="h-4 w-4 text-mint-950/40 mt-1 shrink-0" />
+                          </button>
+                        );
+                      })}
+                    </div>
+                  )}
+                </div>
+
+                <DialogFooter className="gap-2 sm:gap-2">
+                  <Button
+                    variant="ghost"
+                    onClick={() => setCellDetail(null)}
+                    className="rounded-full font-bold"
+                  >
+                    Luk
+                  </Button>
+                  <Button
+                    onClick={() => {
+                      onNavigate({ level: "post", cat: d.catKey, post: d.postKey });
+                      setCellDetail(null);
+                    }}
+                    className="rounded-full font-bold bg-mint-950 hover:bg-mint-800 text-cream-50 gap-2"
+                  >
+                    Åbn {d.postName} <ArrowRight className="h-4 w-4" />
+                  </Button>
+                </DialogFooter>
+              </>
+            );
+          })()}
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }

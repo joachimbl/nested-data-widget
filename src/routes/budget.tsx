@@ -366,7 +366,7 @@ function BudgetPage() {
   const [itemFastDelta, setItemFastDelta] = useState<Record<string, { fasteIndex: number; oldAmount: number; newAmount: number }>>({});
 
   // Scroll til top når man går dybere (frem), ikke når man går tilbage.
-  const depthMap: Record<View["level"], number> = { overview: 0, category: 1, post: 2, item: 3, receipt: 4 };
+  const depthMap: Record<View["level"], number> = { overview: 0, calendar: 1, category: 1, post: 2, item: 3, receipt: 4 };
   const prevDepth = useRef(depthMap[view.level]);
   const viewKey = JSON.stringify(view);
   useEffect(() => {

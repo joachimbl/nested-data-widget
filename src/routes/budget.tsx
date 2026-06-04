@@ -347,13 +347,12 @@ export function ProgressBar({ spent, budget, status }: { spent: number; budget: 
 }
 
 export function StatusPill({ status }: { status: Status }) {
+  if (status !== "over") return null;
   const c = statusColor(status);
-  const label = status === "over" ? "Overforbrug" : "På sporet";
-  const Icon = status === "over" ? ArrowUpRight : status === "warn" ? TrendingUp : ArrowDownRight;
   return (
     <span className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-bold border ${c.pill}`}>
-      <Icon className="h-3 w-3" />
-      {label}
+      <ArrowUpRight className="h-3 w-3" />
+      Overforbrug
     </span>
   );
 }
@@ -610,7 +609,7 @@ function RowButton({
       <div className="flex-1 min-w-0">
         <div className="flex items-center gap-2 flex-wrap">
           <span className="font-bold text-mint-950">{name}</span>
-          {status !== "ok" && <StatusPill status={status} />}
+          {status === "over" && <StatusPill status={status} />}
           {alertLabel && status !== "over" && (
             <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-bold bg-rose-50 text-rose-700 border border-rose-200">
               <Flame className="h-3 w-3" /> {alertLabel}
@@ -804,7 +803,10 @@ function CategoryView({ cat, onPick, onBack }: { cat: Category; onPick: (key: st
       <div className="px-1">
         <BackButton onClick={onBack} label="Tilbage til overblik" />
         <div className="text-xs uppercase tracking-[0.18em] text-mint-950/50 font-bold">Kategori</div>
-        <h1 className="font-display text-4xl sm:text-5xl font-bold mt-2 tracking-tight">{cat.name}</h1>
+        <h1 className="font-display text-4xl sm:text-5xl font-bold mt-2 tracking-tight flex items-center gap-3">
+          <cat.icon className="h-8 w-8 sm:h-10 sm:w-10" />
+          {cat.name}
+        </h1>
       </div>
 
 

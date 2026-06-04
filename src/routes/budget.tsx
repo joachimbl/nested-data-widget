@@ -945,17 +945,17 @@ function CategoryPostsTabs({
   const totDiff = totSpent - totBudget;
 
   columns.push(
-    <ColumnShellBody key="overblik" tabTitle="Marts 2026" onTabClick={() => setPath({})}>
-      <div className="px-5 sm:px-6 py-5 space-y-5">
+    <ColumnShellBody key="overblik" tabTitle="Marts 2026" onTabClick={() => setPath({})} variant="dark">
+      <div className="px-5 sm:px-6 py-5 space-y-5 text-cream-50">
         <div>
-          <div className="text-[11px] uppercase tracking-[0.18em] text-mint-950/50 font-bold">Marts 2026</div>
-          <div className={`font-display font-bold tabular font-numeric tracking-tight mt-2 text-3xl flex items-center gap-3 ${totC.text}`}>
+          <div className="text-[11px] uppercase tracking-[0.18em] text-cream-50/60 font-bold">Marts 2026</div>
+          <div className="font-display font-bold tabular font-numeric tracking-tight mt-2 text-3xl flex items-center gap-3 text-cream-50">
             {kr(totSpent)}
           </div>
-          <div className="text-sm text-mint-950/50 font-bold mt-1 font-numeric tabular">
+          <div className="text-sm text-cream-50/60 font-bold mt-1 font-numeric tabular">
             af {kr(totBudget)} budgetteret
           </div>
-          <div className="text-xs text-mint-950/60 font-bold mt-1.5 font-numeric tabular">
+          <div className="text-xs text-cream-50/70 font-bold mt-1.5 font-numeric tabular">
             {totDiff >= 0 ? `${kr(totDiff)} over budget` : `${kr(-totDiff)} tilbage i måneden`}
           </div>
           <div className="mt-4">
@@ -964,29 +964,30 @@ function CategoryPostsTabs({
         </div>
 
         <div className="grid grid-cols-1 gap-2.5">
-          <div className="rounded-2xl border border-cream-200 bg-cream-50/60 p-4 flex items-center gap-3">
-            <div className="h-9 w-9 rounded-full bg-cream-100 flex items-center justify-center text-mint-700 shrink-0">
+          <div className="rounded-2xl border border-mint-900 bg-mint-900/50 p-4 flex items-center gap-3">
+            <div className="h-9 w-9 rounded-full bg-mint-900 flex items-center justify-center text-cream-50 shrink-0">
               <Wallet className="h-4 w-4" />
             </div>
             <div className="min-w-0">
-              <div className="text-[10px] uppercase tracking-[0.16em] text-mint-950/50 font-bold">Tilbage i måneden</div>
-              <div className={`font-display font-bold tabular font-numeric text-xl mt-0.5 ${tilbage === 0 ? "text-rose-600" : "text-mint-700"}`}>{kr(tilbage)}</div>
+              <div className="text-[10px] uppercase tracking-[0.16em] text-cream-50/60 font-bold">Tilbage i måneden</div>
+              <div className={`font-display font-bold tabular font-numeric text-xl mt-0.5 ${tilbage === 0 ? "text-rose-300" : "text-cream-50"}`}>{kr(tilbage)}</div>
             </div>
           </div>
-          <div className="rounded-2xl border border-cream-200 bg-cream-50/60 p-4 flex items-center gap-3">
-            <div className="h-9 w-9 rounded-full bg-cream-100 flex items-center justify-center text-mint-700 shrink-0">
+          <div className="rounded-2xl border border-mint-900 bg-mint-900/50 p-4 flex items-center gap-3">
+            <div className="h-9 w-9 rounded-full bg-mint-900 flex items-center justify-center text-cream-50 shrink-0">
               <Target className="h-4 w-4" />
             </div>
             <div className="min-w-0">
-              <div className="text-[10px] uppercase tracking-[0.16em] text-mint-950/50 font-bold">Snit pr. dag tilbage</div>
-              <div className="font-display font-bold tabular font-numeric text-xl mt-0.5 text-mint-700">{kr(perDay)}</div>
-              <div className="text-[11px] text-mint-950/50 font-bold mt-0.5 font-numeric tabular">{daysLeft} dage tilbage</div>
+              <div className="text-[10px] uppercase tracking-[0.16em] text-cream-50/60 font-bold">Snit pr. dag tilbage</div>
+              <div className="font-display font-bold tabular font-numeric text-xl mt-0.5 text-cream-50">{kr(perDay)}</div>
+              <div className="text-[11px] text-cream-50/60 font-bold mt-0.5 font-numeric tabular">{daysLeft} dage tilbage</div>
             </div>
           </div>
         </div>
       </div>
     </ColumnShellBody>
   );
+
 
   // Col: Categories
   columns.push(

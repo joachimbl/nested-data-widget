@@ -829,102 +829,120 @@ function ItemView({
 
   return (
     <div className="space-y-6">
-      {hasFaste && (
-        <div className="flex justify-end">
+      <div className="px-1 flex items-start justify-between gap-4 flex-wrap">
+        <div>
+          <div className="text-xs uppercase tracking-[0.18em] text-mint-950/50 font-bold">{cat.name} · {post.name}</div>
+          <h1 className="font-display text-4xl sm:text-5xl font-bold mt-2 tracking-tight">{item.name}</h1>
+        </div>
+        {hasFaste && (
           <Button
             onClick={() => setAdjustOpen(true)}
             className="bg-mint-950 hover:bg-mint-800 text-cream-50 rounded-full font-bold gap-2"
           >
             <Target className="h-4 w-4" /> Justér beløb
           </Button>
-        </div>
-      )}
-      <HeaderCard
-        eyebrow={`${cat.name} · ${post.name}`}
-        title={item.name}
-        spent={item.spent}
-        budget={item.budget}
-        status={item.status}
-        trendData={item.trend}
-        color={color}
-        loft={item.loft}
-      />
-
-      {/* nøgletal stribe */}
-      <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-        <Stat label="Loft" value={item.loft != null ? kr(item.loft) : "—"} tone={item.status === "over" ? "rose" : "mint"} />
-        <Stat label="Typisk" value={item.typical != null ? kr(item.typical) : "—"} sub={item.typical ? "snit 12 mdr" : undefined} />
-        <Stat label="Fast" value={kr(fast)} sub="aconto/abo" />
-        <Stat label="Buffer" value={kr(buffer)} tone={buffer === 0 ? "rose" : "mint"} />
+        )}
       </div>
 
       {item.status === "over" && item.typical != null && (
-        <div className="rounded-2xl border border-rose-200 bg-rose-50 p-5">
-          <div className="text-xs uppercase tracking-[0.18em] text-rose-600 font-bold">Hvorfor over?</div>
-          <p className="text-mint-950 mt-2 leading-relaxed">
-            <span className="font-numeric font-bold tabular text-rose-600">{kr(item.spent)}</span> i marts mod et snit på{" "}
-            <span className="font-numeric font-bold tabular">{kr(item.typical)}</span>. Det er{" "}
-            <span className="font-numeric font-bold tabular text-rose-600">+{kr(item.spent - item.typical)}</span> mere end normalt —
-            primært en højere aconto fra <span className="font-bold">Altid Energi</span> efter vinterens forbrug.
-          </p>
+        <div className="rounded-2xl border border-rose-200 bg-rose-50 p-5 flex items-start gap-4">
+          <Flame className="h-5 w-5 text-rose-600 mt-0.5 shrink-0" />
+          <div>
+            <div className="font-bold text-rose-700">Hvorfor over?</div>
+            <p className="text-sm text-rose-700/90 mt-1 leading-relaxed">
+              <span className="font-numeric font-bold tabular">{kr(item.spent)}</span> i marts mod et snit på{" "}
+              <span className="font-numeric font-bold tabular">{kr(item.typical)}</span>. Det er{" "}
+              <span className="font-numeric font-bold tabular">+{kr(item.spent - item.typical)}</span> mere end normalt —
+              primært en højere aconto fra <span className="font-bold">Altid Energi</span> efter vinterens forbrug.
+            </p>
+          </div>
         </div>
       )}
 
-      {/* faste betalinger */}
-      {item.faste && item.faste.length > 0 && (
-        <section>
-          <h3 className="font-display text-lg font-bold px-1 mb-3">Faste betalinger</h3>
-          <div className="bg-white rounded-3xl border border-cream-300 overflow-hidden">
-            {item.faste.map((f, i) => (
-              <div key={i} className={`px-5 sm:px-6 py-4 flex items-center justify-between gap-4 ${i === 0 ? "" : "border-t border-cream-200"}`}>
-                <div className="flex items-center gap-3">
-                  <div className="h-9 w-9 rounded-full bg-mint-100 text-mint-700 flex items-center justify-center text-xs font-bold">
-                    {f.name.slice(0, 1)}
-                  </div>
-                  <div>
-                    <div className="font-bold">{f.name}</div>
-                    <div className="text-xs text-mint-950/50 font-bold">{f.cadence}</div>
-                  </div>
-                </div>
-                <div className="text-right">
-                  <div className="font-numeric font-bold tabular">{kr(f.amount)}</div>
-                  <div className="text-xs text-mint-950/50 font-bold">Forventet {f.next}</div>
-                </div>
-              </div>
-            ))}
+      <div className="grid lg:grid-cols-3 gap-6">
+        <div className="lg:col-span-2 space-y-6 order-1">
+          {/* nøgletal stribe */}
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+            <Stat label="Loft" value={item.loft != null ? kr(item.loft) : "—"} tone={item.status === "over" ? "rose" : "mint"} />
+            <Stat label="Typisk" value={item.typical != null ? kr(item.typical) : "—"} sub={item.typical ? "snit 12 mdr" : undefined} />
+            <Stat label="Fast" value={kr(fast)} sub="aconto/abo" />
+            <Stat label="Buffer" value={kr(buffer)} tone={buffer === 0 ? "rose" : "mint"} />
           </div>
-        </section>
-      )}
 
-      {/* seneste betalinger */}
-      {item.seneste && item.seneste.length > 0 && (
-        <section>
-          <h3 className="font-display text-lg font-bold px-1 mb-3">Seneste betalinger</h3>
-          <div className="bg-white rounded-3xl border border-cream-300 overflow-hidden">
-            {item.seneste.map((r, i) => (
-              <button
-                key={i}
-                onClick={() => onReceipt(i)}
-                className={`w-full text-left px-5 sm:px-6 py-4 flex items-center justify-between gap-4 hover:bg-cream-50 transition-colors group ${i === 0 ? "" : "border-t border-cream-200"}`}
-              >
-                <div className="flex items-center gap-3">
-                  <div className="h-9 w-9 rounded-full bg-cream-100 flex items-center justify-center">
-                    <Sparkles className="h-4 w-4 text-mint-700" />
+          {/* faste betalinger */}
+          {item.faste && item.faste.length > 0 && (
+            <section>
+              <h3 className="font-display text-lg font-bold px-1 mb-3">Faste betalinger</h3>
+              <div className="bg-white rounded-3xl border border-cream-300 overflow-hidden">
+                {item.faste.map((f, i) => (
+                  <div key={i} className={`px-5 sm:px-6 py-4 flex items-center justify-between gap-4 ${i === 0 ? "" : "border-t border-cream-200"}`}>
+                    <div className="flex items-center gap-3">
+                      <div className="h-9 w-9 rounded-full bg-mint-100 text-mint-700 flex items-center justify-center text-xs font-bold">
+                        {f.name.slice(0, 1)}
+                      </div>
+                      <div>
+                        <div className="font-bold">{f.name}</div>
+                        <div className="text-xs text-mint-950/50 font-bold">{f.cadence}</div>
+                      </div>
+                    </div>
+                    <div className="text-right">
+                      <div className="font-numeric font-bold tabular">{kr(f.amount)}</div>
+                      <div className="text-xs text-mint-950/50 font-bold">Forventet {f.next}</div>
+                    </div>
                   </div>
-                  <div>
-                    <div className="font-bold">{r.vendor}</div>
-                    <div className="text-xs text-mint-950/50 font-bold font-numeric tabular">{r.date}</div>
-                  </div>
-                </div>
-                <div className="flex items-center gap-4">
-                  <div className={`font-numeric font-bold tabular ${i === 0 && item.status === "over" ? c.text : ""}`}>{kr(r.amount)}</div>
-                  <ArrowRight className="h-4 w-4 text-mint-950/30 group-hover:text-mint-950" />
-                </div>
-              </button>
-            ))}
+                ))}
+              </div>
+            </section>
+          )}
+
+          {/* seneste betalinger */}
+          {item.seneste && item.seneste.length > 0 && (
+            <section>
+              <h3 className="font-display text-lg font-bold px-1 mb-3">Seneste betalinger</h3>
+              <div className="bg-white rounded-3xl border border-cream-300 overflow-hidden">
+                {item.seneste.map((r, i) => (
+                  <button
+                    key={i}
+                    onClick={() => onReceipt(i)}
+                    className={`w-full text-left px-5 sm:px-6 py-4 flex items-center justify-between gap-4 hover:bg-cream-50 transition-colors group ${i === 0 ? "" : "border-t border-cream-200"}`}
+                  >
+                    <div className="flex items-center gap-3">
+                      <div className="h-9 w-9 rounded-full bg-cream-100 flex items-center justify-center">
+                        <Sparkles className="h-4 w-4 text-mint-700" />
+                      </div>
+                      <div>
+                        <div className="font-bold">{r.vendor}</div>
+                        <div className="text-xs text-mint-950/50 font-bold font-numeric tabular">{r.date}</div>
+                      </div>
+                    </div>
+                    <div className="flex items-center gap-4">
+                      <div className={`font-numeric font-bold tabular ${i === 0 && item.status === "over" ? c.text : ""}`}>{kr(r.amount)}</div>
+                      <ArrowRight className="h-4 w-4 text-mint-950/30 group-hover:text-mint-950" />
+                    </div>
+                  </button>
+                ))}
+              </div>
+            </section>
+          )}
+        </div>
+
+        <aside className="lg:col-span-1 order-2">
+          <div className="lg:sticky lg:top-32 space-y-6">
+            <HeaderCard
+              eyebrow={`${cat.name} · ${post.name}`}
+              title={item.name}
+              hideTitle
+              spent={item.spent}
+              budget={item.budget}
+              status={item.status}
+              trendData={item.trend}
+              color={color}
+              loft={item.loft}
+            />
+            <ItemBreakdownChart item={item} />
           </div>
-        </section>
-      )}
+        </aside>
+      </div>
 
       {hasFaste && item.faste && (
         <AdjustFixedPaymentDialog
@@ -937,6 +955,62 @@ function ItemView({
         />
       )}
     </div>
+  );
+}
+
+function ItemBreakdownChart({ item }: { item: Item }) {
+  const fast = item.faste?.reduce((a, f) => a + f.amount, 0) ?? 0;
+  const variabel = Math.max(0, item.spent - fast);
+  const tilbage = Math.max(0, item.budget - item.spent);
+  const over = Math.max(0, item.spent - item.budget);
+  const data = [
+    { name: "Fast", value: fast, fill: "#022c22" },
+    { name: "Variabelt", value: variabel, fill: "#10b981" },
+    tilbage > 0
+      ? { name: "Tilbage", value: tilbage, fill: "#e8dfd1" }
+      : { name: "Overforbrug", value: over, fill: "#fb7185" },
+  ].filter((d) => d.value > 0);
+  const total = data.reduce((a, d) => a + d.value, 0);
+
+  return (
+    <section className="bg-white rounded-3xl border border-cream-300 p-5 sm:p-6">
+      <div className="flex items-end justify-between mb-3 px-1">
+        <h2 className="font-display text-xl font-bold">Sammensætning</h2>
+        <span className="text-xs text-mint-950/50 font-bold">denne måned</span>
+      </div>
+      <div style={{ height: 180 }}>
+        <ResponsiveContainer width="100%" height="100%">
+          <PieChart>
+            <Pie
+              data={data}
+              dataKey="value"
+              nameKey="name"
+              innerRadius={48}
+              outerRadius={72}
+              paddingAngle={2}
+              stroke="none"
+            >
+              {data.map((d) => <Cell key={d.name} fill={d.fill} />)}
+            </Pie>
+            <Tooltip
+              contentStyle={{ background: "white", border: "1px solid #e8dfd1", borderRadius: 12, fontSize: 12 }}
+              formatter={(v: number, name: string) => [`${krShort(v)} (${Math.round((v / total) * 100)}%)`, name]}
+            />
+          </PieChart>
+        </ResponsiveContainer>
+      </div>
+      <div className="mt-2 space-y-1.5">
+        {data.map((d) => (
+          <div key={d.name} className="flex items-center justify-between text-xs font-bold">
+            <span className="flex items-center gap-2 text-mint-950/70">
+              <span className="h-2.5 w-2.5 rounded-sm" style={{ background: d.fill }} />
+              {d.name}
+            </span>
+            <span className="font-numeric tabular text-mint-950">{kr(d.value)}</span>
+          </div>
+        ))}
+      </div>
+    </section>
   );
 }
 

@@ -1,12 +1,18 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import {
   AreaChart, Area, BarChart, Bar, Cell, XAxis, YAxis, Tooltip, ResponsiveContainer, ReferenceLine,
+  PieChart, Pie, ComposedChart, Line, Legend,
 } from "recharts";
 import {
   ArrowLeft, ArrowRight, ArrowUpRight, ArrowDownRight,
-  Home, Utensils, Car, Sparkles, Flame, TrendingUp,
+  Home, Utensils, Car, Sparkles, Flame, TrendingUp, Plus, Wallet, Target, Check, X,
 } from "@/components/icon";
+import { toast } from "sonner";
+import {
+  Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter,
+} from "@/components/ui/dialog";
+import { Button } from "@/components/ui/button";
 
 export const Route = createFileRoute("/budget")({
   head: () => ({
@@ -353,11 +359,58 @@ export function StatusPill({ status }: { status: Status }) {
 // ---------- main ----------
 function BudgetPage() {
   const [view, setView] = useState<View>({ level: "overview" });
+  // Lokale justeringer (rebalance + faste betalinger). Holdes pr. side.
+  const [catBudget, setCatBudget] = useState<Record<string, number>>({});
+  const [itemBudget, setItemBudget] = useState<Record<string, number>>({});
+  const [itemFastDelta, setItemFastDelta] = useState<Record<string, { fasteIndex: number; oldAmount: number; newAmount: number }>>({});
 
-  const cat = "cat" in view ? categories.find((c) => c.key === view.cat) : undefined;
+  const effCategories = useMemo<Category[]>(() => {
+    return categories.map((c) => {
+      const posts = c.posts.map((p) => {
+        const items = p.items?.map((it) => {
+          const id = `${c.key}/${p.key}/${it.key}`;
+          const newBudget = itemBudget[id] ?? it.budget;
+          const faste = it.faste ? it.faste.map((f, i) => {
+            const adj = itemFastDelta[id];
+            return adj && adj.fasteIndex === i ? { ...f, amount: adj.newAmount } : f;
+          }) : it.faste;
+          return { ...it, budget: newBudget, faste };
+        });
+        const newPostBudget = items ? items.reduce((a, x) => a + x.budget, 0) : p.budget;
+        return { ...p, budget: newPostBudget, items };
+      });
+      const newCatBudget = catBudget[c.key] ?? posts.reduce((a, p) => a + p.budget, 0);
+      return { ...c, budget: newCatBudget, posts };
+    });
+  }, [catBudget, itemBudget, itemFastDelta]);
+
+  const cat = "cat" in view ? effCategories.find((c) => c.key === view.cat) : undefined;
   const post = cat && "post" in view ? cat.posts.find((p) => p.key === view.post) : undefined;
   const item = post && "item" in view ? post.items?.find((i) => i.key === view.item) : undefined;
   const receipt = item && "receiptIndex" in view ? item.seneste?.[view.receiptIndex] : undefined;
+
+  function applyRebalance(next: Record<string, number>) {
+    setCatBudget(next);
+  }
+
+  function applyFixedAdjust(
+    catKey: string, postKey: string, itemKey: string,
+    fasteIndex: number, oldAmount: number, newAmount: number, monthlyDelta: number,
+  ) {
+    const id = `${catKey}/${postKey}/${itemKey}`;
+    setItemFastDelta((m) => ({ ...m, [id]: { fasteIndex, oldAmount, newAmount } }));
+    setItemBudget((m) => {
+      const baseItem = categories.find((c) => c.key === catKey)?.posts.find((p) => p.key === postKey)?.items?.find((i) => i.key === itemKey);
+      const current = m[id] ?? baseItem?.budget ?? 0;
+      return { ...m, [id]: current + monthlyDelta };
+    });
+    // hæv også kategori-budget med samme delta så loft følger med
+    setCatBudget((m) => {
+      const baseCat = categories.find((c) => c.key === catKey);
+      const current = m[catKey] ?? baseCat?.budget ?? 0;
+      return { ...m, [catKey]: current + monthlyDelta };
+    });
+  }
 
   return (
     <div className="min-h-screen bg-cream-50 text-mint-950">
@@ -376,7 +429,13 @@ function BudgetPage() {
       </header>
 
       <main className="mx-auto max-w-6xl px-6 py-10">
-        {view.level === "overview" && <OverviewView onPick={(k) => setView({ level: "category", cat: k })} />}
+        {view.level === "overview" && (
+          <OverviewView
+            categories={effCategories}
+            onPick={(k) => setView({ level: "category", cat: k })}
+            onRebalance={applyRebalance}
+          />
+        )}
         {view.level === "category" && cat && (
           <CategoryView cat={cat} onPick={(k) => setView({ level: "post", cat: cat.key, post: k })} />
         )}
@@ -389,6 +448,9 @@ function BudgetPage() {
             post={post}
             item={item}
             onReceipt={(i) => setView({ level: "receipt", cat: cat.key, post: post.key, item: item.key, receiptIndex: i })}
+            onAdjustFixed={(fasteIndex, oldAmount, newAmount, monthlyDelta) =>
+              applyFixedAdjust(cat.key, post.key, item.key, fasteIndex, oldAmount, newAmount, monthlyDelta)
+            }
           />
         )}
         {view.level === "receipt" && receipt && (
@@ -590,26 +652,38 @@ function BudgetVsSpentChart<T extends { key: string; name: string; budget: numbe
   );
 }
 
-function OverviewView({ onPick }: { onPick: (key: string) => void }) {
-  const status: Status = totalSpent > totalBudget ? "over" : totalSpent / totalBudget > 0.9 ? "warn" : "ok";
+function OverviewView({
+  categories: cats,
+  onPick,
+  onRebalance,
+}: {
+  categories: Category[];
+  onPick: (key: string) => void;
+  onRebalance: (next: Record<string, number>) => void;
+}) {
+  const totBudget = cats.reduce((a, c) => a + c.budget, 0);
+  const totSpent = cats.reduce((a, c) => a + c.spent, 0);
+  const status: Status = totSpent > totBudget ? "over" : totSpent / totBudget > 0.9 ? "warn" : "ok";
   return (
     <div className="space-y-6">
       <HeaderCard
         eyebrow="Marts 2026"
         title="Dit budget"
-        spent={totalSpent}
-        budget={totalBudget}
+        spent={totSpent}
+        budget={totBudget}
         status={status}
         trendData={totalTrend}
         color="#10b981"
       />
-      <BudgetVsSpentChart items={categories} onPick={onPick} />
+      <OverviewInsights categories={cats} onPick={onPick} />
+      <BudgetVsSpentChart items={cats} onPick={onPick} />
+      <RebalancePanel categories={cats} onApply={onRebalance} />
       <div className="flex items-center justify-between px-1">
         <h2 className="font-display text-xl font-bold">Kategorier</h2>
-        <span className="text-xs text-mint-950/50 font-bold">{categories.length} kategorier</span>
+        <span className="text-xs text-mint-950/50 font-bold">{cats.length} kategorier</span>
       </div>
       <ListCard
-        items={categories}
+        items={cats}
         render={(c) => (
           <RowButton
             onClick={() => onPick(c.key)}
@@ -728,18 +802,32 @@ function PostView({ cat, post, onPick }: { cat: Category; post: Post; onPick: (k
 }
 
 function ItemView({
-  cat, post, item, onReceipt,
+  cat, post, item, onReceipt, onAdjustFixed,
 }: {
-  cat: Category; post: Post; item: Item; onReceipt: (i: number) => void;
+  cat: Category; post: Post; item: Item;
+  onReceipt: (i: number) => void;
+  onAdjustFixed: (fasteIndex: number, oldAmount: number, newAmount: number, monthlyDelta: number) => void;
 }) {
   const c = statusColor(item.status);
   const fast = item.faste?.reduce((a, f) => a + f.amount, 0) ?? 0;
   const buffer = Math.max(0, item.budget - item.spent);
   const satTilSide = Math.max(0, item.spent - fast - buffer);
   const color = item.status === "over" ? "#fb7185" : item.status === "warn" ? "#fbbf24" : "#10b981";
+  const [adjustOpen, setAdjustOpen] = useState(false);
+  const hasFaste = (item.faste?.length ?? 0) > 0;
 
   return (
     <div className="space-y-6">
+      {hasFaste && (
+        <div className="flex justify-end">
+          <Button
+            onClick={() => setAdjustOpen(true)}
+            className="bg-mint-950 hover:bg-mint-800 text-cream-50 rounded-full font-bold gap-2"
+          >
+            <Target className="h-4 w-4" /> Justér beløb
+          </Button>
+        </div>
+      )}
       <HeaderCard
         eyebrow={`${cat.name} · ${post.name}`}
         title={item.name}
@@ -826,6 +914,17 @@ function ItemView({
           </div>
         </section>
       )}
+
+      {hasFaste && item.faste && (
+        <AdjustFixedPaymentDialog
+          open={adjustOpen}
+          onOpenChange={setAdjustOpen}
+          item={item}
+          catName={cat.name}
+          postName={post.name}
+          onApply={onAdjustFixed}
+        />
+      )}
     </div>
   );
 }
@@ -876,5 +975,555 @@ export function ReceiptView({ receipt }: { receipt: Receipt }) {
         Trukket fra konto {receipt.account.split("·")[1]?.trim()}
       </p>
     </div>
+  );
+}
+
+// =================================================================
+// OverviewInsights — KPI + donut + 12 mdr. area
+// =================================================================
+const MONTH_LABELS = ["Apr","Maj","Jun","Jul","Aug","Sep","Okt","Nov","Dec","Jan","Feb","Mar"];
+
+function OverviewInsights({
+  categories: cats,
+  onPick,
+}: {
+  categories: Category[];
+  onPick: (key: string) => void;
+}) {
+  const totBudget = cats.reduce((a, c) => a + c.budget, 0);
+  const totSpent = cats.reduce((a, c) => a + c.spent, 0);
+  const tilbage = Math.max(0, totBudget - totSpent);
+  const daysLeft = 11;
+  const perDay = tilbage > 0 ? Math.round(tilbage / daysLeft) : 0;
+
+  const series = useMemo(() => {
+    const out: { m: string; forbrug: number; budget: number }[] = [];
+    for (let i = 0; i < 12; i++) {
+      const f = cats.reduce((a, c) => a + (c.trend[i]?.v ?? 0), 0);
+      out.push({ m: MONTH_LABELS[i], forbrug: f, budget: totBudget });
+    }
+    return out;
+  }, [cats, totBudget]);
+
+  const monthsOver = series.filter((s) => s.forbrug > s.budget).length;
+  const monthsOverSpark = series.map((s) => ({ m: 1, v: Math.max(0, s.forbrug - s.budget) }));
+
+  const donutData = cats.map((c) => ({
+    key: c.key,
+    name: c.name,
+    value: c.spent,
+    fill:
+      c.status === "over" ? "#fb7185" :
+      c.status === "warn" ? "#fbbf24" :
+      "#10b981",
+  }));
+
+  return (
+    <section className="space-y-4">
+      <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+        <KpiCard
+          label="Tilbage i måneden"
+          value={kr(tilbage)}
+          tone={tilbage === 0 ? "rose" : "mint"}
+          icon={<Wallet className="h-4 w-4" />}
+          sub={`af ${kr(totBudget)} budget`}
+        />
+        <KpiCard
+          label="Snit pr. dag tilbage"
+          value={kr(perDay)}
+          tone="mint"
+          icon={<Target className="h-4 w-4" />}
+          sub={`${daysLeft} dage tilbage`}
+        />
+        <KpiCard
+          label="Måneder over i år"
+          value={`${monthsOver} / 12`}
+          tone={monthsOver >= 3 ? "rose" : monthsOver >= 1 ? "warn" : "mint"}
+          icon={<Flame className="h-4 w-4" />}
+          spark={monthsOverSpark}
+        />
+      </div>
+
+      <div className="grid lg:grid-cols-3 gap-4">
+        <div className="bg-white rounded-3xl border border-cream-300 p-5 sm:p-6 lg:col-span-1">
+          <div className="flex items-end justify-between mb-3 px-1">
+            <h3 className="font-display text-lg font-bold">Hvor pengene går</h3>
+            <span className="text-xs text-mint-950/50 font-bold">Klik på en kile</span>
+          </div>
+          <div className="h-56 relative">
+            <ResponsiveContainer width="100%" height="100%">
+              <PieChart>
+                <Pie
+                  data={donutData}
+                  dataKey="value"
+                  innerRadius="58%"
+                  outerRadius="92%"
+                  stroke="white"
+                  strokeWidth={2}
+                  paddingAngle={1.5}
+                  onClick={(d) => onPick((d as unknown as { key: string }).key)}
+                  style={{ cursor: "pointer" }}
+                >
+                  {donutData.map((d) => (
+                    <Cell key={d.key} fill={d.fill} />
+                  ))}
+                </Pie>
+                <Tooltip
+                  contentStyle={{ background: "white", border: "1px solid #e8dfd1", borderRadius: 12, fontSize: 12 }}
+                  formatter={(v: number, _n, p) => [krShort(v), (p as unknown as { payload: { name: string } }).payload.name]}
+                />
+              </PieChart>
+            </ResponsiveContainer>
+            <div className="absolute inset-0 flex flex-col items-center justify-center pointer-events-none">
+              <div className="text-xs uppercase tracking-[0.16em] text-mint-950/50 font-bold">Forbrugt</div>
+              <div className="font-display text-2xl font-bold tabular font-numeric">{krShort(totSpent)}</div>
+            </div>
+          </div>
+          <ul className="mt-4 space-y-1.5">
+            {donutData.map((d) => (
+              <li key={d.key}>
+                <button
+                  onClick={() => onPick(d.key)}
+                  className="w-full flex items-center justify-between text-xs font-bold text-mint-950/70 hover:text-mint-950 py-1"
+                >
+                  <span className="flex items-center gap-2">
+                    <span className="h-2 w-2 rounded-full" style={{ background: d.fill }} />
+                    {d.name}
+                  </span>
+                  <span className="font-numeric tabular">{krShort(d.value)}</span>
+                </button>
+              </li>
+            ))}
+          </ul>
+        </div>
+
+        <div className="bg-white rounded-3xl border border-cream-300 p-5 sm:p-6 lg:col-span-2">
+          <div className="flex items-end justify-between mb-3 px-1">
+            <h3 className="font-display text-lg font-bold">12 måneders forbrug vs. budget</h3>
+            <span className="text-xs text-mint-950/50 font-bold">Loft = stiplet</span>
+          </div>
+          <div className="h-64">
+            <ResponsiveContainer width="100%" height="100%">
+              <ComposedChart data={series} margin={{ top: 8, right: 16, left: 0, bottom: 0 }}>
+                <defs>
+                  <linearGradient id="forbrugG" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stopColor="#10b981" stopOpacity={0.35} />
+                    <stop offset="100%" stopColor="#10b981" stopOpacity={0} />
+                  </linearGradient>
+                </defs>
+                <XAxis dataKey="m" axisLine={false} tickLine={false} tick={{ fill: "#36544b", fontSize: 11, fontWeight: 700 }} />
+                <YAxis hide />
+                <Tooltip
+                  cursor={{ stroke: "#022c22", strokeOpacity: 0.1 }}
+                  contentStyle={{ background: "white", border: "1px solid #e8dfd1", borderRadius: 12, fontSize: 12 }}
+                  formatter={(v: number, n: string) => [krShort(v), n === "forbrug" ? "Forbrug" : "Loft"]}
+                />
+                <Legend
+                  verticalAlign="top"
+                  height={24}
+                  iconType="square"
+                  wrapperStyle={{ fontSize: 11, fontWeight: 700 }}
+                  formatter={(v) => (v === "forbrug" ? "Forbrug" : "Loft")}
+                />
+                <Area type="monotone" dataKey="forbrug" stroke="#10b981" strokeWidth={2.5} fill="url(#forbrugG)" />
+                <Line type="monotone" dataKey="budget" stroke="#fb7185" strokeWidth={2} strokeDasharray="5 4" dot={false} />
+              </ComposedChart>
+            </ResponsiveContainer>
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+function KpiCard({
+  label, value, sub, tone = "mint", icon, spark,
+}: {
+  label: string; value: string; sub?: string;
+  tone?: "mint" | "rose" | "warn";
+  icon?: React.ReactNode;
+  spark?: { m: number; v: number }[];
+}) {
+  const toneCls =
+    tone === "rose" ? "text-rose-600" :
+    tone === "warn" ? "text-sun-700" :
+    "text-mint-700";
+  const sparkColor =
+    tone === "rose" ? "#fb7185" :
+    tone === "warn" ? "#fbbf24" :
+    "#10b981";
+  return (
+    <div className="bg-white rounded-3xl border border-cream-300 p-5 flex items-start gap-4">
+      <div className={`h-10 w-10 rounded-2xl bg-cream-100 ${toneCls} flex items-center justify-center shrink-0`}>
+        {icon}
+      </div>
+      <div className="flex-1 min-w-0">
+        <div className="text-[11px] uppercase tracking-[0.16em] text-mint-950/50 font-bold">{label}</div>
+        <div className={`font-display text-2xl font-bold tabular font-numeric mt-0.5 ${toneCls}`}>{value}</div>
+        {sub && <div className="text-xs text-mint-950/50 font-bold mt-0.5">{sub}</div>}
+      </div>
+      {spark && (
+        <div className="w-20 shrink-0">
+          <Sparkline data={spark} color={sparkColor} height={44} />
+        </div>
+      )}
+    </div>
+  );
+}
+
+// =================================================================
+// RebalancePanel — forslag baseret på 12 mdr. snit
+// =================================================================
+function RebalancePanel({
+  categories: cats,
+  onApply,
+}: {
+  categories: Category[];
+  onApply: (next: Record<string, number>) => void;
+}) {
+  const suggestions = useMemo(() => {
+    const raw = cats.map((c) => {
+      const avg = c.trend.reduce((a, t) => a + t.v, 0) / c.trend.length;
+      const delta = Math.round((avg - c.budget) / 50) * 50;
+      return { key: c.key, name: c.name, icon: c.icon, current: c.budget, avg: Math.round(avg), delta };
+    });
+    const sum = raw.reduce((a, r) => a + r.delta, 0);
+    if (sum !== 0 && raw.length > 0) {
+      const sorted = [...raw].sort((a, b) => a.delta - b.delta);
+      sorted[0].delta -= sum;
+    }
+    return raw.map((r) => ({ ...r, proposed: r.current + r.delta }));
+  }, [cats]);
+
+  const anyChange = suggestions.some((s) => s.delta !== 0);
+  const moved = suggestions
+    .filter((s) => s.delta !== 0)
+    .reduce((a, s) => a + Math.abs(s.delta), 0) / 2;
+
+  if (!anyChange) {
+    return (
+      <section className="bg-white rounded-3xl border border-cream-300 p-6 flex items-start gap-4">
+        <div className="h-10 w-10 rounded-2xl bg-mint-100 text-mint-700 flex items-center justify-center shrink-0">
+          <Check className="h-4 w-4" />
+        </div>
+        <div>
+          <h3 className="font-display text-lg font-bold">Dit budget matcher dit forbrug</h3>
+          <p className="text-sm text-mint-950/60 font-bold mt-1">
+            Vi ser ingen markante skævheder de sidste 12 måneder. Intet at rebalancere lige nu.
+          </p>
+        </div>
+      </section>
+    );
+  }
+
+  function handleApply() {
+    const next: Record<string, number> = {};
+    for (const s of suggestions) next[s.key] = s.proposed;
+    onApply(next);
+    toast.success("Budget opdateret", {
+      description: `${kr(moved)} flyttet mellem ${suggestions.filter((s) => s.delta !== 0).length} kategorier.`,
+    });
+  }
+
+  return (
+    <section className="bg-white rounded-3xl border border-cream-300 overflow-hidden">
+      <div className="p-5 sm:p-6 flex items-start justify-between gap-4 flex-wrap border-b border-cream-200">
+        <div className="flex items-start gap-3">
+          <div className="h-10 w-10 rounded-2xl bg-sun-100 text-sun-700 flex items-center justify-center shrink-0">
+            <Sparkles className="h-4 w-4" />
+          </div>
+          <div>
+            <h3 className="font-display text-lg font-bold">Justér efter 12 måneders forbrug</h3>
+            <p className="text-sm text-mint-950/60 font-bold mt-1">
+              Flyt {kr(moved)} fra kategorier med underforbrug til dem med overforbrug — uden at ændre dit samlede budget.
+            </p>
+          </div>
+        </div>
+        <Button
+          onClick={handleApply}
+          className="bg-mint-950 hover:bg-mint-800 text-cream-50 rounded-full font-bold gap-2 shrink-0"
+        >
+          Anvend forslag <ArrowRight className="h-4 w-4" />
+        </Button>
+      </div>
+      <ul>
+        {suggestions.map((s, i) => {
+          const Icon = s.icon;
+          const tone = s.delta > 0 ? "rose" : s.delta < 0 ? "mint" : "muted";
+          const toneText =
+            tone === "rose" ? "text-rose-600" :
+            tone === "mint" ? "text-mint-700" :
+            "text-mint-950/40";
+          return (
+            <li
+              key={s.key}
+              className={`px-5 sm:px-6 py-4 flex items-center gap-4 ${i === 0 ? "" : "border-t border-cream-200"}`}
+            >
+              <div className="h-9 w-9 rounded-2xl bg-cream-100 flex items-center justify-center text-mint-950 shrink-0">
+                <Icon className="h-4 w-4" />
+              </div>
+              <div className="flex-1 min-w-0">
+                <div className="font-bold">{s.name}</div>
+                <div className="text-xs text-mint-950/50 font-bold mt-0.5">
+                  Snit 12 mdr: <span className="font-numeric tabular">{kr(s.avg)}</span>
+                </div>
+              </div>
+              <div className="hidden sm:flex items-center gap-2 text-sm font-bold font-numeric tabular">
+                <span className="text-mint-950/50">{krShort(s.current)}</span>
+                <ArrowRight className="h-3.5 w-3.5 text-mint-950/30" />
+                <span className="text-mint-950">{krShort(s.proposed)}</span>
+              </div>
+              <div className={`shrink-0 w-20 text-right text-sm font-bold font-numeric tabular ${toneText}`}>
+                {s.delta === 0 ? "—" : `${s.delta > 0 ? "+" : ""}${krShort(s.delta)}`}
+              </div>
+            </li>
+          );
+        })}
+      </ul>
+    </section>
+  );
+}
+
+// =================================================================
+// AdjustFixedPaymentDialog — multi-step
+// =================================================================
+type AdjustStep = "input" | "transfer" | "bank-confirm";
+
+function AdjustFixedPaymentDialog({
+  open, onOpenChange, item, catName, postName, onApply,
+}: {
+  open: boolean;
+  onOpenChange: (o: boolean) => void;
+  item: Item;
+  catName: string;
+  postName: string;
+  onApply: (fasteIndex: number, oldAmount: number, newAmount: number, monthlyDelta: number) => void;
+}) {
+  const faste = item.faste ?? [];
+  const [fasteIdx, setFasteIdx] = useState(0);
+  const [newAmount, setNewAmount] = useState<number>(faste[0]?.amount ?? 0);
+  const [step, setStep] = useState<AdjustStep>("input");
+
+  function reset(i = 0) {
+    setFasteIdx(i);
+    setNewAmount(faste[i]?.amount ?? 0);
+    setStep("input");
+  }
+
+  function close() {
+    onOpenChange(false);
+    setTimeout(() => reset(0), 200);
+  }
+
+  const selected = faste[fasteIdx];
+  if (!selected) return null;
+
+  const cadenceFactor = /kvartal/i.test(selected.cadence) ? 1 / 3
+    : /år/i.test(selected.cadence) ? 1 / 12
+    : 1;
+  const oldMonthly = Math.round(selected.amount * cadenceFactor);
+  const newMonthly = Math.round(newAmount * cadenceFactor);
+  const monthlyDelta = newMonthly - oldMonthly;
+
+  const totalFast = faste.reduce((a, f, i) => {
+    const cf = /kvartal/i.test(f.cadence) ? 1 / 3 : /år/i.test(f.cadence) ? 1 / 12 : 1;
+    const amount = i === fasteIdx ? newAmount : f.amount;
+    return a + amount * cf;
+  }, 0);
+  const oldTransfer = Math.ceil((totalFast - monthlyDelta) / 100) * 100;
+  const newTransfer = Math.ceil(totalFast / 100) * 100;
+  const transferDelta = newTransfer - oldTransfer;
+
+  function confirmInput() {
+    if (monthlyDelta === 0) {
+      toast.info("Ingen ændring", { description: "Beløbet er det samme som før." });
+      return;
+    }
+    onApply(fasteIdx, selected.amount, newAmount, monthlyDelta);
+    setStep("transfer");
+  }
+
+  function confirmBank() {
+    setStep("bank-confirm");
+  }
+
+  function finishBankAuto() {
+    toast.success("Overførsel justeret i banken", {
+      description: `Månedlig overførsel ændret til ${kr(newTransfer)}. Rådighedsbeløb reduceret med ${kr(Math.max(0, transferDelta))}/md.`,
+    });
+    close();
+  }
+
+  function finishManually() {
+    toast("Husk at justere selv i banken", {
+      description: `Sæt overførsel til budgetkontoen til ${kr(newTransfer)}/md.`,
+    });
+    close();
+  }
+
+  return (
+    <Dialog open={open} onOpenChange={(o) => { if (!o) close(); else onOpenChange(o); }}>
+      <DialogContent className="sm:max-w-md bg-cream-50 border-cream-300">
+        {step === "input" && (
+          <>
+            <DialogHeader>
+              <div className="text-xs uppercase tracking-[0.18em] text-mint-950/50 font-bold">
+                {catName} · {postName} · {item.name}
+              </div>
+              <DialogTitle className="font-display text-2xl font-bold tracking-tight">
+                Justér fast betaling
+              </DialogTitle>
+              <DialogDescription className="text-sm text-mint-950/60 font-bold">
+                Skriv det nye beløb fra fakturaen. Vi opdaterer posten og hjælper dig med din månedlige overførsel.
+              </DialogDescription>
+            </DialogHeader>
+
+            <div className="space-y-4 mt-2">
+              {faste.length > 1 && (
+                <div>
+                  <label className="text-[11px] uppercase tracking-[0.16em] text-mint-950/50 font-bold">Hvilken betaling?</label>
+                  <div className="mt-2 grid gap-2">
+                    {faste.map((f, i) => (
+                      <button
+                        key={i}
+                        onClick={() => { setFasteIdx(i); setNewAmount(f.amount); }}
+                        className={`text-left px-4 py-3 rounded-2xl border-2 transition-colors ${
+                          i === fasteIdx
+                            ? "border-mint-500 bg-white"
+                            : "border-cream-300 bg-white hover:border-mint-300"
+                        }`}
+                      >
+                        <div className="font-bold">{f.name}</div>
+                        <div className="text-xs text-mint-950/50 font-bold mt-0.5">{f.cadence}</div>
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              )}
+
+              <div className="bg-white rounded-2xl border border-cream-300 p-4">
+                <div className="text-[11px] uppercase tracking-[0.16em] text-mint-950/50 font-bold">{selected.name}</div>
+                <div className="text-xs text-mint-950/50 font-bold mt-0.5">{selected.cadence}</div>
+                <div className="mt-3 flex items-end gap-2">
+                  <div className="flex-1">
+                    <label htmlFor="new-amount" className="text-[11px] uppercase tracking-[0.16em] text-mint-950/50 font-bold block mb-1">
+                      Nyt beløb
+                    </label>
+                    <input
+                      id="new-amount"
+                      type="number"
+                      value={newAmount}
+                      onChange={(e) => setNewAmount(Number(e.target.value) || 0)}
+                      className="w-full px-3 py-2.5 rounded-xl border-2 border-cream-300 focus:border-mint-500 outline-none font-numeric tabular font-bold text-lg bg-cream-50"
+                    />
+                  </div>
+                  <div className="text-sm font-bold text-mint-950/60 pb-3">kr</div>
+                </div>
+                <div className="mt-3 text-xs text-mint-950/60 font-bold">
+                  Tidligere: <span className="font-numeric tabular">{kr(selected.amount)}</span>
+                  {monthlyDelta !== 0 && (
+                    <>
+                      {" · "}
+                      <span className={monthlyDelta > 0 ? "text-rose-600" : "text-mint-700"}>
+                        {monthlyDelta > 0 ? "+" : ""}{kr(monthlyDelta)}/md
+                      </span>
+                    </>
+                  )}
+                </div>
+              </div>
+            </div>
+
+            <DialogFooter className="mt-2 gap-2">
+              <Button variant="ghost" onClick={close} className="rounded-full font-bold">Annullér</Button>
+              <Button onClick={confirmInput} className="bg-mint-950 hover:bg-mint-800 text-cream-50 rounded-full font-bold">
+                Justér post
+              </Button>
+            </DialogFooter>
+          </>
+        )}
+
+        {step === "transfer" && (
+          <>
+            <DialogHeader>
+              <div className="text-xs uppercase tracking-[0.18em] text-mint-700 font-bold flex items-center gap-1.5">
+                <Check className="h-3.5 w-3.5" /> Post justeret
+              </div>
+              <DialogTitle className="font-display text-2xl font-bold tracking-tight">
+                Husk din månedlige overførsel
+              </DialogTitle>
+              <DialogDescription className="text-sm text-mint-950/60 font-bold">
+                Din overførsel til budgetkontoen bør justeres så den dækker den nye faste betaling.
+              </DialogDescription>
+            </DialogHeader>
+
+            <div className="bg-white rounded-2xl border-2 border-mint-200 p-5 mt-2">
+              <div className="flex items-center justify-between gap-4">
+                <div>
+                  <div className="text-[11px] uppercase tracking-[0.16em] text-mint-950/50 font-bold">Overførsel til budgetkonto</div>
+                  <div className="mt-2 flex items-baseline gap-2 flex-wrap">
+                    <span className="font-numeric tabular text-mint-950/40 line-through text-lg font-bold">{kr(oldTransfer)}</span>
+                    <ArrowRight className="h-4 w-4 text-mint-950/40" />
+                    <span className="font-display font-bold text-3xl tabular font-numeric text-mint-700">{kr(newTransfer)}</span>
+                  </div>
+                  <div className="text-xs text-mint-950/60 font-bold mt-2">
+                    {transferDelta > 0
+                      ? <>Det er <span className="text-rose-600">+{kr(transferDelta)}/md</span> mere — husk at opdatere det i din bank.</>
+                      : transferDelta < 0
+                      ? <>Det er <span className="text-mint-700">{kr(transferDelta)}/md</span> mindre — du kan sænke beløbet i banken.</>
+                      : <>Ingen ændring i overførsel — beløbet udlignes i budgettet.</>}
+                  </div>
+                </div>
+                <Wallet className="h-6 w-6 text-mint-700 shrink-0" />
+              </div>
+            </div>
+
+            <DialogFooter className="mt-2 gap-2 flex-col sm:flex-row">
+              <Button variant="ghost" onClick={finishManually} className="rounded-full font-bold">
+                Jeg gør det selv
+              </Button>
+              <Button onClick={confirmBank} className="bg-mint-950 hover:bg-mint-800 text-cream-50 rounded-full font-bold gap-2">
+                <Sparkles className="h-4 w-4" /> Justér automatisk i banken
+              </Button>
+            </DialogFooter>
+          </>
+        )}
+
+        {step === "bank-confirm" && (
+          <>
+            <DialogHeader>
+              <div className="text-xs uppercase tracking-[0.18em] text-rose-600 font-bold flex items-center gap-1.5">
+                <Flame className="h-3.5 w-3.5" /> Bekræft ændring
+              </div>
+              <DialogTitle className="font-display text-2xl font-bold tracking-tight">
+                Det går ud over dit rådighedsbeløb
+              </DialogTitle>
+              <DialogDescription className="text-sm text-mint-950/60 font-bold">
+                Vi flytter automatisk overførslen i din bank — men en højere overførsel betyder mindre at bruge frit.
+              </DialogDescription>
+            </DialogHeader>
+
+            <div className="bg-rose-50 rounded-2xl border-2 border-rose-200 p-5 mt-2">
+              <div className="text-[11px] uppercase tracking-[0.16em] text-rose-600 font-bold">Rådighedsbeløb ændres</div>
+              <div className="mt-1 font-display text-3xl font-bold font-numeric tabular text-rose-600">
+                {transferDelta > 0 ? `−${kr(transferDelta)}` : kr(Math.abs(transferDelta))}/md
+              </div>
+              <p className="text-sm text-mint-950 font-bold mt-2 leading-relaxed">
+                Den nye overførsel bliver <span className="font-numeric tabular">{kr(newTransfer)}/md</span>.
+                Du kan altid ændre den igen herfra.
+              </p>
+            </div>
+
+            <DialogFooter className="mt-2 gap-2">
+              <Button variant="ghost" onClick={() => setStep("transfer")} className="rounded-full font-bold">
+                Annullér
+              </Button>
+              <Button onClick={finishBankAuto} className="bg-rose-500 hover:bg-rose-600 text-white rounded-full font-bold gap-2">
+                <Check className="h-4 w-4" /> Ja, justér i banken
+              </Button>
+            </DialogFooter>
+          </>
+        )}
+      </DialogContent>
+    </Dialog>
   );
 }

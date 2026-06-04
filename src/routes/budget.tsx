@@ -707,138 +707,184 @@ function CategoryPostsTabs({
   categories: Category[];
   onNavigate: (v: View) => void;
 }) {
-  const [activeKey, setActiveKey] = useState<string>(cats[0]?.key ?? "");
-  const active = cats.find((c) => c.key === activeKey) ?? cats[0];
+  const [activeCatKey, setActiveCatKey] = useState<string>(cats[0]?.key ?? "");
+  const [activePostKey, setActivePostKey] = useState<string | null>(null);
+  const active = cats.find((c) => c.key === activeCatKey) ?? cats[0];
   if (!active) return null;
+  const activePost = active.posts.find((p) => p.key === activePostKey) ?? null;
+  const items = activePost?.items ?? [];
+
+  const colTemplate = activePost
+    ? "md:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_minmax(0,1.4fr)]"
+    : "md:grid-cols-[minmax(0,1fr)_minmax(0,1.6fr)]";
+
+  const ColHeader = ({ label }: { label: string }) => (
+    <div className="text-[11px] uppercase tracking-[0.18em] text-mint-950/40 font-bold px-2 mb-2">
+      {label}
+    </div>
+  );
+
+  const ListItem = ({
+    name, helper, isActive, onClick, right, accent,
+  }: {
+    name: string; helper?: string; isActive: boolean; onClick: () => void;
+    right?: React.ReactNode; accent?: "ok" | "warn" | "over";
+  }) => {
+    const accentBar =
+      accent === "over" ? "bg-rose-500" : accent === "warn" ? "bg-amber-400" : "bg-mint-500";
+    return (
+      <button
+        onClick={onClick}
+        aria-current={isActive ? "true" : undefined}
+        className={`relative w-full text-left rounded-lg pl-3 pr-3 py-2 flex items-center gap-3 transition-colors ${
+          isActive ? "bg-cream-100" : "hover:bg-cream-50"
+        }`}
+      >
+        <span
+          className={`absolute left-0 top-1.5 bottom-1.5 w-[3px] rounded-r-full ${
+            isActive ? accentBar : "bg-transparent"
+          }`}
+          aria-hidden
+        />
+        <div className="flex-1 min-w-0">
+          <div className="flex items-baseline justify-between gap-2">
+            <span className={`text-sm truncate ${isActive ? "font-bold text-mint-950" : "font-semibold text-mint-950/80"}`}>{name}</span>
+            {right}
+          </div>
+          {helper && (
+            <div className="text-[11px] text-mint-950/45 font-medium mt-0.5 truncate">{helper}</div>
+          )}
+        </div>
+        <ArrowRight className={`h-3.5 w-3.5 shrink-0 ${isActive ? "text-mint-950/60" : "text-mint-950/20"}`} />
+      </button>
+    );
+  };
+
   return (
     <section className="bg-white rounded-3xl border border-cream-300 p-5 sm:p-6">
-      <div className="flex items-end justify-between gap-4 mb-5">
-        <div>
-          <div className="text-xs uppercase tracking-[0.18em] text-mint-950/50 font-bold">Kategorier &amp; poster</div>
-          <h2 className="font-display text-2xl font-bold mt-1 tracking-tight">Udforsk en kategori</h2>
-        </div>
+      <div className="mb-5">
+        <div className="text-xs uppercase tracking-[0.18em] text-mint-950/50 font-bold">Kategorier &amp; poster</div>
+        <h2 className="font-display text-2xl font-bold mt-1 tracking-tight">Udforsk en kategori</h2>
       </div>
-      <div className="grid md:grid-cols-5 gap-6">
-        {/* Left: category tabs (compact nav) */}
-        <nav className="md:col-span-2 space-y-1.5" aria-label="Kategorier">
-          <div className="text-[11px] uppercase tracking-[0.18em] text-mint-950/40 font-bold px-2 mb-2">
-            Kategori
-          </div>
-          {cats.map((c) => {
-            const isActive = c.key === active.key;
-            const pct = Math.min(100, Math.round((c.spent / c.budget) * 100));
-            const barColor =
-              c.status === "over" ? "bg-rose-500" : c.status === "warn" ? "bg-amber-400" : "bg-mint-500";
-            return (
-              <button
-                key={c.key}
-                onClick={() => setActiveKey(c.key)}
-                aria-current={isActive ? "true" : undefined}
-                className={`relative w-full text-left rounded-xl pl-4 pr-3 py-2.5 transition-all flex items-center gap-3 ${
-                  isActive
-                    ? "bg-mint-950 text-cream-50 shadow-sm"
-                    : "text-mint-950 hover:bg-cream-100"
-                }`}
-              >
-                {isActive && (
-                  <span className="absolute left-0 top-2 bottom-2 w-1 rounded-r-full bg-mint-400" aria-hidden />
-                )}
-                <div
-                  className={`shrink-0 h-8 w-8 rounded-lg flex items-center justify-center ${
-                    isActive ? "bg-mint-900 text-cream-50" : "bg-cream-100 text-mint-950"
-                  }`}
-                >
-                  <c.icon className="h-4 w-4" />
-                </div>
-                <div className="flex-1 min-w-0">
-                  <div className="flex items-baseline justify-between gap-2">
-                    <span className="font-bold text-sm truncate">{c.name}</span>
-                    <span className={`font-numeric tabular text-[11px] font-bold whitespace-nowrap ${isActive ? "text-cream-50/70" : "text-mint-950/50"}`}>
+
+      <div className={`grid grid-cols-1 ${colTemplate} gap-x-4 transition-[grid-template-columns] duration-300 ease-out`}>
+        {/* Column 1: categories */}
+        <div className="md:border-r md:border-cream-200 md:pr-4">
+          <ColHeader label="Kategori" />
+          <div className="space-y-0.5">
+            {cats.map((c) => {
+              const pct = Math.round((c.spent / c.budget) * 100);
+              return (
+                <ListItem
+                  key={c.key}
+                  name={c.name}
+                  isActive={c.key === active.key}
+                  onClick={() => {
+                    setActiveCatKey(c.key);
+                    setActivePostKey(null);
+                  }}
+                  accent={c.status}
+                  right={
+                    <span className="font-numeric tabular text-[11px] text-mint-950/50 font-bold whitespace-nowrap">
                       {pct}%
                     </span>
-                  </div>
-                  <div className={`mt-1.5 h-1 rounded-full overflow-hidden ${isActive ? "bg-mint-900" : "bg-cream-100"}`}>
-                    <div className={`h-full ${barColor}`} style={{ width: `${pct}%` }} />
-                  </div>
-                </div>
-                {isActive && (
-                  <ArrowRight className="h-4 w-4 text-cream-50 shrink-0 hidden md:block" aria-hidden />
-                )}
-              </button>
-            );
-          })}
-        </nav>
-        {/* Right: posts of active category */}
-        <div className="md:col-span-3">
-          <div className="rounded-2xl bg-cream-50 border border-cream-200 p-4 sm:p-5">
-            <div className="flex items-center justify-between gap-3 mb-4">
-              <div className="flex items-center gap-2.5 min-w-0">
-                <div className="shrink-0 h-7 w-7 rounded-lg bg-white border border-cream-200 flex items-center justify-center text-mint-950">
-                  <active.icon className="h-3.5 w-3.5" />
-                </div>
-                <div className="min-w-0">
-                  <div className="text-[11px] uppercase tracking-[0.18em] text-mint-950/40 font-bold">Poster i</div>
-                  <div className="font-display text-lg font-bold tracking-tight truncate -mt-0.5">{active.name}</div>
-                </div>
-              </div>
-              <span className="font-numeric tabular text-[11px] text-mint-950/50 font-bold whitespace-nowrap">
-                {active.posts.length} {active.posts.length === 1 ? "post" : "poster"}
-              </span>
-            </div>
+                  }
+                />
+              );
+            })}
+          </div>
+        </div>
 
-            {active.posts.length === 0 ? (
-              <div className="text-center py-10 px-4">
-                <div className="mx-auto h-12 w-12 rounded-2xl bg-white border border-dashed border-cream-300 flex items-center justify-center text-mint-950/40 mb-3">
-                  <Plus className="h-5 w-5" />
-                </div>
-                <h3 className="font-display text-lg font-bold tracking-tight text-mint-950">
-                  Ingen poster i {active.name} endnu
-                </h3>
-                <p className="text-sm text-mint-950/60 mt-1 max-w-xs mx-auto">
-                  Tilføj din første post for at begynde at følge dit forbrug i denne kategori.
+        {/* Column 2: posts */}
+        <div className={`mt-4 md:mt-0 ${activePost ? "md:border-r md:border-cream-200 md:pr-4" : ""}`}>
+          <ColHeader label={`Poster · ${active.name}`} />
+          {active.posts.length === 0 ? (
+            <div className="text-center py-8 px-3">
+              <div className="mx-auto h-10 w-10 rounded-xl bg-cream-50 border border-dashed border-cream-300 flex items-center justify-center text-mint-950/40 mb-2">
+                <Plus className="h-4 w-4" />
+              </div>
+              <div className="text-sm font-bold text-mint-950">
+                Ingen poster i {active.name} endnu
+              </div>
+              <p className="text-xs text-mint-950/55 mt-1 max-w-xs mx-auto">
+                Tilføj din første post for at følge forbruget i denne kategori.
+              </p>
+              <button
+                onClick={() => onNavigate({ level: "category", cat: active.key })}
+                className="mt-3 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-mint-950 text-cream-50 text-xs font-bold hover:bg-mint-900 transition-colors"
+              >
+                <Plus className="h-3.5 w-3.5" /> Tilføj første post
+              </button>
+            </div>
+          ) : (
+            <div className="space-y-0.5">
+              {active.posts.map((p) => {
+                const pct = Math.round((p.spent / p.budget) * 100);
+                return (
+                  <ListItem
+                    key={p.key}
+                    name={p.name}
+                    helper={p.helper}
+                    isActive={p.key === activePost?.key}
+                    onClick={() => setActivePostKey(p.key)}
+                    accent={p.status}
+                    right={
+                      <span className="font-numeric tabular text-[11px] text-mint-950/55 font-bold whitespace-nowrap">
+                        {pct}%
+                      </span>
+                    }
+                  />
+                );
+              })}
+            </div>
+          )}
+        </div>
+
+        {/* Column 3: items (only when a post is selected) */}
+        {activePost && (
+          <div className="mt-4 md:mt-0 animate-in fade-in slide-in-from-right-2 duration-300">
+            <div className="flex items-center justify-between gap-2 px-2 mb-2">
+              <div className="text-[11px] uppercase tracking-[0.18em] text-mint-950/40 font-bold truncate">
+                Forbrug · {activePost.name}
+              </div>
+              <button
+                onClick={() => onNavigate({ level: "post", cat: active.key, post: activePost.key })}
+                className="text-[11px] font-bold text-mint-950/60 hover:text-mint-950 inline-flex items-center gap-1"
+              >
+                Åbn <ArrowRight className="h-3 w-3" />
+              </button>
+            </div>
+            {items.length === 0 ? (
+              <div className="text-center py-8 px-3">
+                <div className="text-sm font-bold text-mint-950">Ingen poster registreret</div>
+                <p className="text-xs text-mint-950/55 mt-1 max-w-xs mx-auto">
+                  Der er endnu ikke noget forbrug på {activePost.name}.
                 </p>
-                <button
-                  onClick={() => onNavigate({ level: "category", cat: active.key })}
-                  className="mt-4 inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-mint-950 text-cream-50 text-sm font-bold hover:bg-mint-900 transition-colors"
-                >
-                  <Plus className="h-4 w-4" /> Tilføj første post
-                </button>
               </div>
             ) : (
-              <ul className="space-y-2">
-                {active.posts.map((p) => {
-                  const pct = Math.min(100, Math.round((p.spent / p.budget) * 100));
+              <ul className="space-y-1">
+                {items.map((it) => {
+                  const pct = Math.min(100, Math.round((it.spent / it.budget) * 100));
                   const barColor =
-                    p.status === "over" ? "bg-rose-500" : p.status === "warn" ? "bg-amber-400" : "bg-mint-500";
+                    it.status === "over" ? "bg-rose-500" : it.status === "warn" ? "bg-amber-400" : "bg-mint-500";
                   return (
-                    <li key={p.key}>
-                      <button
-                        onClick={() => onNavigate({ level: "post", cat: active.key, post: p.key })}
-                        className="w-full text-left rounded-xl px-4 py-3 bg-white border border-cream-200 hover:border-mint-300 hover:shadow-sm transition-all group flex items-center gap-4"
-                      >
-                        <div className="flex-1 min-w-0">
-                          <div className="flex items-baseline justify-between gap-2">
-                            <span className="font-bold text-mint-950 truncate">{p.name}</span>
-                            <span className="font-numeric tabular text-xs text-mint-950/70 font-bold whitespace-nowrap">
-                              {krShort(p.spent)} <span className="text-mint-950/40">/ {krShort(p.budget)}</span>
-                            </span>
-                          </div>
-                          {p.helper && (
-                            <div className="text-xs text-mint-950/50 font-bold mt-0.5 truncate">{p.helper}</div>
-                          )}
-                          <div className="mt-2 h-1.5 rounded-full bg-cream-100 overflow-hidden">
-                            <div className={`h-full ${barColor}`} style={{ width: `${pct}%` }} />
-                          </div>
-                        </div>
-                        <ArrowRight className="h-4 w-4 text-mint-950/30 group-hover:text-mint-950 shrink-0 transition-colors" />
-                      </button>
+                    <li key={it.key} className="px-3 py-2 rounded-lg hover:bg-cream-50">
+                      <div className="flex items-baseline justify-between gap-2">
+                        <span className="text-sm font-semibold text-mint-950 truncate">{it.name}</span>
+                        <span className="font-numeric tabular text-[11px] text-mint-950/70 font-bold whitespace-nowrap">
+                          {krShort(it.spent)} <span className="text-mint-950/40">/ {krShort(it.budget)}</span>
+                        </span>
+                      </div>
+                      <div className="mt-1.5 h-1 rounded-full bg-cream-100 overflow-hidden">
+                        <div className={`h-full ${barColor}`} style={{ width: `${pct}%` }} />
+                      </div>
                     </li>
                   );
                 })}
               </ul>
             )}
           </div>
-        </div>
+        )}
       </div>
     </section>
   );

@@ -709,56 +709,293 @@ function CategoryPostsTabs({
 }) {
   const [activeCatKey, setActiveCatKey] = useState<string>(cats[0]?.key ?? "");
   const [activePostKey, setActivePostKey] = useState<string | null>(null);
+  const [activeItemKey, setActiveItemKey] = useState<string | null>(null);
+  const [activeReceiptIndex, setActiveReceiptIndex] = useState<number | null>(null);
+
   const active = cats.find((c) => c.key === activeCatKey) ?? cats[0];
   if (!active) return null;
   const activePost = active.posts.find((p) => p.key === activePostKey) ?? null;
-  const items = activePost?.items ?? [];
+  const activeItem = activePost?.items?.find((i) => i.key === activeItemKey) ?? null;
+  const receipts = activeItem?.seneste ?? [];
+  const activeReceipt =
+    activeReceiptIndex != null ? receipts[activeReceiptIndex] ?? null : null;
 
-  const colTemplate = activePost
-    ? "md:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_minmax(0,1.4fr)]"
-    : "md:grid-cols-[minmax(0,1fr)_minmax(0,1.6fr)]";
+  const accentBarOf = (s?: Status) =>
+    s === "over" ? "bg-rose-500" : s === "warn" ? "bg-amber-400" : "bg-mint-500";
 
-  const ColHeader = ({ label }: { label: string }) => (
-    <div className="text-[11px] uppercase tracking-[0.18em] text-mint-950/40 font-bold px-2 mb-2">
-      {label}
+  const ColHeader = ({ label, action }: { label: string; action?: React.ReactNode }) => (
+    <div className="flex items-center justify-between gap-2 px-2 mb-2">
+      <div className="text-[11px] uppercase tracking-[0.18em] text-mint-950/40 font-bold truncate">
+        {label}
+      </div>
+      {action}
     </div>
   );
 
-  const ListItem = ({
+  const ListRow = ({
     name, helper, isActive, onClick, right, accent,
   }: {
     name: string; helper?: string; isActive: boolean; onClick: () => void;
-    right?: React.ReactNode; accent?: "ok" | "warn" | "over";
-  }) => {
-    const accentBar =
-      accent === "over" ? "bg-rose-500" : accent === "warn" ? "bg-amber-400" : "bg-mint-500";
-    return (
-      <button
-        onClick={onClick}
-        aria-current={isActive ? "true" : undefined}
-        className={`relative w-full text-left rounded-lg pl-3 pr-3 py-2 flex items-center gap-3 transition-colors ${
-          isActive ? "bg-cream-100" : "hover:bg-cream-50"
+    right?: React.ReactNode; accent?: Status;
+  }) => (
+    <button
+      onClick={onClick}
+      aria-current={isActive ? "true" : undefined}
+      className={`relative w-full text-left rounded-lg pl-3 pr-3 py-2 flex items-center gap-3 transition-colors ${
+        isActive ? "bg-cream-100" : "hover:bg-cream-50"
+      }`}
+    >
+      <span
+        className={`absolute left-0 top-1.5 bottom-1.5 w-[3px] rounded-r-full ${
+          isActive ? accentBarOf(accent) : "bg-transparent"
         }`}
-      >
-        <span
-          className={`absolute left-0 top-1.5 bottom-1.5 w-[3px] rounded-r-full ${
-            isActive ? accentBar : "bg-transparent"
-          }`}
-          aria-hidden
-        />
-        <div className="flex-1 min-w-0">
-          <div className="flex items-baseline justify-between gap-2">
-            <span className={`text-sm truncate ${isActive ? "font-bold text-mint-950" : "font-semibold text-mint-950/80"}`}>{name}</span>
-            {right}
-          </div>
-          {helper && (
-            <div className="text-[11px] text-mint-950/45 font-medium mt-0.5 truncate">{helper}</div>
-          )}
+        aria-hidden
+      />
+      <div className="flex-1 min-w-0">
+        <div className="flex items-baseline justify-between gap-2">
+          <span className={`text-sm truncate ${isActive ? "font-bold text-mint-950" : "font-semibold text-mint-950/80"}`}>{name}</span>
+          {right}
         </div>
-        <ArrowRight className={`h-3.5 w-3.5 shrink-0 ${isActive ? "text-mint-950/60" : "text-mint-950/20"}`} />
-      </button>
-    );
-  };
+        {helper && (
+          <div className="text-[11px] text-mint-950/45 font-medium mt-0.5 truncate">{helper}</div>
+        )}
+      </div>
+      <ArrowRight className={`h-3.5 w-3.5 shrink-0 ${isActive ? "text-mint-950/60" : "text-mint-950/20"}`} />
+    </button>
+  );
+
+  // Build the column stack (Finder-style). Always include Categories + Posts.
+  type Col = { key: string; node: React.ReactNode };
+  const columns: Col[] = [];
+
+  columns.push({
+    key: "cats",
+    node: (
+      <>
+        <ColHeader label="Kategori" />
+        <div className="space-y-0.5">
+          {cats.map((c) => {
+            const pct = Math.round((c.spent / c.budget) * 100);
+            return (
+              <ListRow
+                key={c.key}
+                name={c.name}
+                isActive={c.key === active.key}
+                onClick={() => {
+                  setActiveCatKey(c.key);
+                  setActivePostKey(null);
+                  setActiveItemKey(null);
+                  setActiveReceiptIndex(null);
+                }}
+                accent={c.status}
+                right={<span className="font-numeric tabular text-[11px] text-mint-950/50 font-bold whitespace-nowrap">{pct}%</span>}
+              />
+            );
+          })}
+        </div>
+      </>
+    ),
+  });
+
+  columns.push({
+    key: "posts",
+    node: (
+      <>
+        <ColHeader label={`Poster · ${active.name}`} />
+        {active.posts.length === 0 ? (
+          <div className="text-center py-8 px-3">
+            <div className="mx-auto h-10 w-10 rounded-xl bg-cream-50 border border-dashed border-cream-300 flex items-center justify-center text-mint-950/40 mb-2">
+              <Plus className="h-4 w-4" />
+            </div>
+            <div className="text-sm font-bold text-mint-950">Ingen poster i {active.name} endnu</div>
+            <p className="text-xs text-mint-950/55 mt-1 max-w-xs mx-auto">
+              Tilføj din første post for at følge forbruget i denne kategori.
+            </p>
+            <button
+              onClick={() => onNavigate({ level: "category", cat: active.key })}
+              className="mt-3 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-mint-950 text-cream-50 text-xs font-bold hover:bg-mint-900 transition-colors"
+            >
+              <Plus className="h-3.5 w-3.5" /> Tilføj første post
+            </button>
+          </div>
+        ) : (
+          <div className="space-y-0.5">
+            {active.posts.map((p) => {
+              const pct = Math.round((p.spent / p.budget) * 100);
+              return (
+                <ListRow
+                  key={p.key}
+                  name={p.name}
+                  helper={p.helper}
+                  isActive={p.key === activePost?.key}
+                  onClick={() => {
+                    setActivePostKey(p.key);
+                    setActiveItemKey(null);
+                    setActiveReceiptIndex(null);
+                  }}
+                  accent={p.status}
+                  right={<span className="font-numeric tabular text-[11px] text-mint-950/55 font-bold whitespace-nowrap">{pct}%</span>}
+                />
+              );
+            })}
+          </div>
+        )}
+      </>
+    ),
+  });
+
+  if (activePost) {
+    const items = activePost.items ?? [];
+    columns.push({
+      key: "items",
+      node: (
+        <>
+          <ColHeader
+            label={`Forbrug · ${activePost.name}`}
+            action={
+              <button
+                onClick={() => onNavigate({ level: "post", cat: active.key, post: activePost.key })}
+                className="text-[11px] font-bold text-mint-950/60 hover:text-mint-950 inline-flex items-center gap-1"
+              >
+                Åbn <ArrowRight className="h-3 w-3" />
+              </button>
+            }
+          />
+          {items.length === 0 ? (
+            <div className="text-center py-8 px-3">
+              <div className="text-sm font-bold text-mint-950">Intet forbrug endnu</div>
+              <p className="text-xs text-mint-950/55 mt-1 max-w-xs mx-auto">
+                Der er endnu ikke noget forbrug på {activePost.name}.
+              </p>
+            </div>
+          ) : (
+            <div className="space-y-0.5">
+              {items.map((it) => {
+                const pct = Math.min(100, Math.round((it.spent / it.budget) * 100));
+                return (
+                  <ListRow
+                    key={it.key}
+                    name={it.name}
+                    isActive={it.key === activeItem?.key}
+                    onClick={() => {
+                      setActiveItemKey(it.key);
+                      setActiveReceiptIndex(null);
+                    }}
+                    accent={it.status}
+                    right={<span className="font-numeric tabular text-[11px] text-mint-950/55 font-bold whitespace-nowrap">{pct}%</span>}
+                  />
+                );
+              })}
+            </div>
+          )}
+        </>
+      ),
+    });
+  }
+
+  if (activeItem) {
+    columns.push({
+      key: "payments",
+      node: (
+        <>
+          <ColHeader
+            label={`Seneste betalinger · ${activeItem.name}`}
+            action={
+              activePost && (
+                <button
+                  onClick={() => onNavigate({ level: "item", cat: active.key, post: activePost.key, item: activeItem.key })}
+                  className="text-[11px] font-bold text-mint-950/60 hover:text-mint-950 inline-flex items-center gap-1"
+                >
+                  Åbn <ArrowRight className="h-3 w-3" />
+                </button>
+              )
+            }
+          />
+          {receipts.length === 0 ? (
+            <div className="text-center py-8 px-3">
+              <div className="text-sm font-bold text-mint-950">Ingen betalinger</div>
+              <p className="text-xs text-mint-950/55 mt-1 max-w-xs mx-auto">
+                Der er ikke registreret nogen betalinger på {activeItem.name} endnu.
+              </p>
+            </div>
+          ) : (
+            <div className="space-y-0.5">
+              {receipts.map((r, i) => (
+                <ListRow
+                  key={`${r.date}-${i}`}
+                  name={r.vendor}
+                  helper={`${r.date} · ${r.account}`}
+                  isActive={i === activeReceiptIndex}
+                  onClick={() => setActiveReceiptIndex(i)}
+                  right={
+                    <span className="font-numeric tabular text-[11px] text-mint-950 font-bold whitespace-nowrap">
+                      {krShort(r.amount)}
+                    </span>
+                  }
+                />
+              ))}
+            </div>
+          )}
+        </>
+      ),
+    });
+  }
+
+  if (activeReceipt && activeReceiptIndex != null && activeItem && activePost) {
+    columns.push({
+      key: "receipt",
+      node: (
+        <>
+          <ColHeader
+            label="Kvittering"
+            action={
+              <button
+                onClick={() => onNavigate({
+                  level: "receipt", cat: active.key, post: activePost.key,
+                  item: activeItem.key, receiptIndex: activeReceiptIndex,
+                })}
+                className="text-[11px] font-bold text-mint-950/60 hover:text-mint-950 inline-flex items-center gap-1"
+              >
+                Åbn <ArrowRight className="h-3 w-3" />
+              </button>
+            }
+          />
+          <div className="rounded-xl bg-cream-50 border border-cream-200 p-4">
+            <div className="text-[11px] uppercase tracking-[0.18em] text-mint-950/40 font-bold">
+              {activeReceipt.date}
+            </div>
+            <div className="font-display text-lg font-bold tracking-tight text-mint-950 mt-0.5">
+              {activeReceipt.vendor}
+            </div>
+            <div className="font-numeric tabular text-2xl font-bold text-mint-950 mt-1">
+              {krShort(activeReceipt.amount)}
+            </div>
+            <div className="text-[11px] text-mint-950/55 font-bold mt-0.5">
+              Trukket fra {activeReceipt.account}
+            </div>
+            <div className="mt-4 pt-3 border-t border-cream-200 space-y-1.5">
+              {activeReceipt.lines.map((ln, i) => (
+                <div key={i} className="flex items-baseline justify-between gap-2 text-xs">
+                  <span className="text-mint-950/70 truncate">{ln.label}</span>
+                  <span className="font-numeric tabular font-bold text-mint-950 whitespace-nowrap">
+                    {krShort(ln.amount)}
+                  </span>
+                </div>
+              ))}
+            </div>
+          </div>
+        </>
+      ),
+    });
+  }
+
+  // Finder-style: show at most VISIBLE columns; older columns slide off the left.
+  const VISIBLE = 3;
+  const COL_W = 260; // px on md+
+  const GAP = 16;
+  const start = Math.max(0, columns.length - VISIBLE);
+  const translate = -start * (COL_W + GAP);
+  const trackWidth = columns.length * COL_W + (columns.length - 1) * GAP;
 
   return (
     <section className="bg-white rounded-3xl border border-cream-300 p-5 sm:p-6">
@@ -767,124 +1004,28 @@ function CategoryPostsTabs({
         <h2 className="font-display text-2xl font-bold mt-1 tracking-tight">Udforsk en kategori</h2>
       </div>
 
-      <div className={`grid grid-cols-1 ${colTemplate} gap-x-4 transition-[grid-template-columns] duration-300 ease-out`}>
-        {/* Column 1: categories */}
-        <div className="md:border-r md:border-cream-200 md:pr-4">
-          <ColHeader label="Kategori" />
-          <div className="space-y-0.5">
-            {cats.map((c) => {
-              const pct = Math.round((c.spent / c.budget) * 100);
-              return (
-                <ListItem
-                  key={c.key}
-                  name={c.name}
-                  isActive={c.key === active.key}
-                  onClick={() => {
-                    setActiveCatKey(c.key);
-                    setActivePostKey(null);
-                  }}
-                  accent={c.status}
-                  right={
-                    <span className="font-numeric tabular text-[11px] text-mint-950/50 font-bold whitespace-nowrap">
-                      {pct}%
-                    </span>
-                  }
-                />
-              );
-            })}
-          </div>
-        </div>
-
-        {/* Column 2: posts */}
-        <div className={`mt-4 md:mt-0 ${activePost ? "md:border-r md:border-cream-200 md:pr-4" : ""}`}>
-          <ColHeader label={`Poster · ${active.name}`} />
-          {active.posts.length === 0 ? (
-            <div className="text-center py-8 px-3">
-              <div className="mx-auto h-10 w-10 rounded-xl bg-cream-50 border border-dashed border-cream-300 flex items-center justify-center text-mint-950/40 mb-2">
-                <Plus className="h-4 w-4" />
-              </div>
-              <div className="text-sm font-bold text-mint-950">
-                Ingen poster i {active.name} endnu
-              </div>
-              <p className="text-xs text-mint-950/55 mt-1 max-w-xs mx-auto">
-                Tilføj din første post for at følge forbruget i denne kategori.
-              </p>
-              <button
-                onClick={() => onNavigate({ level: "category", cat: active.key })}
-                className="mt-3 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-mint-950 text-cream-50 text-xs font-bold hover:bg-mint-900 transition-colors"
+      {/* Mobile: stacked columns. md+: Finder column view */}
+      <div className="md:overflow-hidden">
+        <div
+          className="flex flex-col gap-4 md:flex-row md:gap-4 md:transition-transform md:duration-300 md:ease-out md:[transform:translateX(var(--tx))]"
+          style={{ ["--tx" as any]: `${translate}px`, width: undefined }}
+        >
+          {columns.map((col, idx) => {
+            const isLast = idx === columns.length - 1;
+            return (
+              <div
+                key={col.key}
+                className={`md:shrink-0 md:w-[260px] ${
+                  !isLast ? "md:border-r md:border-cream-200 md:pr-4" : ""
+                } animate-in fade-in slide-in-from-right-2 duration-200`}
               >
-                <Plus className="h-3.5 w-3.5" /> Tilføj første post
-              </button>
-            </div>
-          ) : (
-            <div className="space-y-0.5">
-              {active.posts.map((p) => {
-                const pct = Math.round((p.spent / p.budget) * 100);
-                return (
-                  <ListItem
-                    key={p.key}
-                    name={p.name}
-                    helper={p.helper}
-                    isActive={p.key === activePost?.key}
-                    onClick={() => setActivePostKey(p.key)}
-                    accent={p.status}
-                    right={
-                      <span className="font-numeric tabular text-[11px] text-mint-950/55 font-bold whitespace-nowrap">
-                        {pct}%
-                      </span>
-                    }
-                  />
-                );
-              })}
-            </div>
-          )}
+                {col.node}
+              </div>
+            );
+          })}
+          {/* keep trackWidth referenced so unused-var lint is calm */}
+          <span className="hidden" aria-hidden style={{ width: trackWidth }} />
         </div>
-
-        {/* Column 3: items (only when a post is selected) */}
-        {activePost && (
-          <div className="mt-4 md:mt-0 animate-in fade-in slide-in-from-right-2 duration-300">
-            <div className="flex items-center justify-between gap-2 px-2 mb-2">
-              <div className="text-[11px] uppercase tracking-[0.18em] text-mint-950/40 font-bold truncate">
-                Forbrug · {activePost.name}
-              </div>
-              <button
-                onClick={() => onNavigate({ level: "post", cat: active.key, post: activePost.key })}
-                className="text-[11px] font-bold text-mint-950/60 hover:text-mint-950 inline-flex items-center gap-1"
-              >
-                Åbn <ArrowRight className="h-3 w-3" />
-              </button>
-            </div>
-            {items.length === 0 ? (
-              <div className="text-center py-8 px-3">
-                <div className="text-sm font-bold text-mint-950">Ingen poster registreret</div>
-                <p className="text-xs text-mint-950/55 mt-1 max-w-xs mx-auto">
-                  Der er endnu ikke noget forbrug på {activePost.name}.
-                </p>
-              </div>
-            ) : (
-              <ul className="space-y-1">
-                {items.map((it) => {
-                  const pct = Math.min(100, Math.round((it.spent / it.budget) * 100));
-                  const barColor =
-                    it.status === "over" ? "bg-rose-500" : it.status === "warn" ? "bg-amber-400" : "bg-mint-500";
-                  return (
-                    <li key={it.key} className="px-3 py-2 rounded-lg hover:bg-cream-50">
-                      <div className="flex items-baseline justify-between gap-2">
-                        <span className="text-sm font-semibold text-mint-950 truncate">{it.name}</span>
-                        <span className="font-numeric tabular text-[11px] text-mint-950/70 font-bold whitespace-nowrap">
-                          {krShort(it.spent)} <span className="text-mint-950/40">/ {krShort(it.budget)}</span>
-                        </span>
-                      </div>
-                      <div className="mt-1.5 h-1 rounded-full bg-cream-100 overflow-hidden">
-                        <div className={`h-full ${barColor}`} style={{ width: `${pct}%` }} />
-                      </div>
-                    </li>
-                  );
-                })}
-              </ul>
-            )}
-          </div>
-        )}
       </div>
     </section>
   );

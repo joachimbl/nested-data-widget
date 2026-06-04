@@ -1390,14 +1390,14 @@ function KpiCard({
     tone === "warn" ? "#fbbf24" :
     "#10b981";
   return (
-    <div className="bg-white rounded-3xl border border-cream-300 p-5 flex items-start gap-4">
+    <div className="bg-white rounded-3xl border border-cream-300 p-5 flex items-center gap-4">
       <div className={`h-10 w-10 rounded-2xl bg-cream-100 ${toneCls} flex items-center justify-center shrink-0`}>
         {icon}
       </div>
       <div className="flex-1 min-w-0">
         <div className="text-[11px] uppercase tracking-[0.16em] text-mint-950/50 font-bold">{label}</div>
-        <div className={`font-display text-2xl font-bold tabular font-numeric mt-0.5 ${toneCls}`}>{value}</div>
-        {sub && <div className="text-xs text-mint-950/50 font-bold mt-0.5">{sub}</div>}
+        <div className={`font-display text-2xl font-bold tabular font-numeric mt-1 leading-tight ${toneCls}`}>{value}</div>
+        {sub && <div className="text-xs text-mint-950/50 font-bold mt-1.5 font-numeric tabular">{sub}</div>}
       </div>
       {spark && (
         <div className="w-20 shrink-0">

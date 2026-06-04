@@ -1112,8 +1112,8 @@ function OverviewView({
                       </div>
                       <div className="mt-3 flex items-center gap-4">
                         <div className="flex-1">
-                          <div className="h-2 rounded-full bg-rose-100 overflow-hidden">
-                            <div className="h-full bg-rose-500" style={{ width: `${pct}%` }} />
+                          <div className="h-2 rounded-full bg-purple-100 overflow-hidden">
+                            <div className="h-full bg-purple-500" style={{ width: `${pct}%` }} />
                           </div>
                         </div>
                         <div className="shrink-0 text-right w-24">

@@ -110,14 +110,12 @@ function BudgetFlatPage() {
       </header>
 
       <main className="mx-auto max-w-4xl px-6 py-10 space-y-6">
-        <HeaderCard
-          eyebrow="Marts 2026"
-          title="Dit budget"
+        <OverviewCard
+          monthLabel="Juni 2026"
+          shortMonth="Juni"
           spent={totalSpent}
-          budget={totalBudget}
-          status={totalStatus}
-          trendData={totalTrend}
-          color="#10b981"
+          loft={totalBudget}
+          outsideBudget={2788}
         />
 
         {/* filter + global controls */}

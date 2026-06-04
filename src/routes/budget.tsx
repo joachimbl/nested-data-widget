@@ -1829,9 +1829,11 @@ function monthlyForItem(it: Item): CellAmount[] {
   const sched = paymentSchedule(it.key, it.name, it.budget);
   const ly: CellAmount[] = Array.from({ length: 12 }, () => ({ amount: 0, lastYear: 0 }));
   sched.months.forEach((m) => {
-    const variance = 0.92 + ((hashStr(`${it.key}-${m}`) % 20) / 100); // 0.92..1.11
+    // Mild variance so numbers look natural without making equal-split bills wildly uneven.
+    const variance = 0.98 + ((hashStr(`${it.key}-${m}`) % 5) / 100); // 0.98..1.02
+    const lyVariance = 0.90 + ((hashStr(`${it.key}-ly-${m}`) % 8) / 100); // 0.90..0.97
     ly[m % 12].amount = Math.round(sched.perPayment * variance);
-    ly[m % 12].lastYear = Math.round(sched.perPayment * (0.85 + ((hashStr(`${it.key}-ly-${m}`) % 25) / 100)));
+    ly[m % 12].lastYear = Math.round(sched.perPayment * lyVariance);
   });
   return ly;
 }

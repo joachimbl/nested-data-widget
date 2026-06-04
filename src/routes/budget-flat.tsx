@@ -432,6 +432,3 @@ function ItemDetails({ item, onReceipt }: { item: Item; onReceipt: (r: Receipt) 
     </div>
   );
 }
-
-// Helper: ensure Post type is referenced (silences unused import if needed)
-export type __keep = Post;

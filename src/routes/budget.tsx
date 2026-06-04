@@ -932,6 +932,60 @@ function CategoryPostsTabs({
   // Build columns in order
   const columns: React.ReactNode[] = [];
 
+  // Col: Overblik (month summary + KPIs)
+  const totBudget = cats.reduce((a, c) => a + c.budget, 0);
+  const totSpent = cats.reduce((a, c) => a + c.spent, 0);
+  const totStatus: Status = totSpent > totBudget ? "over" : totSpent / totBudget > 0.9 ? "warn" : "ok";
+  const tilbage = Math.max(0, totBudget - totSpent);
+  const daysLeft = 11;
+  const perDay = tilbage > 0 ? Math.round(tilbage / daysLeft) : 0;
+  const totC = statusColor(totStatus);
+  const totDiff = totSpent - totBudget;
+
+  columns.push(
+    <ColumnShellBody key="overblik" tabTitle="Marts 2026" onTabClick={() => setPath({})}>
+      <div className="px-5 sm:px-6 py-5 space-y-5">
+        <div>
+          <div className="text-[11px] uppercase tracking-[0.18em] text-mint-950/50 font-bold">Marts 2026</div>
+          <div className={`font-display font-bold tabular font-numeric tracking-tight mt-2 text-3xl flex items-center gap-3 ${totC.text}`}>
+            {kr(totSpent)}
+          </div>
+          <div className="text-sm text-mint-950/50 font-bold mt-1 font-numeric tabular">
+            af {kr(totBudget)} budgetteret
+          </div>
+          <div className="text-xs text-mint-950/60 font-bold mt-1.5 font-numeric tabular">
+            {totDiff >= 0 ? `${kr(totDiff)} over budget` : `${kr(-totDiff)} tilbage i måneden`}
+          </div>
+          <div className="mt-4">
+            <ProgressBar spent={totSpent} budget={totBudget} status={totStatus} />
+          </div>
+        </div>
+
+        <div className="grid grid-cols-1 gap-2.5">
+          <div className="rounded-2xl border border-cream-200 bg-cream-50/60 p-4 flex items-center gap-3">
+            <div className="h-9 w-9 rounded-full bg-cream-100 flex items-center justify-center text-mint-700 shrink-0">
+              <Wallet className="h-4 w-4" />
+            </div>
+            <div className="min-w-0">
+              <div className="text-[10px] uppercase tracking-[0.16em] text-mint-950/50 font-bold">Tilbage i måneden</div>
+              <div className={`font-display font-bold tabular font-numeric text-xl mt-0.5 ${tilbage === 0 ? "text-rose-600" : "text-mint-700"}`}>{kr(tilbage)}</div>
+            </div>
+          </div>
+          <div className="rounded-2xl border border-cream-200 bg-cream-50/60 p-4 flex items-center gap-3">
+            <div className="h-9 w-9 rounded-full bg-cream-100 flex items-center justify-center text-mint-700 shrink-0">
+              <Target className="h-4 w-4" />
+            </div>
+            <div className="min-w-0">
+              <div className="text-[10px] uppercase tracking-[0.16em] text-mint-950/50 font-bold">Snit pr. dag tilbage</div>
+              <div className="font-display font-bold tabular font-numeric text-xl mt-0.5 text-mint-700">{kr(perDay)}</div>
+              <div className="text-[11px] text-mint-950/50 font-bold mt-0.5 font-numeric tabular">{daysLeft} dage tilbage</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </ColumnShellBody>
+  );
+
   // Col: Categories
   columns.push(
     <ColumnShellBody key="cats" onTabClick={() => setPath({})} tabTitle="Kategorier">

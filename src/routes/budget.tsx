@@ -879,10 +879,10 @@ function ColumnShell({
       onKeyDown={isTab ? (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); onTabClick?.(); } } : undefined}
     >
 
-      {/* Tab label — fades in/out, stays in DOM so width and label animate together */}
+      {/* Tab label — slides in from left when becoming a tab */}
       <motion.div
         initial={false}
-        animate={{ opacity: isTab ? 1 : 0 }}
+        animate={{ x: isTab ? "0%" : "-100%" }}
         transition={CONTENT_TRANSITION}
         style={{ pointerEvents: isTab ? "auto" : "none" }}
         className="absolute inset-0 flex items-start justify-center pt-5 pb-4 group"
@@ -895,10 +895,10 @@ function ColumnShell({
         )}
       </motion.div>
 
-      {/* Body content — fades and stays mounted, so the column resizes with the content riding along */}
+      {/* Body content — slides out to the left as the column collapses to a tab */}
       <motion.div
         initial={false}
-        animate={{ opacity: isTab ? 0 : 1 }}
+        animate={{ x: isTab ? "-100%" : "0%" }}
         transition={CONTENT_TRANSITION}
         style={{ pointerEvents: isTab ? "none" : "auto" }}
         className="min-w-0"

@@ -1070,10 +1070,6 @@ export function ReceiptView({ receipt }: { receipt: Receipt }) {
 }
 
 // =================================================================
-// OverviewInsights — KPI + donut + 12 mdr. area
-// =================================================================
-const MONTH_LABELS = ["Apr","Maj","Jun","Jul","Aug","Sep","Okt","Nov","Dec","Jan","Feb","Mar"];
-
 function OverviewKpis({ categories: cats }: { categories: Category[] }) {
   const totBudget = cats.reduce((a, c) => a + c.budget, 0);
   const totSpent = cats.reduce((a, c) => a + c.spent, 0);

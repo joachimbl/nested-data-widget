@@ -1247,17 +1247,19 @@ function RebalancePanel({
 
   if (!anyChange) {
     return (
-      <section className="bg-white rounded-3xl border border-cream-300 p-6 flex items-start gap-4">
-        <div className="h-10 w-10 rounded-2xl bg-mint-100 text-mint-700 flex items-center justify-center shrink-0">
-          <Check className="h-4 w-4" />
+      <MyntrSuggestion tone="muted">
+        <div className="p-6 pt-7 flex items-start gap-4">
+          <div className="h-10 w-10 rounded-2xl bg-mint-100 text-mint-700 flex items-center justify-center shrink-0">
+            <Check className="h-4 w-4" />
+          </div>
+          <div>
+            <h3 className="font-display text-lg font-bold">Dit budget matcher dit forbrug</h3>
+            <p className="text-sm text-mint-950/60 font-bold mt-1">
+              Vi ser ingen markante skævheder de sidste 12 måneder. Intet at rebalancere lige nu.
+            </p>
+          </div>
         </div>
-        <div>
-          <h3 className="font-display text-lg font-bold">Dit budget matcher dit forbrug</h3>
-          <p className="text-sm text-mint-950/60 font-bold mt-1">
-            Vi ser ingen markante skævheder de sidste 12 måneder. Intet at rebalancere lige nu.
-          </p>
-        </div>
-      </section>
+      </MyntrSuggestion>
     );
   }
 

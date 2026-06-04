@@ -523,7 +523,7 @@ export function HeaderCard({
   eyebrow, title, spent, budget, status, trendData, color, loft, hideTitle, children,
 }: {
   eyebrow: string; title: string; spent: number; budget: number; status: Status;
-  trendData: { m: number; v: number }[]; color: string; loft?: number; hideTitle?: boolean;
+  trendData?: { m: number; v: number }[]; color: string; loft?: number; hideTitle?: boolean;
   children?: React.ReactNode;
 }) {
   const c = statusColor(status);
@@ -1260,7 +1260,7 @@ function PostView({ cat, post, onPick, onBack }: { cat: Category; post: Post; on
                 spent={it.spent}
                 budget={it.budget}
                 status={it.status}
-                trendData={it.trend}
+                
               />
             )}
           />
@@ -1410,11 +1410,9 @@ function ItemView({
               spent={item.spent}
               budget={item.budget}
               status={item.status}
-              trendData={item.trend}
               color={color}
               loft={item.loft}
             />
-            <ItemBreakdownChart item={item} />
           </div>
         </aside>
       </div>

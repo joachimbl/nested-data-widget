@@ -868,21 +868,52 @@ function ColumnShell({
   const bodyBg = variant === "dark" ? "bg-mint-950" : "bg-white";
   const shellRef = useRef<HTMLDivElement>(null);
   const [lockedWidth, setLockedWidth] = useState<number | null>(null);
+  // Track the ratio of body width to parent width when expanded, so we can
+  // recompute a correct locked width on resize while collapsed to a tab.
+  const ratioRef = useRef<number | null>(null);
 
-  // Snapshot the column's expanded width so the body keeps its layout while sliding out.
+  // While expanded: snapshot column width + its share of the parent width.
   useEffect(() => {
     if (isTab) return;
     const el = shellRef.current;
     if (!el) return;
     const update = () => {
       const w = el.offsetWidth;
-      if (w > 60) setLockedWidth(w);
+      const parentW = el.parentElement?.offsetWidth ?? 0;
+      if (w > 60) {
+        setLockedWidth(w);
+        if (parentW > 0) ratioRef.current = w / parentW;
+      }
     };
     update();
     const ro = new ResizeObserver(update);
     ro.observe(el);
+    if (el.parentElement) ro.observe(el.parentElement);
     return () => ro.disconnect();
   }, [isTab, mode]);
+
+  // While collapsed as a tab: keep locked width in sync with the parent's
+  // current size so the off-screen body never overflows narrower viewports.
+  useEffect(() => {
+    if (!isTab) return;
+    const el = shellRef.current;
+    const parent = el?.parentElement;
+    if (!el || !parent) return;
+    const recompute = () => {
+      const ratio = ratioRef.current;
+      if (!ratio) return;
+      const parentW = parent.offsetWidth;
+      if (parentW > 0) setLockedWidth(Math.max(60, parentW * ratio));
+    };
+    recompute();
+    const ro = new ResizeObserver(recompute);
+    ro.observe(parent);
+    window.addEventListener("resize", recompute);
+    return () => {
+      ro.disconnect();
+      window.removeEventListener("resize", recompute);
+    };
+  }, [isTab]);
 
   return (
     <motion.div

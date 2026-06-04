@@ -1024,6 +1024,7 @@ function CategoryPostsTabs({
             </div>
           </ColumnShell>
         )}
+        </div>
       </div>
     </section>
   );

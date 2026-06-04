@@ -516,6 +516,7 @@ function StyleguidePage() {
               { to: "/", label: "Landingpage", desc: "Hero, sektioner, CTA & footer." },
               { to: "/onboarding", label: "Onboarding", desc: "Trinflow med formularer." },
               { to: "/dashboard", label: "Dashboard", desc: "Kort, tal og grafer." },
+              { to: "/budget", label: "Budget", desc: "Drill-down fra overblik til kvittering." },
               { to: "/wrapped", label: "Året i tal", desc: "Editorial storytelling." },
             ].map((p) => (
               <Link

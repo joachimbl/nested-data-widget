@@ -1,0 +1,784 @@
+import { createFileRoute, Link } from "@tanstack/react-router";
+import { useState } from "react";
+import {
+  AreaChart, Area, XAxis, YAxis, Tooltip, ResponsiveContainer, ReferenceLine,
+} from "recharts";
+import {
+  ArrowLeft, ArrowRight, ArrowUpRight, ArrowDownRight,
+  Home, Utensils, Car, Sparkles, Flame, TrendingUp,
+} from "@/components/icon";
+
+export const Route = createFileRoute("/budget")({
+  head: () => ({
+    meta: [
+      { title: "Budget — Myntr" },
+      { name: "description", content: "Dyk fra samlet overblik ned til den enkelte kvittering." },
+    ],
+  }),
+  component: BudgetPage,
+});
+
+// ---------- formatters ----------
+const kr = (n: number) => `${n.toLocaleString("da-DK")} kr.`;
+const krShort = (n: number) => `${n.toLocaleString("da-DK")} kr`;
+
+// ---------- shared trend ----------
+const trend = (base: number, amp: number, spike = 0) =>
+  Array.from({ length: 12 }, (_, i) => ({
+    m: i + 1,
+    v: Math.round(base + Math.sin(i / 1.6) * amp + (i === 11 ? spike : 0) + (i * amp) / 14),
+  }));
+
+// ---------- mock data ----------
+type Status = "ok" | "warn" | "over";
+
+type Category = {
+  key: string;
+  name: string;
+  icon: typeof Home;
+  budget: number;
+  spent: number;
+  status: Status;
+  trend: { m: number; v: number }[];
+  posts: Post[];
+};
+
+type Post = {
+  key: string;
+  name: string;
+  helper?: string;
+  budget: number;
+  spent: number;
+  status: Status;
+  trend: { m: number; v: number }[];
+  items?: Item[];
+};
+
+type Item = {
+  key: string;
+  name: string;
+  budget: number;
+  spent: number;
+  status: Status;
+  trend: { m: number; v: number }[];
+  typical?: number;
+  loft?: number;
+  faste?: { name: string; amount: number; cadence: string; next: string }[];
+  seneste?: Receipt[];
+};
+
+type Receipt = {
+  date: string;
+  vendor: string;
+  amount: number;
+  account: string;
+  lines: { label: string; amount: number }[];
+};
+
+const altidEnergi: Receipt = {
+  date: "2/3-2026",
+  vendor: "Altid Energi",
+  amount: 946,
+  account: "Lønkonto · 3409",
+  lines: [
+    { label: "Aconto", amount: 720 },
+    { label: "Transport", amount: 84 },
+    { label: "Gebyr", amount: 22 },
+    { label: "Afgift til staten", amount: 120 },
+  ],
+};
+
+const elReceipts: Receipt[] = [
+  altidEnergi,
+  {
+    date: "1/2-2026",
+    vendor: "Altid Energi",
+    amount: 812,
+    account: "Lønkonto · 3409",
+    lines: [
+      { label: "Aconto", amount: 640 },
+      { label: "Transport", amount: 72 },
+      { label: "Gebyr", amount: 22 },
+      { label: "Afgift til staten", amount: 78 },
+    ],
+  },
+  {
+    date: "3/1-2026",
+    vendor: "Altid Energi",
+    amount: 783,
+    account: "Lønkonto · 3409",
+    lines: [
+      { label: "Aconto", amount: 612 },
+      { label: "Transport", amount: 70 },
+      { label: "Gebyr", amount: 22 },
+      { label: "Afgift til staten", amount: 79 },
+    ],
+  },
+];
+
+const elItem: Item = {
+  key: "el",
+  name: "El",
+  budget: 800,
+  spent: 945,
+  status: "over",
+  trend: trend(640, 90, 280),
+  typical: 783,
+  loft: 945,
+  faste: [
+    { name: "Altid Energi", amount: 720, cadence: "Aconto · månedligt", next: "1. apr" },
+  ],
+  seneste: elReceipts,
+};
+
+const vandItem: Item = {
+  key: "vand",
+  name: "Vand",
+  budget: 240,
+  spent: 198,
+  status: "ok",
+  trend: trend(180, 30),
+  typical: 205,
+  loft: 198,
+  faste: [
+    { name: "HOFOR", amount: 198, cadence: "Kvartalvis · 66 kr/md", next: "31. maj" },
+  ],
+  seneste: [
+    { date: "15/1-2026", vendor: "HOFOR", amount: 594, account: "Lønkonto · 3409",
+      lines: [{ label: "Forbrug", amount: 480 }, { label: "Afledning", amount: 84 }, { label: "Gebyr", amount: 30 }] },
+  ],
+};
+
+const varmeItem: Item = {
+  key: "varme",
+  name: "Varme",
+  budget: 900,
+  spent: 812,
+  status: "ok",
+  trend: trend(700, 110),
+  typical: 845,
+  loft: 812,
+  faste: [
+    { name: "Borup Varmeværk", amount: 2350, cadence: "Kvartalvis · 783 kr/md", next: "31. jul" },
+  ],
+  seneste: [
+    { date: "1/1-2026", vendor: "Borup Varmeværk", amount: 2350, account: "Lønkonto · 3409",
+      lines: [{ label: "Forbrug", amount: 1980 }, { label: "Fast bidrag", amount: 290 }, { label: "Afgift", amount: 80 }] },
+  ],
+};
+
+const forsyning: Post = {
+  key: "forsyning",
+  name: "Forsyning",
+  helper: "F.eks. el, vand, varme",
+  budget: 1940,
+  spent: 1955,
+  status: "over",
+  trend: trend(1700, 120, 200),
+  items: [elItem, vandItem, varmeItem],
+};
+
+const fasteEjer: Post = {
+  key: "faste-ejer",
+  name: "Faste ejerudgifter",
+  helper: "F.eks. ejendomsskat, husforsikring",
+  budget: 2300,
+  spent: 2280,
+  status: "ok",
+  trend: trend(2200, 60),
+  items: [
+    { key: "ejskat", name: "Ejendomsskat", budget: 1800, spent: 1800, status: "ok", trend: trend(1800, 20) },
+    { key: "husfors", name: "Husforsikring", budget: 480, spent: 480, status: "ok", trend: trend(480, 10) },
+  ],
+};
+
+const vedligehold: Post = {
+  key: "vedlige",
+  name: "Vedligeholdelse",
+  helper: "F.eks. maling, havehjælp",
+  budget: 600,
+  spent: 410,
+  status: "ok",
+  trend: trend(420, 90),
+  items: [
+    { key: "have", name: "Havehjælp", budget: 400, spent: 320, status: "ok", trend: trend(320, 40) },
+    { key: "maling", name: "Maling & småt", budget: 200, spent: 90, status: "ok", trend: trend(80, 30) },
+  ],
+};
+
+const categories: Category[] = [
+  {
+    key: "bolig",
+    name: "Bolig",
+    icon: Home,
+    budget: 12800,
+    spent: 12735,
+    status: "warn",
+    trend: trend(11200, 380, 600),
+    posts: [forsyning, fasteEjer, vedligehold,
+      { key: "husleje", name: "Husleje", budget: 8000, spent: 8000, status: "ok", trend: trend(8000, 0) }],
+  },
+  {
+    key: "mad",
+    name: "Mad",
+    icon: Utensils,
+    budget: 4800,
+    spent: 4120,
+    status: "ok",
+    trend: trend(3800, 320),
+    posts: [
+      { key: "dagligvarer", name: "Dagligvarer", helper: "Netto, Rema, Brugsen", budget: 3600, spent: 3180, status: "ok", trend: trend(3000, 220) },
+      { key: "takeaway", name: "Take-away", helper: "Wolt, pizza, sushi", budget: 800, spent: 620, status: "ok", trend: trend(540, 110) },
+      { key: "cafe", name: "Café & ude", budget: 400, spent: 320, status: "ok", trend: trend(290, 70) },
+    ],
+  },
+  {
+    key: "transport",
+    name: "Transport",
+    icon: Car,
+    budget: 1800,
+    spent: 1640,
+    status: "ok",
+    trend: trend(1500, 130),
+    posts: [
+      { key: "rejsekort", name: "Rejsekort & bus", budget: 900, spent: 840, status: "ok", trend: trend(780, 60) },
+      { key: "delebil", name: "Delebil", budget: 600, spent: 540, status: "ok", trend: trend(480, 80) },
+      { key: "cykel", name: "Cykel & småt", budget: 300, spent: 260, status: "ok", trend: trend(220, 40) },
+    ],
+  },
+  {
+    key: "fritid",
+    name: "Fritid",
+    icon: Sparkles,
+    budget: 2000,
+    spent: 1280,
+    status: "ok",
+    trend: trend(1100, 220),
+    posts: [
+      { key: "streaming", name: "Streaming & abo", budget: 350, spent: 348, status: "ok", trend: trend(340, 10) },
+      { key: "oplevelser", name: "Oplevelser", budget: 1200, spent: 720, status: "ok", trend: trend(600, 180) },
+      { key: "sport", name: "Sport", budget: 450, spent: 212, status: "ok", trend: trend(180, 30) },
+    ],
+  },
+];
+
+const totalBudget = categories.reduce((a, c) => a + c.budget, 0);
+const totalSpent = categories.reduce((a, c) => a + c.spent, 0);
+const totalTrend = trend(18000, 1200, 1800);
+
+// ---------- view state ----------
+type View =
+  | { level: "overview" }
+  | { level: "category"; cat: string }
+  | { level: "post"; cat: string; post: string }
+  | { level: "item"; cat: string; post: string; item: string }
+  | { level: "receipt"; cat: string; post: string; item: string; receiptIndex: number };
+
+function statusColor(s: Status) {
+  if (s === "over") return { bar: "bg-rose-500", track: "bg-rose-100", text: "text-rose-600", pill: "bg-rose-50 text-rose-600 border-rose-200" };
+  if (s === "warn") return { bar: "bg-sun-400", track: "bg-sun-100", text: "text-sun-700", pill: "bg-sun-50 text-sun-700 border-sun-200" };
+  return { bar: "bg-mint-500", track: "bg-mint-100", text: "text-mint-700", pill: "bg-mint-50 text-mint-700 border-mint-200" };
+}
+
+function Sparkline({ data, color = "#10b981", height = 60 }: { data: { m: number; v: number }[]; color?: string; height?: number }) {
+  return (
+    <div style={{ height }}>
+      <ResponsiveContainer width="100%" height="100%">
+        <AreaChart data={data} margin={{ top: 4, right: 4, left: 4, bottom: 4 }}>
+          <defs>
+            <linearGradient id={`g-${color.replace("#", "")}`} x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stopColor={color} stopOpacity={0.25} />
+              <stop offset="100%" stopColor={color} stopOpacity={0} />
+            </linearGradient>
+          </defs>
+          <Area type="monotone" dataKey="v" stroke={color} strokeWidth={2.25} fill={`url(#g-${color.replace("#", "")})`} />
+        </AreaChart>
+      </ResponsiveContainer>
+    </div>
+  );
+}
+
+function TrendChart({ data, color, loft }: { data: { m: number; v: number }[]; color: string; loft?: number }) {
+  return (
+    <div className="h-44">
+      <ResponsiveContainer width="100%" height="100%">
+        <AreaChart data={data} margin={{ top: 8, right: 8, left: 0, bottom: 0 }}>
+          <defs>
+            <linearGradient id="trendG" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stopColor={color} stopOpacity={0.35} />
+              <stop offset="100%" stopColor={color} stopOpacity={0} />
+            </linearGradient>
+          </defs>
+          <XAxis dataKey="m" axisLine={false} tickLine={false} tick={{ fill: "#36544b", fontSize: 11 }} />
+          <YAxis hide />
+          <Tooltip
+            cursor={{ stroke: "#022c22", strokeOpacity: 0.1 }}
+            contentStyle={{ background: "white", border: "1px solid #e8dfd1", borderRadius: 12, fontSize: 12 }}
+            formatter={(v: number) => [krShort(v), "Forbrug"]}
+            labelFormatter={(l) => `Måned ${l}`}
+          />
+          {loft != null && <ReferenceLine y={loft} stroke="#fb7185" strokeDasharray="4 4" />}
+          <Area type="monotone" dataKey="v" stroke={color} strokeWidth={2.5} fill="url(#trendG)" />
+        </AreaChart>
+      </ResponsiveContainer>
+    </div>
+  );
+}
+
+function ProgressBar({ spent, budget, status }: { spent: number; budget: number; status: Status }) {
+  const pct = Math.min(120, (spent / budget) * 100);
+  const c = statusColor(status);
+  return (
+    <div className={`relative h-2 rounded-full ${c.track} overflow-hidden`}>
+      <div className={`absolute inset-y-0 left-0 ${c.bar} rounded-full transition-all`} style={{ width: `${Math.min(100, pct)}%` }} />
+      {pct > 100 && (
+        <div className="absolute inset-y-0 right-0 w-1 bg-rose-700 rounded-full" />
+      )}
+    </div>
+  );
+}
+
+function StatusPill({ status }: { status: Status }) {
+  const c = statusColor(status);
+  const label = status === "over" ? "Overforbrug" : status === "warn" ? "Tæt på" : "På sporet";
+  const Icon = status === "over" ? ArrowUpRight : status === "warn" ? TrendingUp : ArrowDownRight;
+  return (
+    <span className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-bold border ${c.pill}`}>
+      <Icon className="h-3 w-3" />
+      {label}
+    </span>
+  );
+}
+
+// ---------- main ----------
+function BudgetPage() {
+  const [view, setView] = useState<View>({ level: "overview" });
+
+  const cat = "cat" in view ? categories.find((c) => c.key === view.cat) : undefined;
+  const post = cat && "post" in view ? cat.posts.find((p) => p.key === view.post) : undefined;
+  const item = post && "item" in view ? post.items?.find((i) => i.key === view.item) : undefined;
+  const receipt = item && "receiptIndex" in view ? item.seneste?.[view.receiptIndex] : undefined;
+
+  return (
+    <div className="min-h-screen bg-cream-50 text-mint-950">
+      <header className="border-b border-cream-300 bg-white/70 backdrop-blur sticky top-0 z-20">
+        <div className="mx-auto max-w-5xl px-6 py-4 flex items-center justify-between gap-4">
+          <Link to="/" className="font-display text-xl tracking-tight font-bold">myntr.</Link>
+          <nav className="flex items-center gap-1 text-sm font-bold">
+            <Link to="/dashboard" className="px-3 py-1.5 rounded-full hover:bg-cream-100 text-mint-950/70">Dashboard</Link>
+            <Link to="/budget" className="px-3 py-1.5 rounded-full bg-mint-950 text-cream-50">Budget</Link>
+            <Link to="/styleguide" className="px-3 py-1.5 rounded-full hover:bg-cream-100 text-mint-950/70">Design</Link>
+          </nav>
+        </div>
+        <div className="mx-auto max-w-5xl px-6 pb-3">
+          <Breadcrumb view={view} setView={setView} cat={cat} post={post} item={item} />
+        </div>
+      </header>
+
+      <main className="mx-auto max-w-5xl px-6 py-10">
+        {view.level === "overview" && <OverviewView onPick={(k) => setView({ level: "category", cat: k })} />}
+        {view.level === "category" && cat && (
+          <CategoryView cat={cat} onPick={(k) => setView({ level: "post", cat: cat.key, post: k })} />
+        )}
+        {view.level === "post" && cat && post && (
+          <PostView cat={cat} post={post} onPick={(k) => setView({ level: "item", cat: cat.key, post: post.key, item: k })} />
+        )}
+        {view.level === "item" && cat && post && item && (
+          <ItemView
+            cat={cat}
+            post={post}
+            item={item}
+            onReceipt={(i) => setView({ level: "receipt", cat: cat.key, post: post.key, item: item.key, receiptIndex: i })}
+          />
+        )}
+        {view.level === "receipt" && receipt && (
+          <ReceiptView receipt={receipt} />
+        )}
+      </main>
+    </div>
+  );
+}
+
+// ---------- breadcrumb ----------
+function Breadcrumb({
+  view, setView, cat, post, item,
+}: {
+  view: View; setView: (v: View) => void;
+  cat?: Category; post?: Post; item?: Item;
+}) {
+  const crumbs: { label: string; v: View }[] = [{ label: "Samlet overblik", v: { level: "overview" } }];
+  if (cat) crumbs.push({ label: cat.name, v: { level: "category", cat: cat.key } });
+  if (cat && post) crumbs.push({ label: post.name, v: { level: "post", cat: cat.key, post: post.key } });
+  if (cat && post && item) crumbs.push({ label: item.name, v: { level: "item", cat: cat.key, post: post.key, item: item.key } });
+  if (view.level === "receipt") crumbs.push({ label: "Kvittering", v: view });
+
+  return (
+    <div className="flex items-center gap-1.5 text-xs font-bold flex-wrap">
+      {crumbs.map((c, i) => {
+        const last = i === crumbs.length - 1;
+        return (
+          <span key={i} className="flex items-center gap-1.5">
+            <button
+              disabled={last}
+              onClick={() => setView(c.v)}
+              className={`px-2 py-1 rounded-md transition-colors ${last ? "text-mint-950 bg-cream-200" : "text-mint-950/60 hover:text-mint-950 hover:bg-cream-100"}`}
+            >
+              {c.label}
+            </button>
+            {!last && <ArrowRight className="h-3 w-3 text-mint-950/30" />}
+          </span>
+        );
+      })}
+    </div>
+  );
+}
+
+// ---------- views ----------
+function HeaderCard({
+  eyebrow, title, spent, budget, status, trendData, color, loft,
+}: {
+  eyebrow: string; title: string; spent: number; budget: number; status: Status;
+  trendData: { m: number; v: number }[]; color: string; loft?: number;
+}) {
+  const c = statusColor(status);
+  const diff = spent - budget;
+  return (
+    <section className="bg-white rounded-3xl border border-cream-300 p-6 sm:p-8 shadow-[0_2px_0_rgba(2,44,34,0.04)]">
+      <div className="flex items-start justify-between gap-6 flex-wrap">
+        <div>
+          <div className="text-xs uppercase tracking-[0.18em] text-mint-950/50 font-bold">{eyebrow}</div>
+          <h1 className="font-display text-4xl sm:text-5xl font-bold mt-2 tracking-tight">{title}</h1>
+          <div className="mt-3 flex items-center gap-3">
+            <StatusPill status={status} />
+            <span className="text-sm text-mint-950/60 font-bold">
+              {diff >= 0 ? `${kr(diff)} over budget` : `${kr(-diff)} tilbage`}
+            </span>
+          </div>
+        </div>
+        <div className="text-right">
+          <div className={`font-numeric font-bold tabular tracking-tight text-4xl sm:text-5xl ${c.text}`}>{kr(spent)}</div>
+          <div className="text-sm text-mint-950/50 font-bold mt-1 font-numeric tabular">af {kr(budget)} budgetteret</div>
+        </div>
+      </div>
+      <div className="mt-6">
+        <ProgressBar spent={spent} budget={budget} status={status} />
+      </div>
+      <div className="mt-6">
+        <TrendChart data={trendData} color={color} loft={loft} />
+      </div>
+    </section>
+  );
+}
+
+function ListCard<T extends { key: string }>({
+  items, render,
+}: { items: T[]; render: (x: T) => React.ReactNode }) {
+  return (
+    <div className="bg-white rounded-3xl border border-cream-300 overflow-hidden">
+      {items.map((x, i) => (
+        <div key={x.key} className={i === 0 ? "" : "border-t border-cream-200"}>
+          {render(x)}
+        </div>
+      ))}
+    </div>
+  );
+}
+
+function RowButton({
+  onClick, left, name, helper, spent, budget, status, trendData,
+}: {
+  onClick: () => void; left?: React.ReactNode;
+  name: string; helper?: string; spent: number; budget: number; status: Status;
+  trendData?: { m: number; v: number }[];
+}) {
+  const c = statusColor(status);
+  return (
+    <button
+      onClick={onClick}
+      className="w-full text-left px-5 sm:px-6 py-5 hover:bg-cream-50 transition-colors group flex items-center gap-5"
+    >
+      {left && <div className="shrink-0 h-11 w-11 rounded-2xl bg-cream-100 flex items-center justify-center text-mint-950">{left}</div>}
+      <div className="flex-1 min-w-0">
+        <div className="flex items-center gap-2 flex-wrap">
+          <span className="font-bold text-mint-950">{name}</span>
+          {status !== "ok" && <StatusPill status={status} />}
+        </div>
+        {helper && <div className="text-xs text-mint-950/50 font-bold mt-0.5">{helper}</div>}
+        <div className="mt-3 flex items-center gap-3">
+          <div className="flex-1"><ProgressBar spent={spent} budget={budget} status={status} /></div>
+          <div className="shrink-0 text-right">
+            <div className={`font-numeric font-bold tabular text-sm ${c.text}`}>{krShort(spent)}</div>
+            <div className="text-[11px] text-mint-950/40 font-bold font-numeric tabular">af {krShort(budget)}</div>
+          </div>
+        </div>
+      </div>
+      {trendData && (
+        <div className="hidden sm:block w-28 shrink-0">
+          <Sparkline data={trendData} color={status === "over" ? "#fb7185" : status === "warn" ? "#fbbf24" : "#10b981"} height={48} />
+        </div>
+      )}
+      <ArrowRight className="h-4 w-4 text-mint-950/30 group-hover:text-mint-950 transition-colors shrink-0" />
+    </button>
+  );
+}
+
+function OverviewView({ onPick }: { onPick: (key: string) => void }) {
+  const status: Status = totalSpent > totalBudget ? "over" : totalSpent / totalBudget > 0.9 ? "warn" : "ok";
+  return (
+    <div className="space-y-6">
+      <HeaderCard
+        eyebrow="Marts 2026"
+        title="Dit budget"
+        spent={totalSpent}
+        budget={totalBudget}
+        status={status}
+        trendData={totalTrend}
+        color="#10b981"
+      />
+      <div className="flex items-center justify-between px-1">
+        <h2 className="font-display text-xl font-bold">Kategorier</h2>
+        <span className="text-xs text-mint-950/50 font-bold">{categories.length} kategorier</span>
+      </div>
+      <ListCard
+        items={categories}
+        render={(c) => (
+          <RowButton
+            onClick={() => onPick(c.key)}
+            left={<c.icon className="h-5 w-5" />}
+            name={c.name}
+            spent={c.spent}
+            budget={c.budget}
+            status={c.status}
+            trendData={c.trend}
+          />
+        )}
+      />
+    </div>
+  );
+}
+
+function CategoryView({ cat, onPick }: { cat: Category; onPick: (key: string) => void }) {
+  return (
+    <div className="space-y-6">
+      <HeaderCard
+        eyebrow="Kategori"
+        title={cat.name}
+        spent={cat.spent}
+        budget={cat.budget}
+        status={cat.status}
+        trendData={cat.trend}
+        color={cat.status === "over" ? "#fb7185" : cat.status === "warn" ? "#fbbf24" : "#10b981"}
+      />
+      <h2 className="font-display text-xl font-bold px-1">Poster</h2>
+      <ListCard
+        items={cat.posts}
+        render={(p) => (
+          <RowButton
+            onClick={() => onPick(p.key)}
+            name={p.name}
+            helper={p.helper}
+            spent={p.spent}
+            budget={p.budget}
+            status={p.status}
+            trendData={p.trend}
+          />
+        )}
+      />
+    </div>
+  );
+}
+
+function PostView({ cat, post, onPick }: { cat: Category; post: Post; onPick: (key: string) => void }) {
+  return (
+    <div className="space-y-6">
+      <HeaderCard
+        eyebrow={cat.name}
+        title={post.name}
+        spent={post.spent}
+        budget={post.budget}
+        status={post.status}
+        trendData={post.trend}
+        color={post.status === "over" ? "#fb7185" : post.status === "warn" ? "#fbbf24" : "#10b981"}
+      />
+
+      {post.status === "over" && (
+        <div className="rounded-2xl border border-rose-200 bg-rose-50 p-5 flex items-start gap-4">
+          <Flame className="h-5 w-5 text-rose-600 mt-0.5 shrink-0" />
+          <div>
+            <div className="font-bold text-rose-700">Du har overforbrug i {post.name.toLowerCase()}</div>
+            <p className="text-sm text-rose-700/80 mt-1">
+              Én post trækker hele kategorien ned. Tryk på den med rød badge nedenfor for at se hvorfor.
+            </p>
+          </div>
+        </div>
+      )}
+
+      <h2 className="font-display text-xl font-bold px-1">Underposter</h2>
+      <ListCard
+        items={post.items ?? []}
+        render={(it) => (
+          <RowButton
+            onClick={() => onPick(it.key)}
+            name={it.name}
+            spent={it.spent}
+            budget={it.budget}
+            status={it.status}
+            trendData={it.trend}
+          />
+        )}
+      />
+    </div>
+  );
+}
+
+function ItemView({
+  cat, post, item, onReceipt,
+}: {
+  cat: Category; post: Post; item: Item; onReceipt: (i: number) => void;
+}) {
+  const c = statusColor(item.status);
+  const fast = item.faste?.reduce((a, f) => a + f.amount, 0) ?? 0;
+  const buffer = Math.max(0, item.budget - item.spent);
+  const satTilSide = Math.max(0, item.spent - fast - buffer);
+  const color = item.status === "over" ? "#fb7185" : item.status === "warn" ? "#fbbf24" : "#10b981";
+
+  return (
+    <div className="space-y-6">
+      <HeaderCard
+        eyebrow={`${cat.name} · ${post.name}`}
+        title={item.name}
+        spent={item.spent}
+        budget={item.budget}
+        status={item.status}
+        trendData={item.trend}
+        color={color}
+        loft={item.loft}
+      />
+
+      {/* nøgletal stribe */}
+      <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+        <Stat label="Loft" value={item.loft != null ? kr(item.loft) : "—"} tone={item.status === "over" ? "rose" : "mint"} />
+        <Stat label="Typisk" value={item.typical != null ? kr(item.typical) : "—"} sub={item.typical ? "snit 12 mdr" : undefined} />
+        <Stat label="Fast" value={kr(fast)} sub="aconto/abo" />
+        <Stat label="Buffer" value={kr(buffer)} tone={buffer === 0 ? "rose" : "mint"} />
+      </div>
+
+      {item.status === "over" && item.typical != null && (
+        <div className="rounded-2xl border border-rose-200 bg-rose-50 p-5">
+          <div className="text-xs uppercase tracking-[0.18em] text-rose-600 font-bold">Hvorfor over?</div>
+          <p className="text-mint-950 mt-2 leading-relaxed">
+            <span className="font-numeric font-bold tabular text-rose-600">{kr(item.spent)}</span> i marts mod et snit på{" "}
+            <span className="font-numeric font-bold tabular">{kr(item.typical)}</span>. Det er{" "}
+            <span className="font-numeric font-bold tabular text-rose-600">+{kr(item.spent - item.typical)}</span> mere end normalt —
+            primært en højere aconto fra <span className="font-bold">Altid Energi</span> efter vinterens forbrug.
+          </p>
+        </div>
+      )}
+
+      {/* faste betalinger */}
+      {item.faste && item.faste.length > 0 && (
+        <section>
+          <h3 className="font-display text-lg font-bold px-1 mb-3">Faste betalinger</h3>
+          <div className="bg-white rounded-3xl border border-cream-300 overflow-hidden">
+            {item.faste.map((f, i) => (
+              <div key={i} className={`px-5 sm:px-6 py-4 flex items-center justify-between gap-4 ${i === 0 ? "" : "border-t border-cream-200"}`}>
+                <div className="flex items-center gap-3">
+                  <div className="h-9 w-9 rounded-full bg-mint-100 text-mint-700 flex items-center justify-center text-xs font-bold">
+                    {f.name.slice(0, 1)}
+                  </div>
+                  <div>
+                    <div className="font-bold">{f.name}</div>
+                    <div className="text-xs text-mint-950/50 font-bold">{f.cadence}</div>
+                  </div>
+                </div>
+                <div className="text-right">
+                  <div className="font-numeric font-bold tabular">{kr(f.amount)}</div>
+                  <div className="text-xs text-mint-950/50 font-bold">Forventet {f.next}</div>
+                </div>
+              </div>
+            ))}
+          </div>
+        </section>
+      )}
+
+      {/* seneste betalinger */}
+      {item.seneste && item.seneste.length > 0 && (
+        <section>
+          <h3 className="font-display text-lg font-bold px-1 mb-3">Seneste betalinger</h3>
+          <div className="bg-white rounded-3xl border border-cream-300 overflow-hidden">
+            {item.seneste.map((r, i) => (
+              <button
+                key={i}
+                onClick={() => onReceipt(i)}
+                className={`w-full text-left px-5 sm:px-6 py-4 flex items-center justify-between gap-4 hover:bg-cream-50 transition-colors group ${i === 0 ? "" : "border-t border-cream-200"}`}
+              >
+                <div className="flex items-center gap-3">
+                  <div className="h-9 w-9 rounded-full bg-cream-100 flex items-center justify-center">
+                    <Sparkles className="h-4 w-4 text-mint-700" />
+                  </div>
+                  <div>
+                    <div className="font-bold">{r.vendor}</div>
+                    <div className="text-xs text-mint-950/50 font-bold font-numeric tabular">{r.date}</div>
+                  </div>
+                </div>
+                <div className="flex items-center gap-4">
+                  <div className={`font-numeric font-bold tabular ${i === 0 && item.status === "over" ? c.text : ""}`}>{kr(r.amount)}</div>
+                  <ArrowRight className="h-4 w-4 text-mint-950/30 group-hover:text-mint-950" />
+                </div>
+              </button>
+            ))}
+          </div>
+        </section>
+      )}
+    </div>
+  );
+}
+
+function Stat({ label, value, sub, tone = "mint" }: { label: string; value: string; sub?: string; tone?: "mint" | "rose" }) {
+  const valueClass = tone === "rose" ? "text-rose-600" : "text-mint-950";
+  return (
+    <div className="bg-white rounded-2xl border border-cream-300 p-4">
+      <div className="text-[11px] uppercase tracking-[0.16em] text-mint-950/50 font-bold">{label}</div>
+      <div className={`mt-1 font-numeric font-bold tabular text-xl ${valueClass}`}>{value}</div>
+      {sub && <div className="text-xs text-mint-950/40 font-bold mt-0.5">{sub}</div>}
+    </div>
+  );
+}
+
+function ReceiptView({ receipt }: { receipt: Receipt }) {
+  return (
+    <div className="max-w-md mx-auto">
+      <div className="bg-white rounded-3xl border border-cream-300 p-8 shadow-[0_8px_40px_-12px_rgba(2,44,34,0.15)]">
+        <div className="flex items-start justify-between gap-4">
+          <div>
+            <h1 className="font-display text-3xl font-bold tracking-tight">{receipt.vendor}</h1>
+            <div className="text-sm text-mint-950/60 font-bold mt-1">Overført fra {receipt.account}</div>
+          </div>
+          <div className="text-sm text-mint-950/60 font-bold font-numeric tabular shrink-0">{receipt.date}</div>
+        </div>
+
+        <div className="mt-6 border-t border-dashed border-cream-300" />
+
+        <ul className="mt-2 divide-y divide-cream-200">
+          {receipt.lines.map((l, i) => (
+            <li key={i} className="flex items-center justify-between py-3">
+              <span className="text-mint-950">{l.label}</span>
+              <span className="font-numeric font-bold tabular">{kr(l.amount)}</span>
+            </li>
+          ))}
+        </ul>
+
+        <div className="mt-2 border-t border-dashed border-cream-300" />
+
+        <div className="mt-6 flex items-end justify-between">
+          <span className="text-xs uppercase tracking-[0.18em] text-mint-950/50 font-bold">I alt</span>
+          <span className="font-numeric font-bold tabular text-3xl">{kr(receipt.amount)}</span>
+        </div>
+      </div>
+
+      <p className="text-center text-xs text-mint-950/50 font-bold mt-4">
+        Trukket fra konto {receipt.account.split("·")[1]?.trim()}
+      </p>
+    </div>
+  );
+}

@@ -736,6 +736,7 @@ function OverviewView({
           </div>
         </aside>
       </div>
+      <OverviewInsights categories={cats} onPick={onPick} />
       <BudgetVsSpentChart items={cats} onPick={onPick} />
       <RebalancePanel categories={cats} onApply={onRebalance} />
     </div>
@@ -1176,6 +1177,154 @@ function OverviewKpis({ categories: cats }: { categories: Category[] }) {
     </div>
   );
 }
+
+// =================================================================
+const INSIGHT_COLORS = ["#10b981", "#f59e0b", "#6366f1", "#ec4899", "#06b6d4", "#84cc16", "#f97316", "#a855f7"];
+
+function OverviewInsights({ categories: cats, onPick }: { categories: Category[]; onPick: (key: string) => void }) {
+  const totBudget = cats.reduce((a, c) => a + c.budget, 0);
+  const totSpent = cats.reduce((a, c) => a + c.spent, 0);
+
+  const donutData = cats.map((c, i) => ({
+    key: c.key,
+    name: c.name,
+    value: c.spent,
+    fill: INSIGHT_COLORS[i % INSIGHT_COLORS.length],
+  }));
+
+  const months = ["Jan", "Feb", "Mar", "Apr", "Maj", "Jun", "Jul", "Aug", "Sep", "Okt", "Nov", "Dec"];
+  const areaData = useMemo(() => {
+    return Array.from({ length: 12 }, (_, i) => {
+      const spent = cats.reduce((a, c) => a + (c.trend[i]?.v ?? 0), 0);
+      return {
+        month: months[i],
+        budget: totBudget,
+        spent,
+        over: spent > totBudget ? spent - totBudget : 0,
+      };
+    });
+  }, [cats, totBudget]);
+
+  const top = [...cats].sort((a, b) => b.spent - a.spent).slice(0, 4);
+
+  return (
+    <section className="grid lg:grid-cols-5 gap-6">
+      {/* Donut */}
+      <div className="lg:col-span-2 bg-white rounded-3xl border border-cream-300 p-5 sm:p-6">
+        <div className="flex items-end justify-between mb-3 px-1">
+          <h2 className="font-display text-xl font-bold">Hvor pengene går hen</h2>
+          <span className="text-xs text-mint-950/50 font-bold">denne måned</span>
+        </div>
+        <div style={{ height: 220 }}>
+          <ResponsiveContainer width="100%" height="100%">
+            <PieChart>
+              <Pie
+                data={donutData}
+                dataKey="value"
+                nameKey="name"
+                innerRadius={62}
+                outerRadius={92}
+                paddingAngle={2}
+                stroke="none"
+                onClick={(d: any) => d?.key && onPick(d.key)}
+                cursor="pointer"
+              >
+                {donutData.map((d) => <Cell key={d.key} fill={d.fill} />)}
+              </Pie>
+              <Tooltip
+                contentStyle={{ background: "white", border: "1px solid #e8dfd1", borderRadius: 12, fontSize: 12 }}
+                formatter={(v: number, name: string) => [`${kr(v)} (${Math.round((v / totSpent) * 100)}%)`, name]}
+              />
+            </PieChart>
+          </ResponsiveContainer>
+        </div>
+        <div className="mt-3 grid grid-cols-2 gap-1.5">
+          {donutData.map((d) => (
+            <button
+              key={d.key}
+              onClick={() => onPick(d.key)}
+              className="flex items-center justify-between text-xs font-bold px-2 py-1.5 rounded-lg hover:bg-cream-50 transition-colors"
+            >
+              <span className="flex items-center gap-2 text-mint-950/70 min-w-0">
+                <span className="h-2.5 w-2.5 rounded-sm shrink-0" style={{ background: d.fill }} />
+                <span className="truncate">{d.name}</span>
+              </span>
+              <span className="font-numeric tabular text-mint-950 shrink-0">{Math.round((d.value / totSpent) * 100)}%</span>
+            </button>
+          ))}
+        </div>
+      </div>
+
+      {/* Area: 12-month budget vs spent */}
+      <div className="lg:col-span-3 bg-white rounded-3xl border border-cream-300 p-5 sm:p-6">
+        <div className="flex items-end justify-between mb-3 px-1">
+          <h2 className="font-display text-xl font-bold">12 måneders forbrug</h2>
+          <span className="text-xs text-mint-950/50 font-bold">vs. budgetloft</span>
+        </div>
+        <div style={{ height: 220 }}>
+          <ResponsiveContainer width="100%" height="100%">
+            <ComposedChart data={areaData} margin={{ top: 8, right: 8, left: 0, bottom: 0 }}>
+              <defs>
+                <linearGradient id="spentArea" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stopColor="#10b981" stopOpacity={0.35} />
+                  <stop offset="100%" stopColor="#10b981" stopOpacity={0.02} />
+                </linearGradient>
+              </defs>
+              <XAxis dataKey="month" tick={{ fontSize: 11, fill: "#5b6f68" }} tickLine={false} axisLine={false} />
+              <YAxis tick={{ fontSize: 11, fill: "#5b6f68" }} tickLine={false} axisLine={false} tickFormatter={(v) => krShort(v)} width={48} />
+              <Tooltip
+                contentStyle={{ background: "white", border: "1px solid #e8dfd1", borderRadius: 12, fontSize: 12 }}
+                formatter={(v: number, name: string) => [kr(v), name === "spent" ? "Forbrug" : name === "budget" ? "Budget" : "Overforbrug"]}
+              />
+              <Area type="monotone" dataKey="spent" stroke="#10b981" strokeWidth={2} fill="url(#spentArea)" />
+              <Bar dataKey="over" fill="#fb7185" radius={[4, 4, 0, 0]} barSize={10} />
+              <Line type="monotone" dataKey="budget" stroke="#022c22" strokeWidth={2} strokeDasharray="4 4" dot={false} />
+              <Legend
+                verticalAlign="bottom"
+                height={24}
+                iconType="circle"
+                wrapperStyle={{ fontSize: 11, fontWeight: 700 }}
+                formatter={(v) => (v === "spent" ? "Forbrug" : v === "budget" ? "Budget" : "Overforbrug")}
+              />
+            </ComposedChart>
+          </ResponsiveContainer>
+        </div>
+      </div>
+
+      {/* Top 4 leaderboard */}
+      <div className="lg:col-span-5 bg-white rounded-3xl border border-cream-300 p-5 sm:p-6">
+        <div className="flex items-end justify-between mb-4 px-1">
+          <h2 className="font-display text-xl font-bold">Største poster</h2>
+          <span className="text-xs text-mint-950/50 font-bold">tryk for at dykke ned</span>
+        </div>
+        <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
+          {top.map((c, i) => {
+            const pct = Math.round((c.spent / c.budget) * 100);
+            const tone = c.status === "over" ? "text-rose-600" : c.status === "warn" ? "text-amber-600" : "text-mint-950";
+            return (
+              <button
+                key={c.key}
+                onClick={() => onPick(c.key)}
+                className="text-left bg-cream-50 hover:bg-cream-100 rounded-2xl p-4 transition-colors group"
+              >
+                <div className="flex items-center gap-2">
+                  <span className="h-8 w-8 rounded-xl bg-white border border-cream-300 flex items-center justify-center" style={{ color: INSIGHT_COLORS[i % INSIGHT_COLORS.length] }}>
+                    <c.icon className="h-4 w-4" />
+                  </span>
+                  <span className="font-bold text-sm text-mint-950 truncate">{c.name}</span>
+                </div>
+                <div className={`mt-3 font-numeric font-bold tabular text-2xl ${tone}`}>{kr(c.spent)}</div>
+                <div className="text-[11px] text-mint-950/50 font-bold mt-0.5 font-numeric tabular">{pct}% af {kr(c.budget)}</div>
+              </button>
+            );
+          })}
+        </div>
+      </div>
+    </section>
+  );
+}
+
+
 
 
 function KpiCard({

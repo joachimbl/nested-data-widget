@@ -1121,9 +1121,7 @@ function CategoryPostsTabs({
         {receipt && item && (
           <ColumnShell
             title={`Kvittering · ${receipt.vendor}`}
-            onBack={() =>
-              setPath((cur) => ({ cat: cur.cat, post: cur.post, item: cur.item }))
-            }
+            mode={modeAt(4)}
           >
             <div className="px-5 sm:px-6 py-4 border-t border-cream-200">
               <div className="flex items-baseline justify-between gap-3">

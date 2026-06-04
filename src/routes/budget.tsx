@@ -1219,9 +1219,9 @@ function CategoryPostsTabs({
   const modeAt = (i: number): ColMode => {
     if (visibleCount === 1) return "full";
     if (i === visibleCount - 1) return "main";
-    if (i === visibleCount - 2) return "secondary";
-    return "tab";
+    return "secondary";
   };
+
 
   useEffect(() => {
     const el = scrollerRef.current;

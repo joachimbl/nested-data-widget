@@ -840,11 +840,12 @@ function PostView({ cat, post, onPick, onBack }: { cat: Category; post: Post; on
 }
 
 function ItemView({
-  cat, post, item, onReceipt, onAdjustFixed,
+  cat, post, item, onReceipt, onAdjustFixed, onBack,
 }: {
   cat: Category; post: Post; item: Item;
   onReceipt: (i: number) => void;
   onAdjustFixed: (fasteIndex: number, oldAmount: number, newAmount: number, monthlyDelta: number) => void;
+  onBack: () => void;
 }) {
   const c = statusColor(item.status);
   const fast = item.faste?.reduce((a, f) => a + f.amount, 0) ?? 0;
@@ -858,6 +859,7 @@ function ItemView({
     <div className="space-y-6">
       <div className="px-1 flex items-start justify-between gap-4 flex-wrap">
         <div>
+          <BackButton onClick={onBack} label={`Tilbage til ${post.name}`} />
           <div className="text-xs uppercase tracking-[0.18em] text-mint-950/50 font-bold">{cat.name} · {post.name}</div>
           <h1 className="font-display text-4xl sm:text-5xl font-bold mt-2 tracking-tight">{item.name}</h1>
         </div>

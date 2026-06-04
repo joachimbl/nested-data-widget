@@ -831,6 +831,7 @@ function ExploreRow({
           {helper ? ` · ${helper}` : ""}
         </div>
       </div>
+      <ArrowRight className="h-4 w-4 text-mint-950/30 group-hover:text-mint-950 transition-colors shrink-0" />
     </button>
   );
 }

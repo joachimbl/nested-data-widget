@@ -1412,6 +1412,199 @@ function KpiCard({
 // =================================================================
 // MyntrSuggestion — branded wrapper for all proactive suggestions
 // =================================================================
+// =================================================================
+// BudgetByPostPanel — oversigt over budgetterede poster + simulator
+// =================================================================
+function BudgetByPostPanel({
+  categories: cats,
+  onPick,
+}: {
+  categories: Category[];
+  onPick: (key: string) => void;
+}) {
+  const [open, setOpen] = useState(false);
+  const totalBudget = cats.reduce((a, c) => a + c.budget, 0);
+  const postCount = cats.reduce((a, c) => a + c.posts.length, 0);
+
+  return (
+    <section className="rounded-3xl bg-white border border-cream-200 shadow-[0_8px_30px_-12px_rgba(2,44,34,0.10)] overflow-hidden">
+      <div className="p-5 sm:p-6 flex items-start justify-between gap-4 flex-wrap border-b border-cream-200">
+        <div className="flex items-start gap-3">
+          <div className="h-10 w-10 rounded-2xl bg-mint-100 text-mint-700 flex items-center justify-center shrink-0">
+            <Wallet className="h-4 w-4" />
+          </div>
+          <div>
+            <h3 className="font-display text-lg font-bold">Budgetterede poster</h3>
+            <p className="text-sm text-mint-950/60 font-bold mt-1">
+              {postCount} poster fordelt på {cats.length} kategorier · samlet <span className="font-numeric tabular">{kr(totalBudget)}</span>/md
+            </p>
+          </div>
+        </div>
+        <Button
+          onClick={() => setOpen(true)}
+          className="bg-mint-950 hover:bg-mint-800 text-cream-50 rounded-full font-bold gap-2 shrink-0"
+        >
+          <Sparkles className="h-4 w-4" /> Simulér redigering
+        </Button>
+      </div>
+
+      <div className="divide-y divide-cream-200">
+        {cats.map((c) => {
+          const Icon = c.icon;
+          return (
+            <div key={c.key} className="p-5 sm:p-6">
+              <div className="flex items-center justify-between gap-3 mb-3">
+                <button
+                  onClick={() => onPick(c.key)}
+                  className="flex items-center gap-3 text-left group"
+                >
+                  <div className="h-9 w-9 rounded-2xl bg-cream-100 flex items-center justify-center text-mint-950 shrink-0">
+                    <Icon className="h-4 w-4" />
+                  </div>
+                  <div>
+                    <div className="font-bold group-hover:underline">{c.name}</div>
+                    <div className="text-xs text-mint-950/50 font-bold mt-0.5">
+                      {c.posts.length} poster
+                    </div>
+                  </div>
+                </button>
+                <div className="text-sm font-bold font-numeric tabular text-mint-950">
+                  {kr(c.budget)}<span className="text-mint-950/40">/md</span>
+                </div>
+              </div>
+              <ul className="grid sm:grid-cols-2 gap-x-6 gap-y-1.5 pl-12">
+                {c.posts.map((p) => (
+                  <li key={p.key} className="flex items-center justify-between gap-3 text-sm py-1">
+                    <span className="text-mint-950/70 truncate">{p.name}</span>
+                    <span className="font-bold font-numeric tabular text-mint-950/80 shrink-0">{kr(p.budget)}</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          );
+        })}
+      </div>
+
+      <BudgetSimulatorDialog open={open} onOpenChange={setOpen} categories={cats} />
+    </section>
+  );
+}
+
+function BudgetSimulatorDialog({
+  open, onOpenChange, categories: cats,
+}: {
+  open: boolean;
+  onOpenChange: (o: boolean) => void;
+  categories: Category[];
+}) {
+  type Draft = Record<string, number>; // postKey -> budget
+  const initial = useMemo<Draft>(() => {
+    const d: Draft = {};
+    for (const c of cats) for (const p of c.posts) d[p.key] = p.budget;
+    return d;
+  }, [cats]);
+
+  const [draft, setDraft] = useState<Draft>(initial);
+
+  useEffect(() => {
+    if (open) setDraft(initial);
+  }, [open, initial]);
+
+  const originalTotal = cats.reduce((a, c) => a + c.budget, 0);
+  const newTotal = Object.values(draft).reduce((a, v) => a + (Number.isFinite(v) ? v : 0), 0);
+  const delta = newTotal - originalTotal;
+  const changed = Object.entries(draft).filter(([k, v]) => v !== initial[k]).length;
+
+  function reset() {
+    setDraft(initial);
+  }
+
+  function apply() {
+    toast.success("Simulering anvendt", {
+      description: `${changed} poster ændret · nyt budget ${kr(newTotal)}/md (${delta >= 0 ? "+" : ""}${kr(delta)})`,
+    });
+    onOpenChange(false);
+  }
+
+  return (
+    <Dialog open={open} onOpenChange={onOpenChange}>
+      <DialogContent className="max-w-2xl max-h-[85vh] overflow-hidden flex flex-col">
+        <DialogHeader>
+          <DialogTitle className="font-display text-2xl">Simulér dit budget</DialogTitle>
+          <DialogDescription>
+            Justér beløb for de enkelte poster og se hvordan dit samlede månedsbudget ændrer sig. Intet gemmes endnu.
+          </DialogDescription>
+        </DialogHeader>
+
+        <div className="flex-1 overflow-y-auto -mx-6 px-6 divide-y divide-cream-200">
+          {cats.map((c) => {
+            const Icon = c.icon;
+            const catTotal = c.posts.reduce((a, p) => a + (draft[p.key] ?? 0), 0);
+            return (
+              <div key={c.key} className="py-4">
+                <div className="flex items-center justify-between gap-3 mb-2">
+                  <div className="flex items-center gap-2">
+                    <Icon className="h-4 w-4 text-mint-700" />
+                    <span className="font-bold">{c.name}</span>
+                  </div>
+                  <span className="text-xs font-bold font-numeric tabular text-mint-950/60">
+                    {kr(catTotal)}/md
+                  </span>
+                </div>
+                <ul className="space-y-1.5">
+                  {c.posts.map((p) => {
+                    const v = draft[p.key] ?? 0;
+                    const diff = v - (initial[p.key] ?? 0);
+                    return (
+                      <li key={p.key} className="flex items-center gap-3">
+                        <span className="flex-1 text-sm text-mint-950/80 truncate">{p.name}</span>
+                        {diff !== 0 && (
+                          <span className={`text-xs font-bold font-numeric tabular ${diff > 0 ? "text-rose-600" : "text-mint-700"}`}>
+                            {diff > 0 ? "+" : ""}{krShort(diff)}
+                          </span>
+                        )}
+                        <div className="relative">
+                          <input
+                            type="number"
+                            value={v}
+                            onChange={(e) => setDraft((d) => ({ ...d, [p.key]: Math.max(0, Number(e.target.value) || 0) }))}
+                            className="w-28 rounded-lg border border-cream-300 bg-cream-50 px-3 py-1.5 pr-9 text-right text-sm font-bold font-numeric tabular focus:outline-none focus:border-mint-500 focus:bg-white"
+                          />
+                          <span className="absolute right-2 top-1/2 -translate-y-1/2 text-xs text-mint-950/40 font-bold pointer-events-none">kr</span>
+                        </div>
+                      </li>
+                    );
+                  })}
+                </ul>
+              </div>
+            );
+          })}
+        </div>
+
+        <div className="rounded-2xl bg-cream-100 px-4 py-3 flex items-center justify-between gap-4 text-sm">
+          <div>
+            <div className="text-xs font-bold uppercase tracking-wide text-mint-950/50">Samlet/md</div>
+            <div className="font-bold font-numeric tabular text-mint-950">
+              {kr(originalTotal)} <ArrowRight className="inline h-3.5 w-3.5 mx-1 text-mint-950/40" /> {kr(newTotal)}
+            </div>
+          </div>
+          <div className={`text-right font-bold font-numeric tabular ${delta > 0 ? "text-rose-600" : delta < 0 ? "text-mint-700" : "text-mint-950/50"}`}>
+            {delta === 0 ? "Ingen ændring" : `${delta > 0 ? "+" : ""}${kr(delta)}`}
+            <div className="text-xs text-mint-950/50 mt-0.5">{changed} {changed === 1 ? "post" : "poster"} ændret</div>
+          </div>
+        </div>
+
+        <DialogFooter className="gap-2">
+          <Button variant="ghost" onClick={reset} disabled={changed === 0}>Nulstil</Button>
+          <Button onClick={apply} disabled={changed === 0} className="bg-mint-950 hover:bg-mint-800 text-cream-50 rounded-full font-bold gap-2">
+            Anvend simulering <ArrowRight className="h-4 w-4" />
+          </Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
+  );
+}
+
 function MyntrSuggestion({
   children,
   tone = "default",

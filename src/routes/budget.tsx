@@ -776,7 +776,7 @@ function BudgetVsSpentChart<T extends { key: string; name: string; budget: numbe
 }
 
 function ExploreRow({
-  onClick, left, name, helper, spent, budget, status, isActive, alertLabel,
+  onClick, left, name, helper, spent, budget, status, isActive, hasSelection, alertLabel,
 }: {
   onClick: () => void;
   left?: React.ReactNode;
@@ -786,21 +786,23 @@ function ExploreRow({
   budget: number;
   status: Status;
   isActive?: boolean;
+  hasSelection?: boolean;
   alertLabel?: string;
 }) {
   const c = statusColor(status);
   const remaining = Math.max(budget - spent, 0);
   const over = Math.max(spent - budget, 0);
   const pct = budget > 0 ? Math.round((spent / budget) * 100) : 0;
+  const stateClass = !hasSelection
+    ? "bg-transparent hover:bg-cream-50 focus-visible:bg-cream-50"
+    : isActive
+      ? "bg-white hover:bg-cream-50 focus-visible:bg-white"
+      : "bg-cream-50 opacity-50 hover:opacity-100 hover:bg-cream-100 focus-visible:opacity-100 focus-visible:bg-cream-100";
   return (
     <button
       onClick={onClick}
       aria-current={isActive ? "true" : undefined}
-      className={`relative w-full text-left px-4 sm:px-5 py-3 transition-all group flex items-center gap-3 outline-none focus-visible:ring-2 focus-visible:ring-mint-500 focus-visible:ring-inset focus-visible:z-10 ${
-        isActive
-          ? "bg-white hover:bg-cream-50 focus-visible:bg-white"
-          : "bg-transparent opacity-50 hover:opacity-100 hover:bg-white/60 focus-visible:opacity-100 focus-visible:bg-white/60"
-      }`}
+      className={`relative w-full text-left px-4 sm:px-5 py-3 transition-all group flex items-center gap-3 outline-none focus-visible:ring-2 focus-visible:ring-mint-500 focus-visible:ring-inset focus-visible:z-10 ${stateClass}`}
     >
       {isActive && (
         <span
@@ -879,10 +881,10 @@ function ColumnShell({
       onKeyDown={isTab ? (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); onTabClick?.(); } } : undefined}
     >
 
-      {/* Tab label — fades in/out, stays in DOM so width and label animate together */}
+      {/* Tab label — slides in from left when becoming a tab */}
       <motion.div
         initial={false}
-        animate={{ opacity: isTab ? 1 : 0 }}
+        animate={{ x: isTab ? "0%" : "-100%" }}
         transition={CONTENT_TRANSITION}
         style={{ pointerEvents: isTab ? "auto" : "none" }}
         className="absolute inset-0 flex items-start justify-center pt-5 pb-4 group"
@@ -895,10 +897,10 @@ function ColumnShell({
         )}
       </motion.div>
 
-      {/* Body content — fades and stays mounted, so the column resizes with the content riding along */}
+      {/* Body content — slides out to the left as the column collapses to a tab */}
       <motion.div
         initial={false}
-        animate={{ opacity: isTab ? 0 : 1 }}
+        animate={{ x: isTab ? "-100%" : "0%" }}
         transition={CONTENT_TRANSITION}
         style={{ pointerEvents: isTab ? "none" : "auto" }}
         className="min-w-0"
@@ -1014,6 +1016,7 @@ function CategoryPostsTabs({
               budget={c.budget}
               status={c.status}
               isActive={c.key === path.cat}
+              hasSelection={!!path.cat}
               alertLabel={alertLabel}
             />
           </div>
@@ -1061,6 +1064,7 @@ function CategoryPostsTabs({
                   budget={p.budget}
                   status={p.status}
                   isActive={p.key === path.post}
+                  hasSelection={!!path.post}
                   alertLabel={alertLabel}
                 />
               </div>
@@ -1095,6 +1099,7 @@ function CategoryPostsTabs({
                 budget={it.budget}
                 status={it.status}
                 isActive={it.key === path.item}
+                hasSelection={!!path.item}
               />
             </div>
           ))}

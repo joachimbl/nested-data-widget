@@ -1097,13 +1097,13 @@ function OverviewView({
                     onClick={() => toast.info("Drømme-detaljer kommer snart")}
                     className="w-full text-left px-5 sm:px-6 py-5 hover:bg-purple-50/40 transition-colors group flex items-center gap-5"
                   >
-                    <div className="shrink-0 h-11 w-11 rounded-2xl bg-rose-100 flex items-center justify-center text-rose-700">
+                    <div className="shrink-0 h-11 w-11 rounded-2xl bg-purple-100 flex items-center justify-center text-purple-700">
                       <Sparkles className="h-5 w-5" />
                     </div>
                     <div className="flex-1 min-w-0">
                       <div className="flex items-center gap-2 flex-wrap">
                         <span className="font-bold text-mint-950">{d.name}</span>
-                        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-bold bg-rose-50 text-rose-700 border border-rose-200">
+                        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-bold bg-purple-50 text-purple-700 border border-purple-200">
                           Mål
                         </span>
                       </div>

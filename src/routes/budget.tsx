@@ -522,6 +522,70 @@ function RowButton({
   );
 }
 
+function BudgetVsSpentChart<T extends { key: string; name: string; budget: number; spent: number; status: Status }>({
+  items, onPick, label = "Tryk på en søjle for at dykke ned",
+}: { items: T[]; onPick: (key: string) => void; label?: string }) {
+  const data = items.map((it) => {
+    const c = it.status === "over" ? "#fb7185" : it.status === "warn" ? "#fbbf24" : "#10b981";
+    return { key: it.key, name: it.name, budget: it.budget, spent: it.spent, fill: c, status: it.status };
+  });
+  const max = Math.max(...data.map((d) => Math.max(d.budget, d.spent))) * 1.08;
+  const height = Math.max(160, data.length * 56);
+
+  return (
+    <section className="bg-white rounded-3xl border border-cream-300 p-5 sm:p-6">
+      <div className="flex items-end justify-between mb-4 px-1">
+        <h2 className="font-display text-xl font-bold">Forbrug vs. budget</h2>
+        <span className="hidden sm:block text-xs text-mint-950/50 font-bold">{label}</span>
+      </div>
+      <div style={{ height }}>
+        <ResponsiveContainer width="100%" height="100%">
+          <BarChart data={data} layout="vertical" margin={{ top: 4, right: 16, left: 8, bottom: 0 }} barCategoryGap={14}>
+            <XAxis type="number" domain={[0, max]} hide />
+            <YAxis
+              type="category"
+              dataKey="name"
+              axisLine={false}
+              tickLine={false}
+              width={92}
+              tick={{ fill: "#022c22", fontSize: 12, fontWeight: 700 }}
+            />
+            <Tooltip
+              cursor={{ fill: "#f7f4ed" }}
+              contentStyle={{ background: "white", border: "1px solid #e8dfd1", borderRadius: 12, fontSize: 12 }}
+              formatter={(v: number, name: string) => [krShort(v), name === "spent" ? "Forbrugt" : "Budget"]}
+              labelFormatter={(l) => `${l} — klik for detaljer`}
+            />
+            <Bar
+              dataKey="budget"
+              fill="#e8dfd1"
+              radius={[8, 8, 8, 8]}
+              barSize={14}
+              onClick={(d) => onPick((d as { key: string }).key)}
+              style={{ cursor: "pointer" }}
+            />
+            <Bar
+              dataKey="spent"
+              radius={[8, 8, 8, 8]}
+              barSize={14}
+              onClick={(d) => onPick((d as { key: string }).key)}
+              style={{ cursor: "pointer" }}
+            >
+              {data.map((d) => <Cell key={d.key} fill={d.fill} />)}
+            </Bar>
+          </BarChart>
+        </ResponsiveContainer>
+      </div>
+      <div className="mt-3 flex items-center gap-4 text-xs font-bold text-mint-950/60 px-1">
+        <span className="flex items-center gap-1.5"><span className="h-2 w-3 rounded-sm bg-cream-300" /> Budget</span>
+        <span className="flex items-center gap-1.5"><span className="h-2 w-3 rounded-sm bg-mint-500" /> På sporet</span>
+        <span className="flex items-center gap-1.5"><span className="h-2 w-3 rounded-sm bg-sun-400" /> Tæt på</span>
+        <span className="flex items-center gap-1.5"><span className="h-2 w-3 rounded-sm bg-rose-500" /> Overforbrug</span>
+      </div>
+    </section>
+  );
+}
+
 function OverviewView({ onPick }: { onPick: (key: string) => void }) {
   const status: Status = totalSpent > totalBudget ? "over" : totalSpent / totalBudget > 0.9 ? "warn" : "ok";
   return (
@@ -535,6 +599,7 @@ function OverviewView({ onPick }: { onPick: (key: string) => void }) {
         trendData={totalTrend}
         color="#10b981"
       />
+      <BudgetVsSpentChart items={categories} onPick={onPick} />
       <div className="flex items-center justify-between px-1">
         <h2 className="font-display text-xl font-bold">Kategorier</h2>
         <span className="text-xs text-mint-950/50 font-bold">{categories.length} kategorier</span>
@@ -569,6 +634,7 @@ function CategoryView({ cat, onPick }: { cat: Category; onPick: (key: string) =>
         trendData={cat.trend}
         color={cat.status === "over" ? "#fb7185" : cat.status === "warn" ? "#fbbf24" : "#10b981"}
       />
+      <BudgetVsSpentChart items={cat.posts} onPick={onPick} />
       <h2 className="font-display text-xl font-bold px-1">Poster</h2>
       <ListCard
         items={cat.posts}

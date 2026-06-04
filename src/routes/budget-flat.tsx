@@ -74,8 +74,6 @@ function BudgetFlatPage() {
   const [filter, setFilter] = useState<FilterKey>("all");
   const [receipt, setReceipt] = useState<{ r: Receipt; ctx: string } | null>(null);
 
-  const total = totalSpent;
-  const totalStatus: Status = total > totalBudget ? "over" : total / totalBudget > 0.9 ? "warn" : "ok";
 
   const overCount = categories
     .flatMap((c) => c.posts.flatMap((p) => p.items ?? []))

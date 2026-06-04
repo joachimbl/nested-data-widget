@@ -1146,7 +1146,7 @@ function CategoryPostsTabs({
   // Col: receipt detail
   if (receipt) {
     columns.push(
-      <ColumnShellBody key={`receipt-${path.receipt}`} tabTitle={`Kvittering`}>
+      <ColumnShellBody key={`receipt-${path.receipt}`} tabTitle={receipt.vendor}>
         <div className="px-5 sm:px-6 py-5">
           <div className="flex items-baseline justify-between gap-3">
             <div className="font-display text-2xl font-bold tracking-tight">{receipt.vendor}</div>

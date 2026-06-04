@@ -1396,7 +1396,12 @@ function ReceiptList({
               <span aria-hidden className="absolute left-0 top-2 bottom-2 w-[3px] rounded-r-full bg-mint-500" />
             )}
             <div className="flex-1 min-w-0">
-              <div className="font-bold text-mint-950 truncate text-[15px]">{r.vendor}</div>
+              <div className="font-bold text-mint-950 truncate text-[15px]">
+                {r.vendor}
+                {r.label && (
+                  <span className="font-bold text-mint-950/40 ml-1.5">({r.label})</span>
+                )}
+              </div>
               <div className="text-[11px] text-mint-950/50 font-bold mt-0.5 font-numeric tabular">{r.date}</div>
             </div>
             <div className="font-numeric tabular font-bold text-[15px] text-mint-950 shrink-0">{kr(r.amount)}</div>

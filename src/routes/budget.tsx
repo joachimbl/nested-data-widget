@@ -1075,6 +1075,57 @@ export function ReceiptView({ receipt }: { receipt: Receipt }) {
 // =================================================================
 const MONTH_LABELS = ["Apr","Maj","Jun","Jul","Aug","Sep","Okt","Nov","Dec","Jan","Feb","Mar"];
 
+function OverviewKpis({ categories: cats }: { categories: Category[] }) {
+  const totBudget = cats.reduce((a, c) => a + c.budget, 0);
+  const totSpent = cats.reduce((a, c) => a + c.spent, 0);
+  const tilbage = Math.max(0, totBudget - totSpent);
+  const daysLeft = 11;
+  const perDay = tilbage > 0 ? Math.round(tilbage / daysLeft) : 0;
+
+  const monthsOver = useMemo(() => {
+    let n = 0;
+    for (let i = 0; i < 12; i++) {
+      const f = cats.reduce((a, c) => a + (c.trend[i]?.v ?? 0), 0);
+      if (f > totBudget) n++;
+    }
+    return n;
+  }, [cats, totBudget]);
+  const monthsOverSpark = useMemo(() => {
+    const out: { m: number; v: number }[] = [];
+    for (let i = 0; i < 12; i++) {
+      const f = cats.reduce((a, c) => a + (c.trend[i]?.v ?? 0), 0);
+      out.push({ m: 1, v: Math.max(0, f - totBudget) });
+    }
+    return out;
+  }, [cats, totBudget]);
+
+  return (
+    <div className="lg:sticky lg:top-32 grid grid-cols-1 sm:grid-cols-3 lg:grid-cols-1 gap-3">
+      <KpiCard
+        label="Tilbage i måneden"
+        value={kr(tilbage)}
+        tone={tilbage === 0 ? "rose" : "mint"}
+        icon={<Wallet className="h-4 w-4" />}
+        sub={`af ${kr(totBudget)} budget`}
+      />
+      <KpiCard
+        label="Snit pr. dag tilbage"
+        value={kr(perDay)}
+        tone="mint"
+        icon={<Target className="h-4 w-4" />}
+        sub={`${daysLeft} dage tilbage`}
+      />
+      <KpiCard
+        label="Måneder over i år"
+        value={`${monthsOver} / 12`}
+        tone={monthsOver >= 3 ? "rose" : monthsOver >= 1 ? "warn" : "mint"}
+        icon={<Flame className="h-4 w-4" />}
+        spark={monthsOverSpark}
+      />
+    </div>
+  );
+}
+
 function OverviewInsights({
   categories: cats,
   onPick,

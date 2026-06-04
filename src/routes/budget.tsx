@@ -275,6 +275,7 @@ export const totalTrend = trend(18000, 1200, 1800);
 // ---------- view state ----------
 type View =
   | { level: "overview" }
+  | { level: "calendar" }
   | { level: "category"; cat: string }
   | { level: "post"; cat: string; post: string }
   | { level: "item"; cat: string; post: string; item: string }

@@ -13,6 +13,7 @@ import {
   Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter,
 } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
+import { Accordion, AccordionItem, AccordionTrigger, AccordionContent } from "@/components/ui/accordion";
 
 export const Route = createFileRoute("/budget")({
   head: () => ({
@@ -1414,6 +1415,20 @@ function KpiCard({
 // =================================================================
 // BudgetByPostPanel — oversigt over budgetterede poster + simulator
 // =================================================================
+type Dream = { key: string; name: string; target: number; saved: number; deadline: string; monthly: number };
+type Income = { key: string; name: string; amount: number };
+
+const INITIAL_DREAMS: Dream[] = [
+  { key: "nz-2027", name: "New Zealand 2027", target: 80000, saved: 18500, deadline: "Mar 2027", monthly: 4500 },
+  { key: "kokken", name: "Nyt køkken", target: 120000, saved: 32000, deadline: "Dec 2027", monthly: 3500 },
+  { key: "buffer", name: "Buffer (6 mdr.)", target: 90000, saved: 41000, deadline: "Løbende", monthly: 2000 },
+];
+
+const INITIAL_INCOMES: Income[] = [
+  { key: "maja", name: "Maja løn", amount: 32500 },
+  { key: "joachim", name: "Joachim løn", amount: 38200 },
+];
+
 function BudgetByPostPanel({
   categories: cats,
   onPick,
@@ -1422,8 +1437,27 @@ function BudgetByPostPanel({
   onPick: (key: string) => void;
 }) {
   const [open, setOpen] = useState(false);
+  const [dreams, setDreams] = useState<Dream[]>(INITIAL_DREAMS);
+  const [incomes, setIncomes] = useState<Income[]>(INITIAL_INCOMES);
+  const [addOpen, setAddOpen] = useState(false);
+  const [newName, setNewName] = useState("");
+  const [newAmount, setNewAmount] = useState("");
+
   const totalBudget = cats.reduce((a, c) => a + c.budget, 0);
   const postCount = cats.reduce((a, c) => a + c.posts.length, 0);
+  const totalDreams = dreams.reduce((a, d) => a + d.monthly, 0);
+  const totalIncome = incomes.reduce((a, i) => a + i.amount, 0);
+  const radighed = totalIncome - totalBudget - totalDreams;
+
+  function addIncome() {
+    const amt = Number(newAmount);
+    if (!newName.trim() || !Number.isFinite(amt) || amt <= 0) return;
+    setIncomes((xs) => [...xs, { key: `inc-${Date.now()}`, name: newName.trim(), amount: amt }]);
+    setNewName(""); setNewAmount(""); setAddOpen(false);
+  }
+  function removeIncome(k: string) {
+    setIncomes((xs) => xs.filter((i) => i.key !== k));
+  }
 
   return (
     <section className="rounded-3xl bg-white border border-cream-200 shadow-[0_8px_30px_-12px_rgba(2,44,34,0.10)] overflow-hidden">
@@ -1447,44 +1481,176 @@ function BudgetByPostPanel({
         </Button>
       </div>
 
-      <div className="divide-y divide-cream-200">
+      <Accordion type="multiple" className="divide-y divide-cream-200">
         {cats.map((c) => {
           const Icon = c.icon;
           return (
-            <div key={c.key} className="p-5 sm:p-6">
-              <div className="flex items-center justify-between gap-3 mb-3">
-                <button
-                  onClick={() => onPick(c.key)}
-                  className="flex items-center gap-3 text-left group"
-                >
-                  <div className="h-9 w-9 rounded-2xl bg-cream-100 flex items-center justify-center text-mint-950 shrink-0">
-                    <Icon className="h-4 w-4" />
-                  </div>
-                  <div>
-                    <div className="font-bold group-hover:underline">{c.name}</div>
-                    <div className="text-xs text-mint-950/50 font-bold mt-0.5">
-                      {c.posts.length} poster
+            <AccordionItem key={c.key} value={c.key} className="border-0">
+              <AccordionTrigger className="px-5 sm:px-6 py-4 hover:no-underline hover:bg-cream-50/60 [&>svg]:text-mint-950/40">
+                <div className="flex items-center justify-between gap-3 flex-1 pr-3">
+                  <div className="flex items-center gap-3">
+                    <div className="h-9 w-9 rounded-2xl bg-cream-100 flex items-center justify-center text-mint-950 shrink-0">
+                      <Icon className="h-4 w-4" />
+                    </div>
+                    <div className="text-left">
+                      <div className="font-bold">{c.name}</div>
+                      <div className="text-xs text-mint-950/50 font-bold mt-0.5">
+                        {c.posts.length} poster
+                      </div>
                     </div>
                   </div>
-                </button>
-                <div className="text-sm font-bold font-numeric tabular text-mint-950">
-                  {kr(c.budget)}<span className="text-mint-950/40">/md</span>
+                  <div className="text-sm font-bold font-numeric tabular text-mint-950">
+                    {kr(c.budget)}<span className="text-mint-950/40">/md</span>
+                  </div>
                 </div>
-              </div>
-              <ul className="grid sm:grid-cols-2 gap-x-6 gap-y-1.5 pl-12">
-                {c.posts.map((p) => (
-                  <li key={p.key} className="flex items-center justify-between gap-3 text-sm py-1">
-                    <span className="text-mint-950/70 truncate">{p.name}</span>
-                    <span className="font-bold font-numeric tabular text-mint-950/80 shrink-0">{kr(p.budget)}</span>
-                  </li>
-                ))}
-              </ul>
-            </div>
+              </AccordionTrigger>
+              <AccordionContent className="px-5 sm:px-6 pb-5">
+                <ul className="grid sm:grid-cols-2 gap-x-6 gap-y-1.5 pl-12">
+                  {c.posts.map((p) => (
+                    <li key={p.key} className="flex items-center justify-between gap-3 text-sm py-1">
+                      <button onClick={() => onPick(c.key)} className="text-mint-950/70 truncate hover:underline text-left">
+                        {p.name}
+                      </button>
+                      <span className="font-bold font-numeric tabular text-mint-950/80 shrink-0">{kr(p.budget)}</span>
+                    </li>
+                  ))}
+                </ul>
+              </AccordionContent>
+            </AccordionItem>
           );
         })}
+      </Accordion>
+
+      {/* Drømme / mål */}
+      <div className="p-5 sm:p-6 border-t border-cream-200 bg-cream-50/40">
+        <div className="flex items-center justify-between gap-3 mb-4">
+          <div className="flex items-center gap-3">
+            <div className="h-9 w-9 rounded-2xl bg-mint-100 text-mint-700 flex items-center justify-center shrink-0">
+              <Target className="h-4 w-4" />
+            </div>
+            <div>
+              <div className="font-bold">Drømme & mål</div>
+              <div className="text-xs text-mint-950/50 font-bold mt-0.5">{dreams.length} mål · <span className="font-numeric tabular">{kr(totalDreams)}</span>/md opsparing</div>
+            </div>
+          </div>
+        </div>
+        <ul className="grid sm:grid-cols-2 gap-3">
+          {dreams.map((d) => {
+            const pct = Math.min(100, Math.round((d.saved / d.target) * 100));
+            return (
+              <li key={d.key} className="rounded-2xl border border-cream-200 bg-white p-4">
+                <div className="flex items-start justify-between gap-3 mb-2">
+                  <div>
+                    <div className="font-bold text-sm">{d.name}</div>
+                    <div className="text-xs text-mint-950/50 font-bold mt-0.5">Mål {d.deadline}</div>
+                  </div>
+                  <div className="text-xs font-bold font-numeric tabular text-mint-700">{kr(d.monthly)}/md</div>
+                </div>
+                <div className="h-1.5 rounded-full bg-cream-100 overflow-hidden">
+                  <div className="h-full bg-mint-700" style={{ width: `${pct}%` }} />
+                </div>
+                <div className="flex items-center justify-between mt-1.5 text-xs text-mint-950/60 font-bold font-numeric tabular">
+                  <span>{kr(d.saved)}</span><span>{kr(d.target)}</span>
+                </div>
+              </li>
+            );
+          })}
+          <li>
+            <button
+              onClick={() => toast.info("Tilføj drøm kommer snart")}
+              className="w-full h-full min-h-[112px] rounded-2xl border border-dashed border-mint-700/40 text-mint-700 hover:bg-mint-50 font-bold text-sm flex items-center justify-center gap-2"
+            >
+              <Plus className="h-4 w-4" /> Tilføj mål
+            </button>
+          </li>
+        </ul>
+      </div>
+
+      {/* Indtægter */}
+      <div className="p-5 sm:p-6 border-t border-cream-200">
+        <div className="flex items-center justify-between gap-3 mb-3">
+          <div className="flex items-center gap-3">
+            <div className="h-9 w-9 rounded-2xl bg-mint-100 text-mint-700 flex items-center justify-center shrink-0">
+              <TrendingUp className="h-4 w-4" />
+            </div>
+            <div>
+              <div className="font-bold">Indtægter</div>
+              <div className="text-xs text-mint-950/50 font-bold mt-0.5">{incomes.length} kilder · samlet <span className="font-numeric tabular">{kr(totalIncome)}</span>/md</div>
+            </div>
+          </div>
+          <Button
+            onClick={() => setAddOpen(true)}
+            variant="outline"
+            className="rounded-full font-bold gap-2 border-cream-200"
+          >
+            <Plus className="h-4 w-4" /> Tilføj
+          </Button>
+        </div>
+        <ul className="divide-y divide-cream-100 rounded-2xl border border-cream-200 bg-white">
+          {incomes.map((i) => (
+            <li key={i.key} className="flex items-center justify-between gap-3 px-4 py-3">
+              <span className="font-bold text-sm">{i.name}</span>
+              <div className="flex items-center gap-3">
+                <span className="font-bold font-numeric tabular text-mint-950">{kr(i.amount)}<span className="text-mint-950/40">/md</span></span>
+                <button onClick={() => removeIncome(i.key)} className="text-mint-950/40 hover:text-mint-950" aria-label="Fjern">
+                  <X className="h-4 w-4" />
+                </button>
+              </div>
+            </li>
+          ))}
+        </ul>
+
+        {/* Rådighedsbeløb */}
+        <div className="mt-5 rounded-2xl bg-mint-950 text-cream-50 p-5">
+          <div className="text-xs font-bold uppercase tracking-wider text-cream-50/60 mb-3">Rådighedsbeløb</div>
+          <ul className="space-y-1.5 text-sm font-bold">
+            <li className="flex items-center justify-between"><span className="text-cream-50/70">Indtægter</span><span className="font-numeric tabular">{kr(totalIncome)}</span></li>
+            <li className="flex items-center justify-between"><span className="text-cream-50/70">− Budgetterede poster</span><span className="font-numeric tabular">−{kr(totalBudget)}</span></li>
+            <li className="flex items-center justify-between"><span className="text-cream-50/70">− Drømme & mål</span><span className="font-numeric tabular">−{kr(totalDreams)}</span></li>
+          </ul>
+          <div className="h-px bg-cream-50/15 my-3" />
+          <div className="flex items-end justify-between">
+            <span className="font-bold">Til rådighed/md</span>
+            <span className={`font-display text-3xl font-bold font-numeric tabular ${radighed >= 0 ? "text-cream-50" : "text-red-300"}`}>{kr(radighed)}</span>
+          </div>
+        </div>
       </div>
 
       <BudgetSimulatorDialog open={open} onOpenChange={setOpen} categories={cats} />
+
+      <Dialog open={addOpen} onOpenChange={setAddOpen}>
+        <DialogContent className="max-w-md">
+          <DialogHeader>
+            <DialogTitle className="font-display text-2xl">Tilføj indtægt</DialogTitle>
+            <DialogDescription>Fx løn, freelance eller ydelse.</DialogDescription>
+          </DialogHeader>
+          <div className="space-y-3 py-2">
+            <div>
+              <label className="text-xs font-bold text-mint-950/60 uppercase tracking-wider">Navn</label>
+              <input
+                value={newName}
+                onChange={(e) => setNewName(e.target.value)}
+                placeholder="fx Maja løn"
+                className="mt-1 w-full rounded-xl border border-cream-200 bg-white px-3 py-2 text-sm font-bold focus:outline-none focus:border-mint-700"
+              />
+            </div>
+            <div>
+              <label className="text-xs font-bold text-mint-950/60 uppercase tracking-wider">Beløb pr. md (kr)</label>
+              <input
+                value={newAmount}
+                onChange={(e) => setNewAmount(e.target.value.replace(/[^0-9]/g, ""))}
+                inputMode="numeric"
+                placeholder="0"
+                className="mt-1 w-full rounded-xl border border-cream-200 bg-white px-3 py-2 text-sm font-bold font-numeric tabular focus:outline-none focus:border-mint-700"
+              />
+            </div>
+          </div>
+          <DialogFooter>
+            <Button variant="outline" onClick={() => setAddOpen(false)} className="rounded-full font-bold">Annullér</Button>
+            <Button onClick={addIncome} className="bg-mint-950 hover:bg-mint-800 text-cream-50 rounded-full font-bold">Tilføj</Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </section>
   );
 }

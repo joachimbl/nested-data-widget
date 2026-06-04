@@ -802,18 +802,32 @@ function PostView({ cat, post, onPick }: { cat: Category; post: Post; onPick: (k
 }
 
 function ItemView({
-  cat, post, item, onReceipt,
+  cat, post, item, onReceipt, onAdjustFixed,
 }: {
-  cat: Category; post: Post; item: Item; onReceipt: (i: number) => void;
+  cat: Category; post: Post; item: Item;
+  onReceipt: (i: number) => void;
+  onAdjustFixed: (fasteIndex: number, oldAmount: number, newAmount: number, monthlyDelta: number) => void;
 }) {
   const c = statusColor(item.status);
   const fast = item.faste?.reduce((a, f) => a + f.amount, 0) ?? 0;
   const buffer = Math.max(0, item.budget - item.spent);
   const satTilSide = Math.max(0, item.spent - fast - buffer);
   const color = item.status === "over" ? "#fb7185" : item.status === "warn" ? "#fbbf24" : "#10b981";
+  const [adjustOpen, setAdjustOpen] = useState(false);
+  const hasFaste = (item.faste?.length ?? 0) > 0;
 
   return (
     <div className="space-y-6">
+      {hasFaste && (
+        <div className="flex justify-end">
+          <Button
+            onClick={() => setAdjustOpen(true)}
+            className="bg-mint-950 hover:bg-mint-800 text-cream-50 rounded-full font-bold gap-2"
+          >
+            <Target className="h-4 w-4" /> Justér beløb
+          </Button>
+        </div>
+      )}
       <HeaderCard
         eyebrow={`${cat.name} · ${post.name}`}
         title={item.name}

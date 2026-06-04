@@ -2114,52 +2114,106 @@ function CalendarView({
                   </th>
                 ))}
                 <th className="px-3 py-3 text-right text-[11px] font-bold uppercase tracking-wider bg-mint-900">I alt/år</th>
-                <th className="px-3 py-3 text-right text-[11px] font-bold uppercase tracking-wider bg-mint-900">Gns./md</th>
+                <th className="px-3 py-3 text-right text-[11px] font-bold uppercase tracking-wider bg-mint-900">Budgetteret</th>
               </tr>
             </thead>
             <tbody>
-              {data.map(({ cat: c, postRows, catMonthly }) => (
-                <React.Fragment key={c.key}>
-                  {renderRow({
-                    name: c.name,
-                    color: catColor[c.key],
-                    onNameClick: () => onNavigate({ level: "category", cat: c.key }),
-                    monthly: catMonthly,
-                    bold: true,
-                  })}
-                  {postRows.map(({ post: p, postMonthly }) => (
-                    renderRow({
-                      key: `${c.key}-${p.key}`,
-                      name: p.name,
-                      indent: true,
-                      onNameClick: () => onNavigate({ level: "post", cat: c.key, post: p.key }),
-                      monthly: postMonthly,
-                    })
-                  ))}
-                </React.Fragment>
-              ))}
+              {data.map(({ cat: c, postRows, catMonthly }) => {
+                const catAnnualBudget = postRows.reduce((a, pr) => a + pr.post.budget * 12, 0);
+                return (
+                  <React.Fragment key={c.key}>
+                    {renderRow({
+                      name: c.name,
+                      color: catColor[c.key],
+                      onNameClick: () => onNavigate({ level: "category", cat: c.key }),
+                      monthly: catMonthly,
+                      annualBudget: catAnnualBudget,
+                      bold: true,
+                    })}
+                    {postRows.map(({ post: p, items, itemMonthly, postMonthly }) => {
+                      const cadence = cadenceFromMonthly(postMonthly);
+                      const annualBudget = p.budget * 12;
+                      return renderRow({
+                        key: `${c.key}-${p.key}`,
+                        name: p.name,
+                        indent: true,
+                        onNameClick: () => onNavigate({ level: "post", cat: c.key, post: p.key }),
+                        monthly: postMonthly,
+                        annualBudget,
+                        onCellClick: (monthIndex) => {
+                          const annualPaid = postMonthly.slice(0, CURRENT_MONTH + 1).reduce((a, m) => a + m.amount, 0);
+                          const annualExpected = postMonthly.slice(CURRENT_MONTH + 1).reduce((a, m) => a + m.amount, 0);
+                          const receipts: CellDetail["receipts"] = [];
+                          items.forEach((it) => {
+                            (it.seneste ?? []).forEach((r) => {
+                              const parts = r.date.split("/");
+                              const mm = parts[1] ? parseInt(parts[1].split("-")[0], 10) - 1 : -1;
+                              if (mm === monthIndex) receipts.push({ receipt: r, itemName: it.name, itemKey: it.key });
+                            });
+                          });
+                          const itemBreakdown = items.map((it, idx) => ({
+                            name: it.name,
+                            key: it.key,
+                            amount: itemMonthly[idx][monthIndex].amount,
+                          })).filter((it) => it.amount > 0);
+                          setCellDetail({
+                            catName: c.name,
+                            postName: p.name,
+                            postKey: p.key,
+                            catKey: c.key,
+                            monthIndex,
+                            amount: postMonthly[monthIndex].amount,
+                            lastYear: postMonthly[monthIndex].lastYear,
+                            monthlyBudget: p.budget,
+                            cadenceLabel: cadence.label,
+                            paymentsPerYear: cadence.count,
+                            annualBudget,
+                            annualPaid,
+                            annualExpected,
+                            receipts,
+                            items: itemBreakdown,
+                          });
+                        },
+                      });
+                    })}
+                  </React.Fragment>
+                );
+              })}
               {/* Total row */}
-              <tr className="bg-mint-50/50 border-t-2 border-mint-950">
-                <th className="sticky left-0 z-10 bg-mint-50 text-left px-3 py-3 text-xs font-bold uppercase tracking-wider text-mint-950">
-                  I alt
-                </th>
-                {totalMonthly.map((m, i) => (
-                  <td
-                    key={i}
-                    className={`px-2 py-3 text-right font-numeric tabular text-xs font-bold ${
-                      i === CURRENT_MONTH ? "bg-mint-100/50" : ""
-                    }`}
-                  >
-                    {fmt(m.amount) || "·"}
-                  </td>
-                ))}
-                <td className="px-3 py-3 text-right font-numeric tabular text-sm font-bold italic bg-mint-100/50">
-                  {fmt(yearTotal)}
-                </td>
-                <td className="px-3 py-3 text-right font-numeric tabular text-xs font-bold italic text-mint-950/70 bg-mint-100/50">
-                  {fmt(Math.round(yearTotal / 12))}
-                </td>
-              </tr>
+              {(() => {
+                const totalAnnualBudget = data.reduce((a, d) => a + d.postRows.reduce((s, pr) => s + pr.post.budget * 12, 0), 0);
+                const totalBudgetDelta = yearTotal - totalAnnualBudget;
+                return (
+                  <tr className="bg-mint-50/50 border-t-2 border-mint-950">
+                    <th className="sticky left-0 z-10 bg-mint-50 text-left px-3 py-3 text-xs font-bold uppercase tracking-wider text-mint-950">
+                      I alt
+                    </th>
+                    {totalMonthly.map((m, i) => (
+                      <td
+                        key={i}
+                        className={`px-2 py-3 text-right font-numeric tabular text-xs font-bold ${
+                          i === CURRENT_MONTH ? "bg-mint-100/50" : ""
+                        }`}
+                      >
+                        {fmt(m.amount) || "·"}
+                      </td>
+                    ))}
+                    <td className="px-3 py-3 text-right font-numeric tabular text-sm font-bold italic bg-mint-100/50">
+                      {fmt(yearTotal)}
+                    </td>
+                    <td className="px-3 py-3 text-right font-numeric tabular text-xs font-bold bg-mint-100/50">
+                      <div className="italic text-mint-950/70">{fmt(totalAnnualBudget)}</div>
+                      {totalAnnualBudget > 0 && (
+                        <div className={`text-[10px] font-bold mt-0.5 ${
+                          totalBudgetDelta > 0 ? "text-rose-600" : totalBudgetDelta < 0 ? "text-mint-700" : "text-mint-950/40"
+                        }`}>
+                          {totalBudgetDelta > 0 ? "+" : ""}{fmt(totalBudgetDelta)}
+                        </div>
+                      )}
+                    </td>
+                  </tr>
+                );
+              })()}
             </tbody>
           </table>
         </div>

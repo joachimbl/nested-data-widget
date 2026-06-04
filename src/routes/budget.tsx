@@ -1910,35 +1910,26 @@ function CalendarView({
     name: string;
     indent?: boolean;
     color?: string;
-    expandable?: boolean;
-    expanded?: boolean;
-    onToggle?: () => void;
     onNameClick?: () => void;
     monthly: CellAmount[];
     bold?: boolean;
     muted?: boolean;
+    key?: string;
   }) {
     const total = opts.monthly.reduce((a, m) => a + m.amount, 0);
     const totalLY = opts.monthly.reduce((a, m) => a + m.lastYear, 0);
     const avg = Math.round(total / 12);
+    const rowBg = opts.bold ? "bg-cream-100" : "bg-white";
+    const textWeight = opts.bold ? "font-bold text-mint-950" : "font-semibold text-mint-950/80";
     return (
-      <tr className={`${opts.bold ? "bg-cream-50" : ""} ${opts.muted ? "text-mint-950/60" : ""}`}>
-        <th className={`sticky left-0 z-10 bg-white text-left px-3 py-2 border-b border-cream-200 ${opts.bold ? "bg-cream-50" : ""}`}>
-          <div className={`flex items-center gap-2 ${opts.indent ? "pl-5" : ""}`}>
-            {opts.color && <span className="h-2.5 w-2.5 rounded-sm shrink-0" style={{ background: opts.color }} />}
-            {opts.expandable && (
-              <button
-                onClick={opts.onToggle}
-                className="h-5 w-5 -ml-1 rounded-md hover:bg-cream-200 flex items-center justify-center text-mint-950/60"
-                aria-label={opts.expanded ? "Skjul" : "Vis poster"}
-              >
-                <ArrowRight className={`h-3 w-3 transition-transform ${opts.expanded ? "rotate-90" : ""}`} />
-              </button>
-            )}
+      <tr key={opts.key} className={`${rowBg} ${opts.bold ? "border-t-2 border-cream-300" : ""}`}>
+        <th className={`sticky left-0 z-10 ${rowBg} text-left px-4 py-3.5 border-b border-cream-200`}>
+          <div className={`flex items-center gap-2.5 ${opts.indent ? "pl-8" : ""}`}>
+            {opts.color && !opts.indent && <span className="h-3 w-3 rounded-sm shrink-0" style={{ background: opts.color }} />}
             <button
               onClick={opts.onNameClick}
               disabled={!opts.onNameClick}
-              className={`text-xs font-bold truncate text-left ${opts.onNameClick ? "hover:underline" : ""} ${opts.bold ? "text-mint-950" : "text-mint-950"}`}
+              className={`text-[13px] truncate text-left ${opts.onNameClick ? "hover:underline" : ""} ${textWeight}`}
             >
               {opts.name}
             </button>
@@ -1951,13 +1942,13 @@ function CalendarView({
           return (
             <td
               key={i}
-              className={`px-2 py-2 text-right border-b border-cream-200 font-numeric tabular text-xs ${
+              className={`px-3 py-3.5 text-right border-b border-cream-200 font-numeric tabular text-xs ${
                 isThis ? "bg-mint-50/40" : ""
-              } ${empty ? "text-mint-950/20" : "text-mint-950"}`}
+              } ${empty ? "text-mint-950/20" : opts.bold ? "text-mint-950 font-bold" : "text-mint-950/80"}`}
             >
               <div className="leading-tight">{fmt(m.amount) || "·"}</div>
               {compareLY && !empty && (
-                <div className={`text-[10px] font-bold leading-tight ${
+                <div className={`text-[10px] font-bold leading-tight mt-0.5 ${
                   diff > 0 ? "text-rose-500" : diff < 0 ? "text-mint-700" : "text-mint-950/30"
                 }`}>
                   {diff > 0 ? "▲" : diff < 0 ? "▼" : "·"} {fmt(Math.abs(diff))}
@@ -1966,17 +1957,17 @@ function CalendarView({
             </td>
           );
         })}
-        <td className="px-3 py-2 text-right border-b border-cream-200 bg-cream-50 font-numeric tabular text-xs font-bold italic">
+        <td className={`px-4 py-3.5 text-right border-b border-cream-200 ${opts.bold ? "bg-cream-200" : "bg-cream-50"} font-numeric tabular text-xs ${opts.bold ? "font-bold text-mint-950" : "font-semibold text-mint-950/80"}`}>
           {fmt(total) || "·"}
           {compareLY && totalLY > 0 && (
-            <div className={`text-[10px] font-bold not-italic ${
+            <div className={`text-[10px] font-bold mt-0.5 ${
               total - totalLY > 0 ? "text-rose-500" : total - totalLY < 0 ? "text-mint-700" : "text-mint-950/30"
             }`}>
               {total - totalLY > 0 ? "▲" : "▼"} {fmt(Math.abs(total - totalLY))}
             </div>
           )}
         </td>
-        <td className="px-3 py-2 text-right border-b border-cream-200 bg-cream-50 font-numeric tabular text-xs italic text-mint-950/70">
+        <td className={`px-4 py-3.5 text-right border-b border-cream-200 ${opts.bold ? "bg-cream-200" : "bg-cream-50"} font-numeric tabular text-xs ${opts.bold ? "font-bold text-mint-950/80" : "text-mint-950/60"}`}>
           {fmt(avg) || "·"}
         </td>
       </tr>

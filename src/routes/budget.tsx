@@ -866,9 +866,27 @@ function ColumnShell({
   const isTab = mode === "tab";
   const borderClass = "";
   const bodyBg = variant === "dark" ? "bg-mint-950" : "bg-white";
+  const shellRef = useRef<HTMLDivElement>(null);
+  const [lockedWidth, setLockedWidth] = useState<number | null>(null);
+
+  // Snapshot the column's expanded width so the body keeps its layout while sliding out.
+  useEffect(() => {
+    if (isTab) return;
+    const el = shellRef.current;
+    if (!el) return;
+    const update = () => {
+      const w = el.offsetWidth;
+      if (w > 60) setLockedWidth(w);
+    };
+    update();
+    const ro = new ResizeObserver(update);
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, [isTab, mode]);
 
   return (
     <motion.div
+      ref={shellRef}
       initial={false}
       animate={MODE_STYLE[mode]}
       transition={SHELL_TRANSITION}
@@ -887,7 +905,7 @@ function ColumnShell({
         animate={{ x: isTab ? "0%" : "-100%" }}
         transition={CONTENT_TRANSITION}
         style={{ pointerEvents: isTab ? "auto" : "none" }}
-        className="absolute inset-0 flex items-start justify-center pt-5 pb-4 group"
+        className="absolute inset-0 flex items-start justify-center pt-5 pb-4 group z-10"
         aria-hidden={!isTab}
       >
         {title && (
@@ -897,12 +915,15 @@ function ColumnShell({
         )}
       </motion.div>
 
-      {/* Body content — slides out to the left as the column collapses to a tab */}
+      {/* Body content — keeps expanded width while sliding out to the left */}
       <motion.div
         initial={false}
         animate={{ x: isTab ? "-100%" : "0%" }}
         transition={CONTENT_TRANSITION}
-        style={{ pointerEvents: isTab ? "none" : "auto" }}
+        style={{
+          pointerEvents: isTab ? "none" : "auto",
+          width: isTab && lockedWidth ? lockedWidth : "100%",
+        }}
         className="min-w-0"
         aria-hidden={isTab}
       >

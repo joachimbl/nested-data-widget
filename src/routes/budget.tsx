@@ -693,7 +693,6 @@ function OverviewView({
           <OverviewKpis categories={cats} />
         </aside>
       </div>
-      <OverviewInsights categories={cats} onPick={onPick} />
       <BudgetVsSpentChart items={cats} onPick={onPick} />
       <RebalancePanel categories={cats} onApply={onRebalance} />
       <div className="flex items-center justify-between px-1">

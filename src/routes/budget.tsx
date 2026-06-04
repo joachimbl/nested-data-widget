@@ -851,6 +851,16 @@ function ExploreRow({
 }
 
 type ColMode = "full" | "main" | "secondary" | "tab";
+
+const SHELL_SPRING = { type: "spring" as const, stiffness: 320, damping: 34, mass: 0.7 };
+
+const MODE_STYLE: Record<ColMode, { flexBasis: string; flexGrow: number; flexShrink: number }> = {
+  full:      { flexBasis: "100%", flexGrow: 1, flexShrink: 1 },
+  main:      { flexBasis: "60%",  flexGrow: 1, flexShrink: 1 },
+  secondary: { flexBasis: "40%",  flexGrow: 0, flexShrink: 1 },
+  tab:       { flexBasis: "48px", flexGrow: 0, flexShrink: 0 },
+};
+
 function ColumnShell({
   title, children, mode, first, onTabClick,
 }: {
@@ -860,48 +870,63 @@ function ColumnShell({
   first?: boolean;
   onTabClick?: () => void;
 }) {
-  const widthClass =
-    mode === "full" ? "w-full" :
-    mode === "main" ? "flex-1 min-w-0" :
-    mode === "secondary" ? "w-2/5 shrink-0 min-w-0" :
-    "w-11 sm:w-12 shrink-0";
-
+  const isTab = mode === "tab";
   const borderClass = first ? "" : "border-l border-cream-200";
 
-  if (mode === "tab") {
-    return (
-      <button
-        type="button"
-        onClick={onTabClick}
-        aria-label={title ? `Tilbage til ${title}` : "Tilbage"}
-        className={`${widthClass} ${borderClass} relative bg-cream-50/40 hover:bg-cream-100 transition-all duration-300 ease-out flex items-start justify-center pt-5 pb-4 group cursor-pointer`}
-      >
-        {title && (
-          <div className="text-[10px] uppercase tracking-[0.18em] text-mint-950/50 font-bold group-hover:text-mint-950 transition-colors [writing-mode:vertical-rl] rotate-180 truncate max-h-[14rem]">
-            {title}
-          </div>
-        )}
-      </button>
-    );
-  }
-
   return (
-    <div
-      className={`${widthClass} ${borderClass} transition-all duration-300 ease-out overflow-hidden`}
+    <motion.div
+      layout
+      initial={false}
+      animate={MODE_STYLE[mode]}
+      transition={SHELL_SPRING}
+      style={{ minWidth: 0 }}
+      className={`${borderClass} relative overflow-hidden ${isTab ? "bg-cream-50/40 hover:bg-cream-100 cursor-pointer transition-colors" : "bg-white"}`}
+      onClick={isTab ? onTabClick : undefined}
+      role={isTab ? "button" : undefined}
+      aria-label={isTab && title ? `Tilbage til ${title}` : undefined}
+      tabIndex={isTab ? 0 : undefined}
+      onKeyDown={isTab ? (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); onTabClick?.(); } } : undefined}
     >
-      {title && mode !== "full" && (
-        <div className="px-5 sm:px-6 pt-5 pb-2">
-          <div className="text-[11px] uppercase tracking-[0.18em] text-mint-950/40 font-bold truncate animate-in fade-in duration-300">
-            {title}
-          </div>
-        </div>
-      )}
-      <div className={first && mode === "full" ? "" : "animate-in fade-in duration-500"}>
-        {children}
-      </div>
-    </div>
+      <AnimatePresence mode="wait" initial={false}>
+        {isTab ? (
+          <motion.div
+            key="tab"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.18, ease: "easeOut" }}
+            className="absolute inset-0 flex items-start justify-center pt-5 pb-4 group"
+          >
+            {title && (
+              <div className="text-[10px] uppercase tracking-[0.18em] text-mint-950/50 font-bold group-hover:text-mint-950 transition-colors [writing-mode:vertical-rl] rotate-180 truncate max-h-[14rem]">
+                {title}
+              </div>
+            )}
+          </motion.div>
+        ) : (
+          <motion.div
+            key="content"
+            initial={{ opacity: 0, x: 12 }}
+            animate={{ opacity: 1, x: 0 }}
+            exit={{ opacity: 0, x: -8 }}
+            transition={{ duration: 0.24, ease: [0.22, 1, 0.36, 1] }}
+            className="min-w-0"
+          >
+            {title && mode !== "full" && (
+              <div className="px-5 sm:px-6 pt-5 pb-2">
+                <div className="text-[11px] uppercase tracking-[0.18em] text-mint-950/40 font-bold truncate">
+                  {title}
+                </div>
+              </div>
+            )}
+            <div>{children}</div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+    </motion.div>
   );
 }
+
 
 function CategoryPostsTabs({
   categories: cats,

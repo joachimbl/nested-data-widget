@@ -803,7 +803,10 @@ function CategoryView({ cat, onPick, onBack }: { cat: Category; onPick: (key: st
       <div className="px-1">
         <BackButton onClick={onBack} label="Tilbage til overblik" />
         <div className="text-xs uppercase tracking-[0.18em] text-mint-950/50 font-bold">Kategori</div>
-        <h1 className="font-display text-4xl sm:text-5xl font-bold mt-2 tracking-tight">{cat.name}</h1>
+        <h1 className="font-display text-4xl sm:text-5xl font-bold mt-2 tracking-tight flex items-center gap-3">
+          <cat.icon className="h-8 w-8 sm:h-10 sm:w-10" />
+          {cat.name}
+        </h1>
       </div>
 
 

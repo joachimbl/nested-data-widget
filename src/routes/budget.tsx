@@ -1136,34 +1136,63 @@ function CategoryPostsTabs({
     );
   }
 
-  // Col: items (if post has items) OR receipts (if post has direct seneste) — skipped for merged cats
+  // Col: items (if post has items) → merged into receipts with filter chips
+  //      OR receipts (if post has direct seneste) — skipped for merged cats
   if (post && !isMerged) {
     if (post.items && post.items.length > 0) {
       columns.push(
         <ColumnShellBody
-          key={`items-${post.key}`}
-          tabTitle={item?.name ?? post.name}
+          key={`merged-post-${post.key}`}
+          tabTitle={post.name}
           onTabClick={() => setPath({ cat: path.cat, post: post.key })}
         >
-          {post.items.map((it) => (
-            <div key={it.key} className={""}>
-              <ExploreRow
-                onClick={() =>
-                  setPath((cur) =>
-                    cur.item === it.key
-                      ? { cat: cur.cat, post: cur.post }
-                      : { cat: cur.cat, post: cur.post, item: it.key }
-                  )
-                }
-                name={it.name}
-                spent={it.spent}
-                budget={it.budget}
-                status={it.status}
-                isActive={it.key === path.item}
-                hasSelection={!!path.item}
-              />
-            </div>
-          ))}
+          <div className="px-4 sm:px-5 pt-4 pb-3 flex flex-wrap gap-1.5 border-b border-cream-100">
+            <button
+              onClick={() => setPath({ cat: path.cat, post: post.key })}
+              aria-pressed={!path.item}
+              className={`px-2.5 py-1 rounded-full text-[11px] font-bold border transition-colors ${
+                !path.item
+                  ? "bg-mint-950 text-cream-50 border-mint-950"
+                  : "bg-transparent text-mint-950/70 border-cream-300 hover:bg-cream-50 hover:text-mint-950"
+              }`}
+            >
+              Alle
+            </button>
+            {(post.items ?? []).map((it) => {
+              const active = path.item === it.key;
+              return (
+                <button
+                  key={it.key}
+                  onClick={() =>
+                    setPath((cur) => ({
+                      cat: cur.cat,
+                      post: cur.post,
+                      item: active ? undefined : it.key,
+                    }))
+                  }
+                  aria-pressed={active}
+                  className={`px-2.5 py-1 rounded-full text-[11px] font-bold border transition-colors ${
+                    active
+                      ? "bg-mint-950 text-cream-50 border-mint-950"
+                      : "bg-transparent text-mint-950/70 border-cream-300 hover:bg-cream-50 hover:text-mint-950"
+                  }`}
+                >
+                  {it.name}
+                </button>
+              );
+            })}
+          </div>
+          <ReceiptList
+            list={filteredPostMerged}
+            activeIndex={path.receipt}
+            onPick={(i) =>
+              setPath((cur) =>
+                cur.receipt === i
+                  ? { cat: cur.cat, post: cur.post, item: cur.item }
+                  : { cat: cur.cat, post: cur.post, item: cur.item, receipt: i }
+              )
+            }
+          />
         </ColumnShellBody>
       );
     } else {
@@ -1189,28 +1218,6 @@ function CategoryPostsTabs({
     }
   }
 
-  // Col: receipts of selected item
-  if (item) {
-    columns.push(
-      <ColumnShellBody
-        key={`item-receipts-${item.key}`}
-        tabTitle={item.name}
-        onTabClick={() => setPath({ cat: path.cat, post: path.post, item: item.key })}
-      >
-        <ReceiptList
-          list={item.seneste ?? []}
-          activeIndex={path.receipt}
-          onPick={(i) =>
-            setPath((cur) =>
-              cur.receipt === i
-                ? { cat: cur.cat, post: cur.post, item: cur.item }
-                : { cat: cur.cat, post: cur.post, item: cur.item, receipt: i }
-            )
-          }
-        />
-      </ColumnShellBody>
-    );
-  }
 
   // Col: receipt detail
   if (receipt) {

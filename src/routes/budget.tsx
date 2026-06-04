@@ -2229,8 +2229,171 @@ function CalendarView({
       )}
 
       <p className="text-xs text-mint-950/50 font-bold px-1 leading-relaxed">
-        Kategori-rækker er markeret med fed. Klik på et navn for at dykke ned i posten. Beløb der falder i nuværende måned er fremhævet.
+        Kategori-rækker er markeret med fed. Klik på et navn for at dykke ned i posten — eller på et beløb for at se detaljer. Beløb i nuværende måned er fremhævet.
       </p>
+
+      <Dialog open={!!cellDetail} onOpenChange={(o) => !o && setCellDetail(null)}>
+        <DialogContent className="max-w-lg">
+          {cellDetail && (() => {
+            const d = cellDetail;
+            const isPast = d.monthIndex <= CURRENT_MONTH;
+            const isCurrent = d.monthIndex === CURRENT_MONTH;
+            const status = isCurrent ? "Denne måned" : isPast ? "Betalt" : "Forventet";
+            const lyDiff = d.amount - d.lastYear;
+            const budDiff = d.amount - d.monthlyBudget;
+            return (
+              <>
+                <DialogHeader>
+                  <div className="text-[11px] uppercase tracking-[0.18em] text-mint-950/50 font-bold">
+                    {MONTH_LABELS[d.monthIndex]} 2026 · {d.catName}
+                  </div>
+                  <DialogTitle className="font-display text-2xl">{d.postName}</DialogTitle>
+                  <DialogDescription className="flex items-center gap-2 flex-wrap text-xs font-bold">
+                    <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full bg-cream-100 text-mint-950">
+                      {d.cadenceLabel}
+                    </span>
+                    <span className={`inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full ${
+                      isPast ? "bg-mint-100 text-mint-900" : "bg-sun-100 text-sun-800"
+                    }`}>
+                      {status}
+                    </span>
+                  </DialogDescription>
+                </DialogHeader>
+
+                <div className="space-y-4">
+                  {/* Big amount */}
+                  <div className="rounded-2xl bg-cream-50 border border-cream-200 p-4">
+                    <div className="text-[11px] uppercase tracking-wider text-mint-950/50 font-bold">
+                      {isPast ? "Betalt" : "Forventet"} denne måned
+                    </div>
+                    <div className="font-numeric tabular text-3xl font-bold text-mint-950 mt-1">
+                      {kr(d.amount)}
+                    </div>
+
+                    <div className="grid grid-cols-2 gap-3 mt-4">
+                      <div>
+                        <div className="text-[10px] uppercase tracking-wider text-mint-950/50 font-bold">vs. budget/md</div>
+                        <div className="font-numeric tabular text-sm font-bold mt-0.5">
+                          {kr(d.monthlyBudget)}
+                        </div>
+                        <div className={`text-[11px] font-bold mt-0.5 ${
+                          budDiff > 0 ? "text-rose-600" : budDiff < 0 ? "text-mint-700" : "text-mint-950/40"
+                        }`}>
+                          {budDiff > 0 ? "▲ over med " : budDiff < 0 ? "▼ under med " : "På budget "}
+                          {budDiff !== 0 && kr(Math.abs(budDiff))}
+                        </div>
+                      </div>
+                      <div>
+                        <div className="text-[10px] uppercase tracking-wider text-mint-950/50 font-bold">vs. sidste år</div>
+                        <div className="font-numeric tabular text-sm font-bold mt-0.5">
+                          {kr(d.lastYear)}
+                        </div>
+                        <div className={`text-[11px] font-bold mt-0.5 ${
+                          lyDiff > 0 ? "text-rose-600" : lyDiff < 0 ? "text-mint-700" : "text-mint-950/40"
+                        }`}>
+                          {lyDiff > 0 ? "▲ steget med " : lyDiff < 0 ? "▼ faldet med " : "Uændret "}
+                          {lyDiff !== 0 && kr(Math.abs(lyDiff))}
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* Year split */}
+                  <div className="rounded-2xl border border-cream-200 p-4">
+                    <div className="text-[11px] uppercase tracking-wider text-mint-950/50 font-bold mb-3">
+                      Året som helhed
+                    </div>
+                    <div className="grid grid-cols-3 gap-3 text-center">
+                      <div>
+                        <div className="text-[10px] uppercase tracking-wider text-mint-950/50 font-bold">Budgetteret</div>
+                        <div className="font-numeric tabular text-sm font-bold mt-1">{kr(d.annualBudget)}</div>
+                      </div>
+                      <div>
+                        <div className="text-[10px] uppercase tracking-wider text-mint-950/50 font-bold">Betalt</div>
+                        <div className="font-numeric tabular text-sm font-bold mt-1 text-mint-950">{kr(d.annualPaid)}</div>
+                      </div>
+                      <div>
+                        <div className="text-[10px] uppercase tracking-wider text-mint-950/50 font-bold">Forventet</div>
+                        <div className="font-numeric tabular text-sm font-bold mt-1 text-mint-950/70">{kr(d.annualExpected)}</div>
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* Item breakdown */}
+                  {d.items.length > 1 && (
+                    <div className="rounded-2xl border border-cream-200 divide-y divide-cream-200">
+                      {d.items.map((it) => (
+                        <div key={it.key} className="flex items-center justify-between px-4 py-2.5">
+                          <span className="text-sm font-bold text-mint-950 truncate">{it.name}</span>
+                          <span className="font-numeric tabular text-sm font-bold">{kr(it.amount)}</span>
+                        </div>
+                      ))}
+                    </div>
+                  )}
+
+                  {/* Receipt snippet */}
+                  {d.receipts.length > 0 && (
+                    <div className="rounded-2xl border border-cream-200 overflow-hidden">
+                      <div className="px-4 py-2 bg-cream-50 text-[11px] uppercase tracking-wider text-mint-950/60 font-bold">
+                        Kvittering{d.receipts.length > 1 ? "er" : ""}
+                      </div>
+                      {d.receipts.slice(0, 2).map((r, idx) => {
+                        const item = d.items.find((i) => i.key === r.itemKey) ?? d.items[0];
+                        const itemIdxInPost = items_lookup_noop(); // placeholder
+                        return (
+                          <button
+                            key={idx}
+                            onClick={() => {
+                              const itemKey = r.itemKey;
+                              const receiptIdx = 0; // simplified — first receipt for the item this month
+                              onNavigate({ level: "receipt", cat: d.catKey, post: d.postKey, item: itemKey, receiptIndex: receiptIdx });
+                              setCellDetail(null);
+                            }}
+                            className="w-full px-4 py-3 flex items-start gap-3 hover:bg-cream-50 transition-colors text-left border-t border-cream-200 first:border-t-0"
+                          >
+                            <div className="flex-1 min-w-0">
+                              <div className="flex items-center justify-between gap-3">
+                                <span className="font-bold text-mint-950 truncate">{r.receipt.vendor}</span>
+                                <span className="font-numeric tabular font-bold shrink-0">{kr(r.receipt.amount)}</span>
+                              </div>
+                              <div className="text-[11px] text-mint-950/50 font-bold mt-0.5">
+                                {r.receipt.date} · {r.itemName}
+                              </div>
+                              <div className="text-[11px] text-mint-950/60 font-bold mt-1 truncate">
+                                {r.receipt.lines.slice(0, 3).map((l) => l.label).join(" · ")}
+                              </div>
+                            </div>
+                            <ArrowRight className="h-4 w-4 text-mint-950/40 mt-1 shrink-0" />
+                          </button>
+                        );
+                      })}
+                    </div>
+                  )}
+                </div>
+
+                <DialogFooter className="gap-2 sm:gap-2">
+                  <Button
+                    variant="ghost"
+                    onClick={() => setCellDetail(null)}
+                    className="rounded-full font-bold"
+                  >
+                    Luk
+                  </Button>
+                  <Button
+                    onClick={() => {
+                      onNavigate({ level: "post", cat: d.catKey, post: d.postKey });
+                      setCellDetail(null);
+                    }}
+                    className="rounded-full font-bold bg-mint-950 hover:bg-mint-800 text-cream-50 gap-2"
+                  >
+                    Åbn {d.postName} <ArrowRight className="h-4 w-4" />
+                  </Button>
+                </DialogFooter>
+              </>
+            );
+          })()}
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }

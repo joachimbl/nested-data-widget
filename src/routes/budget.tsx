@@ -696,17 +696,28 @@ function OverviewView({
           </div>
           <ListCard
             items={cats}
-            render={(c) => (
-              <RowButton
-                onClick={() => onPick(c.key)}
-                left={<c.icon className="h-5 w-5" />}
-                name={c.name}
-                spent={c.spent}
-                budget={c.budget}
-                status={c.status}
-                trendData={c.trend}
-              />
-            )}
+            render={(c) => {
+              const overPosts = c.posts.filter((p) =>
+                p.status === "over" || (p.items?.some((i) => i.status === "over") ?? false)
+              );
+              const alertLabel = overPosts.length
+                ? overPosts.length === 1
+                  ? `${overPosts[0].name} over budget`
+                  : `${overPosts.length} poster over budget`
+                : undefined;
+              return (
+                <RowButton
+                  onClick={() => onPick(c.key)}
+                  left={<c.icon className="h-5 w-5" />}
+                  name={c.name}
+                  spent={c.spent}
+                  budget={c.budget}
+                  status={c.status}
+                  trendData={c.trend}
+                  alertLabel={alertLabel}
+                />
+              );
+            }}
           />
         </div>
         <aside className="lg:col-span-1 order-2">

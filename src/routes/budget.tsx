@@ -693,8 +693,6 @@ function OverviewView({
           <OverviewKpis categories={cats} />
         </aside>
       </div>
-      <BudgetVsSpentChart items={cats} onPick={onPick} />
-      <RebalancePanel categories={cats} onApply={onRebalance} />
       <div className="flex items-center justify-between px-1">
         <h2 className="font-display text-xl font-bold">Kategorier</h2>
         <span className="text-xs text-mint-950/50 font-bold">{cats.length} kategorier</span>
@@ -713,6 +711,7 @@ function OverviewView({
           />
         )}
       />
+      <RebalancePanel categories={cats} onApply={onRebalance} />
     </div>
   );
 }

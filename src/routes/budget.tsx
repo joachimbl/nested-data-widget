@@ -1260,7 +1260,7 @@ function PostView({ cat, post, onPick, onBack }: { cat: Category; post: Post; on
                 spent={it.spent}
                 budget={it.budget}
                 status={it.status}
-                trendData={it.trend}
+                
               />
             )}
           />

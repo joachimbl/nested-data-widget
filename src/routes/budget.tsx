@@ -562,11 +562,12 @@ function ListCard<T extends { key: string }>({
 }
 
 function RowButton({
-  onClick, left, name, helper, spent, budget, status, trendData,
+  onClick, left, name, helper, spent, budget, status, trendData, alertLabel,
 }: {
   onClick: () => void; left?: React.ReactNode;
   name: string; helper?: string; spent: number; budget: number; status: Status;
   trendData?: { m: number; v: number }[];
+  alertLabel?: string;
 }) {
   const c = statusColor(status);
   return (
@@ -579,6 +580,11 @@ function RowButton({
         <div className="flex items-center gap-2 flex-wrap">
           <span className="font-bold text-mint-950">{name}</span>
           {status !== "ok" && <StatusPill status={status} />}
+          {alertLabel && status !== "over" && (
+            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-bold bg-rose-50 text-rose-700 border border-rose-200">
+              <Flame className="h-3 w-3" /> {alertLabel}
+            </span>
+          )}
         </div>
         {helper && <div className="text-xs text-mint-950/50 font-bold mt-0.5">{helper}</div>}
         <div className="mt-3 flex items-center gap-3">
@@ -690,17 +696,28 @@ function OverviewView({
           </div>
           <ListCard
             items={cats}
-            render={(c) => (
-              <RowButton
-                onClick={() => onPick(c.key)}
-                left={<c.icon className="h-5 w-5" />}
-                name={c.name}
-                spent={c.spent}
-                budget={c.budget}
-                status={c.status}
-                trendData={c.trend}
-              />
-            )}
+            render={(c) => {
+              const overPosts = c.posts.filter((p) =>
+                p.status === "over" || (p.items?.some((i) => i.status === "over") ?? false)
+              );
+              const alertLabel = overPosts.length
+                ? overPosts.length === 1
+                  ? `${overPosts[0].name} over budget`
+                  : `${overPosts.length} poster over budget`
+                : undefined;
+              return (
+                <RowButton
+                  onClick={() => onPick(c.key)}
+                  left={<c.icon className="h-5 w-5" />}
+                  name={c.name}
+                  spent={c.spent}
+                  budget={c.budget}
+                  status={c.status}
+                  trendData={c.trend}
+                  alertLabel={alertLabel}
+                />
+              );
+            }}
           />
         </div>
         <aside className="lg:col-span-1 order-2">
@@ -750,17 +767,26 @@ function CategoryView({ cat, onPick, onBack }: { cat: Category; onPick: (key: st
         <div className="lg:col-span-2 space-y-4 order-1">
           <ListCard
             items={cat.posts}
-            render={(p) => (
-              <RowButton
-                onClick={() => onPick(p.key)}
-                name={p.name}
-                helper={p.helper}
-                spent={p.spent}
-                budget={p.budget}
-                status={p.status}
-                trendData={p.trend}
-              />
-            )}
+            render={(p) => {
+              const overItems = p.items?.filter((i) => i.status === "over") ?? [];
+              const alertLabel = overItems.length
+                ? overItems.length === 1
+                  ? `${overItems[0].name} over budget`
+                  : `${overItems.length} ting over budget`
+                : undefined;
+              return (
+                <RowButton
+                  onClick={() => onPick(p.key)}
+                  name={p.name}
+                  helper={p.helper}
+                  spent={p.spent}
+                  budget={p.budget}
+                  status={p.status}
+                  trendData={p.trend}
+                  alertLabel={alertLabel}
+                />
+              );
+            }}
           />
         </div>
         <aside className="lg:col-span-1 order-2">

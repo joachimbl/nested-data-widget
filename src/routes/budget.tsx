@@ -1364,7 +1364,7 @@ function ColumnShellBody(_props: ColumnShellBodyProps) {
 function ReceiptList({
   list, activeIndex, onPick,
 }: {
-  list: Receipt[];
+  list: (Receipt & { label?: string })[];
   activeIndex?: number;
   onPick: (i: number) => void;
 }) {

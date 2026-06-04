@@ -841,20 +841,18 @@ function ExploreRow({
 }
 
 
-type ColMode = "full" | "main" | "secondary" | "tab";
+type ColMode = "full" | "main" | "secondary";
 
 const SHELL_TRANSITION = { duration: 0.45, ease: [0.32, 0.72, 0, 1] as [number, number, number, number] };
-const CONTENT_TRANSITION = { duration: 0.4, ease: [0.32, 0.72, 0, 1] as [number, number, number, number] };
 
 const MODE_STYLE: Record<ColMode, { flexBasis: string; flexGrow: number; flexShrink: number }> = {
   full:      { flexBasis: "100%", flexGrow: 1, flexShrink: 1 },
-  main:      { flexBasis: "60%",  flexGrow: 1, flexShrink: 1 },
-  secondary: { flexBasis: "40%",  flexGrow: 0, flexShrink: 1 },
-  tab:       { flexBasis: "48px", flexGrow: 0, flexShrink: 0 },
+  main:      { flexBasis: "60%",  flexGrow: 1, flexShrink: 0 },
+  secondary: { flexBasis: "40%",  flexGrow: 0, flexShrink: 0 },
 };
 
 function ColumnShell({
-  title, children, mode, first, onTabClick, variant = "default",
+  children, mode, variant = "default",
 }: {
   title?: string;
   children: React.ReactNode;
@@ -863,106 +861,23 @@ function ColumnShell({
   onTabClick?: () => void;
   variant?: "default" | "dark";
 }) {
-  const isTab = mode === "tab";
-  const borderClass = "";
   const bodyBg = variant === "dark" ? "bg-mint-950" : "bg-white";
-  const shellRef = useRef<HTMLDivElement>(null);
-  const [lockedWidth, setLockedWidth] = useState<number | null>(null);
-  // Track the ratio of body width to parent width when expanded, so we can
-  // recompute a correct locked width on resize while collapsed to a tab.
-  const ratioRef = useRef<number | null>(null);
-
-  // While expanded: snapshot column width + its share of the parent width.
-  useEffect(() => {
-    if (isTab) return;
-    const el = shellRef.current;
-    if (!el) return;
-    const update = () => {
-      const w = el.offsetWidth;
-      const parentW = el.parentElement?.offsetWidth ?? 0;
-      if (w > 60) {
-        setLockedWidth(w);
-        if (parentW > 0) ratioRef.current = w / parentW;
-      }
-    };
-    update();
-    const ro = new ResizeObserver(update);
-    ro.observe(el);
-    if (el.parentElement) ro.observe(el.parentElement);
-    return () => ro.disconnect();
-  }, [isTab, mode]);
-
-  // While collapsed as a tab: keep locked width in sync with the parent's
-  // current size so the off-screen body never overflows narrower viewports.
-  useEffect(() => {
-    if (!isTab) return;
-    const el = shellRef.current;
-    const parent = el?.parentElement;
-    if (!el || !parent) return;
-    const recompute = () => {
-      const ratio = ratioRef.current;
-      if (!ratio) return;
-      const parentW = parent.offsetWidth;
-      if (parentW > 0) setLockedWidth(Math.max(60, parentW * ratio));
-    };
-    recompute();
-    const ro = new ResizeObserver(recompute);
-    ro.observe(parent);
-    window.addEventListener("resize", recompute);
-    return () => {
-      ro.disconnect();
-      window.removeEventListener("resize", recompute);
-    };
-  }, [isTab]);
 
   return (
     <motion.div
-      ref={shellRef}
       initial={false}
       animate={MODE_STYLE[mode]}
       transition={SHELL_TRANSITION}
-      style={{ minWidth: 0 }}
-      className={`${borderClass} relative overflow-hidden ${isTab ? "bg-cream-50 hover:bg-cream-100 cursor-pointer" : bodyBg}`}
-      onClick={isTab ? onTabClick : undefined}
-      role={isTab ? "button" : undefined}
-      aria-label={isTab && title ? `Tilbage til ${title}` : undefined}
-      tabIndex={isTab ? 0 : undefined}
-      onKeyDown={isTab ? (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); onTabClick?.(); } } : undefined}
+      style={{ minWidth: 0, scrollSnapAlign: "end", scrollSnapStop: "always" }}
+      className={`relative overflow-hidden ${bodyBg}`}
     >
-
-      {/* Tab label — slides in from left when becoming a tab */}
-      <motion.div
-        initial={false}
-        animate={{ x: isTab ? "0%" : "-100%" }}
-        transition={CONTENT_TRANSITION}
-        style={{ pointerEvents: isTab ? "auto" : "none" }}
-        className="absolute inset-0 flex items-start justify-center pt-5 pb-4 group z-10"
-        aria-hidden={!isTab}
-      >
-        {title && (
-          <div className="text-[10px] uppercase tracking-[0.18em] text-mint-950/50 font-bold group-hover:text-mint-950 transition-colors [writing-mode:vertical-rl] rotate-180 truncate max-h-[14rem]">
-            {title}
-          </div>
-        )}
-      </motion.div>
-
-      {/* Body content — keeps expanded width while sliding out to the left */}
-      <motion.div
-        initial={false}
-        animate={{ x: isTab ? "-100%" : "0%" }}
-        transition={CONTENT_TRANSITION}
-        style={{
-          pointerEvents: isTab ? "none" : "auto",
-          width: isTab && lockedWidth ? lockedWidth : "100%",
-        }}
-        className="min-w-0"
-        aria-hidden={isTab}
-      >
+      <div className="min-w-0 w-full">
         {children}
-      </motion.div>
+      </div>
     </motion.div>
   );
 }
+
 
 
 
@@ -1304,9 +1219,9 @@ function CategoryPostsTabs({
   const modeAt = (i: number): ColMode => {
     if (visibleCount === 1) return "full";
     if (i === visibleCount - 1) return "main";
-    if (i === visibleCount - 2) return "secondary";
-    return "tab";
+    return "secondary";
   };
+
 
   useEffect(() => {
     const el = scrollerRef.current;
@@ -1325,7 +1240,11 @@ function CategoryPostsTabs({
 
       <LayoutGroup>
         <div className="bg-white rounded-3xl border border-cream-300 overflow-hidden">
-          <div ref={scrollerRef} className="flex overflow-x-auto scroll-smooth">
+          <div
+            ref={scrollerRef}
+            className="flex overflow-x-auto scroll-smooth overscroll-x-contain"
+            style={{ scrollSnapType: "x mandatory", WebkitOverflowScrolling: "touch" }}
+          >
             {columns.map((node, i) => {
               const props = (node as React.ReactElement<ColumnShellBodyProps>).props;
               return (

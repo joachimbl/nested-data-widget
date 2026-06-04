@@ -1131,7 +1131,7 @@ export function Stat({ label, value, sub, tone = "mint" }: { label: string; valu
   );
 }
 
-export function ReceiptView({ receipt, onBack }: { receipt: Receipt; onBack?: () => void }) {
+export function ReceiptView({ receipt, cat, post, item, onBack }: { receipt: Receipt; cat?: Category; post?: Post; item?: Item; onBack?: () => void }) {
   return (
     <div className="max-w-md mx-auto">
       {onBack && (
@@ -1140,6 +1140,26 @@ export function ReceiptView({ receipt, onBack }: { receipt: Receipt; onBack?: ()
         </div>
       )}
       <div className="bg-white rounded-3xl border border-cream-300 p-8 shadow-[0_8px_40px_-12px_rgba(2,44,34,0.15)]">
+        {(cat || post || item) && (
+          <div className="mb-4 flex items-center gap-2 flex-wrap">
+            {cat && (
+              <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-bold bg-cream-100 text-mint-950 border border-cream-300">
+                <cat.icon className="h-3 w-3" />
+                {cat.name}
+              </span>
+            )}
+            {post && (
+              <span className="inline-flex items-center px-2.5 py-1 rounded-full text-[11px] font-bold bg-cream-100 text-mint-950/70 border border-cream-300">
+                {post.name}
+              </span>
+            )}
+            {item && (
+              <span className="inline-flex items-center px-2.5 py-1 rounded-full text-[11px] font-bold bg-mint-50 text-mint-700 border border-mint-200">
+                {item.name}
+              </span>
+            )}
+          </div>
+        )}
         <div className="flex items-start justify-between gap-4">
           <div>
             <h1 className="font-display text-3xl font-bold tracking-tight">{receipt.vendor}</h1>

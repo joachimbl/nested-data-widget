@@ -727,7 +727,7 @@ function OverviewView({
           onClick={onOpenCalendar}
           className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-mint-950 text-cream-50 text-sm font-bold hover:bg-mint-900 transition-colors"
         >
-          Kalender <ArrowRight className="h-4 w-4" />
+          Kalenderoverblik <ArrowRight className="h-4 w-4" />
         </button>
       </div>
 

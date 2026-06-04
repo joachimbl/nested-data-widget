@@ -1117,7 +1117,7 @@ function OverviewView({
                           </div>
                         </div>
                         <div className="shrink-0 text-right w-24">
-                          <div className="font-numeric font-bold tabular text-sm text-rose-700 flex items-center justify-end gap-1.5">
+                          <div className="font-numeric font-bold tabular text-sm text-purple-700 flex items-center justify-end gap-1.5">
                             {krShort(d.monthly)}
                           </div>
                           <div className="text-[11px] text-mint-950/40 font-bold font-numeric tabular mt-0.5">/md</div>

@@ -928,10 +928,199 @@ function CategoryPostsTabs({
   const cat = path.cat ? cats.find((c) => c.key === path.cat) ?? null : null;
   const post = cat && path.post ? cat.posts.find((p) => p.key === path.post) ?? null : null;
   const item = post && path.item ? post.items?.find((it) => it.key === path.item) ?? null : null;
-  const receipt = item && typeof path.receipt === "number" ? item.seneste?.[path.receipt] ?? null : null;
+  // Receipts source: item-level if drilled to an item, else post-level when post has no items
+  const receiptSource: Receipt[] | undefined =
+    item?.seneste ?? (post && !post.items ? post.seneste : undefined);
+  const receipt =
+    typeof path.receipt === "number" ? receiptSource?.[path.receipt] ?? null : null;
 
   const scrollerRef = useRef<HTMLDivElement>(null);
-  const visibleCount = 1 + (cat ? 1 : 0) + (post ? 1 : 0) + (item ? 1 : 0) + (receipt ? 1 : 0);
+
+  // Build columns in order
+  const columns: React.ReactNode[] = [];
+
+  // Col: Categories
+  columns.push(
+    <ColumnShellBody key="cats" onTabClick={() => setPath({})} tabTitle="Kategorier">
+      {cats.map((c, i) => {
+        const overPosts = c.posts.filter((p) =>
+          p.status === "over" || (p.items?.some((it) => it.status === "over") ?? false)
+        );
+        const alertLabel = overPosts.length
+          ? overPosts.length === 1
+            ? `${overPosts[0].name} over budget`
+            : `${overPosts.length} poster over budget`
+          : undefined;
+        return (
+          <div key={c.key} className={i === 0 ? "" : "border-t border-cream-200"}>
+            <ExploreRow
+              onClick={() => setPath((p) => (p.cat === c.key ? {} : { cat: c.key }))}
+              left={<c.icon className="h-5 w-5" />}
+              name={c.name}
+              spent={c.spent}
+              budget={c.budget}
+              status={c.status}
+              isActive={c.key === path.cat}
+              alertLabel={alertLabel}
+            />
+          </div>
+        );
+      })}
+    </ColumnShellBody>
+  );
+
+  // Col: Posts in cat
+  if (cat) {
+    columns.push(
+      <ColumnShellBody key={`posts-${cat.key}`} tabTitle={cat.name} onTabClick={() => setPath({ cat: cat.key })}>
+        {cat.posts.length === 0 ? (
+          <div className="text-center py-10 px-5">
+            <div className="mx-auto h-10 w-10 rounded-xl bg-cream-50 border border-dashed border-cream-300 flex items-center justify-center text-mint-950/40 mb-2">
+              <Plus className="h-4 w-4" />
+            </div>
+            <div className="text-sm font-bold text-mint-950">Ingen poster endnu</div>
+            <button
+              onClick={() => onNavigate({ level: "category", cat: cat.key })}
+              className="mt-3 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-mint-950 text-cream-50 text-xs font-bold hover:bg-mint-900 transition-colors"
+            >
+              <Plus className="h-3.5 w-3.5" /> Tilføj første post
+            </button>
+          </div>
+        ) : (
+          cat.posts.map((p, i) => {
+            const overItems = p.items?.filter((it) => it.status === "over") ?? [];
+            const alertLabel = overItems.length
+              ? overItems.length === 1
+                ? `${overItems[0].name} over budget`
+                : `${overItems.length} ting over budget`
+              : undefined;
+            return (
+              <div key={p.key} className={i === 0 ? "" : "border-t border-cream-200"}>
+                <ExploreRow
+                  onClick={() =>
+                    setPath((cur) =>
+                      cur.post === p.key ? { cat: cur.cat } : { cat: cur.cat, post: p.key }
+                    )
+                  }
+                  name={p.name}
+                  helper={p.helper}
+                  spent={p.spent}
+                  budget={p.budget}
+                  status={p.status}
+                  isActive={p.key === path.post}
+                  alertLabel={alertLabel}
+                />
+              </div>
+            );
+          })
+        )}
+      </ColumnShellBody>
+    );
+  }
+
+  // Col: items (if post has items) OR receipts (if post has direct seneste)
+  if (post) {
+    if (post.items && post.items.length > 0) {
+      columns.push(
+        <ColumnShellBody
+          key={`items-${post.key}`}
+          tabTitle={post.name}
+          onTabClick={() => setPath({ cat: path.cat, post: post.key })}
+        >
+          {post.items.map((it, i) => (
+            <div key={it.key} className={i === 0 ? "" : "border-t border-cream-200"}>
+              <ExploreRow
+                onClick={() =>
+                  setPath((cur) =>
+                    cur.item === it.key
+                      ? { cat: cur.cat, post: cur.post }
+                      : { cat: cur.cat, post: cur.post, item: it.key }
+                  )
+                }
+                name={it.name}
+                spent={it.spent}
+                budget={it.budget}
+                status={it.status}
+                isActive={it.key === path.item}
+              />
+            </div>
+          ))}
+        </ColumnShellBody>
+      );
+    } else {
+      columns.push(
+        <ColumnShellBody
+          key={`receipts-${post.key}`}
+          tabTitle={post.name}
+          onTabClick={() => setPath({ cat: path.cat, post: post.key })}
+        >
+          <ReceiptList
+            list={post.seneste ?? []}
+            activeIndex={path.receipt}
+            onPick={(i) =>
+              setPath((cur) =>
+                cur.receipt === i
+                  ? { cat: cur.cat, post: cur.post }
+                  : { cat: cur.cat, post: cur.post, receipt: i }
+              )
+            }
+          />
+        </ColumnShellBody>
+      );
+    }
+  }
+
+  // Col: receipts of selected item
+  if (item) {
+    columns.push(
+      <ColumnShellBody
+        key={`item-receipts-${item.key}`}
+        tabTitle={item.name}
+        onTabClick={() => setPath({ cat: path.cat, post: path.post, item: item.key })}
+      >
+        <ReceiptList
+          list={item.seneste ?? []}
+          activeIndex={path.receipt}
+          onPick={(i) =>
+            setPath((cur) =>
+              cur.receipt === i
+                ? { cat: cur.cat, post: cur.post, item: cur.item }
+                : { cat: cur.cat, post: cur.post, item: cur.item, receipt: i }
+            )
+          }
+        />
+      </ColumnShellBody>
+    );
+  }
+
+  // Col: receipt detail
+  if (receipt) {
+    columns.push(
+      <ColumnShellBody key={`receipt-${path.receipt}`} tabTitle={`Kvittering`}>
+        <div className="px-5 sm:px-6 py-5">
+          <div className="flex items-baseline justify-between gap-3">
+            <div className="font-display text-2xl font-bold tracking-tight">{receipt.vendor}</div>
+            <div className="text-xs font-bold text-mint-950/50 font-numeric tabular">{receipt.date}</div>
+          </div>
+          <div className="text-xs text-mint-950/55 font-bold mt-1">Overført fra {receipt.account}</div>
+          <div className="mt-4 space-y-2">
+            {receipt.lines.map((l, i) => (
+              <div key={i} className="flex items-baseline justify-between text-sm">
+                <span className="text-mint-950/70 font-bold">{l.label}</span>
+                <span className="font-numeric tabular font-bold text-mint-950">{kr(l.amount)}</span>
+              </div>
+            ))}
+          </div>
+          <div className="mt-4 pt-3 border-t border-cream-200 flex items-baseline justify-between">
+            <span className="text-xs uppercase tracking-[0.18em] text-mint-950/50 font-bold">I alt</span>
+            <span className="font-numeric tabular font-bold text-2xl text-mint-950">{kr(receipt.amount)}</span>
+          </div>
+        </div>
+      </ColumnShellBody>
+    );
+  }
+
+  const visibleCount = columns.length;
   const depth = visibleCount - 1;
   const modeAt = (i: number): ColMode => {
     if (visibleCount === 1) return "full";
@@ -956,213 +1145,81 @@ function CategoryPostsTabs({
       </div>
 
       <LayoutGroup>
-      <div className="bg-white rounded-3xl border border-cream-300 overflow-hidden">
-        <div
-          ref={scrollerRef}
-          className="flex overflow-x-auto scroll-smooth"
-        >
-          {/* Column 1: Categories */}
-          <ColumnShell
-            first
-            mode={modeAt(0)}
-            title="Kategorier"
-            onTabClick={() => setPath({})}
-          >
-          {cats.map((c, i) => {
-            const overPosts = c.posts.filter((p) =>
-              p.status === "over" || (p.items?.some((it) => it.status === "over") ?? false)
-            );
-            const alertLabel = overPosts.length
-              ? overPosts.length === 1
-                ? `${overPosts[0].name} over budget`
-                : `${overPosts.length} poster over budget`
-              : undefined;
-            return (
-              <div key={c.key} className={i === 0 ? "" : "border-t border-cream-200"}>
-                <ExploreRow
-                  onClick={() =>
-                    setPath((p) =>
-                      p.cat === c.key ? {} : { cat: c.key }
-                    )
-                  }
-                  left={<c.icon className="h-5 w-5" />}
-                  name={c.name}
-                  spent={c.spent}
-                  budget={c.budget}
-                  status={c.status}
-                  isActive={c.key === path.cat}
-                  alertLabel={alertLabel}
-                />
-              </div>
-            );
-          })}
-        </ColumnShell>
-
-        {/* Column 2: Posts in cat */}
-        {cat && (
-          <ColumnShell
-            title={cat.name}
-            mode={modeAt(1)}
-            onTabClick={() => setPath({ cat: path.cat })}
-          >
-            {cat.posts.length === 0 ? (
-              <div className="text-center py-10 px-5">
-                <div className="mx-auto h-10 w-10 rounded-xl bg-cream-50 border border-dashed border-cream-300 flex items-center justify-center text-mint-950/40 mb-2">
-                  <Plus className="h-4 w-4" />
-                </div>
-                <div className="text-sm font-bold text-mint-950">Ingen poster endnu</div>
-                <button
-                  onClick={() => onNavigate({ level: "category", cat: cat.key })}
-                  className="mt-3 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-mint-950 text-cream-50 text-xs font-bold hover:bg-mint-900 transition-colors"
+        <div className="bg-white rounded-3xl border border-cream-300 overflow-hidden">
+          <div ref={scrollerRef} className="flex overflow-x-auto scroll-smooth">
+            {columns.map((node, i) => {
+              const props = (node as React.ReactElement<ColumnShellBodyProps>).props;
+              return (
+                <ColumnShell
+                  key={(node as React.ReactElement).key ?? i}
+                  first={i === 0}
+                  mode={modeAt(i)}
+                  title={props.tabTitle}
+                  onTabClick={props.onTabClick}
                 >
-                  <Plus className="h-3.5 w-3.5" /> Tilføj første post
-                </button>
-              </div>
-            ) : (
-              cat.posts.map((p, i) => {
-                const overItems = p.items?.filter((it) => it.status === "over") ?? [];
-                const alertLabel = overItems.length
-                  ? overItems.length === 1
-                    ? `${overItems[0].name} over budget`
-                    : `${overItems.length} ting over budget`
-                  : undefined;
-                return (
-                  <div key={p.key} className={"border-t border-cream-200"}>
-                    <ExploreRow
-                      onClick={() =>
-                        setPath((cur) =>
-                          cur.post === p.key
-                            ? { cat: cur.cat }
-                            : { cat: cur.cat, post: p.key }
-                        )
-                      }
-                      name={p.name}
-                      helper={p.helper}
-                      spent={p.spent}
-                      budget={p.budget}
-                      status={p.status}
-                      isActive={p.key === path.post}
-                      alertLabel={alertLabel}
-                    />
-                  </div>
-                );
-              })
-            )}
-          </ColumnShell>
-        )}
-
-        {/* Column 3: Items (forbrug) in post */}
-        {post && (
-          <ColumnShell
-            title={post.name}
-            mode={modeAt(2)}
-            onTabClick={() => setPath({ cat: path.cat, post: path.post })}
-          >
-            {!post.items || post.items.length === 0 ? (
-              <div className="text-center py-10 px-5 text-sm text-mint-950/60 font-bold">
-                Ingen forbrug registreret
-              </div>
-            ) : (
-              post.items.map((it, i) => (
-                <div key={it.key} className={i === 0 ? "" : "border-t border-cream-200"}>
-                  <ExploreRow
-                    onClick={() =>
-                      setPath((cur) =>
-                        cur.item === it.key
-                          ? { cat: cur.cat, post: cur.post }
-                          : { cat: cur.cat, post: cur.post, item: it.key }
-                      )
-                    }
-                    name={it.name}
-                    spent={it.spent}
-                    budget={it.budget}
-                    status={it.status}
-                    isActive={it.key === path.item}
-                  />
-                </div>
-              ))
-            )}
-          </ColumnShell>
-        )}
-
-        {/* Column 4: Payments (seneste betalinger) for item */}
-        {item && (
-          <ColumnShell
-            title={item.name}
-            mode={modeAt(3)}
-            onTabClick={() => setPath({ cat: path.cat, post: path.post, item: path.item })}
-          >
-            {!item.seneste || item.seneste.length === 0 ? (
-              <div className="text-center py-10 px-5 text-sm text-mint-950/60 font-bold">
-                Ingen betalinger
-              </div>
-            ) : (
-              item.seneste.map((r, i) => {
-                const isActive = path.receipt === i;
-                return (
-                  <button
-                    key={i}
-                    onClick={() =>
-                      setPath((cur) =>
-                        cur.receipt === i
-                          ? { cat: cur.cat, post: cur.post, item: cur.item }
-                          : { cat: cur.cat, post: cur.post, item: cur.item, receipt: i }
-                      )
-                    }
-                    aria-current={isActive ? "true" : undefined}
-                    className={`relative w-full text-left px-5 sm:px-6 py-4 flex items-center gap-4 transition-colors ${
-                      i === 0 ? "border-t border-cream-200" : "border-t border-cream-200"
-                    } ${isActive ? "bg-cream-50" : "hover:bg-cream-50"}`}
-                  >
-                    {isActive && (
-                      <span aria-hidden className="absolute left-0 top-3 bottom-3 w-[3px] rounded-r-full bg-mint-500" />
-                    )}
-                    <div className="flex-1 min-w-0">
-                      <div className="font-bold text-mint-950 truncate">{r.vendor}</div>
-                      <div className="text-xs text-mint-950/50 font-bold mt-0.5 font-numeric tabular">{r.date}</div>
-                    </div>
-                    <div className="font-numeric tabular font-bold text-sm text-mint-950">{kr(r.amount)}</div>
-                    <ArrowRight className="h-4 w-4 text-mint-950/30 shrink-0" />
-                  </button>
-                );
-              })
-            )}
-          </ColumnShell>
-        )}
-
-        {/* Column 5: Receipt */}
-        {receipt && item && (
-          <ColumnShell
-            title={`Kvittering · ${receipt.vendor}`}
-            mode={modeAt(4)}
-          >
-            <div className="px-5 sm:px-6 py-4 border-t border-cream-200">
-              <div className="flex items-baseline justify-between gap-3">
-                <div className="font-display text-2xl font-bold tracking-tight">{receipt.vendor}</div>
-                <div className="text-xs font-bold text-mint-950/50 font-numeric tabular">{receipt.date}</div>
-              </div>
-              <div className="text-xs text-mint-950/55 font-bold mt-1">Overført fra {receipt.account}</div>
-              <div className="mt-4 space-y-2">
-                {receipt.lines.map((l, i) => (
-                  <div key={i} className="flex items-baseline justify-between text-sm">
-                    <span className="text-mint-950/70 font-bold">{l.label}</span>
-                    <span className="font-numeric tabular font-bold text-mint-950">{kr(l.amount)}</span>
-                  </div>
-                ))}
-              </div>
-              <div className="mt-4 pt-3 border-t border-cream-200 flex items-baseline justify-between">
-                <span className="text-xs uppercase tracking-[0.18em] text-mint-950/50 font-bold">I alt</span>
-                <span className="font-numeric tabular font-bold text-2xl text-mint-950">{kr(receipt.amount)}</span>
-              </div>
-            </div>
-          </ColumnShell>
-        )}
+                  {props.children}
+                </ColumnShell>
+              );
+            })}
+          </div>
         </div>
-      </div>
       </LayoutGroup>
     </section>
   );
 }
+
+type ColumnShellBodyProps = {
+  tabTitle?: string;
+  onTabClick?: () => void;
+  children: React.ReactNode;
+};
+// Passthrough element — only its props are read above to build ColumnShells.
+function ColumnShellBody(_props: ColumnShellBodyProps) {
+  return null;
+}
+
+function ReceiptList({
+  list, activeIndex, onPick,
+}: {
+  list: Receipt[];
+  activeIndex?: number;
+  onPick: (i: number) => void;
+}) {
+  if (list.length === 0) {
+    return (
+      <div className="text-center py-10 px-5 text-sm text-mint-950/60 font-bold">
+        Ingen betalinger
+      </div>
+    );
+  }
+  return (
+    <>
+      {list.map((r, i) => {
+        const isActive = activeIndex === i;
+        return (
+          <button
+            key={i}
+            onClick={() => onPick(i)}
+            aria-current={isActive ? "true" : undefined}
+            className={`relative w-full text-left px-4 sm:px-5 py-3 flex items-center gap-3 transition-colors ${
+              i === 0 ? "" : "border-t border-cream-200"
+            } ${isActive ? "bg-cream-50" : "hover:bg-cream-50"}`}
+          >
+            {isActive && (
+              <span aria-hidden className="absolute left-0 top-2 bottom-2 w-[3px] rounded-r-full bg-mint-500" />
+            )}
+            <div className="flex-1 min-w-0">
+              <div className="font-bold text-mint-950 truncate text-[15px]">{r.vendor}</div>
+              <div className="text-[11px] text-mint-950/50 font-bold mt-0.5 font-numeric tabular">{r.date}</div>
+            </div>
+            <div className="font-numeric tabular font-bold text-[15px] text-mint-950 shrink-0">{kr(r.amount)}</div>
+          </button>
+        );
+      })}
+    </>
+  );
+}
+
 
 function OverviewView({
   categories: cats,

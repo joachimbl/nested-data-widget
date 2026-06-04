@@ -60,6 +60,7 @@ export type Post = {
   status: Status;
   trend: { m: number; v: number }[];
   items?: Item[];
+  seneste?: Receipt[];
 };
 
 export type Item = {
@@ -236,40 +237,31 @@ export const categories: Category[] = [
     trend: trend(3800, 320),
     posts: [
       { key: "dagligvarer", name: "Dagligvarer", helper: "Netto, Rema, Brugsen", budget: 3600, spent: 3180, status: "ok", trend: trend(3000, 220),
-        items: [
-          { key: "netto", name: "Netto", budget: 2000, spent: 1820, status: "ok", trend: trend(1700, 140),
-            seneste: [
-              { date: "3/3-2026", vendor: "Netto Nørrebro", amount: 412, account: "Lønkonto · 3409",
-                lines: [{ label: "Dagligvarer", amount: 380 }, { label: "Pant retur", amount: -8 }, { label: "Pose", amount: 4 }, { label: "Afrunding", amount: 36 }] },
-              { date: "27/2-2026", vendor: "Netto Nørrebro", amount: 286, account: "Lønkonto · 3409",
-                lines: [{ label: "Dagligvarer", amount: 274 }, { label: "Pose", amount: 4 }, { label: "Afrunding", amount: 8 }] },
-            ] },
-          { key: "rema", name: "Rema 1000", budget: 1200, spent: 1080, status: "ok", trend: trend(1000, 90),
-            seneste: [
-              { date: "1/3-2026", vendor: "Rema 1000", amount: 318, account: "Lønkonto · 3409",
-                lines: [{ label: "Dagligvarer", amount: 312 }, { label: "Pose", amount: 6 }] },
-            ] },
-          { key: "brugsen", name: "Brugsen", budget: 400, spent: 280, status: "ok", trend: trend(260, 30) },
+        seneste: [
+          { date: "3/3-2026", vendor: "Netto Nørrebro", amount: 412, account: "Lønkonto · 3409",
+            lines: [{ label: "Dagligvarer", amount: 380 }, { label: "Pant retur", amount: -8 }, { label: "Pose", amount: 4 }, { label: "Afrunding", amount: 36 }] },
+          { date: "1/3-2026", vendor: "Rema 1000", amount: 318, account: "Lønkonto · 3409",
+            lines: [{ label: "Dagligvarer", amount: 312 }, { label: "Pose", amount: 6 }] },
+          { date: "27/2-2026", vendor: "Netto Nørrebro", amount: 286, account: "Lønkonto · 3409",
+            lines: [{ label: "Dagligvarer", amount: 274 }, { label: "Pose", amount: 4 }, { label: "Afrunding", amount: 8 }] },
+          { date: "22/2-2026", vendor: "Brugsen", amount: 164, account: "Lønkonto · 3409",
+            lines: [{ label: "Dagligvarer", amount: 158 }, { label: "Pose", amount: 6 }] },
         ] },
       { key: "takeaway", name: "Take-away", helper: "Wolt, pizza, sushi", budget: 800, spent: 620, status: "ok", trend: trend(540, 110),
-        items: [
-          { key: "wolt", name: "Wolt", budget: 500, spent: 410, status: "ok", trend: trend(380, 70),
-            seneste: [
-              { date: "28/2-2026", vendor: "Wolt", amount: 184, account: "Lønkonto · 3409",
-                lines: [{ label: "Sushi Lovers", amount: 152 }, { label: "Leveringsgebyr", amount: 25 }, { label: "Drikkepenge", amount: 7 }] },
-              { date: "21/2-2026", vendor: "Wolt", amount: 142, account: "Lønkonto · 3409",
-                lines: [{ label: "Hanoi Street", amount: 118 }, { label: "Leveringsgebyr", amount: 18 }, { label: "Drikkepenge", amount: 6 }] },
-            ] },
-          { key: "pizza", name: "Pizza & kebab", budget: 300, spent: 210, status: "ok", trend: trend(180, 40) },
+        seneste: [
+          { date: "28/2-2026", vendor: "Wolt · Sushi Lovers", amount: 184, account: "Lønkonto · 3409",
+            lines: [{ label: "Sushi Lovers", amount: 152 }, { label: "Leveringsgebyr", amount: 25 }, { label: "Drikkepenge", amount: 7 }] },
+          { date: "21/2-2026", vendor: "Wolt · Hanoi Street", amount: 142, account: "Lønkonto · 3409",
+            lines: [{ label: "Hanoi Street", amount: 118 }, { label: "Leveringsgebyr", amount: 18 }, { label: "Drikkepenge", amount: 6 }] },
+          { date: "14/2-2026", vendor: "Pizza Roma", amount: 210, account: "Lønkonto · 3409",
+            lines: [{ label: "2 pizzaer", amount: 198 }, { label: "Levering", amount: 12 }] },
         ] },
-      { key: "cafe", name: "Café & ude", budget: 400, spent: 320, status: "ok", trend: trend(290, 70),
-        items: [
-          { key: "kaffe", name: "Kaffe", budget: 200, spent: 180, status: "ok", trend: trend(160, 30),
-            seneste: [
-              { date: "2/3-2026", vendor: "Coffee Collective", amount: 48, account: "Lønkonto · 3409",
-                lines: [{ label: "Filter coffee", amount: 42 }, { label: "Pant", amount: 6 }] },
-            ] },
-          { key: "brunch", name: "Brunch & frokost", budget: 200, spent: 140, status: "ok", trend: trend(120, 30) },
+      { key: "cafe", name: "Café & ude", helper: "Kaffe, brunch", budget: 400, spent: 320, status: "ok", trend: trend(290, 70),
+        seneste: [
+          { date: "2/3-2026", vendor: "Coffee Collective", amount: 48, account: "Lønkonto · 3409",
+            lines: [{ label: "Filter coffee", amount: 42 }, { label: "Pant", amount: 6 }] },
+          { date: "23/2-2026", vendor: "Mad & Kaffe", amount: 215, account: "Lønkonto · 3409",
+            lines: [{ label: "Brunch", amount: 195 }, { label: "Drikkepenge", amount: 20 }] },
         ] },
     ],
   },
@@ -282,33 +274,28 @@ export const categories: Category[] = [
     status: "ok",
     trend: trend(1500, 130),
     posts: [
-      { key: "rejsekort", name: "Rejsekort & bus", budget: 900, spent: 840, status: "ok", trend: trend(780, 60),
-        items: [
-          { key: "rejsekort-opt", name: "Rejsekort optankning", budget: 700, spent: 660, status: "ok", trend: trend(620, 40),
-            seneste: [
-              { date: "20/2-2026", vendor: "Rejsekort", amount: 300, account: "Lønkonto · 3409",
-                lines: [{ label: "Optankning", amount: 300 }] },
-              { date: "5/2-2026", vendor: "Rejsekort", amount: 200, account: "Lønkonto · 3409",
-                lines: [{ label: "Optankning", amount: 200 }] },
-            ] },
-          { key: "enkeltbillet", name: "Enkeltbilletter", budget: 200, spent: 180, status: "ok", trend: trend(160, 20) },
+      { key: "rejsekort", name: "Rejsekort & bus", helper: "Rejsekort, enkeltbilletter", budget: 900, spent: 840, status: "ok", trend: trend(780, 60),
+        seneste: [
+          { date: "20/2-2026", vendor: "Rejsekort optankning", amount: 300, account: "Lønkonto · 3409",
+            lines: [{ label: "Optankning", amount: 300 }] },
+          { date: "12/2-2026", vendor: "DOT enkeltbillet", amount: 24, account: "Lønkonto · 3409",
+            lines: [{ label: "2 zoner", amount: 24 }] },
+          { date: "5/2-2026", vendor: "Rejsekort optankning", amount: 200, account: "Lønkonto · 3409",
+            lines: [{ label: "Optankning", amount: 200 }] },
         ] },
-      { key: "delebil", name: "Delebil", budget: 600, spent: 540, status: "ok", trend: trend(480, 80),
-        items: [
-          { key: "greenmob", name: "GreenMobility", budget: 600, spent: 540, status: "ok", trend: trend(480, 80),
-            seneste: [
-              { date: "24/2-2026", vendor: "GreenMobility", amount: 187, account: "Lønkonto · 3409",
-                lines: [{ label: "Tur · 42 min", amount: 168 }, { label: "Startgebyr", amount: 19 }] },
-            ] },
+      { key: "delebil", name: "Delebil", helper: "GreenMobility", budget: 600, spent: 540, status: "ok", trend: trend(480, 80),
+        seneste: [
+          { date: "24/2-2026", vendor: "GreenMobility", amount: 187, account: "Lønkonto · 3409",
+            lines: [{ label: "Tur · 42 min", amount: 168 }, { label: "Startgebyr", amount: 19 }] },
+          { date: "10/2-2026", vendor: "GreenMobility", amount: 142, account: "Lønkonto · 3409",
+            lines: [{ label: "Tur · 31 min", amount: 124 }, { label: "Startgebyr", amount: 18 }] },
         ] },
-      { key: "cykel", name: "Cykel & småt", budget: 300, spent: 260, status: "ok", trend: trend(220, 40),
-        items: [
-          { key: "service", name: "Cykelservice", budget: 200, spent: 180, status: "ok", trend: trend(160, 30),
-            seneste: [
-              { date: "10/2-2026", vendor: "Christiania Cykler", amount: 425, account: "Lønkonto · 3409",
-                lines: [{ label: "Service", amount: 350 }, { label: "Kæde", amount: 75 }] },
-            ] },
-          { key: "lygte", name: "Lygter & småt", budget: 100, spent: 80, status: "ok", trend: trend(60, 20) },
+      { key: "cykel", name: "Cykel & småt", helper: "Service, lygter", budget: 300, spent: 260, status: "ok", trend: trend(220, 40),
+        seneste: [
+          { date: "10/2-2026", vendor: "Christiania Cykler", amount: 425, account: "Lønkonto · 3409",
+            lines: [{ label: "Service", amount: 350 }, { label: "Kæde", amount: 75 }] },
+          { date: "2/2-2026", vendor: "Bike Shop", amount: 95, account: "Lønkonto · 3409",
+            lines: [{ label: "Lygter", amount: 95 }] },
         ] },
     ],
   },
@@ -335,15 +322,14 @@ export const categories: Category[] = [
             ] },
           { key: "nyt", name: "Avis & podcast", budget: 100, spent: 100, status: "ok", trend: trend(100, 0) },
         ] },
-      { key: "oplevelser", name: "Oplevelser", budget: 1200, spent: 720, status: "ok", trend: trend(600, 180),
-        items: [
-          { key: "biograf", name: "Biograf & teater", budget: 400, spent: 240, status: "ok", trend: trend(200, 60),
-            seneste: [
-              { date: "22/2-2026", vendor: "Empire Bio", amount: 220, account: "Lønkonto · 3409",
-                lines: [{ label: "2 billetter", amount: 180 }, { label: "Popcorn", amount: 40 }] },
-            ] },
-          { key: "konsert", name: "Koncert", budget: 500, spent: 320, status: "ok", trend: trend(280, 80) },
-          { key: "rejse", name: "Mindre rejser", budget: 300, spent: 160, status: "ok", trend: trend(120, 50) },
+      { key: "oplevelser", name: "Oplevelser", helper: "Biograf, koncert, rejser", budget: 1200, spent: 720, status: "ok", trend: trend(600, 180),
+        seneste: [
+          { date: "22/2-2026", vendor: "Empire Bio", amount: 220, account: "Lønkonto · 3409",
+            lines: [{ label: "2 billetter", amount: 180 }, { label: "Popcorn", amount: 40 }] },
+          { date: "14/2-2026", vendor: "Vega · Koncert", amount: 480, account: "Lønkonto · 3409",
+            lines: [{ label: "2 billetter", amount: 460 }, { label: "Gebyr", amount: 20 }] },
+          { date: "5/2-2026", vendor: "DSB · Aarhus tur", amount: 320, account: "Lønkonto · 3409",
+            lines: [{ label: "Returbillet", amount: 320 }] },
         ] },
       { key: "sport", name: "Sport", budget: 450, spent: 212, status: "ok", trend: trend(180, 30),
         items: [
@@ -912,13 +898,6 @@ function ColumnShell({
             transition={{ duration: 0.24, ease: [0.22, 1, 0.36, 1] }}
             className="min-w-0"
           >
-            {title && mode !== "full" && (
-              <div className="px-5 sm:px-6 pt-5 pb-2">
-                <div className="text-[11px] uppercase tracking-[0.18em] text-mint-950/40 font-bold truncate">
-                  {title}
-                </div>
-              </div>
-            )}
             <div>{children}</div>
           </motion.div>
         )}
@@ -942,10 +921,199 @@ function CategoryPostsTabs({
   const cat = path.cat ? cats.find((c) => c.key === path.cat) ?? null : null;
   const post = cat && path.post ? cat.posts.find((p) => p.key === path.post) ?? null : null;
   const item = post && path.item ? post.items?.find((it) => it.key === path.item) ?? null : null;
-  const receipt = item && typeof path.receipt === "number" ? item.seneste?.[path.receipt] ?? null : null;
+  // Receipts source: item-level if drilled to an item, else post-level when post has no items
+  const receiptSource: Receipt[] | undefined =
+    item?.seneste ?? (post && !post.items ? post.seneste : undefined);
+  const receipt =
+    typeof path.receipt === "number" ? receiptSource?.[path.receipt] ?? null : null;
 
   const scrollerRef = useRef<HTMLDivElement>(null);
-  const visibleCount = 1 + (cat ? 1 : 0) + (post ? 1 : 0) + (item ? 1 : 0) + (receipt ? 1 : 0);
+
+  // Build columns in order
+  const columns: React.ReactNode[] = [];
+
+  // Col: Categories
+  columns.push(
+    <ColumnShellBody key="cats" onTabClick={() => setPath({})} tabTitle="Kategorier">
+      {cats.map((c, i) => {
+        const overPosts = c.posts.filter((p) =>
+          p.status === "over" || (p.items?.some((it) => it.status === "over") ?? false)
+        );
+        const alertLabel = overPosts.length
+          ? overPosts.length === 1
+            ? `${overPosts[0].name} over budget`
+            : `${overPosts.length} poster over budget`
+          : undefined;
+        return (
+          <div key={c.key} className={i === 0 ? "" : "border-t border-cream-200"}>
+            <ExploreRow
+              onClick={() => setPath((p) => (p.cat === c.key ? {} : { cat: c.key }))}
+              left={<c.icon className="h-5 w-5" />}
+              name={c.name}
+              spent={c.spent}
+              budget={c.budget}
+              status={c.status}
+              isActive={c.key === path.cat}
+              alertLabel={alertLabel}
+            />
+          </div>
+        );
+      })}
+    </ColumnShellBody>
+  );
+
+  // Col: Posts in cat
+  if (cat) {
+    columns.push(
+      <ColumnShellBody key={`posts-${cat.key}`} tabTitle={cat.name} onTabClick={() => setPath({ cat: cat.key })}>
+        {cat.posts.length === 0 ? (
+          <div className="text-center py-10 px-5">
+            <div className="mx-auto h-10 w-10 rounded-xl bg-cream-50 border border-dashed border-cream-300 flex items-center justify-center text-mint-950/40 mb-2">
+              <Plus className="h-4 w-4" />
+            </div>
+            <div className="text-sm font-bold text-mint-950">Ingen poster endnu</div>
+            <button
+              onClick={() => onNavigate({ level: "category", cat: cat.key })}
+              className="mt-3 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-mint-950 text-cream-50 text-xs font-bold hover:bg-mint-900 transition-colors"
+            >
+              <Plus className="h-3.5 w-3.5" /> Tilføj første post
+            </button>
+          </div>
+        ) : (
+          cat.posts.map((p, i) => {
+            const overItems = p.items?.filter((it) => it.status === "over") ?? [];
+            const alertLabel = overItems.length
+              ? overItems.length === 1
+                ? `${overItems[0].name} over budget`
+                : `${overItems.length} ting over budget`
+              : undefined;
+            return (
+              <div key={p.key} className={i === 0 ? "" : "border-t border-cream-200"}>
+                <ExploreRow
+                  onClick={() =>
+                    setPath((cur) =>
+                      cur.post === p.key ? { cat: cur.cat } : { cat: cur.cat, post: p.key }
+                    )
+                  }
+                  name={p.name}
+                  helper={p.helper}
+                  spent={p.spent}
+                  budget={p.budget}
+                  status={p.status}
+                  isActive={p.key === path.post}
+                  alertLabel={alertLabel}
+                />
+              </div>
+            );
+          })
+        )}
+      </ColumnShellBody>
+    );
+  }
+
+  // Col: items (if post has items) OR receipts (if post has direct seneste)
+  if (post) {
+    if (post.items && post.items.length > 0) {
+      columns.push(
+        <ColumnShellBody
+          key={`items-${post.key}`}
+          tabTitle={post.name}
+          onTabClick={() => setPath({ cat: path.cat, post: post.key })}
+        >
+          {post.items.map((it, i) => (
+            <div key={it.key} className={i === 0 ? "" : "border-t border-cream-200"}>
+              <ExploreRow
+                onClick={() =>
+                  setPath((cur) =>
+                    cur.item === it.key
+                      ? { cat: cur.cat, post: cur.post }
+                      : { cat: cur.cat, post: cur.post, item: it.key }
+                  )
+                }
+                name={it.name}
+                spent={it.spent}
+                budget={it.budget}
+                status={it.status}
+                isActive={it.key === path.item}
+              />
+            </div>
+          ))}
+        </ColumnShellBody>
+      );
+    } else {
+      columns.push(
+        <ColumnShellBody
+          key={`receipts-${post.key}`}
+          tabTitle={post.name}
+          onTabClick={() => setPath({ cat: path.cat, post: post.key })}
+        >
+          <ReceiptList
+            list={post.seneste ?? []}
+            activeIndex={path.receipt}
+            onPick={(i) =>
+              setPath((cur) =>
+                cur.receipt === i
+                  ? { cat: cur.cat, post: cur.post }
+                  : { cat: cur.cat, post: cur.post, receipt: i }
+              )
+            }
+          />
+        </ColumnShellBody>
+      );
+    }
+  }
+
+  // Col: receipts of selected item
+  if (item) {
+    columns.push(
+      <ColumnShellBody
+        key={`item-receipts-${item.key}`}
+        tabTitle={item.name}
+        onTabClick={() => setPath({ cat: path.cat, post: path.post, item: item.key })}
+      >
+        <ReceiptList
+          list={item.seneste ?? []}
+          activeIndex={path.receipt}
+          onPick={(i) =>
+            setPath((cur) =>
+              cur.receipt === i
+                ? { cat: cur.cat, post: cur.post, item: cur.item }
+                : { cat: cur.cat, post: cur.post, item: cur.item, receipt: i }
+            )
+          }
+        />
+      </ColumnShellBody>
+    );
+  }
+
+  // Col: receipt detail
+  if (receipt) {
+    columns.push(
+      <ColumnShellBody key={`receipt-${path.receipt}`} tabTitle={`Kvittering`}>
+        <div className="px-5 sm:px-6 py-5">
+          <div className="flex items-baseline justify-between gap-3">
+            <div className="font-display text-2xl font-bold tracking-tight">{receipt.vendor}</div>
+            <div className="text-xs font-bold text-mint-950/50 font-numeric tabular">{receipt.date}</div>
+          </div>
+          <div className="text-xs text-mint-950/55 font-bold mt-1">Overført fra {receipt.account}</div>
+          <div className="mt-4 space-y-2">
+            {receipt.lines.map((l, i) => (
+              <div key={i} className="flex items-baseline justify-between text-sm">
+                <span className="text-mint-950/70 font-bold">{l.label}</span>
+                <span className="font-numeric tabular font-bold text-mint-950">{kr(l.amount)}</span>
+              </div>
+            ))}
+          </div>
+          <div className="mt-4 pt-3 border-t border-cream-200 flex items-baseline justify-between">
+            <span className="text-xs uppercase tracking-[0.18em] text-mint-950/50 font-bold">I alt</span>
+            <span className="font-numeric tabular font-bold text-2xl text-mint-950">{kr(receipt.amount)}</span>
+          </div>
+        </div>
+      </ColumnShellBody>
+    );
+  }
+
+  const visibleCount = columns.length;
   const depth = visibleCount - 1;
   const modeAt = (i: number): ColMode => {
     if (visibleCount === 1) return "full";
@@ -970,213 +1138,81 @@ function CategoryPostsTabs({
       </div>
 
       <LayoutGroup>
-      <div className="bg-white rounded-3xl border border-cream-300 overflow-hidden">
-        <div
-          ref={scrollerRef}
-          className="flex overflow-x-auto scroll-smooth"
-        >
-          {/* Column 1: Categories */}
-          <ColumnShell
-            first
-            mode={modeAt(0)}
-            title="Kategorier"
-            onTabClick={() => setPath({})}
-          >
-          {cats.map((c, i) => {
-            const overPosts = c.posts.filter((p) =>
-              p.status === "over" || (p.items?.some((it) => it.status === "over") ?? false)
-            );
-            const alertLabel = overPosts.length
-              ? overPosts.length === 1
-                ? `${overPosts[0].name} over budget`
-                : `${overPosts.length} poster over budget`
-              : undefined;
-            return (
-              <div key={c.key} className={i === 0 ? "" : "border-t border-cream-200"}>
-                <ExploreRow
-                  onClick={() =>
-                    setPath((p) =>
-                      p.cat === c.key ? {} : { cat: c.key }
-                    )
-                  }
-                  left={<c.icon className="h-5 w-5" />}
-                  name={c.name}
-                  spent={c.spent}
-                  budget={c.budget}
-                  status={c.status}
-                  isActive={c.key === path.cat}
-                  alertLabel={alertLabel}
-                />
-              </div>
-            );
-          })}
-        </ColumnShell>
-
-        {/* Column 2: Posts in cat */}
-        {cat && (
-          <ColumnShell
-            title={cat.name}
-            mode={modeAt(1)}
-            onTabClick={() => setPath({ cat: path.cat })}
-          >
-            {cat.posts.length === 0 ? (
-              <div className="text-center py-10 px-5">
-                <div className="mx-auto h-10 w-10 rounded-xl bg-cream-50 border border-dashed border-cream-300 flex items-center justify-center text-mint-950/40 mb-2">
-                  <Plus className="h-4 w-4" />
-                </div>
-                <div className="text-sm font-bold text-mint-950">Ingen poster endnu</div>
-                <button
-                  onClick={() => onNavigate({ level: "category", cat: cat.key })}
-                  className="mt-3 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-mint-950 text-cream-50 text-xs font-bold hover:bg-mint-900 transition-colors"
+        <div className="bg-white rounded-3xl border border-cream-300 overflow-hidden">
+          <div ref={scrollerRef} className="flex overflow-x-auto scroll-smooth">
+            {columns.map((node, i) => {
+              const props = (node as React.ReactElement<ColumnShellBodyProps>).props;
+              return (
+                <ColumnShell
+                  key={(node as React.ReactElement).key ?? i}
+                  first={i === 0}
+                  mode={modeAt(i)}
+                  title={props.tabTitle}
+                  onTabClick={props.onTabClick}
                 >
-                  <Plus className="h-3.5 w-3.5" /> Tilføj første post
-                </button>
-              </div>
-            ) : (
-              cat.posts.map((p, i) => {
-                const overItems = p.items?.filter((it) => it.status === "over") ?? [];
-                const alertLabel = overItems.length
-                  ? overItems.length === 1
-                    ? `${overItems[0].name} over budget`
-                    : `${overItems.length} ting over budget`
-                  : undefined;
-                return (
-                  <div key={p.key} className={"border-t border-cream-200"}>
-                    <ExploreRow
-                      onClick={() =>
-                        setPath((cur) =>
-                          cur.post === p.key
-                            ? { cat: cur.cat }
-                            : { cat: cur.cat, post: p.key }
-                        )
-                      }
-                      name={p.name}
-                      helper={p.helper}
-                      spent={p.spent}
-                      budget={p.budget}
-                      status={p.status}
-                      isActive={p.key === path.post}
-                      alertLabel={alertLabel}
-                    />
-                  </div>
-                );
-              })
-            )}
-          </ColumnShell>
-        )}
-
-        {/* Column 3: Items (forbrug) in post */}
-        {post && (
-          <ColumnShell
-            title={post.name}
-            mode={modeAt(2)}
-            onTabClick={() => setPath({ cat: path.cat, post: path.post })}
-          >
-            {!post.items || post.items.length === 0 ? (
-              <div className="text-center py-10 px-5 text-sm text-mint-950/60 font-bold">
-                Ingen forbrug registreret
-              </div>
-            ) : (
-              post.items.map((it, i) => (
-                <div key={it.key} className={i === 0 ? "" : "border-t border-cream-200"}>
-                  <ExploreRow
-                    onClick={() =>
-                      setPath((cur) =>
-                        cur.item === it.key
-                          ? { cat: cur.cat, post: cur.post }
-                          : { cat: cur.cat, post: cur.post, item: it.key }
-                      )
-                    }
-                    name={it.name}
-                    spent={it.spent}
-                    budget={it.budget}
-                    status={it.status}
-                    isActive={it.key === path.item}
-                  />
-                </div>
-              ))
-            )}
-          </ColumnShell>
-        )}
-
-        {/* Column 4: Payments (seneste betalinger) for item */}
-        {item && (
-          <ColumnShell
-            title={item.name}
-            mode={modeAt(3)}
-            onTabClick={() => setPath({ cat: path.cat, post: path.post, item: path.item })}
-          >
-            {!item.seneste || item.seneste.length === 0 ? (
-              <div className="text-center py-10 px-5 text-sm text-mint-950/60 font-bold">
-                Ingen betalinger
-              </div>
-            ) : (
-              item.seneste.map((r, i) => {
-                const isActive = path.receipt === i;
-                return (
-                  <button
-                    key={i}
-                    onClick={() =>
-                      setPath((cur) =>
-                        cur.receipt === i
-                          ? { cat: cur.cat, post: cur.post, item: cur.item }
-                          : { cat: cur.cat, post: cur.post, item: cur.item, receipt: i }
-                      )
-                    }
-                    aria-current={isActive ? "true" : undefined}
-                    className={`relative w-full text-left px-5 sm:px-6 py-4 flex items-center gap-4 transition-colors ${
-                      i === 0 ? "border-t border-cream-200" : "border-t border-cream-200"
-                    } ${isActive ? "bg-cream-50" : "hover:bg-cream-50"}`}
-                  >
-                    {isActive && (
-                      <span aria-hidden className="absolute left-0 top-3 bottom-3 w-[3px] rounded-r-full bg-mint-500" />
-                    )}
-                    <div className="flex-1 min-w-0">
-                      <div className="font-bold text-mint-950 truncate">{r.vendor}</div>
-                      <div className="text-xs text-mint-950/50 font-bold mt-0.5 font-numeric tabular">{r.date}</div>
-                    </div>
-                    <div className="font-numeric tabular font-bold text-sm text-mint-950">{kr(r.amount)}</div>
-                    <ArrowRight className="h-4 w-4 text-mint-950/30 shrink-0" />
-                  </button>
-                );
-              })
-            )}
-          </ColumnShell>
-        )}
-
-        {/* Column 5: Receipt */}
-        {receipt && item && (
-          <ColumnShell
-            title={`Kvittering · ${receipt.vendor}`}
-            mode={modeAt(4)}
-          >
-            <div className="px-5 sm:px-6 py-4 border-t border-cream-200">
-              <div className="flex items-baseline justify-between gap-3">
-                <div className="font-display text-2xl font-bold tracking-tight">{receipt.vendor}</div>
-                <div className="text-xs font-bold text-mint-950/50 font-numeric tabular">{receipt.date}</div>
-              </div>
-              <div className="text-xs text-mint-950/55 font-bold mt-1">Overført fra {receipt.account}</div>
-              <div className="mt-4 space-y-2">
-                {receipt.lines.map((l, i) => (
-                  <div key={i} className="flex items-baseline justify-between text-sm">
-                    <span className="text-mint-950/70 font-bold">{l.label}</span>
-                    <span className="font-numeric tabular font-bold text-mint-950">{kr(l.amount)}</span>
-                  </div>
-                ))}
-              </div>
-              <div className="mt-4 pt-3 border-t border-cream-200 flex items-baseline justify-between">
-                <span className="text-xs uppercase tracking-[0.18em] text-mint-950/50 font-bold">I alt</span>
-                <span className="font-numeric tabular font-bold text-2xl text-mint-950">{kr(receipt.amount)}</span>
-              </div>
-            </div>
-          </ColumnShell>
-        )}
+                  {props.children}
+                </ColumnShell>
+              );
+            })}
+          </div>
         </div>
-      </div>
       </LayoutGroup>
     </section>
   );
 }
+
+type ColumnShellBodyProps = {
+  tabTitle?: string;
+  onTabClick?: () => void;
+  children: React.ReactNode;
+};
+// Passthrough element — only its props are read above to build ColumnShells.
+function ColumnShellBody(_props: ColumnShellBodyProps) {
+  return null;
+}
+
+function ReceiptList({
+  list, activeIndex, onPick,
+}: {
+  list: Receipt[];
+  activeIndex?: number;
+  onPick: (i: number) => void;
+}) {
+  if (list.length === 0) {
+    return (
+      <div className="text-center py-10 px-5 text-sm text-mint-950/60 font-bold">
+        Ingen betalinger
+      </div>
+    );
+  }
+  return (
+    <>
+      {list.map((r, i) => {
+        const isActive = activeIndex === i;
+        return (
+          <button
+            key={i}
+            onClick={() => onPick(i)}
+            aria-current={isActive ? "true" : undefined}
+            className={`relative w-full text-left px-4 sm:px-5 py-3 flex items-center gap-3 transition-colors ${
+              i === 0 ? "" : "border-t border-cream-200"
+            } ${isActive ? "bg-cream-50" : "hover:bg-cream-50"}`}
+          >
+            {isActive && (
+              <span aria-hidden className="absolute left-0 top-2 bottom-2 w-[3px] rounded-r-full bg-mint-500" />
+            )}
+            <div className="flex-1 min-w-0">
+              <div className="font-bold text-mint-950 truncate text-[15px]">{r.vendor}</div>
+              <div className="text-[11px] text-mint-950/50 font-bold mt-0.5 font-numeric tabular">{r.date}</div>
+            </div>
+            <div className="font-numeric tabular font-bold text-[15px] text-mint-950 shrink-0">{kr(r.amount)}</div>
+          </button>
+        );
+      })}
+    </>
+  );
+}
+
 
 function OverviewView({
   categories: cats,

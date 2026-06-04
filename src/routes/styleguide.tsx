@@ -517,6 +517,7 @@ function StyleguidePage() {
               { to: "/onboarding", label: "Onboarding", desc: "Trinflow med formularer." },
               { to: "/dashboard", label: "Dashboard", desc: "Kort, tal og grafer." },
               { to: "/budget", label: "Budget", desc: "Drill-down fra overblik til kvittering." },
+              { to: "/budget-flat", label: "Budget (flat)", desc: "Alt på én side med nested accordions." },
               { to: "/wrapped", label: "Året i tal", desc: "Editorial storytelling." },
             ].map((p) => (
               <Link

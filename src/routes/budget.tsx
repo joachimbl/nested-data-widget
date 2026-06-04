@@ -367,12 +367,13 @@ function BudgetPage() {
   // Scroll til top når man går dybere (frem), ikke når man går tilbage.
   const depthMap: Record<View["level"], number> = { overview: 0, category: 1, post: 2, item: 3, receipt: 4 };
   const prevDepth = useRef(depthMap[view.level]);
+  const viewKey = JSON.stringify(view);
   useEffect(() => {
     const d = depthMap[view.level];
     if (d > prevDepth.current) window.scrollTo({ top: 0, behavior: "smooth" });
     prevDepth.current = d;
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [view.level, "cat" in view ? view.cat : "", "post" in view ? view.post : "", "item" in view ? view.item : ""]);
+  }, [viewKey]);
 
   const effCategories = useMemo<Category[]>(() => {
     return categories.map((c) => {

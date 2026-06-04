@@ -801,7 +801,7 @@ function CategoryPostsTabs({
     key: "posts",
     node: (
       <>
-        <ColHeader label={`Poster · ${active.name}`} />
+        <ColHeader label={active.name.toUpperCase()} />
         {active.posts.length === 0 ? (
           <div className="text-center py-8 px-3">
             <div className="mx-auto h-10 w-10 rounded-xl bg-cream-50 border border-dashed border-cream-300 flex items-center justify-center text-mint-950/40 mb-2">
@@ -851,7 +851,7 @@ function CategoryPostsTabs({
       node: (
         <>
           <ColHeader
-            label={`Forbrug · ${activePost.name}`}
+            label={activePost.name.toUpperCase()}
             action={
               <button
                 onClick={() => onNavigate({ level: "post", cat: active.key, post: activePost.key })}
@@ -899,7 +899,7 @@ function CategoryPostsTabs({
       node: (
         <>
           <ColHeader
-            label={`Seneste betalinger · ${activeItem.name}`}
+            label={activeItem.name.toUpperCase()}
             action={
               activePost && (
                 <button

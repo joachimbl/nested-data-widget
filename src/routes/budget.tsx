@@ -1222,8 +1222,10 @@ function CategoryPostsTabs({
 type ColumnShellBodyProps = {
   tabTitle?: string;
   onTabClick?: () => void;
+  variant?: "default" | "dark";
   children: React.ReactNode;
 };
+
 // Passthrough element — only its props are read above to build ColumnShells.
 function ColumnShellBody(_props: ColumnShellBodyProps) {
   return null;

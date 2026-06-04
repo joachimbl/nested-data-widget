@@ -918,9 +918,22 @@ function CategoryPostsTabs({
     ? mergedReceipts.filter((r) => r.__postKey === path.post)
     : mergedReceipts;
 
-  // Receipts source: merged list for merged cats, else item-level / post-level.
+  // A post is "merged" when it has items — we then skip the items slide
+  // and go straight to receipts with items as filter chips.
+  const isPostMerged = !!post && !!post.items && post.items.length > 0;
+  const mergedPostReceipts: (Receipt & { label?: string; __itemKey?: string })[] = isPostMerged && post
+    ? (post.items ?? []).flatMap((it) => (it.seneste ?? []).map((r) => ({ ...r, label: it.name, __itemKey: it.key })))
+    : [];
+  const filteredPostMerged = path.item
+    ? mergedPostReceipts.filter((r) => r.__itemKey === path.item)
+    : mergedPostReceipts;
+
+  // Receipts source: merged list for merged cats, merged post list for posts
+  // with items, else item-level / post-level.
   const receiptSource: (Receipt & { label?: string })[] | undefined =
-    isMerged ? filteredMerged : item?.seneste ?? (post && !post.items ? post.seneste : undefined);
+    isMerged ? filteredMerged
+    : isPostMerged ? filteredPostMerged
+    : item?.seneste ?? (post && !post.items ? post.seneste : undefined);
   const receipt =
     typeof path.receipt === "number" ? receiptSource?.[path.receipt] ?? null : null;
 

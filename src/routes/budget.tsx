@@ -1095,15 +1095,15 @@ function OverviewView({
                 <div key={d.key} className="border-t border-cream-200">
                   <button
                     onClick={() => toast.info("Drømme-detaljer kommer snart")}
-                    className="w-full text-left px-5 sm:px-6 py-5 hover:bg-rose-50/40 transition-colors group flex items-center gap-5"
+                    className="w-full text-left px-5 sm:px-6 py-5 hover:bg-purple-50/40 transition-colors group flex items-center gap-5"
                   >
-                    <div className="shrink-0 h-11 w-11 rounded-2xl bg-rose-100 flex items-center justify-center text-rose-700">
+                    <div className="shrink-0 h-11 w-11 rounded-2xl bg-purple-100 flex items-center justify-center text-purple-700">
                       <Sparkles className="h-5 w-5" />
                     </div>
                     <div className="flex-1 min-w-0">
                       <div className="flex items-center gap-2 flex-wrap">
                         <span className="font-bold text-mint-950">{d.name}</span>
-                        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-bold bg-rose-50 text-rose-700 border border-rose-200">
+                        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-bold bg-purple-50 text-purple-700 border border-purple-200">
                           Mål
                         </span>
                       </div>
@@ -1112,12 +1112,12 @@ function OverviewView({
                       </div>
                       <div className="mt-3 flex items-center gap-4">
                         <div className="flex-1">
-                          <div className="h-2 rounded-full bg-rose-100 overflow-hidden">
-                            <div className="h-full bg-rose-500" style={{ width: `${pct}%` }} />
+                          <div className="h-2 rounded-full bg-purple-100 overflow-hidden">
+                            <div className="h-full bg-purple-500" style={{ width: `${pct}%` }} />
                           </div>
                         </div>
                         <div className="shrink-0 text-right w-24">
-                          <div className="font-numeric font-bold tabular text-sm text-rose-700 flex items-center justify-end gap-1.5">
+                          <div className="font-numeric font-bold tabular text-sm text-purple-700 flex items-center justify-end gap-1.5">
                             {krShort(d.monthly)}
                           </div>
                           <div className="text-[11px] text-mint-950/40 font-bold font-numeric tabular mt-0.5">/md</div>
@@ -1916,17 +1916,17 @@ function BudgetByPostPanel({
         {dreams.map((d) => {
           const pct = Math.min(100, Math.round((d.saved / d.target) * 100));
           return (
-            <AccordionItem key={d.key} value={d.key} className="border-0 bg-rose-50/40">
-              <AccordionTrigger className="px-5 sm:px-6 py-4 hover:no-underline hover:bg-rose-50/70 [&>svg]:text-mint-950/40">
+            <AccordionItem key={d.key} value={d.key} className="border-0 bg-purple-50/40">
+              <AccordionTrigger className="px-5 sm:px-6 py-4 hover:no-underline hover:bg-purple-50/70 [&>svg]:text-mint-950/40">
                 <div className="flex items-center justify-between gap-3 flex-1 pr-3">
                   <div className="flex items-center gap-3">
-                    <div className="h-9 w-9 rounded-2xl bg-rose-100 text-rose-700 flex items-center justify-center shrink-0 ring-1 ring-rose-200">
+                    <div className="h-9 w-9 rounded-2xl bg-purple-100 text-purple-700 flex items-center justify-center shrink-0 ring-1 ring-purple-200">
                       <Sparkles className="h-4 w-4" />
                     </div>
                     <div className="text-left">
                       <div className="font-bold flex items-center gap-2">
                         {d.name}
-                        <span className="text-[10px] font-bold uppercase tracking-wider text-rose-700 bg-rose-100 rounded-full px-2 py-0.5">Mål</span>
+                        <span className="text-[10px] font-bold uppercase tracking-wider text-purple-700 bg-purple-100 rounded-full px-2 py-0.5">Mål</span>
                       </div>
                       <div className="text-xs text-mint-950/50 font-bold mt-0.5">
                         {pct}% sparet op · {d.deadline}
@@ -1940,8 +1940,8 @@ function BudgetByPostPanel({
               </AccordionTrigger>
               <AccordionContent className="px-5 sm:px-6 pb-5">
                 <div className="pl-12">
-                  <div className="h-1.5 rounded-full bg-rose-100 overflow-hidden">
-                    <div className="h-full bg-rose-500" style={{ width: `${pct}%` }} />
+                  <div className="h-1.5 rounded-full bg-purple-100 overflow-hidden">
+                    <div className="h-full bg-purple-500" style={{ width: `${pct}%` }} />
                   </div>
                   <div className="flex items-center justify-between mt-1.5 text-xs text-mint-950/60 font-bold font-numeric tabular">
                     <span>{kr(d.saved)} sparet</span><span>Mål: {kr(d.target)}</span>

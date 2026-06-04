@@ -1,7 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useMemo, useState } from "react";
 import * as AccordionPrimitive from "@radix-ui/react-accordion";
-import { ChevronRight, Flame, Filter } from "@/components/icon";
+import { ArrowRight as ChevronRight, Flame } from "@/components/icon";
 import {
   categories,
   totalBudget,

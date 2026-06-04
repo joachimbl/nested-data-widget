@@ -1410,11 +1410,9 @@ function ItemView({
               spent={item.spent}
               budget={item.budget}
               status={item.status}
-              trendData={item.trend}
               color={color}
               loft={item.loft}
             />
-            <ItemBreakdownChart item={item} />
           </div>
         </aside>
       </div>

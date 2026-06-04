@@ -2114,6 +2114,7 @@ function CalendarView({
                   </th>
                 ))}
                 <th className="px-3 py-3 text-right text-[11px] font-bold uppercase tracking-wider bg-mint-900">I alt/år</th>
+                <th className="px-3 py-3 text-right text-[11px] font-bold uppercase tracking-wider bg-mint-900">Gns./md</th>
                 <th className="px-3 py-3 text-right text-[11px] font-bold uppercase tracking-wider bg-mint-900">Budgetteret</th>
               </tr>
             </thead>

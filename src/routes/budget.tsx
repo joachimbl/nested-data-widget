@@ -476,7 +476,7 @@ function BudgetPage() {
           />
         )}
         {view.level === "receipt" && receipt && cat && post && item && (
-          <ReceiptView receipt={receipt} onBack={() => setView({ level: "item", cat: cat.key, post: post.key, item: item.key })} />
+          <ReceiptView receipt={receipt} cat={cat} post={post} item={item} onBack={() => setView({ level: "item", cat: cat.key, post: post.key, item: item.key })} />
         )}
       </main>
     </div>

@@ -868,21 +868,52 @@ function ColumnShell({
   const bodyBg = variant === "dark" ? "bg-mint-950" : "bg-white";
   const shellRef = useRef<HTMLDivElement>(null);
   const [lockedWidth, setLockedWidth] = useState<number | null>(null);
+  // Track the ratio of body width to parent width when expanded, so we can
+  // recompute a correct locked width on resize while collapsed to a tab.
+  const ratioRef = useRef<number | null>(null);
 
-  // Snapshot the column's expanded width so the body keeps its layout while sliding out.
+  // While expanded: snapshot column width + its share of the parent width.
   useEffect(() => {
     if (isTab) return;
     const el = shellRef.current;
     if (!el) return;
     const update = () => {
       const w = el.offsetWidth;
-      if (w > 60) setLockedWidth(w);
+      const parentW = el.parentElement?.offsetWidth ?? 0;
+      if (w > 60) {
+        setLockedWidth(w);
+        if (parentW > 0) ratioRef.current = w / parentW;
+      }
     };
     update();
     const ro = new ResizeObserver(update);
     ro.observe(el);
+    if (el.parentElement) ro.observe(el.parentElement);
     return () => ro.disconnect();
   }, [isTab, mode]);
+
+  // While collapsed as a tab: keep locked width in sync with the parent's
+  // current size so the off-screen body never overflows narrower viewports.
+  useEffect(() => {
+    if (!isTab) return;
+    const el = shellRef.current;
+    const parent = el?.parentElement;
+    if (!el || !parent) return;
+    const recompute = () => {
+      const ratio = ratioRef.current;
+      if (!ratio) return;
+      const parentW = parent.offsetWidth;
+      if (parentW > 0) setLockedWidth(Math.max(60, parentW * ratio));
+    };
+    recompute();
+    const ro = new ResizeObserver(recompute);
+    ro.observe(parent);
+    window.addEventListener("resize", recompute);
+    return () => {
+      ro.disconnect();
+      window.removeEventListener("resize", recompute);
+    };
+  }, [isTab]);
 
   return (
     <motion.div
@@ -1275,18 +1306,22 @@ function ReceiptList({
       </div>
     );
   }
+  const hasSelection = activeIndex !== undefined;
   return (
     <>
       {list.map((r, i) => {
         const isActive = activeIndex === i;
+        const stateClass = !hasSelection
+          ? "bg-transparent hover:bg-cream-50 focus-visible:bg-cream-50"
+          : isActive
+            ? "bg-white hover:bg-cream-50 focus-visible:bg-white"
+            : "bg-cream-50 opacity-50 hover:opacity-100 hover:bg-cream-100 focus-visible:opacity-100 focus-visible:bg-cream-100";
         return (
           <button
             key={i}
             onClick={() => onPick(i)}
             aria-current={isActive ? "true" : undefined}
-            className={`relative w-full text-left px-4 sm:px-5 py-3 flex items-center gap-3 transition-colors ${
-              ""
-            } ${isActive ? "bg-cream-50" : "hover:bg-cream-50"}`}
+            className={`relative w-full text-left px-4 sm:px-5 py-3 flex items-center gap-3 transition-all outline-none focus-visible:ring-2 focus-visible:ring-mint-500 focus-visible:ring-inset focus-visible:z-10 ${stateClass}`}
           >
             {isActive && (
               <span aria-hidden className="absolute left-0 top-2 bottom-2 w-[3px] rounded-r-full bg-mint-500" />

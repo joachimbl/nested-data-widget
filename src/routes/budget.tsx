@@ -1977,7 +1977,7 @@ function CalendarView({
   const monthCols = 12;
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-8">
       <div className="px-1 flex items-end justify-between gap-4 flex-wrap">
         <div>
           <BackButton onClick={onBack} label="Tilbage til overblik" />

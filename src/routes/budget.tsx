@@ -2113,7 +2113,7 @@ function CalendarView({
       )}
 
       <p className="text-xs text-mint-950/50 font-bold px-1 leading-relaxed">
-        Klik på en kategori-pil for at folde poster ud, eller på navnet for at dykke ind. Beløb der falder i nuværende måned er markeret.
+        Kategori-rækker er markeret med fed. Klik på et navn for at dykke ned i posten. Beløb der falder i nuværende måned er fremhævet.
       </p>
     </div>
   );

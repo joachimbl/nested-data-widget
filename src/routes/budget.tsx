@@ -1064,6 +1064,7 @@ function CategoryPostsTabs({
                   budget={p.budget}
                   status={p.status}
                   isActive={p.key === path.post}
+                  hasSelection={!!path.post}
                   alertLabel={alertLabel}
                 />
               </div>

@@ -921,8 +921,15 @@ function CategoryPostsTabs({
   // A post is "merged" when it has items — we then skip the items slide
   // and go straight to receipts with items as filter chips.
   const isPostMerged = !!post && !!post.items && post.items.length > 0;
-  const mergedPostReceipts: (Receipt & { label?: string; __itemKey?: string })[] = isPostMerged && post
-    ? (post.items ?? []).flatMap((it) => (it.seneste ?? []).map((r) => ({ ...r, label: it.name, __itemKey: it.key })))
+  const mergedPostReceipts: (Receipt & { label?: string; __itemKey?: string; cadence?: string; expected?: number })[] = isPostMerged && post
+    ? (post.items ?? []).flatMap((it) =>
+        (it.seneste ?? []).map((r) => {
+          const f = it.faste?.find(
+            (x) => r.vendor === x.name || r.vendor.toLowerCase().includes(x.name.toLowerCase())
+          );
+          return { ...r, label: it.name, __itemKey: it.key, cadence: f?.cadence, expected: f?.amount };
+        })
+      )
     : [];
   const filteredPostMerged = path.item
     ? mergedPostReceipts.filter((r) => r.__itemKey === path.item)

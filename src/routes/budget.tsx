@@ -508,10 +508,11 @@ function Breadcrumb({
 
 // ---------- views ----------
 export function HeaderCard({
-  eyebrow, title, spent, budget, status, trendData, color, loft, hideTitle,
+  eyebrow, title, spent, budget, status, trendData, color, loft, hideTitle, children,
 }: {
   eyebrow: string; title: string; spent: number; budget: number; status: Status;
   trendData: { m: number; v: number }[]; color: string; loft?: number; hideTitle?: boolean;
+  children?: React.ReactNode;
 }) {
   const c = statusColor(status);
   const diff = spent - budget;
@@ -543,6 +544,7 @@ export function HeaderCard({
       <div className="mt-6">
         <TrendChart data={trendData} color={color} loft={loft} />
       </div>
+      {children && <div className="mt-6">{children}</div>}
     </section>
   );
 }
@@ -687,30 +689,34 @@ function OverviewView({
             status={status}
             trendData={totalTrend}
             color="#10b981"
-          />
+          >
+            <div className="space-y-3">
+              <div className="flex items-center justify-between px-1">
+                <h2 className="font-display text-base font-bold">Kategorier</h2>
+                <span className="text-xs text-mint-950/50 font-bold">{cats.length} kategorier</span>
+              </div>
+              <ListCard
+                items={cats}
+                render={(c) => (
+                  <RowButton
+                    onClick={() => onPick(c.key)}
+                    left={<c.icon className="h-5 w-5" />}
+                    name={c.name}
+                    spent={c.spent}
+                    budget={c.budget}
+                    status={c.status}
+                    trendData={c.trend}
+                  />
+                )}
+              />
+            </div>
+          </HeaderCard>
         </div>
         <aside className="lg:col-span-1 order-2">
           <OverviewKpis categories={cats} />
         </aside>
       </div>
-      <div className="flex items-center justify-between px-1">
-        <h2 className="font-display text-xl font-bold">Kategorier</h2>
-        <span className="text-xs text-mint-950/50 font-bold">{cats.length} kategorier</span>
-      </div>
-      <ListCard
-        items={cats}
-        render={(c) => (
-          <RowButton
-            onClick={() => onPick(c.key)}
-            left={<c.icon className="h-5 w-5" />}
-            name={c.name}
-            spent={c.spent}
-            budget={c.budget}
-            status={c.status}
-            trendData={c.trend}
-          />
-        )}
-      />
+      <BudgetVsSpentChart items={cats} onPick={onPick} />
       <RebalancePanel categories={cats} onApply={onRebalance} />
     </div>
   );

@@ -829,12 +829,13 @@ function CategoryPostsTabs({
         <h2 className="font-display text-2xl font-bold mt-1 tracking-tight">Udforsk en kategori</h2>
       </div>
 
-      <div
-        ref={scrollerRef}
-        className="flex gap-4 overflow-x-auto scroll-smooth snap-x snap-mandatory md:snap-none -mx-1 px-1 pb-2"
-      >
-        {/* Column 1: Categories */}
-        <ColumnShell>
+      <div className="bg-white rounded-3xl border border-cream-300 overflow-hidden">
+        <div
+          ref={scrollerRef}
+          className="flex overflow-x-auto scroll-smooth snap-x snap-mandatory md:snap-none"
+        >
+          {/* Column 1: Categories */}
+          <ColumnShell first>
           {cats.map((c, i) => {
             const overPosts = c.posts.filter((p) =>
               p.status === "over" || (p.items?.some((it) => it.status === "over") ?? false)

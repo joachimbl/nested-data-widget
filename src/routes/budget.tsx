@@ -846,23 +846,25 @@ type ColMode = "full" | "main" | "secondary";
 const SHELL_TRANSITION = { duration: 0.45, ease: [0.32, 0.72, 0, 1] as [number, number, number, number] };
 
 const MODE_STYLE: Record<ColMode, { flexBasis: string; flexGrow: number; flexShrink: number }> = {
-  full:      { flexBasis: "100%", flexGrow: 1, flexShrink: 1 },
-  main:      { flexBasis: "55%",  flexGrow: 1, flexShrink: 0 },
-  secondary: { flexBasis: "45%",  flexGrow: 0, flexShrink: 0 },
+  full:      { flexBasis: "100%",            flexGrow: 1, flexShrink: 1 },
+  main:      { flexBasis: "calc(55% - 22px)", flexGrow: 1, flexShrink: 0 },
+  secondary: { flexBasis: "calc(45% - 18px)", flexGrow: 0, flexShrink: 0 },
 };
 
 function ColumnShell({
-  children, mode, variant = "default",
+  children, mode, variant = "default", isLast,
 }: {
   title?: string;
   children: React.ReactNode;
   mode: ColMode;
   first?: boolean;
+  isLast?: boolean;
   onTabClick?: () => void;
   variant?: "default" | "dark";
 }) {
   const isActive = mode === "main" || mode === "full";
   const bodyBg = variant === "dark" ? "bg-mint-950" : isActive ? "bg-white" : "bg-transparent";
+  const borderClass = isLast ? "" : "border-r border-cream-300";
 
   return (
     <motion.div
@@ -870,7 +872,7 @@ function ColumnShell({
       animate={MODE_STYLE[mode]}
       transition={SHELL_TRANSITION}
       style={{ minWidth: 0, scrollSnapAlign: "end", scrollSnapStop: "always" }}
-      className={`relative overflow-hidden ${bodyBg}`}
+      className={`relative overflow-hidden ${bodyBg} ${borderClass}`}
     >
       <div className="min-w-0 w-full">
         {children}

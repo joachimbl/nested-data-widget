@@ -250,8 +250,8 @@ function BudgetFlatPage() {
           </AccordionPrimitive.Root>
         </div>
 
-        <p className="text-xs text-mint-950/40 font-bold text-center pt-2 flex items-center justify-center gap-1.5">
-          <Filter className="h-3 w-3" /> Klik på en række for at folde ud · alt åbnes automatisk hvor der er overforbrug
+        <p className="text-xs text-mint-950/40 font-bold text-center pt-2">
+          Klik på en række for at folde ud · alt åbnes automatisk hvor der er overforbrug
         </p>
       </main>
 

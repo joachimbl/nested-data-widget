@@ -448,24 +448,25 @@ function BudgetPage() {
           />
         )}
         {view.level === "category" && cat && (
-          <CategoryView cat={cat} onPick={(k) => setView({ level: "post", cat: cat.key, post: k })} />
+          <CategoryView cat={cat} onPick={(k) => setView({ level: "post", cat: cat.key, post: k })} onBack={() => setView({ level: "overview" })} />
         )}
         {view.level === "post" && cat && post && (
-          <PostView cat={cat} post={post} onPick={(k) => setView({ level: "item", cat: cat.key, post: post.key, item: k })} />
+          <PostView cat={cat} post={post} onPick={(k) => setView({ level: "item", cat: cat.key, post: post.key, item: k })} onBack={() => setView({ level: "category", cat: cat.key })} />
         )}
         {view.level === "item" && cat && post && item && (
           <ItemView
             cat={cat}
             post={post}
             item={item}
+            onBack={() => setView({ level: "post", cat: cat.key, post: post.key })}
             onReceipt={(i) => setView({ level: "receipt", cat: cat.key, post: post.key, item: item.key, receiptIndex: i })}
             onAdjustFixed={(fasteIndex, oldAmount, newAmount, monthlyDelta) =>
               applyFixedAdjust(cat.key, post.key, item.key, fasteIndex, oldAmount, newAmount, monthlyDelta)
             }
           />
         )}
-        {view.level === "receipt" && receipt && (
-          <ReceiptView receipt={receipt} />
+        {view.level === "receipt" && receipt && cat && post && item && (
+          <ReceiptView receipt={receipt} onBack={() => setView({ level: "item", cat: cat.key, post: post.key, item: item.key })} />
         )}
       </main>
     </div>

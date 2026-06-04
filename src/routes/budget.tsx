@@ -677,15 +677,22 @@ function OverviewView({
   const status: Status = totSpent > totBudget ? "over" : totSpent / totBudget > 0.9 ? "warn" : "ok";
   return (
     <div className="space-y-6">
-      <HeaderCard
-        eyebrow="Marts 2026"
-        title="Dit budget"
-        spent={totSpent}
-        budget={totBudget}
-        status={status}
-        trendData={totalTrend}
-        color="#10b981"
-      />
+      <div className="grid lg:grid-cols-3 gap-6">
+        <div className="lg:col-span-2 order-1">
+          <HeaderCard
+            eyebrow="Marts 2026"
+            title="Dit budget"
+            spent={totSpent}
+            budget={totBudget}
+            status={status}
+            trendData={totalTrend}
+            color="#10b981"
+          />
+        </div>
+        <aside className="lg:col-span-1 order-2">
+          <OverviewKpis categories={cats} />
+        </aside>
+      </div>
       <OverviewInsights categories={cats} onPick={onPick} />
       <BudgetVsSpentChart items={cats} onPick={onPick} />
       <RebalancePanel categories={cats} onApply={onRebalance} />

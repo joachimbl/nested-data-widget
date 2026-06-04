@@ -1926,7 +1926,7 @@ function BudgetByPostPanel({
                     <div className="text-left">
                       <div className="font-bold flex items-center gap-2">
                         {d.name}
-                        <span className="text-[10px] font-bold uppercase tracking-wider text-rose-700 bg-rose-100 rounded-full px-2 py-0.5">Mål</span>
+                        <span className="text-[10px] font-bold uppercase tracking-wider text-purple-700 bg-purple-100 rounded-full px-2 py-0.5">Mål</span>
                       </div>
                       <div className="text-xs text-mint-950/50 font-bold mt-0.5">
                         {pct}% sparet op · {d.deadline}

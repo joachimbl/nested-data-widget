@@ -796,8 +796,8 @@ function ExploreRow({
     <button
       onClick={onClick}
       aria-current={isActive ? "true" : undefined}
-      className={`relative w-full text-left px-4 sm:px-5 py-3 transition-colors group flex items-center gap-3 ${
-        isActive ? "bg-cream-50" : "hover:bg-cream-50"
+      className={`relative w-full text-left px-4 sm:px-5 py-3 transition-all group flex items-center gap-3 ${
+        isActive ? "bg-white" : "bg-transparent opacity-50 hover:opacity-100"
       }`}
     >
       {isActive && (
@@ -831,7 +831,7 @@ function ExploreRow({
           {helper ? ` · ${helper}` : ""}
         </div>
       </div>
-      <ArrowRight className="h-4 w-4 text-mint-950/30 group-hover:text-mint-950 transition-colors shrink-0" />
+      <ArrowRight className={`h-4 w-4 transition-colors shrink-0 ${isActive ? "text-mint-950" : "text-mint-950/30 group-hover:text-mint-950"}`} />
     </button>
   );
 }

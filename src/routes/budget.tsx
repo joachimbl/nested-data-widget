@@ -849,34 +849,53 @@ function ExploreRow({
   );
 }
 
+type ColMode = "full" | "main" | "secondary" | "tab";
 function ColumnShell({
-  title, onBack, children, first, expanded,
-}: { title?: string; onBack?: () => void; children: React.ReactNode; first?: boolean; expanded?: boolean }) {
+  title, children, mode, first, onTabClick,
+}: {
+  title?: string;
+  children: React.ReactNode;
+  mode: ColMode;
+  first?: boolean;
+  onTabClick?: () => void;
+}) {
+  const widthClass =
+    mode === "full" ? "w-full" :
+    mode === "main" ? "flex-1 min-w-0" :
+    mode === "secondary" ? "w-2/5 shrink-0 min-w-0" :
+    "w-11 sm:w-12 shrink-0";
+
+  const borderClass = first ? "" : "border-l border-cream-200";
+
+  if (mode === "tab") {
+    return (
+      <button
+        type="button"
+        onClick={onTabClick}
+        aria-label={title ? `Tilbage til ${title}` : "Tilbage"}
+        className={`${widthClass} ${borderClass} relative bg-cream-50/40 hover:bg-cream-100 transition-all duration-300 ease-out flex items-start justify-center pt-5 pb-4 group cursor-pointer`}
+      >
+        {title && (
+          <div className="text-[10px] uppercase tracking-[0.18em] text-mint-950/50 font-bold group-hover:text-mint-950 transition-colors [writing-mode:vertical-rl] rotate-180 truncate max-h-[14rem]">
+            {title}
+          </div>
+        )}
+      </button>
+    );
+  }
+
   return (
     <div
-      className={`flex-none transition-[width] duration-300 ease-out ${
-        expanded ? "w-full" : "w-full md:w-1/2"
-      } ${first ? "" : "border-l border-cream-200 animate-in fade-in slide-in-from-right-4 duration-300"}`}
+      className={`${widthClass} ${borderClass} transition-all duration-300 ease-out overflow-hidden`}
     >
-      {(title || onBack) && (
-        <div className="flex items-center gap-2 px-5 sm:px-6 pt-5 pb-2">
-          {onBack && (
-            <button
-              onClick={onBack}
-              className="h-6 w-6 -ml-1 rounded-full flex items-center justify-center text-mint-950/60 hover:text-mint-950 hover:bg-cream-100 transition-all duration-200 hover:-translate-x-0.5"
-              aria-label="Tilbage"
-            >
-              <ArrowLeft className="h-4 w-4" />
-            </button>
-          )}
-          {title && (
-            <div className="text-[11px] uppercase tracking-[0.18em] text-mint-950/40 font-bold truncate animate-in fade-in duration-300">
-              {title}
-            </div>
-          )}
+      {title && mode !== "full" && (
+        <div className="px-5 sm:px-6 pt-5 pb-2">
+          <div className="text-[11px] uppercase tracking-[0.18em] text-mint-950/40 font-bold truncate animate-in fade-in duration-300">
+            {title}
+          </div>
         </div>
       )}
-      <div className={first ? "" : "animate-in fade-in duration-500"}>
+      <div className={first && mode === "full" ? "" : "animate-in fade-in duration-500"}>
         {children}
       </div>
     </div>

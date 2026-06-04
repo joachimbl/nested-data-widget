@@ -980,9 +980,20 @@ function CategoryPostsTabs({
   const cat = path.cat ? cats.find((c) => c.key === path.cat) ?? null : null;
   const post = cat && path.post ? cat.posts.find((p) => p.key === path.post) ?? null : null;
   const item = post && path.item ? post.items?.find((it) => it.key === path.item) ?? null : null;
-  // Receipts source: item-level if drilled to an item, else post-level when post has no items
-  const receiptSource: Receipt[] | undefined =
-    item?.seneste ?? (post && !post.items ? post.seneste : undefined);
+
+  // A category is "merged" when none of its posts have items — we then skip
+  // the posts slide and go straight to receipts with posts as filter chips.
+  const isMerged = !!cat && cat.posts.length > 0 && cat.posts.every((p) => !p.items || p.items.length === 0);
+  const mergedReceipts: (Receipt & { label?: string; __postKey?: string })[] = isMerged && cat
+    ? cat.posts.flatMap((p) => (p.seneste ?? []).map((r) => ({ ...r, label: p.name, __postKey: p.key })))
+    : [];
+  const filteredMerged = path.post
+    ? mergedReceipts.filter((r) => r.__postKey === path.post)
+    : mergedReceipts;
+
+  // Receipts source: merged list for merged cats, else item-level / post-level.
+  const receiptSource: (Receipt & { label?: string })[] | undefined =
+    isMerged ? filteredMerged : item?.seneste ?? (post && !post.items ? post.seneste : undefined);
   const receipt =
     typeof path.receipt === "number" ? receiptSource?.[path.receipt] ?? null : null;
 
@@ -1077,8 +1088,8 @@ function CategoryPostsTabs({
     </ColumnShellBody>
   );
 
-  // Col: Posts in cat
-  if (cat) {
+  // Col: Posts in cat — skipped for merged categories (use filter chips instead)
+  if (cat && !isMerged) {
     columns.push(
       <ColumnShellBody key={`posts-${cat.key}`} tabTitle={post?.name ?? cat.name} onTabClick={() => setPath({ cat: cat.key })}>
         {cat.posts.length === 0 ? (
@@ -1095,7 +1106,7 @@ function CategoryPostsTabs({
             </button>
           </div>
         ) : (
-          cat.posts.map((p, i) => {
+          cat.posts.map((p) => {
             const overItems = p.items?.filter((it) => it.status === "over") ?? [];
             const alertLabel = overItems.length
               ? overItems.length === 1
@@ -1127,8 +1138,66 @@ function CategoryPostsTabs({
     );
   }
 
-  // Col: items (if post has items) OR receipts (if post has direct seneste)
-  if (post) {
+  // Col: merged receipts for "merged" categories (post = filter chip)
+  if (cat && isMerged) {
+    columns.push(
+      <ColumnShellBody
+        key={`merged-${cat.key}`}
+        tabTitle={cat.name}
+        onTabClick={() => setPath({ cat: cat.key })}
+      >
+        <div className="px-4 sm:px-5 pt-4 pb-3 flex flex-wrap gap-1.5 border-b border-cream-100">
+          <button
+            onClick={() => setPath({ cat: cat.key })}
+            aria-pressed={!path.post}
+            className={`px-2.5 py-1 rounded-full text-[11px] font-bold border transition-colors ${
+              !path.post
+                ? "bg-mint-950 text-cream-50 border-mint-950"
+                : "bg-transparent text-mint-950/70 border-cream-300 hover:bg-cream-50 hover:text-mint-950"
+            }`}
+          >
+            Alle
+          </button>
+          {cat.posts.map((p) => {
+            const active = path.post === p.key;
+            return (
+              <button
+                key={p.key}
+                onClick={() =>
+                  setPath((cur) => ({
+                    cat: cur.cat,
+                    post: active ? undefined : p.key,
+                  }))
+                }
+                aria-pressed={active}
+                className={`px-2.5 py-1 rounded-full text-[11px] font-bold border transition-colors ${
+                  active
+                    ? "bg-mint-950 text-cream-50 border-mint-950"
+                    : "bg-transparent text-mint-950/70 border-cream-300 hover:bg-cream-50 hover:text-mint-950"
+                }`}
+              >
+                {p.name}
+              </button>
+            );
+          })}
+        </div>
+        <ReceiptList
+          list={filteredMerged}
+          activeIndex={path.receipt}
+          onPick={(i) =>
+            setPath((cur) =>
+              cur.receipt === i
+                ? { cat: cur.cat, post: cur.post }
+                : { cat: cur.cat, post: cur.post, receipt: i }
+            )
+          }
+        />
+      </ColumnShellBody>
+    );
+  }
+
+  // Col: items (if post has items) OR receipts (if post has direct seneste) — skipped for merged cats
+  if (post && !isMerged) {
     if (post.items && post.items.length > 0) {
       columns.push(
         <ColumnShellBody
@@ -1136,7 +1205,7 @@ function CategoryPostsTabs({
           tabTitle={item?.name ?? post.name}
           onTabClick={() => setPath({ cat: path.cat, post: post.key })}
         >
-          {post.items.map((it, i) => (
+          {post.items.map((it) => (
             <div key={it.key} className={""}>
               <ExploreRow
                 onClick={() =>
@@ -1295,7 +1364,7 @@ function ColumnShellBody(_props: ColumnShellBodyProps) {
 function ReceiptList({
   list, activeIndex, onPick,
 }: {
-  list: Receipt[];
+  list: (Receipt & { label?: string })[];
   activeIndex?: number;
   onPick: (i: number) => void;
 }) {
@@ -1327,7 +1396,12 @@ function ReceiptList({
               <span aria-hidden className="absolute left-0 top-2 bottom-2 w-[3px] rounded-r-full bg-mint-500" />
             )}
             <div className="flex-1 min-w-0">
-              <div className="font-bold text-mint-950 truncate text-[15px]">{r.vendor}</div>
+              <div className="font-bold text-mint-950 truncate text-[15px]">
+                {r.vendor}
+                {r.label && (
+                  <span className="font-bold text-mint-950/40 ml-1.5">({r.label})</span>
+                )}
+              </div>
               <div className="text-[11px] text-mint-950/50 font-bold mt-0.5 font-numeric tabular">{r.date}</div>
             </div>
             <div className="font-numeric tabular font-bold text-[15px] text-mint-950 shrink-0">{kr(r.amount)}</div>

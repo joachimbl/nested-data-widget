@@ -923,7 +923,7 @@ function CategoryPostsTabs({
           className="flex overflow-x-auto scroll-smooth snap-x snap-mandatory md:snap-none"
         >
           {/* Column 1: Categories */}
-          <ColumnShell first>
+          <ColumnShell first expanded={!cat}>
           {cats.map((c, i) => {
             const overPosts = c.posts.filter((p) =>
               p.status === "over" || (p.items?.some((it) => it.status === "over") ?? false)

@@ -1054,9 +1054,14 @@ export function Stat({ label, value, sub, tone = "mint" }: { label: string; valu
   );
 }
 
-export function ReceiptView({ receipt }: { receipt: Receipt }) {
+export function ReceiptView({ receipt, onBack }: { receipt: Receipt; onBack?: () => void }) {
   return (
     <div className="max-w-md mx-auto">
+      {onBack && (
+        <div className="mb-3">
+          <BackButton onClick={onBack} label="Tilbage" />
+        </div>
+      )}
       <div className="bg-white rounded-3xl border border-cream-300 p-8 shadow-[0_8px_40px_-12px_rgba(2,44,34,0.15)]">
         <div className="flex items-start justify-between gap-4">
           <div>

@@ -364,6 +364,16 @@ function BudgetPage() {
   const [itemBudget, setItemBudget] = useState<Record<string, number>>({});
   const [itemFastDelta, setItemFastDelta] = useState<Record<string, { fasteIndex: number; oldAmount: number; newAmount: number }>>({});
 
+  // Scroll til top når man går dybere (frem), ikke når man går tilbage.
+  const depthMap: Record<View["level"], number> = { overview: 0, category: 1, post: 2, item: 3, receipt: 4 };
+  const prevDepth = useRef(depthMap[view.level]);
+  useEffect(() => {
+    const d = depthMap[view.level];
+    if (d > prevDepth.current) window.scrollTo({ top: 0, behavior: "smooth" });
+    prevDepth.current = d;
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [view.level, "cat" in view ? view.cat : "", "post" in view ? view.post : "", "item" in view ? view.item : ""]);
+
   const effCategories = useMemo<Category[]>(() => {
     return categories.map((c) => {
       const posts = c.posts.map((p) => {

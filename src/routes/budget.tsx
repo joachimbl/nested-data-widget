@@ -19,8 +19,8 @@ export const Route = createFileRoute("/budget")({
 });
 
 // ---------- formatters ----------
-const kr = (n: number) => `${n.toLocaleString("da-DK")} kr.`;
-const krShort = (n: number) => `${n.toLocaleString("da-DK")} kr`;
+export const kr = (n: number) => `${n.toLocaleString("da-DK")} kr.`;
+export const krShort = (n: number) => `${n.toLocaleString("da-DK")} kr`;
 
 // ---------- shared trend ----------
 const trend = (base: number, amp: number, spike = 0) =>
@@ -30,9 +30,9 @@ const trend = (base: number, amp: number, spike = 0) =>
   }));
 
 // ---------- mock data ----------
-type Status = "ok" | "warn" | "over";
+export type Status = "ok" | "warn" | "over";
 
-type Category = {
+export type Category = {
   key: string;
   name: string;
   icon: typeof Home;
@@ -43,7 +43,7 @@ type Category = {
   posts: Post[];
 };
 
-type Post = {
+export type Post = {
   key: string;
   name: string;
   helper?: string;
@@ -54,7 +54,7 @@ type Post = {
   items?: Item[];
 };
 
-type Item = {
+export type Item = {
   key: string;
   name: string;
   budget: number;
@@ -67,7 +67,7 @@ type Item = {
   seneste?: Receipt[];
 };
 
-type Receipt = {
+export type Receipt = {
   date: string;
   vendor: string;
   amount: number;
@@ -206,7 +206,7 @@ const vedligehold: Post = {
   ],
 };
 
-const categories: Category[] = [
+export const categories: Category[] = [
   {
     key: "bolig",
     name: "Bolig",
@@ -262,9 +262,9 @@ const categories: Category[] = [
   },
 ];
 
-const totalBudget = categories.reduce((a, c) => a + c.budget, 0);
-const totalSpent = categories.reduce((a, c) => a + c.spent, 0);
-const totalTrend = trend(18000, 1200, 1800);
+export const totalBudget = categories.reduce((a, c) => a + c.budget, 0);
+export const totalSpent = categories.reduce((a, c) => a + c.spent, 0);
+export const totalTrend = trend(18000, 1200, 1800);
 
 // ---------- view state ----------
 type View =
@@ -274,13 +274,13 @@ type View =
   | { level: "item"; cat: string; post: string; item: string }
   | { level: "receipt"; cat: string; post: string; item: string; receiptIndex: number };
 
-function statusColor(s: Status) {
+export function statusColor(s: Status) {
   if (s === "over") return { bar: "bg-rose-500", track: "bg-rose-100", text: "text-rose-600", pill: "bg-rose-50 text-rose-600 border-rose-200" };
   if (s === "warn") return { bar: "bg-sun-400", track: "bg-sun-100", text: "text-sun-700", pill: "bg-sun-50 text-sun-700 border-sun-200" };
   return { bar: "bg-mint-500", track: "bg-mint-100", text: "text-mint-700", pill: "bg-mint-50 text-mint-700 border-mint-200" };
 }
 
-function Sparkline({ data, color = "#10b981", height = 60 }: { data: { m: number; v: number }[]; color?: string; height?: number }) {
+export function Sparkline({ data, color = "#10b981", height = 60 }: { data: { m: number; v: number }[]; color?: string; height?: number }) {
   return (
     <div style={{ height }}>
       <ResponsiveContainer width="100%" height="100%">
@@ -298,7 +298,7 @@ function Sparkline({ data, color = "#10b981", height = 60 }: { data: { m: number
   );
 }
 
-function TrendChart({ data, color, loft }: { data: { m: number; v: number }[]; color: string; loft?: number }) {
+export function TrendChart({ data, color, loft }: { data: { m: number; v: number }[]; color: string; loft?: number }) {
   return (
     <div className="h-44">
       <ResponsiveContainer width="100%" height="100%">
@@ -325,7 +325,7 @@ function TrendChart({ data, color, loft }: { data: { m: number; v: number }[]; c
   );
 }
 
-function ProgressBar({ spent, budget, status }: { spent: number; budget: number; status: Status }) {
+export function ProgressBar({ spent, budget, status }: { spent: number; budget: number; status: Status }) {
   const pct = Math.min(120, (spent / budget) * 100);
   const c = statusColor(status);
   return (
@@ -338,7 +338,7 @@ function ProgressBar({ spent, budget, status }: { spent: number; budget: number;
   );
 }
 
-function StatusPill({ status }: { status: Status }) {
+export function StatusPill({ status }: { status: Status }) {
   const c = statusColor(status);
   const label = status === "over" ? "Overforbrug" : status === "warn" ? "Tæt på" : "På sporet";
   const Icon = status === "over" ? ArrowUpRight : status === "warn" ? TrendingUp : ArrowDownRight;
@@ -434,7 +434,7 @@ function Breadcrumb({
 }
 
 // ---------- views ----------
-function HeaderCard({
+export function HeaderCard({
   eyebrow, title, spent, budget, status, trendData, color, loft,
 }: {
   eyebrow: string; title: string; spent: number; budget: number; status: Status;
@@ -817,7 +817,7 @@ function ItemView({
   );
 }
 
-function Stat({ label, value, sub, tone = "mint" }: { label: string; value: string; sub?: string; tone?: "mint" | "rose" }) {
+export function Stat({ label, value, sub, tone = "mint" }: { label: string; value: string; sub?: string; tone?: "mint" | "rose" }) {
   const valueClass = tone === "rose" ? "text-rose-600" : "text-mint-950";
   return (
     <div className="bg-white rounded-2xl border border-cream-300 p-4">
@@ -828,7 +828,7 @@ function Stat({ label, value, sub, tone = "mint" }: { label: string; value: stri
   );
 }
 
-function ReceiptView({ receipt }: { receipt: Receipt }) {
+export function ReceiptView({ receipt }: { receipt: Receipt }) {
   return (
     <div className="max-w-md mx-auto">
       <div className="bg-white rounded-3xl border border-cream-300 p-8 shadow-[0_8px_40px_-12px_rgba(2,44,34,0.15)]">

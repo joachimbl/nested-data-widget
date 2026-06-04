@@ -508,10 +508,11 @@ function Breadcrumb({
 
 // ---------- views ----------
 export function HeaderCard({
-  eyebrow, title, spent, budget, status, trendData, color, loft, hideTitle,
+  eyebrow, title, spent, budget, status, trendData, color, loft, hideTitle, children,
 }: {
   eyebrow: string; title: string; spent: number; budget: number; status: Status;
   trendData: { m: number; v: number }[]; color: string; loft?: number; hideTitle?: boolean;
+  children?: React.ReactNode;
 }) {
   const c = statusColor(status);
   const diff = spent - budget;
@@ -543,6 +544,7 @@ export function HeaderCard({
       <div className="mt-6">
         <TrendChart data={trendData} color={color} loft={loft} />
       </div>
+      {children && <div className="mt-6">{children}</div>}
     </section>
   );
 }

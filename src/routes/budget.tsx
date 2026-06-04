@@ -898,13 +898,6 @@ function ColumnShell({
             transition={{ duration: 0.24, ease: [0.22, 1, 0.36, 1] }}
             className="min-w-0"
           >
-            {title && mode !== "full" && (
-              <div className="px-5 sm:px-6 pt-5 pb-2">
-                <div className="text-[11px] uppercase tracking-[0.18em] text-mint-950/40 font-bold truncate">
-                  {title}
-                </div>
-              </div>
-            )}
             <div>{children}</div>
           </motion.div>
         )}

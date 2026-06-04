@@ -693,7 +693,6 @@ function PostView({ cat, post, onPick }: { cat: Category; post: Post; onPick: (k
 
       <div className="grid lg:grid-cols-3 gap-6">
         <div className="lg:col-span-2 space-y-4 order-1">
-          <h2 className="font-display text-xl font-bold px-1">Underposter</h2>
           <ListCard
             items={post.items ?? []}
             render={(it) => (
@@ -713,6 +712,7 @@ function PostView({ cat, post, onPick }: { cat: Category; post: Post; onPick: (k
             <HeaderCard
               eyebrow={cat.name}
               title={post.name}
+              hideTitle
               spent={post.spent}
               budget={post.budget}
               status={post.status}

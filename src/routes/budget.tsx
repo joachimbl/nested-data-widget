@@ -234,9 +234,42 @@ export const categories: Category[] = [
     status: "ok",
     trend: trend(3800, 320),
     posts: [
-      { key: "dagligvarer", name: "Dagligvarer", helper: "Netto, Rema, Brugsen", budget: 3600, spent: 3180, status: "ok", trend: trend(3000, 220) },
-      { key: "takeaway", name: "Take-away", helper: "Wolt, pizza, sushi", budget: 800, spent: 620, status: "ok", trend: trend(540, 110) },
-      { key: "cafe", name: "Café & ude", budget: 400, spent: 320, status: "ok", trend: trend(290, 70) },
+      { key: "dagligvarer", name: "Dagligvarer", helper: "Netto, Rema, Brugsen", budget: 3600, spent: 3180, status: "ok", trend: trend(3000, 220),
+        items: [
+          { key: "netto", name: "Netto", budget: 2000, spent: 1820, status: "ok", trend: trend(1700, 140),
+            seneste: [
+              { date: "3/3-2026", vendor: "Netto Nørrebro", amount: 412, account: "Lønkonto · 3409",
+                lines: [{ label: "Dagligvarer", amount: 380 }, { label: "Pant retur", amount: -8 }, { label: "Pose", amount: 4 }, { label: "Afrunding", amount: 36 }] },
+              { date: "27/2-2026", vendor: "Netto Nørrebro", amount: 286, account: "Lønkonto · 3409",
+                lines: [{ label: "Dagligvarer", amount: 274 }, { label: "Pose", amount: 4 }, { label: "Afrunding", amount: 8 }] },
+            ] },
+          { key: "rema", name: "Rema 1000", budget: 1200, spent: 1080, status: "ok", trend: trend(1000, 90),
+            seneste: [
+              { date: "1/3-2026", vendor: "Rema 1000", amount: 318, account: "Lønkonto · 3409",
+                lines: [{ label: "Dagligvarer", amount: 312 }, { label: "Pose", amount: 6 }] },
+            ] },
+          { key: "brugsen", name: "Brugsen", budget: 400, spent: 280, status: "ok", trend: trend(260, 30) },
+        ] },
+      { key: "takeaway", name: "Take-away", helper: "Wolt, pizza, sushi", budget: 800, spent: 620, status: "ok", trend: trend(540, 110),
+        items: [
+          { key: "wolt", name: "Wolt", budget: 500, spent: 410, status: "ok", trend: trend(380, 70),
+            seneste: [
+              { date: "28/2-2026", vendor: "Wolt", amount: 184, account: "Lønkonto · 3409",
+                lines: [{ label: "Sushi Lovers", amount: 152 }, { label: "Leveringsgebyr", amount: 25 }, { label: "Drikkepenge", amount: 7 }] },
+              { date: "21/2-2026", vendor: "Wolt", amount: 142, account: "Lønkonto · 3409",
+                lines: [{ label: "Hanoi Street", amount: 118 }, { label: "Leveringsgebyr", amount: 18 }, { label: "Drikkepenge", amount: 6 }] },
+            ] },
+          { key: "pizza", name: "Pizza & kebab", budget: 300, spent: 210, status: "ok", trend: trend(180, 40) },
+        ] },
+      { key: "cafe", name: "Café & ude", budget: 400, spent: 320, status: "ok", trend: trend(290, 70),
+        items: [
+          { key: "kaffe", name: "Kaffe", budget: 200, spent: 180, status: "ok", trend: trend(160, 30),
+            seneste: [
+              { date: "2/3-2026", vendor: "Coffee Collective", amount: 48, account: "Lønkonto · 3409",
+                lines: [{ label: "Filter coffee", amount: 42 }, { label: "Pant", amount: 6 }] },
+            ] },
+          { key: "brunch", name: "Brunch & frokost", budget: 200, spent: 140, status: "ok", trend: trend(120, 30) },
+        ] },
     ],
   },
   {
@@ -248,9 +281,34 @@ export const categories: Category[] = [
     status: "ok",
     trend: trend(1500, 130),
     posts: [
-      { key: "rejsekort", name: "Rejsekort & bus", budget: 900, spent: 840, status: "ok", trend: trend(780, 60) },
-      { key: "delebil", name: "Delebil", budget: 600, spent: 540, status: "ok", trend: trend(480, 80) },
-      { key: "cykel", name: "Cykel & småt", budget: 300, spent: 260, status: "ok", trend: trend(220, 40) },
+      { key: "rejsekort", name: "Rejsekort & bus", budget: 900, spent: 840, status: "ok", trend: trend(780, 60),
+        items: [
+          { key: "rejsekort-opt", name: "Rejsekort optankning", budget: 700, spent: 660, status: "ok", trend: trend(620, 40),
+            seneste: [
+              { date: "20/2-2026", vendor: "Rejsekort", amount: 300, account: "Lønkonto · 3409",
+                lines: [{ label: "Optankning", amount: 300 }] },
+              { date: "5/2-2026", vendor: "Rejsekort", amount: 200, account: "Lønkonto · 3409",
+                lines: [{ label: "Optankning", amount: 200 }] },
+            ] },
+          { key: "enkeltbillet", name: "Enkeltbilletter", budget: 200, spent: 180, status: "ok", trend: trend(160, 20) },
+        ] },
+      { key: "delebil", name: "Delebil", budget: 600, spent: 540, status: "ok", trend: trend(480, 80),
+        items: [
+          { key: "greenmob", name: "GreenMobility", budget: 600, spent: 540, status: "ok", trend: trend(480, 80),
+            seneste: [
+              { date: "24/2-2026", vendor: "GreenMobility", amount: 187, account: "Lønkonto · 3409",
+                lines: [{ label: "Tur · 42 min", amount: 168 }, { label: "Startgebyr", amount: 19 }] },
+            ] },
+        ] },
+      { key: "cykel", name: "Cykel & småt", budget: 300, spent: 260, status: "ok", trend: trend(220, 40),
+        items: [
+          { key: "service", name: "Cykelservice", budget: 200, spent: 180, status: "ok", trend: trend(160, 30),
+            seneste: [
+              { date: "10/2-2026", vendor: "Christiania Cykler", amount: 425, account: "Lønkonto · 3409",
+                lines: [{ label: "Service", amount: 350 }, { label: "Kæde", amount: 75 }] },
+            ] },
+          { key: "lygte", name: "Lygter & småt", budget: 100, spent: 80, status: "ok", trend: trend(60, 20) },
+        ] },
     ],
   },
   {
@@ -262,9 +320,39 @@ export const categories: Category[] = [
     status: "ok",
     trend: trend(1100, 220),
     posts: [
-      { key: "streaming", name: "Streaming & abo", budget: 350, spent: 348, status: "ok", trend: trend(340, 10) },
-      { key: "oplevelser", name: "Oplevelser", budget: 1200, spent: 720, status: "ok", trend: trend(600, 180) },
-      { key: "sport", name: "Sport", budget: 450, spent: 212, status: "ok", trend: trend(180, 30) },
+      { key: "streaming", name: "Streaming & abo", budget: 350, spent: 348, status: "ok", trend: trend(340, 10),
+        items: [
+          { key: "spotify", name: "Spotify", budget: 109, spent: 109, status: "ok", trend: trend(109, 0),
+            seneste: [
+              { date: "1/3-2026", vendor: "Spotify", amount: 109, account: "Lønkonto · 3409",
+                lines: [{ label: "Premium · måned", amount: 109 }] },
+            ] },
+          { key: "netflix", name: "Netflix", budget: 139, spent: 139, status: "ok", trend: trend(139, 0),
+            seneste: [
+              { date: "5/3-2026", vendor: "Netflix", amount: 139, account: "Lønkonto · 3409",
+                lines: [{ label: "Standard · måned", amount: 139 }] },
+            ] },
+          { key: "nyt", name: "Avis & podcast", budget: 100, spent: 100, status: "ok", trend: trend(100, 0) },
+        ] },
+      { key: "oplevelser", name: "Oplevelser", budget: 1200, spent: 720, status: "ok", trend: trend(600, 180),
+        items: [
+          { key: "biograf", name: "Biograf & teater", budget: 400, spent: 240, status: "ok", trend: trend(200, 60),
+            seneste: [
+              { date: "22/2-2026", vendor: "Empire Bio", amount: 220, account: "Lønkonto · 3409",
+                lines: [{ label: "2 billetter", amount: 180 }, { label: "Popcorn", amount: 40 }] },
+            ] },
+          { key: "konsert", name: "Koncert", budget: 500, spent: 320, status: "ok", trend: trend(280, 80) },
+          { key: "rejse", name: "Mindre rejser", budget: 300, spent: 160, status: "ok", trend: trend(120, 50) },
+        ] },
+      { key: "sport", name: "Sport", budget: 450, spent: 212, status: "ok", trend: trend(180, 30),
+        items: [
+          { key: "fitness", name: "Fitness World", budget: 199, spent: 199, status: "ok", trend: trend(199, 0),
+            seneste: [
+              { date: "1/3-2026", vendor: "Fitness World", amount: 199, account: "Lønkonto · 3409",
+                lines: [{ label: "Medlemskab", amount: 199 }] },
+            ] },
+          { key: "udstyr", name: "Sportsudstyr", budget: 251, spent: 13, status: "ok", trend: trend(10, 5) },
+        ] },
     ],
   },
 ];

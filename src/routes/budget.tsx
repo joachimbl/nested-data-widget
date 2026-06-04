@@ -60,6 +60,7 @@ export type Post = {
   status: Status;
   trend: { m: number; v: number }[];
   items?: Item[];
+  seneste?: Receipt[];
 };
 
 export type Item = {

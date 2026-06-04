@@ -652,26 +652,38 @@ function BudgetVsSpentChart<T extends { key: string; name: string; budget: numbe
   );
 }
 
-function OverviewView({ onPick }: { onPick: (key: string) => void }) {
-  const status: Status = totalSpent > totalBudget ? "over" : totalSpent / totalBudget > 0.9 ? "warn" : "ok";
+function OverviewView({
+  categories: cats,
+  onPick,
+  onRebalance,
+}: {
+  categories: Category[];
+  onPick: (key: string) => void;
+  onRebalance: (next: Record<string, number>) => void;
+}) {
+  const totBudget = cats.reduce((a, c) => a + c.budget, 0);
+  const totSpent = cats.reduce((a, c) => a + c.spent, 0);
+  const status: Status = totSpent > totBudget ? "over" : totSpent / totBudget > 0.9 ? "warn" : "ok";
   return (
     <div className="space-y-6">
       <HeaderCard
         eyebrow="Marts 2026"
         title="Dit budget"
-        spent={totalSpent}
-        budget={totalBudget}
+        spent={totSpent}
+        budget={totBudget}
         status={status}
         trendData={totalTrend}
         color="#10b981"
       />
-      <BudgetVsSpentChart items={categories} onPick={onPick} />
+      <OverviewInsights categories={cats} onPick={onPick} />
+      <BudgetVsSpentChart items={cats} onPick={onPick} />
+      <RebalancePanel categories={cats} onApply={onRebalance} />
       <div className="flex items-center justify-between px-1">
         <h2 className="font-display text-xl font-bold">Kategorier</h2>
-        <span className="text-xs text-mint-950/50 font-bold">{categories.length} kategorier</span>
+        <span className="text-xs text-mint-950/50 font-bold">{cats.length} kategorier</span>
       </div>
       <ListCard
-        items={categories}
+        items={cats}
         render={(c) => (
           <RowButton
             onClick={() => onPick(c.key)}

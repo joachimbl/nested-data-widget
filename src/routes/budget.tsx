@@ -609,7 +609,7 @@ function RowButton({
       <div className="flex-1 min-w-0">
         <div className="flex items-center gap-2 flex-wrap">
           <span className="font-bold text-mint-950">{name}</span>
-          {status !== "ok" && <StatusPill status={status} />}
+          {status === "over" && <StatusPill status={status} />}
           {alertLabel && status !== "over" && (
             <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-bold bg-rose-50 text-rose-700 border border-rose-200">
               <Flame className="h-3 w-3" /> {alertLabel}

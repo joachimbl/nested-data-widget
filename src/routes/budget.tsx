@@ -781,13 +781,15 @@ function CategoryView({ cat, onPick, onBack }: { cat: Category; onPick: (key: st
   );
 }
 
-function PostView({ cat, post, onPick }: { cat: Category; post: Post; onPick: (key: string) => void }) {
+function PostView({ cat, post, onPick, onBack }: { cat: Category; post: Post; onPick: (key: string) => void; onBack: () => void }) {
   return (
     <div className="space-y-6">
       <div className="px-1">
+        <BackButton onClick={onBack} label={`Tilbage til ${cat.name}`} />
         <div className="text-xs uppercase tracking-[0.18em] text-mint-950/50 font-bold">{cat.name}</div>
         <h1 className="font-display text-4xl sm:text-5xl font-bold mt-2 tracking-tight">{post.name}</h1>
       </div>
+
 
       {post.status === "over" && (
         <div className="rounded-2xl border border-rose-200 bg-rose-50 p-5 flex items-start gap-4">

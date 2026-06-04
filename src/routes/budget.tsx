@@ -1468,7 +1468,7 @@ function BudgetByPostPanel({
           <div>
             <h3 className="font-display text-lg font-bold">Budgetterede poster</h3>
             <p className="text-sm text-mint-950/60 font-bold mt-1">
-              {postCount} poster fordelt på {cats.length} kategorier · samlet <span className="font-numeric tabular">{kr(totalBudget)}</span>/md
+              {postCount} poster · {cats.length} kategorier · {dreams.length} mål · samlet <span className="font-numeric tabular">{kr(totalBudget + totalDreams)}</span>/md
             </p>
           </div>
         </div>
@@ -1518,51 +1518,55 @@ function BudgetByPostPanel({
             </AccordionItem>
           );
         })}
+
+        {/* Drømme/mål rendered som særlige kategorier */}
+        {dreams.map((d) => {
+          const pct = Math.min(100, Math.round((d.saved / d.target) * 100));
+          return (
+            <AccordionItem key={d.key} value={d.key} className="border-0 bg-rose-50/40">
+              <AccordionTrigger className="px-5 sm:px-6 py-4 hover:no-underline hover:bg-rose-50/70 [&>svg]:text-mint-950/40">
+                <div className="flex items-center justify-between gap-3 flex-1 pr-3">
+                  <div className="flex items-center gap-3">
+                    <div className="h-9 w-9 rounded-2xl bg-rose-100 text-rose-700 flex items-center justify-center shrink-0 ring-1 ring-rose-200">
+                      <Sparkles className="h-4 w-4" />
+                    </div>
+                    <div className="text-left">
+                      <div className="font-bold flex items-center gap-2">
+                        {d.name}
+                        <span className="text-[10px] font-bold uppercase tracking-wider text-rose-700 bg-rose-100 rounded-full px-2 py-0.5">Mål</span>
+                      </div>
+                      <div className="text-xs text-mint-950/50 font-bold mt-0.5">
+                        {pct}% sparet op · {d.deadline}
+                      </div>
+                    </div>
+                  </div>
+                  <div className="text-sm font-bold font-numeric tabular text-mint-950">
+                    {kr(d.monthly)}<span className="text-mint-950/40">/md</span>
+                  </div>
+                </div>
+              </AccordionTrigger>
+              <AccordionContent className="px-5 sm:px-6 pb-5">
+                <div className="pl-12">
+                  <div className="h-1.5 rounded-full bg-rose-100 overflow-hidden">
+                    <div className="h-full bg-rose-500" style={{ width: `${pct}%` }} />
+                  </div>
+                  <div className="flex items-center justify-between mt-1.5 text-xs text-mint-950/60 font-bold font-numeric tabular">
+                    <span>{kr(d.saved)} sparet</span><span>Mål: {kr(d.target)}</span>
+                  </div>
+                </div>
+              </AccordionContent>
+            </AccordionItem>
+          );
+        })}
       </Accordion>
 
-      {/* Drømme / mål */}
-      <div className="p-5 sm:p-6 border-t border-cream-200 bg-cream-50/40">
-        <div className="flex items-center justify-between gap-3 mb-4">
-          <div className="flex items-center gap-3">
-            <div className="h-9 w-9 rounded-2xl bg-mint-100 text-mint-700 flex items-center justify-center shrink-0">
-              <Target className="h-4 w-4" />
-            </div>
-            <div>
-              <div className="font-bold">Drømme & mål</div>
-              <div className="text-xs text-mint-950/50 font-bold mt-0.5">{dreams.length} mål · <span className="font-numeric tabular">{kr(totalDreams)}</span>/md opsparing</div>
-            </div>
-          </div>
-        </div>
-        <ul className="grid sm:grid-cols-2 gap-3">
-          {dreams.map((d) => {
-            const pct = Math.min(100, Math.round((d.saved / d.target) * 100));
-            return (
-              <li key={d.key} className="rounded-2xl border border-cream-200 bg-white p-4">
-                <div className="flex items-start justify-between gap-3 mb-2">
-                  <div>
-                    <div className="font-bold text-sm">{d.name}</div>
-                    <div className="text-xs text-mint-950/50 font-bold mt-0.5">Mål {d.deadline}</div>
-                  </div>
-                  <div className="text-xs font-bold font-numeric tabular text-mint-700">{kr(d.monthly)}/md</div>
-                </div>
-                <div className="h-1.5 rounded-full bg-cream-100 overflow-hidden">
-                  <div className="h-full bg-mint-700" style={{ width: `${pct}%` }} />
-                </div>
-                <div className="flex items-center justify-between mt-1.5 text-xs text-mint-950/60 font-bold font-numeric tabular">
-                  <span>{kr(d.saved)}</span><span>{kr(d.target)}</span>
-                </div>
-              </li>
-            );
-          })}
-          <li>
-            <button
-              onClick={() => toast.info("Tilføj drøm kommer snart")}
-              className="w-full h-full min-h-[112px] rounded-2xl border border-dashed border-mint-700/40 text-mint-700 hover:bg-mint-50 font-bold text-sm flex items-center justify-center gap-2"
-            >
-              <Plus className="h-4 w-4" /> Tilføj mål
-            </button>
-          </li>
-        </ul>
+      <div className="px-5 sm:px-6 py-3 border-t border-cream-200 bg-cream-50/40">
+        <button
+          onClick={() => toast.info("Tilføj kategori/mål kommer snart")}
+          className="w-full rounded-xl border border-dashed border-mint-700/40 text-mint-700 hover:bg-mint-50 font-bold text-sm py-2.5 flex items-center justify-center gap-2"
+        >
+          <Plus className="h-4 w-4" /> Tilføj kategori eller mål
+        </button>
       </div>
 
       {/* Indtægter */}

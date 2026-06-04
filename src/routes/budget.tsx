@@ -1916,8 +1916,8 @@ function BudgetByPostPanel({
         {dreams.map((d) => {
           const pct = Math.min(100, Math.round((d.saved / d.target) * 100));
           return (
-            <AccordionItem key={d.key} value={d.key} className="border-0 bg-rose-50/40">
-              <AccordionTrigger className="px-5 sm:px-6 py-4 hover:no-underline hover:bg-rose-50/70 [&>svg]:text-mint-950/40">
+            <AccordionItem key={d.key} value={d.key} className="border-0 bg-purple-50/40">
+              <AccordionTrigger className="px-5 sm:px-6 py-4 hover:no-underline hover:bg-purple-50/70 [&>svg]:text-mint-950/40">
                 <div className="flex items-center justify-between gap-3 flex-1 pr-3">
                   <div className="flex items-center gap-3">
                     <div className="h-9 w-9 rounded-2xl bg-rose-100 text-rose-700 flex items-center justify-center shrink-0 ring-1 ring-rose-200">

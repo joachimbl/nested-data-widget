@@ -914,6 +914,17 @@ function ItemView({
           </div>
         </section>
       )}
+
+      {hasFaste && item.faste && (
+        <AdjustFixedPaymentDialog
+          open={adjustOpen}
+          onOpenChange={setAdjustOpen}
+          item={item}
+          catName={cat.name}
+          postName={post.name}
+          onApply={onAdjustFixed}
+        />
+      )}
     </div>
   );
 }

@@ -1,12 +1,18 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import {
   AreaChart, Area, BarChart, Bar, Cell, XAxis, YAxis, Tooltip, ResponsiveContainer, ReferenceLine,
+  PieChart, Pie, ComposedChart, Line, Legend,
 } from "recharts";
 import {
   ArrowLeft, ArrowRight, ArrowUpRight, ArrowDownRight,
-  Home, Utensils, Car, Sparkles, Flame, TrendingUp,
+  Home, Utensils, Car, Sparkles, Flame, TrendingUp, Plus, Wallet, Target, Check, X,
 } from "@/components/icon";
+import { toast } from "sonner";
+import {
+  Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter,
+} from "@/components/ui/dialog";
+import { Button } from "@/components/ui/button";
 
 export const Route = createFileRoute("/budget")({
   head: () => ({

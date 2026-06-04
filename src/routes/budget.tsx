@@ -847,8 +847,8 @@ const SHELL_TRANSITION = { duration: 0.45, ease: [0.32, 0.72, 0, 1] as [number, 
 
 const MODE_STYLE: Record<ColMode, { flexBasis: string; flexGrow: number; flexShrink: number }> = {
   full:      { flexBasis: "100%", flexGrow: 1, flexShrink: 1 },
-  main:      { flexBasis: "60%",  flexGrow: 1, flexShrink: 0 },
-  secondary: { flexBasis: "40%",  flexGrow: 0, flexShrink: 0 },
+  main:      { flexBasis: "55%",  flexGrow: 1, flexShrink: 0 },
+  secondary: { flexBasis: "45%",  flexGrow: 0, flexShrink: 0 },
 };
 
 function ColumnShell({
@@ -861,7 +861,8 @@ function ColumnShell({
   onTabClick?: () => void;
   variant?: "default" | "dark";
 }) {
-  const bodyBg = variant === "dark" ? "bg-mint-950" : "bg-white";
+  const isActive = mode === "main" || mode === "full";
+  const bodyBg = variant === "dark" ? "bg-mint-950" : isActive ? "bg-white" : "bg-transparent";
 
   return (
     <motion.div
@@ -1239,7 +1240,7 @@ function CategoryPostsTabs({
       </div>
 
       <LayoutGroup>
-        <div className="bg-white rounded-3xl border border-cream-300 overflow-hidden">
+        <div className="bg-cream-50 rounded-3xl border border-cream-300 overflow-hidden">
           <div
             ref={scrollerRef}
             className="flex overflow-x-auto scroll-smooth overscroll-x-contain"

@@ -1112,30 +1112,6 @@ function OverviewInsights({
 
   return (
     <section className="space-y-4">
-      <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-        <KpiCard
-          label="Tilbage i måneden"
-          value={kr(tilbage)}
-          tone={tilbage === 0 ? "rose" : "mint"}
-          icon={<Wallet className="h-4 w-4" />}
-          sub={`af ${kr(totBudget)} budget`}
-        />
-        <KpiCard
-          label="Snit pr. dag tilbage"
-          value={kr(perDay)}
-          tone="mint"
-          icon={<Target className="h-4 w-4" />}
-          sub={`${daysLeft} dage tilbage`}
-        />
-        <KpiCard
-          label="Måneder over i år"
-          value={`${monthsOver} / 12`}
-          tone={monthsOver >= 3 ? "rose" : monthsOver >= 1 ? "warn" : "mint"}
-          icon={<Flame className="h-4 w-4" />}
-          spark={monthsOverSpark}
-        />
-      </div>
-
       <div className="grid lg:grid-cols-3 gap-4">
         <div className="bg-white rounded-3xl border border-cream-300 p-5 sm:p-6 lg:col-span-1">
           <div className="flex items-end justify-between mb-3 px-1">

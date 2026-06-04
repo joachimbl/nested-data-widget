@@ -2338,9 +2338,8 @@ function CalendarView({
                         Kvittering{d.receipts.length > 1 ? "er" : ""}
                       </div>
                       {d.receipts.slice(0, 2).map((r, idx) => {
-                        const item = d.items.find((i) => i.key === r.itemKey) ?? d.items[0];
-                        const itemIdxInPost = items_lookup_noop(); // placeholder
                         return (
+
                           <button
                             key={idx}
                             onClick={() => {

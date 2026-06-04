@@ -1084,9 +1084,6 @@ function OverviewInsights({
 }) {
   const totBudget = cats.reduce((a, c) => a + c.budget, 0);
   const totSpent = cats.reduce((a, c) => a + c.spent, 0);
-  const tilbage = Math.max(0, totBudget - totSpent);
-  const daysLeft = 11;
-  const perDay = tilbage > 0 ? Math.round(tilbage / daysLeft) : 0;
 
   const series = useMemo(() => {
     const out: { m: string; forbrug: number; budget: number }[] = [];

@@ -761,6 +761,34 @@ function ExploreRow({
   );
 }
 
+function ColumnShell({
+  title, onBack, children,
+}: { title?: string; onBack?: () => void; children: React.ReactNode }) {
+  return (
+    <div className="bg-white rounded-3xl border border-cream-300 overflow-hidden flex-none w-full md:w-[calc(50%-0.5rem)]">
+      {(title || onBack) && (
+        <div className="flex items-center gap-2 px-5 sm:px-6 pt-5 pb-2">
+          {onBack && (
+            <button
+              onClick={onBack}
+              className="h-6 w-6 -ml-1 rounded-full flex items-center justify-center text-mint-950/60 hover:text-mint-950 hover:bg-cream-100 transition-colors"
+              aria-label="Tilbage"
+            >
+              <ArrowLeft className="h-4 w-4" />
+            </button>
+          )}
+          {title && (
+            <div className="text-[11px] uppercase tracking-[0.18em] text-mint-950/40 font-bold truncate">
+              {title}
+            </div>
+          )}
+        </div>
+      )}
+      {children}
+    </div>
+  );
+}
+
 function CategoryPostsTabs({
   categories: cats,
   onNavigate,
@@ -768,8 +796,25 @@ function CategoryPostsTabs({
   categories: Category[];
   onNavigate: (v: View) => void;
 }) {
-  const [activeCatKey, setActiveCatKey] = useState<string | null>(null);
-  const active = cats.find((c) => c.key === activeCatKey) ?? null;
+  const [path, setPath] = useState<{
+    cat?: string; post?: string; item?: string; receipt?: number;
+  }>({});
+
+  const cat = path.cat ? cats.find((c) => c.key === path.cat) ?? null : null;
+  const post = cat && path.post ? cat.posts.find((p) => p.key === path.post) ?? null : null;
+  const item = post && path.item ? post.items?.find((it) => it.key === path.item) ?? null : null;
+  const receipt = item && typeof path.receipt === "number" ? item.seneste?.[path.receipt] ?? null : null;
+
+  const scrollerRef = useRef<HTMLDivElement>(null);
+  const depth = (path.cat ? 1 : 0) + (path.post ? 1 : 0) + (path.item ? 1 : 0) + (typeof path.receipt === "number" ? 1 : 0);
+
+  useEffect(() => {
+    const el = scrollerRef.current;
+    if (!el) return;
+    requestAnimationFrame(() => {
+      el.scrollTo({ left: el.scrollWidth, behavior: "smooth" });
+    });
+  }, [depth]);
 
   return (
     <section className="space-y-3">
@@ -778,9 +823,12 @@ function CategoryPostsTabs({
         <h2 className="font-display text-2xl font-bold mt-1 tracking-tight">Udforsk en kategori</h2>
       </div>
 
-      <div className={`grid gap-4 ${active ? "md:grid-cols-2" : "grid-cols-1"}`}>
-        {/* Categories card — same visual style as top overview */}
-        <div className="bg-white rounded-3xl border border-cream-300 overflow-hidden">
+      <div
+        ref={scrollerRef}
+        className="flex gap-4 overflow-x-auto scroll-smooth snap-x snap-mandatory md:snap-none -mx-1 px-1 pb-2"
+      >
+        {/* Column 1: Categories */}
+        <ColumnShell>
           {cats.map((c, i) => {
             const overPosts = c.posts.filter((p) =>
               p.status === "over" || (p.items?.some((it) => it.status === "over") ?? false)
@@ -793,52 +841,45 @@ function CategoryPostsTabs({
             return (
               <div key={c.key} className={i === 0 ? "" : "border-t border-cream-200"}>
                 <ExploreRow
-                  onClick={() => setActiveCatKey(c.key === activeCatKey ? null : c.key)}
+                  onClick={() =>
+                    setPath((p) =>
+                      p.cat === c.key ? {} : { cat: c.key }
+                    )
+                  }
                   left={<c.icon className="h-5 w-5" />}
                   name={c.name}
                   spent={c.spent}
                   budget={c.budget}
                   status={c.status}
-                  isActive={c.key === activeCatKey}
+                  isActive={c.key === path.cat}
                   alertLabel={alertLabel}
                 />
               </div>
             );
           })}
-        </div>
+        </ColumnShell>
 
-        {/* Posts card — same visual style, only when a category is active */}
-        {active && (
-          <div className="bg-white rounded-3xl border border-cream-300 overflow-hidden animate-in fade-in slide-in-from-right-2 duration-200">
-            <div className="flex items-center justify-between gap-2 px-5 sm:px-6 pt-5 pb-2">
-              <div className="text-[11px] uppercase tracking-[0.18em] text-mint-950/40 font-bold truncate">
-                Poster i {active.name}
-              </div>
-              <button
-                onClick={() => onNavigate({ level: "category", cat: active.key })}
-                className="text-[11px] font-bold text-mint-950/60 hover:text-mint-950 inline-flex items-center gap-1"
-              >
-                Åbn kategori <ArrowRight className="h-3 w-3" />
-              </button>
-            </div>
-            {active.posts.length === 0 ? (
+        {/* Column 2: Posts in cat */}
+        {cat && (
+          <ColumnShell
+            title={`Poster i ${cat.name}`}
+            onBack={() => setPath({})}
+          >
+            {cat.posts.length === 0 ? (
               <div className="text-center py-10 px-5">
                 <div className="mx-auto h-10 w-10 rounded-xl bg-cream-50 border border-dashed border-cream-300 flex items-center justify-center text-mint-950/40 mb-2">
                   <Plus className="h-4 w-4" />
                 </div>
-                <div className="text-sm font-bold text-mint-950">Ingen poster i {active.name} endnu</div>
-                <p className="text-xs text-mint-950/55 mt-1 max-w-xs mx-auto">
-                  Tilføj din første post for at følge forbruget i denne kategori.
-                </p>
+                <div className="text-sm font-bold text-mint-950">Ingen poster endnu</div>
                 <button
-                  onClick={() => onNavigate({ level: "category", cat: active.key })}
+                  onClick={() => onNavigate({ level: "category", cat: cat.key })}
                   className="mt-3 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-mint-950 text-cream-50 text-xs font-bold hover:bg-mint-900 transition-colors"
                 >
                   <Plus className="h-3.5 w-3.5" /> Tilføj første post
                 </button>
               </div>
             ) : (
-              active.posts.map((p, i) => {
+              cat.posts.map((p, i) => {
                 const overItems = p.items?.filter((it) => it.status === "over") ?? [];
                 const alertLabel = overItems.length
                   ? overItems.length === 1
@@ -846,21 +887,135 @@ function CategoryPostsTabs({
                     : `${overItems.length} ting over budget`
                   : undefined;
                 return (
-                  <div key={p.key} className={i === 0 ? "border-t border-cream-200" : "border-t border-cream-200"}>
+                  <div key={p.key} className={"border-t border-cream-200"}>
                     <ExploreRow
-                      onClick={() => onNavigate({ level: "post", cat: active.key, post: p.key })}
+                      onClick={() =>
+                        setPath((cur) =>
+                          cur.post === p.key
+                            ? { cat: cur.cat }
+                            : { cat: cur.cat, post: p.key }
+                        )
+                      }
                       name={p.name}
                       helper={p.helper}
                       spent={p.spent}
                       budget={p.budget}
                       status={p.status}
+                      isActive={p.key === path.post}
                       alertLabel={alertLabel}
                     />
                   </div>
                 );
               })
             )}
-          </div>
+          </ColumnShell>
+        )}
+
+        {/* Column 3: Items (forbrug) in post */}
+        {post && (
+          <ColumnShell
+            title={`Forbrug i ${post.name}`}
+            onBack={() => setPath((cur) => ({ cat: cur.cat }))}
+          >
+            {!post.items || post.items.length === 0 ? (
+              <div className="text-center py-10 px-5 text-sm text-mint-950/60 font-bold">
+                Ingen forbrug registreret
+              </div>
+            ) : (
+              post.items.map((it, i) => (
+                <div key={it.key} className={i === 0 ? "" : "border-t border-cream-200"}>
+                  <ExploreRow
+                    onClick={() =>
+                      setPath((cur) =>
+                        cur.item === it.key
+                          ? { cat: cur.cat, post: cur.post }
+                          : { cat: cur.cat, post: cur.post, item: it.key }
+                      )
+                    }
+                    name={it.name}
+                    spent={it.spent}
+                    budget={it.budget}
+                    status={it.status}
+                    isActive={it.key === path.item}
+                  />
+                </div>
+              ))
+            )}
+          </ColumnShell>
+        )}
+
+        {/* Column 4: Payments (seneste betalinger) for item */}
+        {item && (
+          <ColumnShell
+            title={`Seneste betalinger · ${item.name}`}
+            onBack={() => setPath((cur) => ({ cat: cur.cat, post: cur.post }))}
+          >
+            {!item.seneste || item.seneste.length === 0 ? (
+              <div className="text-center py-10 px-5 text-sm text-mint-950/60 font-bold">
+                Ingen betalinger
+              </div>
+            ) : (
+              item.seneste.map((r, i) => {
+                const isActive = path.receipt === i;
+                return (
+                  <button
+                    key={i}
+                    onClick={() =>
+                      setPath((cur) =>
+                        cur.receipt === i
+                          ? { cat: cur.cat, post: cur.post, item: cur.item }
+                          : { cat: cur.cat, post: cur.post, item: cur.item, receipt: i }
+                      )
+                    }
+                    aria-current={isActive ? "true" : undefined}
+                    className={`relative w-full text-left px-5 sm:px-6 py-4 flex items-center gap-4 transition-colors ${
+                      i === 0 ? "border-t border-cream-200" : "border-t border-cream-200"
+                    } ${isActive ? "bg-cream-50" : "hover:bg-cream-50"}`}
+                  >
+                    {isActive && (
+                      <span aria-hidden className="absolute left-0 top-3 bottom-3 w-[3px] rounded-r-full bg-mint-500" />
+                    )}
+                    <div className="flex-1 min-w-0">
+                      <div className="font-bold text-mint-950 truncate">{r.vendor}</div>
+                      <div className="text-xs text-mint-950/50 font-bold mt-0.5 font-numeric tabular">{r.date}</div>
+                    </div>
+                    <div className="font-numeric tabular font-bold text-sm text-mint-950">{kr(r.amount)}</div>
+                    <ArrowRight className="h-4 w-4 text-mint-950/30 shrink-0" />
+                  </button>
+                );
+              })
+            )}
+          </ColumnShell>
+        )}
+
+        {/* Column 5: Receipt */}
+        {receipt && item && (
+          <ColumnShell
+            title={`Kvittering · ${receipt.vendor}`}
+            onBack={() =>
+              setPath((cur) => ({ cat: cur.cat, post: cur.post, item: cur.item }))
+            }
+          >
+            <div className="px-5 sm:px-6 py-4 border-t border-cream-200">
+              <div className="flex items-baseline justify-between gap-3">
+                <div className="font-display text-2xl font-bold tracking-tight">{receipt.vendor}</div>
+                <div className="text-xs font-bold text-mint-950/50 font-numeric tabular">{receipt.date}</div>
+              </div>
+              <div className="text-xs text-mint-950/55 font-bold mt-1">Overført fra {receipt.account}</div>
+              <div className="mt-4 space-y-2">
+                {receipt.lines.map((l, i) => (
+                  <div key={i} className="flex items-baseline justify-between text-sm">
+                    <span className="text-mint-950/70 font-bold">{l.label}</span>
+                    <span className="font-numeric tabular font-bold text-mint-950">{kr(l.amount)}</span>
+                  </div>
+                ))}
+              </div>
+              <div className="mt-4 pt-3 border-t border-cream-200 flex items-baseline justify-between">
+                <span className="text-xs uppercase tracking-[0.18em] text-mint-950/50 font-bold">I alt</span>
+                <span className="font-numeric tabular font-bold text-2xl text-mint-950">{kr(receipt.amount)}</span>
+              </div>
+            </div>
+          </ColumnShell>
         )}
       </div>
     </section>

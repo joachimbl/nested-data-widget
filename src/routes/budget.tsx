@@ -723,13 +723,26 @@ function OverviewView({
   );
 }
 
-function CategoryView({ cat, onPick }: { cat: Category; onPick: (key: string) => void }) {
+function BackButton({ onClick, label }: { onClick: () => void; label: string }) {
+  return (
+    <button
+      onClick={onClick}
+      className="inline-flex items-center gap-1.5 text-xs font-bold text-mint-950/60 hover:text-mint-950 px-2 py-1 -ml-2 rounded-md hover:bg-cream-100 transition-colors mb-2"
+    >
+      <ArrowLeft className="h-3.5 w-3.5" /> {label}
+    </button>
+  );
+}
+
+function CategoryView({ cat, onPick, onBack }: { cat: Category; onPick: (key: string) => void; onBack: () => void }) {
   return (
     <div className="space-y-6">
       <div className="px-1">
+        <BackButton onClick={onBack} label="Tilbage til overblik" />
         <div className="text-xs uppercase tracking-[0.18em] text-mint-950/50 font-bold">Kategori</div>
         <h1 className="font-display text-4xl sm:text-5xl font-bold mt-2 tracking-tight">{cat.name}</h1>
       </div>
+
 
       <div className="grid lg:grid-cols-3 gap-6">
         <div className="lg:col-span-2 space-y-4 order-1">

@@ -803,52 +803,52 @@ function ExploreRow({
   alertLabel?: string;
 }) {
   const c = statusColor(status);
+  const remaining = Math.max(budget - spent, 0);
+  const over = Math.max(spent - budget, 0);
+  const pct = budget > 0 ? Math.round((spent / budget) * 100) : 0;
   return (
     <button
       onClick={onClick}
       aria-current={isActive ? "true" : undefined}
-      className={`relative w-full text-left px-5 sm:px-6 py-5 transition-colors group flex items-center gap-5 ${
+      className={`relative w-full text-left px-4 sm:px-5 py-3 transition-colors group flex items-center gap-3 ${
         isActive ? "bg-cream-50" : "hover:bg-cream-50"
       }`}
     >
       {isActive && (
         <span
           aria-hidden
-          className={`absolute left-0 top-3 bottom-3 w-[3px] rounded-r-full ${
+          className={`absolute left-0 top-2 bottom-2 w-[3px] rounded-r-full ${
             status === "over" ? "bg-rose-500" : status === "warn" ? "bg-amber-400" : "bg-mint-500"
           }`}
         />
       )}
       {left && (
-        <div className="shrink-0 h-11 w-11 rounded-2xl bg-cream-100 flex items-center justify-center text-mint-950">
+        <div className="shrink-0 h-9 w-9 rounded-full bg-cream-100 flex items-center justify-center text-mint-950">
           {left}
         </div>
       )}
       <div className="flex-1 min-w-0">
-        <div className="flex items-center gap-2 flex-wrap">
-          <span className="font-bold text-mint-950 truncate">{name}</span>
+        <div className="flex items-baseline gap-2 min-w-0">
+          <span className="font-bold text-mint-950 truncate text-[15px]">{name}</span>
           {alertLabel && status !== "over" && (
-            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-bold bg-rose-50 text-rose-700 border border-rose-200">
-              <Flame className="h-3 w-3" /> {alertLabel}
+            <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-full text-[10px] font-bold bg-rose-50 text-rose-700 border border-rose-200">
+              <Flame className="h-2.5 w-2.5" /> {alertLabel}
             </span>
           )}
+          <span className={`ml-auto shrink-0 font-numeric font-bold tabular text-[15px] ${c.text}`}>
+            {krShort(spent)}
+          </span>
         </div>
-        {helper && <div className="text-xs text-mint-950/50 font-bold mt-0.5 truncate">{helper}</div>}
-        <div className="mt-3 flex items-center gap-4">
-          <div className="flex-1"><ProgressBar spent={spent} budget={budget} status={status} /></div>
-          <div className="shrink-0 text-right w-24">
-            <div className={`font-numeric font-bold tabular text-sm flex items-center justify-end gap-1.5 ${c.text}`}>
-              {status === "over" && <StatusPill status={status} />}
-              {krShort(spent)}
-            </div>
-            <div className="text-[11px] text-mint-950/40 font-bold font-numeric tabular mt-0.5">af {krShort(budget)}</div>
-          </div>
+        <div className="mt-1.5"><ProgressBar spent={spent} budget={budget} status={status} /></div>
+        <div className="mt-1 text-[11px] text-mint-950/50 font-bold font-numeric tabular truncate">
+          {pct} % · {over > 0 ? `${krShort(over)} over` : `${krShort(remaining)} tilbage`}
+          {helper ? ` · ${helper}` : ""}
         </div>
       </div>
-      <ArrowRight className={`h-4 w-4 shrink-0 transition-colors ${isActive ? "text-mint-950/60" : "text-mint-950/30 group-hover:text-mint-950"}`} />
     </button>
   );
 }
+
 
 type ColMode = "full" | "main" | "secondary" | "tab";
 

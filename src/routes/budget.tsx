@@ -1777,6 +1777,7 @@ function AdjustFixedPaymentDialog({
 // =================================================================
 
 const MONTH_LABELS = ["Jan", "Feb", "Mar", "Apr", "Maj", "Jun", "Jul", "Aug", "Sep", "Okt", "Nov", "Dec"];
+const CURRENT_MONTH = 2; // Marts (0-indexed)
 
 // Deterministic small hash
 function hashStr(s: string) {

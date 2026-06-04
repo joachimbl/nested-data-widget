@@ -447,6 +447,7 @@ function BudgetPage() {
             onPick={(k) => setView({ level: "category", cat: k })}
             onRebalance={applyRebalance}
             onOpenCalendar={() => setView({ level: "calendar" })}
+            onNavigate={(v) => setView(v)}
           />
         )}
         {view.level === "calendar" && (

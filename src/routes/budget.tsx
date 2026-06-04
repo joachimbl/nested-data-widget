@@ -2020,6 +2020,9 @@ function CalendarView({
             </div>
           )}
         </td>
+        <td className={`px-4 py-3.5 text-right border-b border-cream-200 ${opts.bold ? "bg-cream-200" : "bg-cream-50"} font-numeric tabular text-xs ${opts.bold ? "font-bold text-mint-950/80" : "text-mint-950/60"}`}>
+          {fmt(Math.round(total / 12)) || "·"}
+        </td>
         <td className={`px-4 py-3.5 text-right border-b border-cream-200 ${opts.bold ? "bg-cream-200" : "bg-cream-50"} font-numeric tabular text-xs`}>
           <div className={`${opts.bold ? "font-bold text-mint-950/80" : "text-mint-950/60"}`}>
             {fmt(opts.annualBudget) || "·"}
@@ -2114,6 +2117,7 @@ function CalendarView({
                   </th>
                 ))}
                 <th className="px-3 py-3 text-right text-[11px] font-bold uppercase tracking-wider bg-mint-900">I alt/år</th>
+                <th className="px-3 py-3 text-right text-[11px] font-bold uppercase tracking-wider bg-mint-900">Gns./md</th>
                 <th className="px-3 py-3 text-right text-[11px] font-bold uppercase tracking-wider bg-mint-900">Budgetteret</th>
               </tr>
             </thead>
@@ -2200,6 +2204,9 @@ function CalendarView({
                     ))}
                     <td className="px-3 py-3 text-right font-numeric tabular text-sm font-bold italic bg-mint-100/50">
                       {fmt(yearTotal)}
+                    </td>
+                    <td className="px-3 py-3 text-right font-numeric tabular text-xs font-bold bg-mint-100/50 text-mint-950/70">
+                      {fmt(Math.round(yearTotal / 12))}
                     </td>
                     <td className="px-3 py-3 text-right font-numeric tabular text-xs font-bold bg-mint-100/50">
                       <div className="italic text-mint-950/70">{fmt(totalAnnualBudget)}</div>

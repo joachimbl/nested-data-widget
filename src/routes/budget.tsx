@@ -1254,6 +1254,7 @@ function CategoryPostsTabs({
                 <ColumnShell
                   key={(node as React.ReactElement).key ?? i}
                   first={i === 0}
+                  isLast={i === columns.length - 1}
                   mode={modeAt(i)}
                   title={props.tabTitle}
                   onTabClick={props.onTabClick}

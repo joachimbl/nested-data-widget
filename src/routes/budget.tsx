@@ -274,33 +274,28 @@ export const categories: Category[] = [
     status: "ok",
     trend: trend(1500, 130),
     posts: [
-      { key: "rejsekort", name: "Rejsekort & bus", budget: 900, spent: 840, status: "ok", trend: trend(780, 60),
-        items: [
-          { key: "rejsekort-opt", name: "Rejsekort optankning", budget: 700, spent: 660, status: "ok", trend: trend(620, 40),
-            seneste: [
-              { date: "20/2-2026", vendor: "Rejsekort", amount: 300, account: "Lønkonto · 3409",
-                lines: [{ label: "Optankning", amount: 300 }] },
-              { date: "5/2-2026", vendor: "Rejsekort", amount: 200, account: "Lønkonto · 3409",
-                lines: [{ label: "Optankning", amount: 200 }] },
-            ] },
-          { key: "enkeltbillet", name: "Enkeltbilletter", budget: 200, spent: 180, status: "ok", trend: trend(160, 20) },
+      { key: "rejsekort", name: "Rejsekort & bus", helper: "Rejsekort, enkeltbilletter", budget: 900, spent: 840, status: "ok", trend: trend(780, 60),
+        seneste: [
+          { date: "20/2-2026", vendor: "Rejsekort optankning", amount: 300, account: "Lønkonto · 3409",
+            lines: [{ label: "Optankning", amount: 300 }] },
+          { date: "12/2-2026", vendor: "DOT enkeltbillet", amount: 24, account: "Lønkonto · 3409",
+            lines: [{ label: "2 zoner", amount: 24 }] },
+          { date: "5/2-2026", vendor: "Rejsekort optankning", amount: 200, account: "Lønkonto · 3409",
+            lines: [{ label: "Optankning", amount: 200 }] },
         ] },
-      { key: "delebil", name: "Delebil", budget: 600, spent: 540, status: "ok", trend: trend(480, 80),
-        items: [
-          { key: "greenmob", name: "GreenMobility", budget: 600, spent: 540, status: "ok", trend: trend(480, 80),
-            seneste: [
-              { date: "24/2-2026", vendor: "GreenMobility", amount: 187, account: "Lønkonto · 3409",
-                lines: [{ label: "Tur · 42 min", amount: 168 }, { label: "Startgebyr", amount: 19 }] },
-            ] },
+      { key: "delebil", name: "Delebil", helper: "GreenMobility", budget: 600, spent: 540, status: "ok", trend: trend(480, 80),
+        seneste: [
+          { date: "24/2-2026", vendor: "GreenMobility", amount: 187, account: "Lønkonto · 3409",
+            lines: [{ label: "Tur · 42 min", amount: 168 }, { label: "Startgebyr", amount: 19 }] },
+          { date: "10/2-2026", vendor: "GreenMobility", amount: 142, account: "Lønkonto · 3409",
+            lines: [{ label: "Tur · 31 min", amount: 124 }, { label: "Startgebyr", amount: 18 }] },
         ] },
-      { key: "cykel", name: "Cykel & småt", budget: 300, spent: 260, status: "ok", trend: trend(220, 40),
-        items: [
-          { key: "service", name: "Cykelservice", budget: 200, spent: 180, status: "ok", trend: trend(160, 30),
-            seneste: [
-              { date: "10/2-2026", vendor: "Christiania Cykler", amount: 425, account: "Lønkonto · 3409",
-                lines: [{ label: "Service", amount: 350 }, { label: "Kæde", amount: 75 }] },
-            ] },
-          { key: "lygte", name: "Lygter & småt", budget: 100, spent: 80, status: "ok", trend: trend(60, 20) },
+      { key: "cykel", name: "Cykel & småt", helper: "Service, lygter", budget: 300, spent: 260, status: "ok", trend: trend(220, 40),
+        seneste: [
+          { date: "10/2-2026", vendor: "Christiania Cykler", amount: 425, account: "Lønkonto · 3409",
+            lines: [{ label: "Service", amount: 350 }, { label: "Kæde", amount: 75 }] },
+          { date: "2/2-2026", vendor: "Bike Shop", amount: 95, account: "Lønkonto · 3409",
+            lines: [{ label: "Lygter", amount: 95 }] },
         ] },
     ],
   },

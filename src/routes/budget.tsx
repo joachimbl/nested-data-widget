@@ -853,9 +853,9 @@ const MODE_STYLE: Record<ColMode, { flexBasis: string; flexGrow: number; flexShr
 };
 
 function ColumnShell({
-  children, mode, variant = "default", isLast,
+  children, mode, variant = "default", isLast, onTabClick, tabTitle,
 }: {
-  title?: string;
+  tabTitle?: string;
   children: React.ReactNode;
   mode: ColMode;
   first?: boolean;
@@ -863,8 +863,8 @@ function ColumnShell({
   onTabClick?: () => void;
   variant?: "default" | "dark";
 }) {
-  const isActive = mode !== "secondary";
-  const bodyBg = variant === "dark" ? "bg-mint-950" : isActive ? "bg-white" : "bg-transparent";
+  const isCollapsed = mode === "secondary";
+  const bodyBg = variant === "dark" ? "bg-mint-950" : isCollapsed ? "bg-cream-100" : "bg-white";
   const borderClass = isLast ? "" : "border-r border-cream-300";
   const styleMode = MODE_STYLE[mode];
 
@@ -875,11 +875,24 @@ function ColumnShell({
       exit={{ x: 40, opacity: 0 }}
       transition={SHELL_TRANSITION}
       style={{ minWidth: 0 }}
-      className={`relative overflow-hidden h-full ${bodyBg} ${borderClass}`}
+      className={`relative overflow-hidden h-full ${bodyBg} ${borderClass} ${isCollapsed ? "hover:bg-cream-200 transition-colors cursor-pointer" : ""}`}
+      onClick={isCollapsed ? onTabClick : undefined}
+      role={isCollapsed ? "button" : undefined}
+      aria-label={isCollapsed ? `Tilbage til ${tabTitle ?? ""}`.trim() : undefined}
     >
-      <div className="min-w-0 w-full h-full overflow-y-auto overscroll-contain">
+      <motion.div
+        animate={{ opacity: isCollapsed ? 0 : 1 }}
+        transition={{ duration: 0.18, ease: "easeOut" }}
+        className="min-w-0 w-full h-full overflow-y-auto overscroll-contain"
+        style={{ pointerEvents: isCollapsed ? "none" : "auto" }}
+      >
         {children}
-      </div>
+      </motion.div>
+      {isCollapsed && (
+        <div className="absolute inset-0 flex items-center justify-center text-mint-950 pointer-events-none">
+          <ArrowLeft className="w-5 h-5" />
+        </div>
+      )}
     </motion.div>
   );
 }
@@ -1291,7 +1304,7 @@ export function CategoryPostsTabs({
                     first={i === 0}
                     isLast={i === columns.length - 1}
                     mode={m}
-                    title={props.tabTitle}
+                    tabTitle={props.tabTitle}
                     onTabClick={props.onTabClick}
                     variant={props.variant}
                   >
@@ -1324,31 +1337,13 @@ export function CategoryPostsTabs({
               {columns.map((node, i) => {
                 const props = (node as React.ReactElement<ColumnShellBodyProps>).props;
                 const m = modeAt(i);
-                if (m === "secondary") {
-                  return (
-                    <motion.button
-                      key={(node as React.ReactElement).key ?? i}
-                      initial={{ opacity: 0, flexBasis: 0, flexGrow: 0, flexShrink: 0 }}
-                      animate={{ opacity: 1, flexBasis: 56, flexGrow: 0, flexShrink: 0 }}
-                      exit={{ opacity: 0, flexBasis: 0 }}
-                      transition={SHELL_TRANSITION}
-                      onClick={props.onTabClick}
-                      type="button"
-                      aria-label={`Tilbage til ${props.tabTitle ?? ""}`.trim()}
-                      style={{ minWidth: 0 }}
-                      className="relative h-full border-r border-cream-300 bg-cream-100 hover:bg-cream-200 transition-colors flex items-center justify-center text-mint-950 overflow-hidden"
-                    >
-                      <ArrowLeft className="w-5 h-5" />
-                    </motion.button>
-                  );
-                }
                 return (
                   <ColumnShell
                     key={(node as React.ReactElement).key ?? i}
                     first={i === 0}
                     isLast={i === columns.length - 1}
                     mode={m}
-                    title={props.tabTitle}
+                    tabTitle={props.tabTitle}
                     onTabClick={props.onTabClick}
                     variant={props.variant}
                   >
@@ -1403,8 +1398,8 @@ export function ReceiptList({
         const stateClass = !hasSelection
           ? "bg-transparent hover:bg-cream-50 focus-visible:bg-cream-50"
           : isActive
-            ? "bg-white hover:bg-cream-50 focus-visible:bg-white"
-            : "bg-cream-50 opacity-50 hover:opacity-100 hover:bg-cream-100 focus-visible:opacity-100 focus-visible:bg-cream-100";
+            ? "bg-mint-100/70 ring-2 ring-inset ring-mint-500 hover:bg-mint-100 focus-visible:bg-mint-100"
+            : "bg-transparent opacity-40 hover:opacity-100 hover:bg-cream-50 focus-visible:opacity-100 focus-visible:bg-cream-50";
         const diff = typeof r.expected === "number" ? r.amount - r.expected : 0;
         const diffPct = typeof r.expected === "number" && r.expected > 0 ? Math.abs(diff) / r.expected : 0;
         // Treat tiny variances (<2%) as on plan.
@@ -1415,11 +1410,8 @@ export function ReceiptList({
             key={i}
             onClick={() => onPick(i)}
             aria-current={isActive ? "true" : undefined}
-            className={`relative w-full text-left px-4 sm:px-5 py-3 flex items-center gap-3 transition-all outline-none focus-visible:ring-2 focus-visible:ring-mint-500 focus-visible:ring-inset focus-visible:z-10 ${stateClass}`}
+            className={`relative w-[calc(100%-1rem)] mx-2 my-1 text-left px-4 sm:px-5 py-3 rounded-2xl flex items-center gap-3 transition-all duration-200 outline-none focus-visible:ring-2 focus-visible:ring-mint-500 focus-visible:ring-inset focus-visible:z-10 ${stateClass}`}
           >
-            {isActive && (
-              <span aria-hidden className="absolute left-0 top-2 bottom-2 w-[3px] rounded-r-full bg-mint-500" />
-            )}
             <div className="flex-1 min-w-0">
               <div className="font-bold text-mint-950 truncate text-[15px] flex items-center gap-2 flex-wrap">
                 {r.vendor}

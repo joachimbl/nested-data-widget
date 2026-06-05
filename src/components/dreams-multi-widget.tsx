@@ -2,7 +2,9 @@ import { useState } from "react";
 import { ArrowRight, Sparkles, Target } from "@/components/icon";
 import { MultiWidget, type MultiWidgetSlide } from "@/components/multi-widget";
 import { kr } from "@/lib/budget-types";
-import dreamsBg from "@/assets/dreams-bg.jpg";
+import dreamsBgAsset from "@/assets/dreams-bg.jpg.asset.json";
+
+const dreamsBg = dreamsBgAsset.url;
 
 export type DreamItem = {
   key: string;
@@ -128,7 +130,7 @@ export function DreamsMultiWidget({
                 mod store ting.
               </div>
               <div className="mt-3 text-sm font-bold text-cream-50/75 max-w-md">
-                Du har lagt {kr(totalSaved)} til side mod {kr(totalTarget)}. Bliv ved — næste milepæl
+                Du har lagt {kr(totalSaved)} til side mod {kr(totalTarget)} — næste milepæl
                 er tættere på end du tror.
               </div>
             </div>

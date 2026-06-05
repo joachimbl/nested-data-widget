@@ -803,13 +803,13 @@ export function ExploreRow({
   const stateClass = !hasSelection
     ? "bg-transparent hover:bg-cream-50 focus-visible:bg-cream-50"
     : isActive
-      ? "bg-mint-50 ring-2 ring-inset ring-mint-950 hover:bg-mint-100 focus-visible:bg-mint-50"
-      : "bg-cream-50 hover:bg-cream-100 focus-visible:bg-cream-100";
+      ? "bg-mint-100/70 ring-2 ring-inset ring-mint-500 hover:bg-mint-100 focus-visible:bg-mint-100"
+      : "bg-transparent opacity-40 hover:opacity-100 hover:bg-cream-50 focus-visible:opacity-100 focus-visible:bg-cream-50";
   return (
     <button
       onClick={onClick}
       aria-current={isActive ? "true" : undefined}
-      className={`relative w-full text-left px-4 sm:px-5 py-3 transition-all group flex items-center gap-3 outline-none focus-visible:ring-2 focus-visible:ring-mint-500 focus-visible:ring-inset focus-visible:z-10 ${stateClass}`}
+      className={`relative w-full text-left px-4 sm:px-5 py-3 rounded-2xl transition-all duration-200 group flex items-center gap-3 outline-none focus-visible:ring-2 focus-visible:ring-mint-500 focus-visible:ring-inset focus-visible:z-10 ${stateClass}`}
     >
       {isActive && (
         <span

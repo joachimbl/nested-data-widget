@@ -49,6 +49,15 @@ type CarouselSlide = {
   content: React.ReactNode;
 };
 
+type PathState = {
+  cat?: string;
+  post?: string;
+  item?: string;
+  receipt?: number;
+  dream?: string;
+  dreamReceipt?: number;
+};
+
 export function CategoryPostsCarousel({
   categories: cats,
   dreams = [],
@@ -62,9 +71,18 @@ export function CategoryPostsCarousel({
   ExploreRow: ComponentType<ExploreRowProps>;
   ReceiptList: ComponentType<ReceiptListProps>;
 }) {
-  const [path, setPath] = useState<{
-    cat?: string; post?: string; item?: string; receipt?: number; dream?: string; dreamReceipt?: number;
-  }>({});
+  const [path, setPath] = useState<PathState>({});
+  const [emblaRef, emblaApi] = useEmblaCarousel({
+    align: "start",
+    containScroll: "keepSnaps",
+    loop: false,
+  });
+  const userScrollRef = useRef(false);
+  const programmaticRef = useRef(false);
+  const backTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const [canPrev, setCanPrev] = useState(false);
+  const [canNext, setCanNext] = useState(false);
+  const [selectedIndex, setSelectedIndex] = useState(0);
 
   type Overrides = {
     cats: Record<string, { name?: string }>;
@@ -83,6 +101,49 @@ export function CategoryPostsCarousel({
   useEffect(() => {
     pathRef.current = path;
   }, [path]);
+
+  useEffect(() => {
+    return () => {
+      if (backTimeoutRef.current) clearTimeout(backTimeoutRef.current);
+    };
+  }, []);
+
+  const previousPath = (current: PathState): PathState => {
+    if (typeof current.dreamReceipt === "number") return { dream: current.dream };
+    if (current.dream) return {};
+    if (typeof current.receipt === "number") {
+      return current.item
+        ? { cat: current.cat, post: current.post, item: current.item }
+        : { cat: current.cat, post: current.post };
+    }
+    if (current.item) return { cat: current.cat, post: current.post };
+    if (current.post) return { cat: current.cat };
+    if (current.cat) return {};
+    return {};
+  };
+
+  const animateBackTo = (nextPath: PathState) => {
+    if (backTimeoutRef.current) clearTimeout(backTimeoutRef.current);
+    programmaticRef.current = true;
+    userScrollRef.current = false;
+
+    if (emblaApi?.canScrollPrev()) {
+      emblaApi.scrollPrev();
+      backTimeoutRef.current = setTimeout(() => {
+        setPath(nextPath);
+        backTimeoutRef.current = null;
+        setTimeout(() => {
+          programmaticRef.current = false;
+        }, 220);
+      }, 330);
+      return;
+    }
+
+    setPath(nextPath);
+    requestAnimationFrame(() => {
+      programmaticRef.current = false;
+    });
+  };
   const openEdit = (t: EditTarget) => {
     setEditTarget(t);
     setEditOpen(true);
@@ -375,7 +436,7 @@ export function CategoryPostsCarousel({
       key: `dream-${dream.key}`,
       isSpend: true,
       tabTitle: dream.name,
-      onBack: () => setPath({}),
+      onBack: () => animateBackTo({}),
       content: (
         <>
           <div className="px-5 sm:px-6 pt-5 pb-4 border-b border-cream-100">
@@ -412,7 +473,7 @@ export function CategoryPostsCarousel({
     slides.push({
       key: `dream-receipt-${path.dreamReceipt}`,
       tabTitle: "Indbetaling",
-      onBack: () => setPath((cur) => ({ dream: cur.dream })),
+      onBack: () => animateBackTo({ dream: pathRef.current.dream }),
       content: (
         <div className="px-5 sm:px-6 py-5">
           <div className="flex items-baseline justify-between gap-3">
@@ -444,7 +505,7 @@ export function CategoryPostsCarousel({
     slides.push({
       key: `posts-${cat.key}`,
       tabTitle: post ? postName(post.key, post.name) : catName(cat.key, cat.name),
-      onBack: () => setPath(post ? { cat: cat.key } : {}),
+      onBack: () => animateBackTo(post ? { cat: cat.key } : {}),
       edit: post
         ? {
             kind: "post",
@@ -509,7 +570,7 @@ export function CategoryPostsCarousel({
       key: `merged-${cat.key}`,
       isSpend: true,
       tabTitle: catName(cat.key, cat.name),
-      onBack: () => setPath(path.post ? { cat: cat.key } : {}),
+      onBack: () => animateBackTo(path.post ? { cat: cat.key } : {}),
       edit: {
         kind: "cat",
         key: cat.key,
@@ -577,7 +638,7 @@ export function CategoryPostsCarousel({
         key: `merged-post-${post.key}`,
         isSpend: true,
         tabTitle: item ? itemName(post.key, item.key, item.name) : postName(post.key, post.name),
-        onBack: () => setPath({ cat: path.cat }),
+        onBack: () => animateBackTo({ cat: path.cat }),
         edit: item
           ? {
               kind: "item",
@@ -653,7 +714,7 @@ export function CategoryPostsCarousel({
         key: `receipts-${post.key}`,
         isSpend: true,
         tabTitle: postName(post.key, post.name),
-        onBack: () => setPath({ cat: path.cat }),
+        onBack: () => animateBackTo({ cat: path.cat }),
         edit: {
           kind: "post",
           key: post.key,
@@ -681,12 +742,7 @@ export function CategoryPostsCarousel({
     slides.push({
       key: `receipt-${path.receipt}`,
       tabTitle: "Kvittering",
-      onBack: () =>
-        setPath((cur) =>
-          cur.item
-            ? { cat: cur.cat, post: cur.post, item: cur.item }
-            : { cat: cur.cat, post: cur.post }
-        ),
+      onBack: () => animateBackTo(previousPath(pathRef.current)),
       content: (
         <div className="px-5 sm:px-6 py-5">
           <div className="flex items-baseline justify-between gap-3">
@@ -734,16 +790,6 @@ export function CategoryPostsCarousel({
     });
   }
 
-  const [emblaRef, emblaApi] = useEmblaCarousel({
-    align: "start",
-    containScroll: "keepSnaps",
-    loop: false,
-  });
-  const userScrollRef = useRef(false);
-  const programmaticRef = useRef(false);
-  const [canPrev, setCanPrev] = useState(false);
-  const [canNext, setCanNext] = useState(false);
-  const [selectedIndex, setSelectedIndex] = useState(0);
   const hasPathSelection = !!path.cat || !!path.post || !!path.item || typeof path.receipt === "number" || !!path.dream || typeof path.dreamReceipt === "number";
 
   const clearPathIfAtStart = () => {
@@ -759,13 +805,16 @@ export function CategoryPostsCarousel({
 
   const handlePrev = () => {
     if (!emblaApi) return;
+    if (hasPathSelection) {
+      animateBackTo(previousPath(pathRef.current));
+      return;
+    }
     if (emblaApi.canScrollPrev()) {
       userScrollRef.current = true;
       emblaApi.scrollPrev();
       requestAnimationFrame(clearPathIfAtStart);
       return;
     }
-    if (hasPathSelection) setPath({});
   };
 
   useEffect(() => {

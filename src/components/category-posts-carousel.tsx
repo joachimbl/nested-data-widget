@@ -45,6 +45,7 @@ type CarouselSlide = {
   variant?: "default" | "dark";
   edit?: EditTarget;
   isSpend?: boolean;
+  hideOnNarrow?: boolean;
   content: React.ReactNode;
 };
 

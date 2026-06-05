@@ -389,14 +389,14 @@ export function CategoryPostsCarousel({
   slides.push({
     key: "cats",
     tabTitle: "Kategorier",
-    edit: cat
-      ? {
-          kind: "cat",
-          key: cat.key,
-          label: `Rediger ${catName(cat.key, cat.name)}`,
-          name: catName(cat.key, cat.name),
-        }
-      : undefined,
+    edit: {
+      kind: "cats",
+      key: "__cats__",
+      label: "Rediger kategorier",
+      name: "Kategorier",
+      tagsLabel: "Kategorier",
+      tags: cats.map((c) => ({ key: c.key, name: catName(c.key, c.name) })),
+    },
     content: (
       <>
         {cats.map((c) => {

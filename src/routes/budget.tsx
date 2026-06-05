@@ -30,7 +30,7 @@ export const Route = createFileRoute("/budget")({
 
 // ---------- formatters ----------
 export { kr, krShort } from "@/lib/budget-types";
-import { kr } from "@/lib/budget-types";
+import { kr, krShort } from "@/lib/budget-types";
 
 // ---------- shared trend ----------
 const trend = (base: number, amp: number, spike = 0) =>

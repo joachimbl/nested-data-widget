@@ -1306,6 +1306,7 @@ function CategoryPostsTabs({
                     title={props.tabTitle}
                     onTabClick={props.onTabClick}
                     variant={props.variant}
+                    direction={direction}
                   >
                     {props.children}
                   </ColumnShell>

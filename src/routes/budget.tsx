@@ -5,6 +5,7 @@ import {
   AreaChart, Area, BarChart, Bar, Cell, XAxis, YAxis, Tooltip, ResponsiveContainer, ReferenceLine,
   PieChart, Pie, ComposedChart, Line, Legend,
 } from "recharts";
+import { AlertTriangle } from "lucide-react";
 import {
   ArrowLeft, ArrowRight, ArrowUpRight, ArrowDownRight,
   Home, Utensils, Car, Sparkles, Flame, TrendingUp, Plus, Wallet, Target, Check, X,

@@ -847,15 +847,15 @@ type ColMode = "full" | "main" | "secondary";
 const SHELL_TRANSITION = { duration: 0.45, ease: [0.32, 0.72, 0, 1] as [number, number, number, number] };
 
 const MODE_STYLE: Record<ColMode, { flexBasis: string; flexGrow: number; flexShrink: number }> = {
-  full:      { flexBasis: "100%",             flexGrow: 1, flexShrink: 1 },
-  main:      { flexBasis: "calc(50% - 20px)", flexGrow: 1, flexShrink: 0 },
-  secondary: { flexBasis: "calc(50% - 20px)", flexGrow: 0, flexShrink: 0 },
+  full:      { flexBasis: "100%", flexGrow: 1, flexShrink: 1 },
+  main:      { flexBasis: "calc(100% - 56px)", flexGrow: 1, flexShrink: 0 },
+  secondary: { flexBasis: "56px", flexGrow: 0, flexShrink: 0 },
 };
 
 const MODE_STYLE_MOBILE: Record<ColMode, { flexBasis: string; flexGrow: number; flexShrink: number }> = {
   full:      { flexBasis: "100%", flexGrow: 1, flexShrink: 0 },
-  main:      { flexBasis: "100%", flexGrow: 1, flexShrink: 0 },
-  secondary: { flexBasis: "100%", flexGrow: 0, flexShrink: 0 },
+  main:      { flexBasis: "calc(100% - 56px)", flexGrow: 1, flexShrink: 0 },
+  secondary: { flexBasis: "56px", flexGrow: 0, flexShrink: 0 },
 };
 
 function ColumnShell({

@@ -116,7 +116,6 @@ export function CategoryPostsCarousel({
   if (cat && !isMerged) {
     slides.push({
       key: `posts-${cat.key}`,
-      width: 360,
       tabTitle: post?.name ?? cat.name,
       onBack: () => setPath({ cat: cat.key }),
       content: cat.posts.length === 0 ? (

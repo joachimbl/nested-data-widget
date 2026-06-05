@@ -839,21 +839,36 @@ export function CategoryPostsCarousel({
 
   const slidesLen = slides.length;
   const prevLenRef = useRef(slidesLen);
+  const widthSig = slides.map((s) => (s.hideOnNarrow ? "h" : s.isSpend ? "b" : "s")).join("|");
+  const prevSigRef = useRef(widthSig);
   useEffect(() => {
     if (!emblaApi) return;
+    const lenChanged = slidesLen !== prevLenRef.current;
+    const sigChanged = widthSig !== prevSigRef.current;
+    if (!lenChanged && !sigChanged) return;
     programmaticRef.current = true;
     userScrollRef.current = false;
-    emblaApi.reInit();
-    if (slidesLen > prevLenRef.current) {
-      requestAnimationFrame(() => emblaApi.scrollTo(slidesLen - 1));
+    if (lenChanged) {
+      emblaApi.reInit();
+      if (slidesLen > prevLenRef.current) {
+        requestAnimationFrame(() => emblaApi.scrollTo(slidesLen - 1));
+      }
+    } else {
+      // widths animate via CSS — reInit after transition so snap math matches
+      const keep = emblaApi.selectedScrollSnap();
+      setTimeout(() => {
+        emblaApi.reInit();
+        emblaApi.scrollTo(keep, true);
+      }, 320);
     }
     prevLenRef.current = slidesLen;
+    prevSigRef.current = widthSig;
     const t = setTimeout(() => {
       programmaticRef.current = false;
       userScrollRef.current = false;
     }, 500);
     return () => clearTimeout(t);
-  }, [slidesLen, emblaApi]);
+  }, [slidesLen, widthSig, emblaApi]);
 
 
   return (
@@ -946,7 +961,7 @@ export function CategoryPostsCarousel({
               return (
                 <div
                   key={s.key}
-                  className={`shrink-0 grow-0 h-full flex-col min-w-0 basis-full ${widthClass} ${
+                  className={`shrink-0 grow-0 h-full flex-col min-w-0 basis-full transition-[flex-basis] duration-300 ease-out ${widthClass} ${
                     idx > 0 ? "border-l border-cream-200" : ""
                   } ${s.variant === "dark" ? "bg-mint-950" : ""}`}
                 >

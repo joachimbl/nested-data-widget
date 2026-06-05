@@ -844,16 +844,10 @@ function ExploreRow({
 
 type ColMode = "full" | "main" | "secondary";
 
-const SHELL_TRANSITION = { duration: 0.45, ease: [0.32, 0.72, 0, 1] as [number, number, number, number] };
+const SHELL_TRANSITION = { duration: 0.32, ease: "easeOut" as const };
 
 const MODE_STYLE: Record<ColMode, { flexBasis: string; flexGrow: number; flexShrink: number }> = {
   full:      { flexBasis: "100%", flexGrow: 1, flexShrink: 1 },
-  main:      { flexBasis: "calc(100% - 56px)", flexGrow: 1, flexShrink: 0 },
-  secondary: { flexBasis: "56px", flexGrow: 0, flexShrink: 0 },
-};
-
-const MODE_STYLE_MOBILE: Record<ColMode, { flexBasis: string; flexGrow: number; flexShrink: number }> = {
-  full:      { flexBasis: "100%", flexGrow: 1, flexShrink: 0 },
   main:      { flexBasis: "calc(100% - 56px)", flexGrow: 1, flexShrink: 0 },
   secondary: { flexBasis: "56px", flexGrow: 0, flexShrink: 0 },
 };
@@ -869,23 +863,18 @@ function ColumnShell({
   onTabClick?: () => void;
   variant?: "default" | "dark";
 }) {
-  const isMobile = useIsMobile();
   const isActive = mode === "main" || mode === "full";
-  const bodyBg = variant === "dark" ? "bg-mint-950" : isActive || isMobile ? "bg-white" : "bg-transparent";
+  const bodyBg = variant === "dark" ? "bg-mint-950" : isActive ? "bg-white" : "bg-transparent";
   const borderClass = isLast ? "" : "border-r border-cream-300";
-  const styleMode = isMobile ? MODE_STYLE_MOBILE[mode] : MODE_STYLE[mode];
+  const styleMode = MODE_STYLE[mode];
 
-  // Forward nav only ADDS a last column → enter from right.
-  // Back nav only REMOVES the last column → exit to right.
-  // Remaining columns smoothly re-layout via `layout` + `popLayout`.
   return (
     <motion.div
-      layout
-      initial={{ x: "100%", opacity: 0 }}
-      animate={{ x: 0, opacity: 1 }}
-      exit={{ x: "100%", opacity: 0 }}
+      initial={{ x: 40, opacity: 0, ...styleMode }}
+      animate={{ x: 0, opacity: 1, ...styleMode }}
+      exit={{ x: 40, opacity: 0 }}
       transition={SHELL_TRANSITION}
-      style={{ ...styleMode, minWidth: 0, scrollSnapAlign: isMobile ? "center" : "end", scrollSnapStop: "always" }}
+      style={{ minWidth: 0 }}
       className={`relative overflow-hidden h-full ${bodyBg} ${borderClass}`}
     >
       <div className="min-w-0 w-full h-full overflow-y-auto overscroll-contain">

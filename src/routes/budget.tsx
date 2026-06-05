@@ -751,8 +751,8 @@ export function ExploreRow({
   const stateClass = !hasSelection
     ? "bg-transparent hover:bg-cream-50 focus-visible:bg-cream-50"
     : isActive
-      ? "bg-white hover:bg-cream-50 focus-visible:bg-white"
-      : "bg-cream-50 opacity-50 hover:opacity-100 hover:bg-cream-100 focus-visible:opacity-100 focus-visible:bg-cream-100";
+      ? "bg-mint-50 ring-2 ring-inset ring-mint-950 hover:bg-mint-100 focus-visible:bg-mint-50"
+      : "bg-cream-50 hover:bg-cream-100 focus-visible:bg-cream-100";
   return (
     <button
       onClick={onClick}

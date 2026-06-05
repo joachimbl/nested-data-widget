@@ -1304,7 +1304,7 @@ export function CategoryPostsTabs({
                     first={i === 0}
                     isLast={i === columns.length - 1}
                     mode={m}
-                    title={props.tabTitle}
+                    tabTitle={props.tabTitle}
                     onTabClick={props.onTabClick}
                     variant={props.variant}
                   >

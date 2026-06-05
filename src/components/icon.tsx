@@ -33,6 +33,7 @@ import {
   ShieldKeyFreeIcons,
   SecurityCheckFreeIcons,
   LockedFreeIcons,
+  PencilEdit02FreeIcons,
 } from "@hugeicons/core-free-icons";
 import type { ComponentProps } from "react";
 

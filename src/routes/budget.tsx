@@ -863,7 +863,7 @@ function ColumnShell({
   onTabClick?: () => void;
   variant?: "default" | "dark";
 }) {
-  const isActive = mode === "main" || mode === "full";
+  const isActive = mode !== "secondary";
   const bodyBg = variant === "dark" ? "bg-mint-950" : isActive ? "bg-white" : "bg-transparent";
   const borderClass = isLast ? "" : "border-r border-cream-300";
   const styleMode = MODE_STYLE[mode];

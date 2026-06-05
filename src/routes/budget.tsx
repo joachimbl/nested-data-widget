@@ -1217,7 +1217,7 @@ export function CategoryPostsTabs({
         <ColumnShellBody
           key={`receipts-${post.key}`}
           tabTitle={post.name}
-          onTabClick={() => setPath({ cat: path.cat, post: post.key })}
+          onTabClick={() => setPath({ cat: path.cat })}
         >
           <ReceiptList
             list={post.seneste ?? []}

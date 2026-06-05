@@ -840,7 +840,7 @@ export function ExploreRow({
 }
 
 
-type ColMode = "full" | "main" | "secondary" | "fixed25" | "grow";
+type ColMode = "full" | "main" | "secondary" | "fixed25" | "fixed75" | "grow";
 
 const SHELL_TRANSITION = { duration: 0.32, ease: "easeOut" as const };
 
@@ -849,6 +849,7 @@ const MODE_STYLE: Record<ColMode, { flexBasis: string; flexGrow: number; flexShr
   main:      { flexBasis: "0%", flexGrow: 1, flexShrink: 1 },
   secondary: { flexBasis: "56px", flexGrow: 0, flexShrink: 0 },
   fixed25:   { flexBasis: "25%", flexGrow: 0, flexShrink: 0 },
+  fixed75:   { flexBasis: "75%", flexGrow: 0, flexShrink: 0 },
   grow:      { flexBasis: "0%", flexGrow: 1, flexShrink: 1 },
 };
 

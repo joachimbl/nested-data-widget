@@ -23,7 +23,6 @@ type ReceiptListProps = {
 
 type CarouselSlide = {
   key: string;
-  width: number;
   tabTitle?: string;
   onBack?: () => void;
   variant?: "default" | "dark";

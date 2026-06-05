@@ -1,15 +1,25 @@
-import React, { useEffect, useRef, useState } from "react";
+import React, { useEffect, useRef, useState, type ComponentType } from "react";
 import useEmblaCarousel from "embla-carousel-react";
 import { ArrowLeft, ArrowRight, Plus } from "@/components/icon";
-import {
-  kr,
-  ExploreRow,
-  ReceiptList,
-  type Category,
-  type Receipt,
-  type View,
-} from "@/routes/budget";
+import { kr, type Category, type Status, type Receipt, type View } from "@/lib/budget-types";
 
+type ExploreRowProps = {
+  onClick: () => void;
+  left?: React.ReactNode;
+  name: string;
+  helper?: string;
+  spent: number;
+  budget: number;
+  status: Status;
+  isActive?: boolean;
+  hasSelection?: boolean;
+  alertLabel?: string;
+};
+type ReceiptListProps = {
+  list: (Receipt & { label?: string; cadence?: string; expected?: number })[];
+  activeIndex?: number;
+  onPick: (i: number) => void;
+};
 
 type CarouselSlide = {
   key: string;
@@ -23,9 +33,13 @@ type CarouselSlide = {
 export function CategoryPostsCarousel({
   categories: cats,
   onNavigate,
+  ExploreRow,
+  ReceiptList,
 }: {
   categories: Category[];
   onNavigate: (v: View) => void;
+  ExploreRow: ComponentType<ExploreRowProps>;
+  ReceiptList: ComponentType<ReceiptListProps>;
 }) {
   const [path, setPath] = useState<{
     cat?: string; post?: string; item?: string; receipt?: number;

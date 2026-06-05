@@ -29,8 +29,8 @@ export const Route = createFileRoute("/budget")({
 });
 
 // ---------- formatters ----------
-export const kr = (n: number) => `${n.toLocaleString("da-DK")} kr.`;
-export const krShort = (n: number) => `${n.toLocaleString("da-DK")} kr`;
+export { kr, krShort } from "@/lib/budget-types";
+import { kr, krShort } from "@/lib/budget-types";
 
 // ---------- shared trend ----------
 const trend = (base: number, amp: number, spike = 0) =>
@@ -40,51 +40,8 @@ const trend = (base: number, amp: number, spike = 0) =>
   }));
 
 // ---------- mock data ----------
-export type Status = "ok" | "warn" | "over";
-
-export type Category = {
-  key: string;
-  name: string;
-  icon: typeof Home;
-  budget: number;
-  spent: number;
-  status: Status;
-  trend: { m: number; v: number }[];
-  posts: Post[];
-};
-
-export type Post = {
-  key: string;
-  name: string;
-  helper?: string;
-  budget: number;
-  spent: number;
-  status: Status;
-  trend: { m: number; v: number }[];
-  items?: Item[];
-  seneste?: Receipt[];
-};
-
-export type Item = {
-  key: string;
-  name: string;
-  budget: number;
-  spent: number;
-  status: Status;
-  trend: { m: number; v: number }[];
-  typical?: number;
-  loft?: number;
-  faste?: { name: string; amount: number; cadence: string; next: string }[];
-  seneste?: Receipt[];
-};
-
-export type Receipt = {
-  date: string;
-  vendor: string;
-  amount: number;
-  account: string;
-  lines: { label: string; amount: number }[];
-};
+export type { Status, Category, Post, Item, Receipt } from "@/lib/budget-types";
+import type { Status, Category, Post, Item, Receipt } from "@/lib/budget-types";
 
 const altidEnergi: Receipt = {
   date: "2/3-2026",
@@ -351,13 +308,8 @@ export const totalSpent = categories.reduce((a, c) => a + c.spent, 0);
 export const totalTrend = trend(18000, 1200, 1800);
 
 // ---------- view state ----------
-export type View =
-  | { level: "overview" }
-  | { level: "calendar" }
-  | { level: "category"; cat: string }
-  | { level: "post"; cat: string; post: string }
-  | { level: "item"; cat: string; post: string; item: string }
-  | { level: "receipt"; cat: string; post: string; item: string; receiptIndex: number };
+export type { View } from "@/lib/budget-types";
+import type { View } from "@/lib/budget-types";
 
 export function statusColor(s: Status) {
   if (s === "over") return { bar: "bg-rose-500", track: "bg-rose-100", text: "text-rose-600", pill: "bg-rose-50 text-rose-600 border-rose-200" };
@@ -1538,7 +1490,7 @@ function OverviewView({
         </aside>
       </div>
       <CategoryPostsTabs categories={cats} onNavigate={onNavigate} />
-      <CategoryPostsCarousel categories={cats} onNavigate={onNavigate} />
+      <CategoryPostsCarousel categories={cats} onNavigate={onNavigate} ExploreRow={ExploreRow} ReceiptList={ReceiptList} />
 
       <OverviewInsights categories={cats} onPick={onPick} />
       <BudgetByPostPanel categories={cats} onPick={onPick} />

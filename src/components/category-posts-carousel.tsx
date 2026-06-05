@@ -77,6 +77,10 @@ export function CategoryPostsCarousel({
 
   const [editOpen, setEditOpen] = useState(false);
   const [editTarget, setEditTarget] = useState<EditTarget | null>(null);
+  const pathRef = useRef(path);
+  useEffect(() => {
+    pathRef.current = path;
+  }, [path]);
   const openEdit = (t: EditTarget) => {
     setEditTarget(t);
     setEditOpen(true);
@@ -325,7 +329,7 @@ export function CategoryPostsCarousel({
     slides.push({
       key: `posts-${cat.key}`,
       tabTitle: post ? postName(post.key, post.name) : catName(cat.key, cat.name),
-      onBack: () => setPath({ cat: cat.key }),
+      onBack: () => setPath(post ? { cat: cat.key } : {}),
       edit: post
         ? {
             kind: "post",
@@ -620,23 +624,51 @@ export function CategoryPostsCarousel({
     containScroll: "keepSnaps",
     loop: false,
   });
+  const userScrollRef = useRef(false);
   const [canPrev, setCanPrev] = useState(false);
   const [canNext, setCanNext] = useState(false);
   const [selectedIndex, setSelectedIndex] = useState(0);
+  const hasPathSelection = !!path.cat || !!path.post || !!path.item || typeof path.receipt === "number";
+
+  const clearPathIfAtStart = () => {
+    if (!emblaApi || !userScrollRef.current) return;
+    const atStart = emblaApi.scrollProgress() <= 0.01 || emblaApi.selectedScrollSnap() === 0;
+    if (!atStart) return;
+    const currentPath = pathRef.current;
+    if (currentPath.cat || currentPath.post || currentPath.item || typeof currentPath.receipt === "number") {
+      setPath({});
+    }
+    userScrollRef.current = false;
+  };
+
+  const handlePrev = () => {
+    if (!emblaApi) return;
+    if (emblaApi.canScrollPrev()) {
+      userScrollRef.current = true;
+      emblaApi.scrollPrev();
+      requestAnimationFrame(clearPathIfAtStart);
+      return;
+    }
+    if (hasPathSelection) setPath({});
+  };
 
   useEffect(() => {
     if (!emblaApi) return;
     const onSel = () => {
+      const nextIndex = emblaApi.selectedScrollSnap();
       setCanPrev(emblaApi.canScrollPrev());
       setCanNext(emblaApi.canScrollNext());
-      setSelectedIndex(emblaApi.selectedScrollSnap());
+      setSelectedIndex(nextIndex);
+      clearPathIfAtStart();
     };
     onSel();
     emblaApi.on("select", onSel);
     emblaApi.on("reInit", onSel);
+    emblaApi.on("scroll", clearPathIfAtStart);
     return () => {
       emblaApi.off("select", onSel);
       emblaApi.off("reInit", onSel);
+      emblaApi.off("scroll", clearPathIfAtStart);
     };
   }, [emblaApi]);
 
@@ -661,8 +693,8 @@ export function CategoryPostsCarousel({
         <div className="flex items-center gap-1.5">
           <button
             type="button"
-            onClick={() => emblaApi?.scrollPrev()}
-            disabled={!canPrev}
+            onClick={handlePrev}
+            disabled={!canPrev && !hasPathSelection}
             aria-label="Forrige"
             className="h-9 w-9 rounded-full border border-cream-300 bg-cream-50 hover:bg-cream-100 disabled:opacity-40 disabled:cursor-not-allowed flex items-center justify-center text-mint-950"
           >
@@ -724,7 +756,13 @@ export function CategoryPostsCarousel({
             </>
           );
         })()}
-        <div className="overflow-hidden @container" ref={emblaRef}>
+        <div
+          className="overflow-hidden @container"
+          ref={emblaRef}
+          onPointerDown={() => { userScrollRef.current = true; }}
+          onTouchStart={() => { userScrollRef.current = true; }}
+          onWheel={() => { userScrollRef.current = true; }}
+        >
           <div className="flex h-[400px] items-stretch">
             {slides.map((s, idx) => {
               const widthClass = s.hideOnNarrow

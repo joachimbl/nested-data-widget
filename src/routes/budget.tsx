@@ -916,6 +916,12 @@ export function CategoryPostsTabs({
   const [path, setPath] = useState<{
     cat?: string; post?: string; item?: string; receipt?: number;
   }>({});
+  const pathRef = useRef(path);
+  const userScrollRef = useRef(false);
+
+  useEffect(() => {
+    pathRef.current = path;
+  }, [path]);
 
   const cat = path.cat ? cats.find((c) => c.key === path.cat) ?? null : null;
   const post = cat && path.post ? cat.posts.find((p) => p.key === path.post) ?? null : null;
@@ -958,6 +964,18 @@ export function CategoryPostsTabs({
     typeof path.receipt === "number" ? receiptSource?.[path.receipt] ?? null : null;
 
   const scrollerRef = useRef<HTMLDivElement>(null);
+  const markUserScroll = () => {
+    userScrollRef.current = true;
+  };
+  const clearPathAtScrollStart = () => {
+    const el = scrollerRef.current;
+    if (!el || !userScrollRef.current || el.scrollLeft > 8) return;
+    const cur = pathRef.current;
+    if (cur.cat || cur.post || cur.item || typeof cur.receipt === "number") {
+      setPath({});
+    }
+    userScrollRef.current = false;
+  };
 
   // Build columns in order
   const columns: React.ReactNode[] = [];
@@ -1051,7 +1069,7 @@ export function CategoryPostsTabs({
   // Col: Posts in cat — skipped for merged categories (use filter chips instead)
   if (cat && !isMerged) {
     columns.push(
-      <ColumnShellBody key={`posts-${cat.key}`} tabTitle={post?.name ?? cat.name} onTabClick={() => setPath({ cat: path.cat })}>
+      <ColumnShellBody key={`posts-${cat.key}`} tabTitle={post?.name ?? cat.name} onTabClick={() => setPath(post ? { cat: cat.key } : {})}>
         {cat.posts.length === 0 ? (
           <div className="text-center py-10 px-5">
             <div className="mx-auto h-10 w-10 rounded-xl bg-cream-50 border border-dashed border-cream-300 flex items-center justify-center text-mint-950/40 mb-2">
@@ -1298,6 +1316,10 @@ export function CategoryPostsTabs({
           <div
             ref={scrollerRef}
             className="flex overflow-x-auto scroll-smooth overscroll-x-contain items-stretch"
+            onPointerDown={markUserScroll}
+            onTouchStart={markUserScroll}
+            onWheel={markUserScroll}
+            onScroll={clearPathAtScrollStart}
             style={{ scrollSnapType: "x mandatory", WebkitOverflowScrolling: "touch" }}
           >
             <AnimatePresence initial={false}>
@@ -1338,6 +1360,10 @@ export function CategoryPostsTabs({
           <div
             ref={scrollerRef}
             className="flex h-full overflow-x-auto scroll-smooth overscroll-x-contain"
+            onPointerDown={markUserScroll}
+            onTouchStart={markUserScroll}
+            onWheel={markUserScroll}
+            onScroll={clearPathAtScrollStart}
             style={{ scrollSnapType: "x mandatory", WebkitOverflowScrolling: "touch" }}
           >
             <AnimatePresence initial={false}>

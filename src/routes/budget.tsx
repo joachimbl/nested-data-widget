@@ -1267,13 +1267,10 @@ function CategoryPostsTabs({
   };
 
   const prevDepthRef = useRef(depth);
-  const direction: "forward" | "back" = depth >= prevDepthRef.current ? "forward" : "back";
   useEffect(() => {
+    const wasForward = depth > prevDepthRef.current;
     prevDepthRef.current = depth;
-  }, [depth]);
-
-  useEffect(() => {
-    if (depth <= prevDepthRef.current) return; // only scroll on forward nav
+    if (!wasForward) return;
     const el = scrollerRef.current;
     if (!el) return;
     requestAnimationFrame(() => {
@@ -1295,7 +1292,7 @@ function CategoryPostsTabs({
             className="flex overflow-x-auto scroll-smooth overscroll-x-contain"
             style={{ scrollSnapType: "x mandatory", WebkitOverflowScrolling: "touch" }}
           >
-            <AnimatePresence initial={false}>
+            <AnimatePresence initial={false} mode="popLayout">
               {columns.map((node, i) => {
                 const props = (node as React.ReactElement<ColumnShellBodyProps>).props;
                 return (
@@ -1307,7 +1304,6 @@ function CategoryPostsTabs({
                     title={props.tabTitle}
                     onTabClick={props.onTabClick}
                     variant={props.variant}
-                    direction={direction}
                   >
                     {props.children}
                   </ColumnShell>

@@ -1,7 +1,7 @@
-import React, { useEffect, useRef, useState, type ComponentType } from "react";
+import React, { useEffect, useMemo, useRef, useState, type ComponentType } from "react";
 import useEmblaCarousel from "embla-carousel-react";
 import { ArrowLeft, ArrowRight, Plus, Pencil, X, Check } from "@/components/icon";
-import { kr, type Category, type Status, type Receipt, type View } from "@/lib/budget-types";
+import { kr, type Category, type Status, type Receipt, type ReceiptLine, type View } from "@/lib/budget-types";
 import {
   Dialog,
   DialogContent,

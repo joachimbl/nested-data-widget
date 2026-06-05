@@ -337,8 +337,8 @@ export function CategoryPostsCarousel({
   }
 
   const [emblaRef, emblaApi] = useEmblaCarousel({
-    align: "center",
-    containScroll: "trimSnaps",
+    align: "start",
+    containScroll: "keepSnaps",
     loop: false,
   });
   const [canPrev, setCanPrev] = useState(false);

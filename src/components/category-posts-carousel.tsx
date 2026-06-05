@@ -586,52 +586,60 @@ export function CategoryPostsCarousel({
 
       <div className="relative rounded-3xl border border-cream-300 bg-white overflow-hidden">
         {(() => {
-          const back = slides[selectedIndex]?.onBack;
-          if (!back) return null;
+          const findLast = <T,>(pick: (s: CarouselSlide) => T | undefined): T | undefined => {
+            for (let i = slides.length - 1; i >= 0; i--) {
+              const v = pick(slides[i]);
+              if (v !== undefined) return v;
+            }
+            return undefined;
+          };
+          const back = findLast((s) => s.onBack);
+          const edit = findLast((s) => s.edit);
+          const tabTitle = findLast((s) => s.tabTitle);
           return (
-            <button
-              type="button"
-              onClick={back}
-              aria-label="Tilbage"
-              className="absolute top-2.5 left-2.5 z-20 h-8 w-8 rounded-full bg-cream-50/95 backdrop-blur border border-cream-300 hover:bg-cream-100 flex items-center justify-center text-mint-950 shadow-sm"
-            >
-              <ArrowLeft className="h-4 w-4" />
-            </button>
+            <>
+              {back && (
+                <button
+                  type="button"
+                  onClick={back}
+                  aria-label="Tilbage"
+                  className="absolute top-2.5 left-2.5 z-30 h-8 w-8 rounded-full bg-cream-50/95 backdrop-blur border border-cream-300 hover:bg-cream-100 flex items-center justify-center text-mint-950 shadow-sm"
+                >
+                  <ArrowLeft className="h-4 w-4" />
+                </button>
+              )}
+              {edit && (
+                <button
+                  type="button"
+                  onClick={() => openEdit(edit)}
+                  aria-label={edit.label}
+                  className="absolute top-2.5 right-2.5 z-30 h-8 w-8 rounded-full bg-cream-50/95 backdrop-blur border border-cream-300 hover:bg-cream-100 flex items-center justify-center text-mint-950 shadow-sm"
+                >
+                  <Pencil className="h-4 w-4" />
+                </button>
+              )}
+              {tabTitle && (
+                <div className="relative flex items-center justify-center px-12 py-2.5 border-b border-cream-200 h-[49px]">
+                  <div className="text-[11px] uppercase tracking-[0.16em] font-bold text-mint-950/60 truncate text-center">
+                    {tabTitle}
+                  </div>
+                </div>
+              )}
+            </>
           );
         })()}
-        {(() => {
-          const edit = slides[selectedIndex]?.edit;
-          if (!edit) return null;
-          return (
-            <button
-              type="button"
-              onClick={() => openEdit(edit)}
-              aria-label={edit.label}
-              className="absolute top-2.5 right-2.5 z-20 h-8 w-8 rounded-full bg-cream-50/95 backdrop-blur border border-cream-300 hover:bg-cream-100 flex items-center justify-center text-mint-950 shadow-sm"
-            >
-              <Pencil className="h-4 w-4" />
-            </button>
-          );
-        })()}
-        {slides[selectedIndex]?.tabTitle && (
-          <div className="relative flex items-center justify-center px-12 py-2.5 border-b border-cream-200 h-[49px]">
-            <div className="text-[11px] uppercase tracking-[0.16em] font-bold text-mint-950/60 truncate text-center">
-              {slides[selectedIndex]?.tabTitle}
-            </div>
-          </div>
-        )}
         <div className="overflow-hidden @container" ref={emblaRef}>
           <div className="flex h-[400px] items-stretch">
             {slides.map((s, idx) => (
               <div
                 key={s.key}
-                className={`shrink-0 grow-0 h-full flex flex-col basis-full ${
+                className={`shrink-0 grow-0 h-full flex flex-col min-w-0 basis-full ${
                   s.isSpend ? "@[720px]:basis-2/3" : "@[720px]:basis-1/3"
                 } ${idx > 0 ? "border-l border-cream-200" : ""} ${
                   s.variant === "dark" ? "bg-mint-950" : ""
                 }`}
               >
-                <div className="min-w-0 flex-1 overflow-y-auto overscroll-contain">
+                <div className="min-w-0 flex-1 overflow-y-auto overflow-x-hidden overscroll-contain">
                   {s.content}
                 </div>
               </div>

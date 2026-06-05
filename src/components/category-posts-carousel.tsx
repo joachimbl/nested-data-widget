@@ -351,6 +351,7 @@ export function CategoryPostsCarousel({
     const onSel = () => {
       setCanPrev(emblaApi.canScrollPrev());
       setCanNext(emblaApi.canScrollNext());
+      setSelectedIndex(emblaApi.selectedScrollSnap());
     };
     onSel();
     emblaApi.on("select", onSel);

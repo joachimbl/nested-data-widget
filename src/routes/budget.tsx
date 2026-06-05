@@ -1272,6 +1272,40 @@ export function CategoryPostsTabs({
     });
   }, [depth]);
 
+  if (layout === "full") {
+    return (
+      <LayoutGroup>
+        <div className="bg-cream-50 border-y border-cream-300 overflow-hidden h-full">
+          <div
+            ref={scrollerRef}
+            className="flex h-full overflow-x-auto scroll-smooth overscroll-x-contain"
+            style={{ scrollSnapType: "x mandatory", WebkitOverflowScrolling: "touch" }}
+          >
+            <AnimatePresence initial={false}>
+              {columns.map((node, i) => {
+                const props = (node as React.ReactElement<ColumnShellBodyProps>).props;
+                const m = modeAt(i);
+                return (
+                  <ColumnShell
+                    key={(node as React.ReactElement).key ?? i}
+                    first={i === 0}
+                    isLast={i === columns.length - 1}
+                    mode={m}
+                    title={props.tabTitle}
+                    onTabClick={props.onTabClick}
+                    variant={props.variant}
+                  >
+                    {props.children}
+                  </ColumnShell>
+                );
+              })}
+            </AnimatePresence>
+          </div>
+        </div>
+      </LayoutGroup>
+    );
+  }
+
   return (
     <section className="space-y-3">
       <div className="px-1">

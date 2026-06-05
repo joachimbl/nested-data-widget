@@ -130,7 +130,7 @@ export function DreamsMultiWidget({
                 mod store ting.
               </div>
               <div className="mt-3 text-sm font-bold text-cream-50/75 max-w-md">
-                Du har lagt {kr(totalSaved)} til side mod {kr(totalTarget)}. Bliv ved — næste milepæl
+                Du har lagt {kr(totalSaved)} til side mod {kr(totalTarget)} — næste milepæl
                 er tættere på end du tror.
               </div>
             </div>

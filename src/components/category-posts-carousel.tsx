@@ -1,6 +1,6 @@
 import React, { useEffect, useMemo, useRef, useState, type ComponentType } from "react";
 import useEmblaCarousel from "embla-carousel-react";
-import { ArrowLeft, ArrowRight, Plus, Pencil, X, Check } from "@/components/icon";
+import { ArrowLeft, ArrowRight, Plus, Pencil, X, Check, Wallet, Target, Sparkles } from "@/components/icon";
 import { kr, type Category, type Status, type Receipt, type ReceiptLine, type View } from "@/lib/budget-types";
 import {
   Dialog,
@@ -45,6 +45,7 @@ type CarouselSlide = {
   variant?: "default" | "dark";
   edit?: EditTarget;
   isSpend?: boolean;
+  hideOnNarrow?: boolean;
   content: React.ReactNode;
 };
 
@@ -183,6 +184,101 @@ export function CategoryPostsCarousel({
     typeof path.receipt === "number" ? receiptSource?.[path.receipt] ?? null : null;
 
   const slides: CarouselSlide[] = [];
+
+  // ---- Overview slide (visible only when multiple slides fit) ----
+  const totSpent = cats.reduce((s, c) => s + c.spent, 0);
+  const totBudget = cats.reduce((s, c) => s + c.budget, 0);
+  const tilbage = Math.max(totBudget - totSpent, 0);
+  const totDiff = totSpent - totBudget;
+  const daysLeft = 11;
+  const perDay = tilbage > 0 ? Math.round(tilbage / daysLeft) : 0;
+  const totPct = totBudget > 0 ? Math.min(Math.round((totSpent / totBudget) * 100), 999) : 0;
+  const monthLabel = "Marts 2026";
+
+  slides.push({
+    key: "overview",
+    isSpend: true,
+    hideOnNarrow: true,
+    variant: "dark",
+    content: (
+      <div className="relative h-full px-6 sm:px-8 py-7 text-cream-50 overflow-hidden">
+        <div
+          aria-hidden
+          className="pointer-events-none absolute -top-24 -right-20 h-72 w-72 rounded-full bg-mint-500/15 blur-3xl"
+        />
+        <div
+          aria-hidden
+          className="pointer-events-none absolute -bottom-28 -left-20 h-72 w-72 rounded-full bg-mint-400/10 blur-3xl"
+        />
+        <div className="relative flex flex-col h-full gap-6">
+          <div className="flex items-center justify-between">
+            <div className="inline-flex items-center gap-2 text-[10px] uppercase tracking-[0.22em] font-bold text-mint-300/90">
+              <Sparkles className="h-3.5 w-3.5" />
+              {monthLabel}
+            </div>
+            <div className="text-[10px] uppercase tracking-[0.18em] font-bold text-cream-50/45">
+              Status
+            </div>
+          </div>
+
+          <div>
+            <div className="text-[11px] uppercase tracking-[0.2em] font-bold text-mint-300/80">
+              Brugt af {kr(totBudget)}
+            </div>
+            <div className="font-display font-bold tracking-tight font-numeric tabular text-cream-50 mt-2 text-[clamp(2.25rem,4.5cqw,3.5rem)] leading-[0.95]">
+              {kr(totSpent)}
+            </div>
+            <div className="mt-2 text-sm font-bold text-mint-200">
+              {totDiff >= 0
+                ? `${kr(totDiff)} over budget`
+                : `${kr(tilbage)} tilbage at bruge`}
+            </div>
+            <div className="mt-4 relative h-2 rounded-full bg-mint-900/60 overflow-hidden">
+              <div
+                className="absolute inset-y-0 left-0 rounded-full bg-gradient-to-r from-mint-400 to-mint-300"
+                style={{ width: `${Math.min(totPct, 100)}%` }}
+              />
+            </div>
+            <div className="mt-1.5 flex items-center justify-between text-[10px] uppercase tracking-[0.18em] font-bold">
+              <span className="text-cream-50/45">{totPct} % af budget</span>
+              <span className="text-mint-300/80 font-numeric tabular">{daysLeft} dage tilbage</span>
+            </div>
+          </div>
+
+          <div className="grid grid-cols-2 gap-2.5 mt-auto">
+            <div className="rounded-2xl border border-mint-800/70 bg-mint-900/40 p-3.5 flex items-center gap-2.5">
+              <div className="h-8 w-8 rounded-full bg-mint-800/80 flex items-center justify-center text-mint-200 shrink-0">
+                <Wallet className="h-4 w-4" />
+              </div>
+              <div className="min-w-0">
+                <div className="text-[9px] uppercase tracking-[0.18em] font-bold text-cream-50/55">
+                  Tilbage
+                </div>
+                <div className={`font-display font-bold tabular font-numeric text-lg leading-tight ${tilbage === 0 ? "text-rose-300" : "text-cream-50"}`}>
+                  {kr(tilbage)}
+                </div>
+              </div>
+            </div>
+            <div className="rounded-2xl border border-mint-800/70 bg-mint-900/40 p-3.5 flex items-center gap-2.5">
+              <div className="h-8 w-8 rounded-full bg-mint-800/80 flex items-center justify-center text-mint-200 shrink-0">
+                <Target className="h-4 w-4" />
+              </div>
+              <div className="min-w-0">
+                <div className="text-[9px] uppercase tracking-[0.18em] font-bold text-cream-50/55">
+                  Snit pr. dag
+                </div>
+                <div className="font-display font-bold tabular font-numeric text-lg leading-tight text-cream-50">
+                  {kr(perDay)}
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    ),
+  });
+
+
 
   slides.push({
     key: "cats",
@@ -630,20 +726,25 @@ export function CategoryPostsCarousel({
         })()}
         <div className="overflow-hidden @container" ref={emblaRef}>
           <div className="flex h-[400px] items-stretch">
-            {slides.map((s, idx) => (
-              <div
-                key={s.key}
-                className={`shrink-0 grow-0 h-full flex flex-col min-w-0 basis-full ${
-                  s.isSpend ? "@[720px]:basis-2/3" : "@[720px]:basis-1/3"
-                } ${idx > 0 ? "border-l border-cream-200" : ""} ${
-                  s.variant === "dark" ? "bg-mint-950" : ""
-                }`}
-              >
-                <div className="min-w-0 flex-1 overflow-y-auto overflow-x-hidden overscroll-contain">
-                  {s.content}
+            {slides.map((s, idx) => {
+              const widthClass = s.hideOnNarrow
+                ? "hidden @[720px]:flex @[720px]:basis-2/3"
+                : s.isSpend
+                  ? "flex @[720px]:basis-2/3"
+                  : "flex @[720px]:basis-1/3";
+              return (
+                <div
+                  key={s.key}
+                  className={`shrink-0 grow-0 h-full flex-col min-w-0 basis-full ${widthClass} ${
+                    idx > 0 ? "border-l border-cream-200" : ""
+                  } ${s.variant === "dark" ? "bg-mint-950" : ""}`}
+                >
+                  <div className="min-w-0 flex-1 overflow-y-auto overflow-x-hidden overscroll-contain">
+                    {s.content}
+                  </div>
                 </div>
-              </div>
-            ))}
+              );
+            })}
           </div>
         </div>
       </div>

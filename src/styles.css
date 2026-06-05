@@ -113,6 +113,19 @@
   --color-mint-900: #064e3b;
   --color-mint-950: #022c22;
 
+  /* Plum scale (dark purple) */
+  --color-plum-50: #f6f1fb;
+  --color-plum-100: #ebe0f6;
+  --color-plum-200: #d6bff0;
+  --color-plum-300: #b48de0;
+  --color-plum-400: #9460cc;
+  --color-plum-500: #7a3fb5;
+  --color-plum-600: #5f2c95;
+  --color-plum-700: #4a2278;
+  --color-plum-800: #361a59;
+  --color-plum-900: #25123e;
+  --color-plum-950: #150823;
+
   --color-cream-50: #faf8f4;
   --color-cream-100: #f7f4ed;
   --color-cream-200: #f5efe4;

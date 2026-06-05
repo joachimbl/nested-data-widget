@@ -66,6 +66,7 @@ export function CategoryPostsCarousel({
   ExploreRow,
   ReceiptList,
   fullHeight = false,
+  showOverview = true,
 }: {
   categories: Category[];
   dreams?: Array<{ key: string; name: string; monthly: number; saved: number; target: number; deadline: string }>;
@@ -73,6 +74,7 @@ export function CategoryPostsCarousel({
   ExploreRow: ComponentType<ExploreRowProps>;
   ReceiptList: ComponentType<ReceiptListProps>;
   fullHeight?: boolean;
+  showOverview?: boolean;
 }) {
   const [path, setPath] = useState<PathState>({});
   const isMobile = useIsMobile();
@@ -266,7 +268,7 @@ export function CategoryPostsCarousel({
   const totPct = totBudget > 0 ? Math.min(Math.round((totSpent / totBudget) * 100), 999) : 0;
   const monthLabel = "Marts 2026";
 
-  if (!isMobile) slides.push({
+  if (!isMobile && showOverview) slides.push({
     key: "overview",
     isSpend: true,
     hideOnNarrow: true,

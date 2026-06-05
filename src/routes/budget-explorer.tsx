@@ -34,6 +34,7 @@ function BudgetExplorerPage() {
             ExploreRow={ExploreRow}
             ReceiptList={ReceiptList}
             fullHeight
+            showOverview={false}
           />
         </div>
       </main>

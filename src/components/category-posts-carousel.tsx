@@ -1,7 +1,14 @@
 import React, { useEffect, useRef, useState, type ComponentType } from "react";
 import useEmblaCarousel from "embla-carousel-react";
-import { ArrowLeft, ArrowRight, Plus } from "@/components/icon";
+import { ArrowLeft, ArrowRight, Plus, Pencil, X, Check } from "@/components/icon";
 import { kr, type Category, type Status, type Receipt, type View } from "@/lib/budget-types";
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogFooter,
+} from "@/components/ui/dialog";
 
 type ExploreRowProps = {
   onClick: () => void;
@@ -21,11 +28,22 @@ type ReceiptListProps = {
   onPick: (i: number) => void;
 };
 
+type EditTag = { key: string; name: string };
+type EditTarget = {
+  kind: "cat" | "post" | "item";
+  key: string;
+  label: string;
+  name: string;
+  tagsLabel?: string;
+  tags?: EditTag[];
+};
+
 type CarouselSlide = {
   key: string;
   tabTitle?: string;
   onBack?: () => void;
   variant?: "default" | "dark";
+  edit?: EditTarget;
   content: React.ReactNode;
 };
 
@@ -43,6 +61,41 @@ export function CategoryPostsCarousel({
   const [path, setPath] = useState<{
     cat?: string; post?: string; item?: string; receipt?: number;
   }>({});
+
+  type Overrides = {
+    cats: Record<string, { name?: string }>;
+    posts: Record<string, { name?: string; itemNames?: Record<string, string> }>;
+    items: Record<string, { name?: string }>;
+  };
+  const [overrides, setOverrides] = useState<Overrides>({ cats: {}, posts: {}, items: {} });
+  const catName = (k: string, fallback: string) => overrides.cats[k]?.name ?? fallback;
+  const postName = (k: string, fallback: string) => overrides.posts[k]?.name ?? fallback;
+  const itemName = (postKey: string, itemKey: string, fallback: string) =>
+    overrides.posts[postKey]?.itemNames?.[itemKey] ?? overrides.items[itemKey]?.name ?? fallback;
+
+  const [editOpen, setEditOpen] = useState(false);
+  const [editTarget, setEditTarget] = useState<EditTarget | null>(null);
+  const openEdit = (t: EditTarget) => {
+    setEditTarget(t);
+    setEditOpen(true);
+  };
+  const saveEdit = (next: { name: string; tags?: EditTag[] }) => {
+    if (!editTarget) return;
+    setOverrides((prev) => {
+      const o = { cats: { ...prev.cats }, posts: { ...prev.posts }, items: { ...prev.items } };
+      if (editTarget.kind === "cat") {
+        o.cats[editTarget.key] = { name: next.name };
+      } else if (editTarget.kind === "post") {
+        const itemNames: Record<string, string> = {};
+        (next.tags ?? []).forEach((t) => (itemNames[t.key] = t.name));
+        o.posts[editTarget.key] = { name: next.name, itemNames };
+      } else {
+        o.items[editTarget.key] = { name: next.name };
+      }
+      return o;
+    });
+    setEditOpen(false);
+  };
 
   const cat = path.cat ? cats.find((c) => c.key === path.cat) ?? null : null;
   const post = cat && path.post ? cat.posts.find((p) => p.key === path.post) ?? null : null;
@@ -82,7 +135,15 @@ export function CategoryPostsCarousel({
 
   slides.push({
     key: "cats",
-    tabTitle: cat?.name ?? "Kategorier",
+    tabTitle: cat ? catName(cat.key, cat.name) : "Kategorier",
+    edit: cat
+      ? {
+          kind: "cat",
+          key: cat.key,
+          label: `Rediger ${catName(cat.key, cat.name)}`,
+          name: catName(cat.key, cat.name),
+        }
+      : undefined,
     content: (
       <>
         {cats.map((c) => {
@@ -91,7 +152,7 @@ export function CategoryPostsCarousel({
           );
           const alertLabel = overPosts.length
             ? overPosts.length === 1
-              ? `${overPosts[0].name} over budget`
+              ? `${postName(overPosts[0].key, overPosts[0].name)} over budget`
               : `${overPosts.length} poster over budget`
             : undefined;
           return (
@@ -99,7 +160,7 @@ export function CategoryPostsCarousel({
               key={c.key}
               onClick={() => setPath((p) => (p.cat === c.key ? {} : { cat: c.key }))}
               left={<c.icon className="h-5 w-5" />}
-              name={c.name}
+              name={catName(c.key, c.name)}
               spent={c.spent}
               budget={c.budget}
               status={c.status}
@@ -116,8 +177,21 @@ export function CategoryPostsCarousel({
   if (cat && !isMerged) {
     slides.push({
       key: `posts-${cat.key}`,
-      tabTitle: post?.name ?? cat.name,
+      tabTitle: post ? postName(post.key, post.name) : catName(cat.key, cat.name),
       onBack: () => setPath({ cat: cat.key }),
+      edit: post
+        ? {
+            kind: "post",
+            key: post.key,
+            label: `Rediger ${postName(post.key, post.name)}`,
+            name: postName(post.key, post.name),
+            tagsLabel: "Tags",
+            tags: (post.items ?? []).map((it) => ({
+              key: it.key,
+              name: itemName(post.key, it.key, it.name),
+            })),
+          }
+        : undefined,
       content: cat.posts.length === 0 ? (
         <div className="text-center py-10 px-5">
           <div className="mx-auto h-10 w-10 rounded-xl bg-cream-50 border border-dashed border-cream-300 flex items-center justify-center text-mint-950/40 mb-2">
@@ -137,7 +211,7 @@ export function CategoryPostsCarousel({
             const overItems = p.items?.filter((it) => it.status === "over") ?? [];
             const alertLabel = overItems.length
               ? overItems.length === 1
-                ? `${overItems[0].name} over budget`
+                ? `${itemName(p.key, overItems[0].key, overItems[0].name)} over budget`
                 : `${overItems.length} ting over budget`
               : undefined;
             return (
@@ -148,7 +222,7 @@ export function CategoryPostsCarousel({
                     cur.post === p.key ? { cat: cur.cat } : { cat: cur.cat, post: p.key }
                   )
                 }
-                name={p.name}
+                name={postName(p.key, p.name)}
                 helper={p.helper}
                 spent={p.spent}
                 budget={p.budget}
@@ -167,8 +241,16 @@ export function CategoryPostsCarousel({
   if (cat && isMerged) {
     slides.push({
       key: `merged-${cat.key}`,
-      tabTitle: cat.name,
+      tabTitle: catName(cat.key, cat.name),
       onBack: () => setPath({ cat: cat.key }),
+      edit: {
+        kind: "cat",
+        key: cat.key,
+        label: `Rediger ${catName(cat.key, cat.name)}`,
+        name: catName(cat.key, cat.name),
+        tagsLabel: "Poster",
+        tags: cat.posts.map((p) => ({ key: p.key, name: postName(p.key, p.name) })),
+      },
       content: (
         <>
           <div className="px-4 sm:px-5 pt-4 pb-3 flex flex-wrap gap-1.5 border-b border-cream-100">
@@ -201,7 +283,7 @@ export function CategoryPostsCarousel({
                       : "bg-transparent text-mint-950/70 border-cream-300 hover:bg-cream-50 hover:text-mint-950"
                   }`}
                 >
-                  {p.name}
+                  {postName(p.key, p.name)}
                 </button>
               );
             })}
@@ -226,8 +308,26 @@ export function CategoryPostsCarousel({
     if (post.items && post.items.length > 0) {
       slides.push({
         key: `merged-post-${post.key}`,
-        tabTitle: post.name,
+        tabTitle: item ? itemName(post.key, item.key, item.name) : postName(post.key, post.name),
         onBack: () => setPath({ cat: path.cat, post: post.key }),
+        edit: item
+          ? {
+              kind: "item",
+              key: item.key,
+              label: `Rediger ${itemName(post.key, item.key, item.name)}`,
+              name: itemName(post.key, item.key, item.name),
+            }
+          : {
+              kind: "post",
+              key: post.key,
+              label: `Rediger ${postName(post.key, post.name)}`,
+              name: postName(post.key, post.name),
+              tagsLabel: "Tags",
+              tags: (post.items ?? []).map((it) => ({
+                key: it.key,
+                name: itemName(post.key, it.key, it.name),
+              })),
+            },
         content: (
           <>
             <div className="px-4 sm:px-5 pt-4 pb-3 flex flex-wrap gap-1.5 border-b border-cream-100">
@@ -261,7 +361,7 @@ export function CategoryPostsCarousel({
                         : "bg-transparent text-mint-950/70 border-cream-300 hover:bg-cream-50 hover:text-mint-950"
                     }`}
                   >
-                    {it.name}
+                    {itemName(post.key, it.key, it.name)}
                   </button>
                 );
               })}
@@ -283,8 +383,14 @@ export function CategoryPostsCarousel({
     } else {
       slides.push({
         key: `receipts-${post.key}`,
-        tabTitle: post.name,
+        tabTitle: postName(post.key, post.name),
         onBack: () => setPath({ cat: path.cat, post: post.key }),
+        edit: {
+          kind: "post",
+          key: post.key,
+          label: `Rediger ${postName(post.key, post.name)}`,
+          name: postName(post.key, post.name),
+        },
         content: (
           <ReceiptList
             list={post.seneste ?? []}
@@ -410,15 +516,29 @@ export function CategoryPostsCarousel({
               type="button"
               onClick={back}
               aria-label="Tilbage"
-              className="absolute top-2.5 left-2.5 z-10 h-8 w-8 rounded-full bg-cream-50/95 backdrop-blur border border-cream-300 hover:bg-cream-100 flex items-center justify-center text-mint-950 shadow-sm"
+              className="absolute top-2.5 left-2.5 z-20 h-8 w-8 rounded-full bg-cream-50/95 backdrop-blur border border-cream-300 hover:bg-cream-100 flex items-center justify-center text-mint-950 shadow-sm"
             >
               <ArrowLeft className="h-4 w-4" />
             </button>
           );
         })()}
+        {(() => {
+          const edit = slides[selectedIndex]?.edit;
+          if (!edit) return null;
+          return (
+            <button
+              type="button"
+              onClick={() => openEdit(edit)}
+              aria-label={edit.label}
+              className="absolute top-2.5 right-2.5 z-20 h-8 w-8 rounded-full bg-cream-50/95 backdrop-blur border border-cream-300 hover:bg-cream-100 flex items-center justify-center text-mint-950 shadow-sm"
+            >
+              <Pencil className="h-4 w-4" />
+            </button>
+          );
+        })()}
         {slides[selectedIndex]?.tabTitle && (
-          <div className="flex items-center gap-2 px-3 py-2.5 border-b border-cream-200 h-[49px]">
-            <div className={`text-[11px] uppercase tracking-[0.16em] font-bold text-mint-950/60 truncate ${slides[selectedIndex]?.onBack ? "pl-10" : ""}`}>
+          <div className="relative flex items-center justify-center px-12 py-2.5 border-b border-cream-200 h-[49px]">
+            <div className="text-[11px] uppercase tracking-[0.16em] font-bold text-mint-950/60 truncate text-center">
               {slides[selectedIndex]?.tabTitle}
             </div>
           </div>
@@ -442,6 +562,158 @@ export function CategoryPostsCarousel({
         </div>
       </div>
 
+      <EditTargetDialog
+        open={editOpen}
+        target={editTarget}
+        onOpenChange={setEditOpen}
+        onSave={saveEdit}
+      />
+
     </section>
+  );
+}
+
+function EditTargetDialog({
+  open,
+  target,
+  onOpenChange,
+  onSave,
+}: {
+  open: boolean;
+  target: EditTarget | null;
+  onOpenChange: (v: boolean) => void;
+  onSave: (next: { name: string; tags?: EditTag[] }) => void;
+}) {
+  const [name, setName] = useState("");
+  const [tags, setTags] = useState<EditTag[]>([]);
+  const [newTag, setNewTag] = useState("");
+
+  useEffect(() => {
+    if (open && target) {
+      setName(target.name);
+      setTags(target.tags ? target.tags.map((t) => ({ ...t })) : []);
+      setNewTag("");
+    }
+  }, [open, target]);
+
+  if (!target) return null;
+
+  const addTag = () => {
+    const v = newTag.trim();
+    if (!v) return;
+    setTags((cur) => [...cur, { key: `new-${Date.now()}`, name: v.slice(0, 40) }]);
+    setNewTag("");
+  };
+
+  const updateTag = (i: number, v: string) =>
+    setTags((cur) => cur.map((t, idx) => (idx === i ? { ...t, name: v.slice(0, 40) } : t)));
+
+  const removeTag = (i: number) =>
+    setTags((cur) => cur.filter((_, idx) => idx !== i));
+
+  const handleSave = () => {
+    const trimmed = name.trim().slice(0, 60);
+    if (!trimmed) return;
+    onSave({
+      name: trimmed,
+      tags: target.tags
+        ? tags.map((t) => ({ key: t.key, name: t.name.trim().slice(0, 40) || t.name })).filter((t) => t.name)
+        : undefined,
+    });
+  };
+
+  return (
+    <Dialog open={open} onOpenChange={onOpenChange}>
+      <DialogContent className="sm:max-w-md">
+        <DialogHeader>
+          <DialogTitle>{target.label}</DialogTitle>
+        </DialogHeader>
+
+        <div className="space-y-4">
+          <div className="space-y-1.5">
+            <label className="text-[11px] uppercase tracking-[0.16em] font-bold text-mint-950/60">
+              Navn
+            </label>
+            <input
+              type="text"
+              value={name}
+              onChange={(e) => setName(e.target.value.slice(0, 60))}
+              maxLength={60}
+              className="w-full rounded-xl border border-cream-300 bg-cream-50 px-3 py-2 text-sm font-bold text-mint-950 outline-none focus:border-mint-950 focus:bg-white"
+            />
+          </div>
+
+          {target.tags && (
+            <div className="space-y-2">
+              <label className="text-[11px] uppercase tracking-[0.16em] font-bold text-mint-950/60">
+                {target.tagsLabel ?? "Tags"}
+              </label>
+              <div className="space-y-1.5">
+                {tags.map((t, i) => (
+                  <div key={t.key} className="flex items-center gap-1.5">
+                    <input
+                      type="text"
+                      value={t.name}
+                      onChange={(e) => updateTag(i, e.target.value)}
+                      maxLength={40}
+                      className="flex-1 rounded-full border border-cream-300 bg-cream-50 px-3 py-1.5 text-[12px] font-bold text-mint-950 outline-none focus:border-mint-950 focus:bg-white"
+                    />
+                    <button
+                      type="button"
+                      onClick={() => removeTag(i)}
+                      aria-label="Fjern"
+                      className="h-7 w-7 rounded-full border border-cream-300 bg-cream-50 hover:bg-cream-100 flex items-center justify-center text-mint-950/70"
+                    >
+                      <X className="h-3.5 w-3.5" />
+                    </button>
+                  </div>
+                ))}
+              </div>
+              <div className="flex items-center gap-1.5 pt-1">
+                <input
+                  type="text"
+                  value={newTag}
+                  onChange={(e) => setNewTag(e.target.value.slice(0, 40))}
+                  onKeyDown={(e) => {
+                    if (e.key === "Enter") {
+                      e.preventDefault();
+                      addTag();
+                    }
+                  }}
+                  maxLength={40}
+                  placeholder="Tilføj…"
+                  className="flex-1 rounded-full border border-dashed border-cream-300 bg-transparent px-3 py-1.5 text-[12px] font-bold text-mint-950 placeholder:text-mint-950/40 outline-none focus:border-mint-950 focus:bg-cream-50"
+                />
+                <button
+                  type="button"
+                  onClick={addTag}
+                  aria-label="Tilføj tag"
+                  className="h-7 w-7 rounded-full bg-mint-950 hover:bg-mint-900 text-cream-50 flex items-center justify-center"
+                >
+                  <Plus className="h-3.5 w-3.5" />
+                </button>
+              </div>
+            </div>
+          )}
+        </div>
+
+        <DialogFooter>
+          <button
+            type="button"
+            onClick={() => onOpenChange(false)}
+            className="px-4 py-2 rounded-full border border-cream-300 bg-cream-50 hover:bg-cream-100 text-mint-950 text-sm font-bold"
+          >
+            Annuller
+          </button>
+          <button
+            type="button"
+            onClick={handleSave}
+            className="px-4 py-2 rounded-full bg-mint-950 hover:bg-mint-900 text-cream-50 text-sm font-bold inline-flex items-center gap-1.5"
+          >
+            <Check className="h-4 w-4" /> Gem
+          </button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
   );
 }

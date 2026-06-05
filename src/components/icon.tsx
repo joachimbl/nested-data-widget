@@ -33,6 +33,7 @@ import {
   ShieldKeyFreeIcons,
   SecurityCheckFreeIcons,
   LockedFreeIcons,
+  PencilEdit02FreeIcons,
 } from "@hugeicons/core-free-icons";
 import type { ComponentProps } from "react";
 
@@ -86,3 +87,4 @@ export const Target = make(Target01FreeIcons);
 export const ShieldKey = make(ShieldKeyFreeIcons);
 export const SecurityCheck = make(SecurityCheckFreeIcons);
 export const Locked = make(LockedFreeIcons);
+export const Pencil = make(PencilEdit02FreeIcons);

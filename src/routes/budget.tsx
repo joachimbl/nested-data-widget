@@ -825,14 +825,17 @@ export function ExploreRow({
               <AlertTriangle className="h-3 w-3" />
             </span>
           )}
-          <span className={`ml-auto shrink-0 font-numeric font-bold tabular text-[15px] ${c.text}`}>
+          <span className="ml-auto shrink-0 font-numeric font-bold tabular text-[15px] text-mint-950">
             {krShort(spent)}
           </span>
         </div>
         <div className="mt-1.5"><ProgressBar spent={spent} budget={budget} status={status} /></div>
-        <div className="mt-1 text-[11px] text-mint-950/50 font-bold font-numeric tabular truncate">
-          {pct} % · {over > 0 ? `${krShort(over)} over` : `${krShort(remaining)} tilbage`}
-          {helper ? ` · ${helper}` : ""}
+        <div className="mt-1 text-[11px] font-bold font-numeric tabular truncate">
+          <span className="text-mint-950/50">{pct} % · </span>
+          <span className={over > 0 ? "text-rose-600" : "text-mint-700"}>
+            {over > 0 ? `${krShort(over)} over` : `${krShort(remaining)} tilbage`}
+          </span>
+          {helper ? <span className="text-mint-950/50">{` · ${helper}`}</span> : null}
         </div>
       </div>
       <ArrowRight className={`h-4 w-4 transition-colors shrink-0 ${isActive ? "text-mint-950" : "text-mint-950/30 group-hover:text-mint-950"}`} />

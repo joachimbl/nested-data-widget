@@ -53,12 +53,14 @@ export function DreamsMultiWidget({
   showOverview = true,
   eyebrow = "Mål & drømme · Carousel",
   title = "Forfølg en drøm",
+  hero = false,
 }: {
   dreams: DreamItem[];
   fullHeight?: boolean;
   showOverview?: boolean;
   eyebrow?: string;
   title?: string;
+  hero?: boolean;
 }) {
   const [sel, setSel] = useState<Selection>({ kind: "none" });
 

@@ -840,7 +840,7 @@ export function ExploreRow({
 }
 
 
-type ColMode = "full" | "main" | "secondary" | "fixed25" | "grow";
+type ColMode = "full" | "main" | "secondary" | "fixed25" | "fixed75" | "grow";
 
 const SHELL_TRANSITION = { duration: 0.32, ease: "easeOut" as const };
 
@@ -849,11 +849,12 @@ const MODE_STYLE: Record<ColMode, { flexBasis: string; flexGrow: number; flexShr
   main:      { flexBasis: "0%", flexGrow: 1, flexShrink: 1 },
   secondary: { flexBasis: "56px", flexGrow: 0, flexShrink: 0 },
   fixed25:   { flexBasis: "25%", flexGrow: 0, flexShrink: 0 },
+  fixed75:   { flexBasis: "75%", flexGrow: 0, flexShrink: 0 },
   grow:      { flexBasis: "0%", flexGrow: 1, flexShrink: 1 },
 };
 
 function ColumnShell({
-  children, mode, variant = "default", isLast, onTabClick, tabTitle,
+  children, mode, variant = "default", isLast, onTabClick, tabTitle, autoHeight = false,
 }: {
   tabTitle?: string;
   children: React.ReactNode;
@@ -862,11 +863,14 @@ function ColumnShell({
   isLast?: boolean;
   onTabClick?: () => void;
   variant?: "default" | "dark";
+  autoHeight?: boolean;
 }) {
   const isCollapsed = mode === "secondary";
   const bodyBg = variant === "dark" ? "bg-mint-950" : isCollapsed ? "bg-cream-100" : "bg-white";
   const borderClass = isLast ? "" : "border-r border-cream-300";
   const styleMode = MODE_STYLE[mode];
+  const heightClass = autoHeight ? "" : "h-full";
+  const innerHeightClass = autoHeight ? "" : "h-full overflow-y-auto overscroll-contain";
 
   return (
     <motion.div
@@ -875,7 +879,7 @@ function ColumnShell({
       exit={{ x: 40, opacity: 0 }}
       transition={SHELL_TRANSITION}
       style={{ minWidth: 0 }}
-      className={`relative overflow-hidden h-full ${bodyBg} ${borderClass} ${isCollapsed ? "hover:bg-cream-200 transition-colors cursor-pointer" : ""}`}
+      className={`relative overflow-hidden ${heightClass} ${bodyBg} ${borderClass} ${isCollapsed ? "hover:bg-cream-200 transition-colors cursor-pointer" : ""}`}
       onClick={isCollapsed ? onTabClick : undefined}
       role={isCollapsed ? "button" : undefined}
       aria-label={isCollapsed ? `Tilbage til ${tabTitle ?? ""}`.trim() : undefined}
@@ -883,7 +887,7 @@ function ColumnShell({
       <motion.div
         animate={{ opacity: isCollapsed ? 0 : 1 }}
         transition={{ duration: 0.18, ease: "easeOut" }}
-        className="min-w-0 w-full h-full overflow-y-auto overscroll-contain"
+        className={`min-w-0 w-full ${innerHeightClass}`}
         style={{ pointerEvents: isCollapsed ? "none" : "auto" }}
       >
         {children}
@@ -1269,7 +1273,7 @@ export function CategoryPostsTabs({
   const modeAt = (i: number): ColMode => {
     if (visibleCount === 1) return "full";
     if (layout === "full" && !isMobile) {
-      return i === visibleCount - 1 ? "grow" : "fixed25";
+      return i === visibleCount - 1 ? "fixed75" : "fixed25";
     }
     if (i === visibleCount - 1) return "main";
     return "secondary";
@@ -1290,10 +1294,10 @@ export function CategoryPostsTabs({
   if (layout === "full") {
     return (
       <LayoutGroup>
-        <div className="bg-cream-50 border-y border-cream-300 overflow-hidden h-full">
+        <div className="bg-cream-50 border-y border-cream-300 overflow-hidden">
           <div
             ref={scrollerRef}
-            className="flex h-full overflow-x-auto scroll-smooth overscroll-x-contain"
+            className="flex overflow-x-auto scroll-smooth overscroll-x-contain items-stretch"
             style={{ scrollSnapType: "x mandatory", WebkitOverflowScrolling: "touch" }}
           >
             <AnimatePresence initial={false}>
@@ -1309,6 +1313,7 @@ export function CategoryPostsTabs({
                     tabTitle={props.tabTitle}
                     onTabClick={props.onTabClick}
                     variant={props.variant}
+                    autoHeight
                   >
                     {props.children}
                   </ColumnShell>

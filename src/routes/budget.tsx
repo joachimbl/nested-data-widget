@@ -1266,6 +1266,11 @@ function CategoryPostsTabs({
     return "secondary";
   };
 
+  const prevDepthRef = useRef(depth);
+  const direction: "forward" | "back" = depth >= prevDepthRef.current ? "forward" : "back";
+  useEffect(() => {
+    prevDepthRef.current = depth;
+  }, [depth]);
 
   useEffect(() => {
     const el = scrollerRef.current;

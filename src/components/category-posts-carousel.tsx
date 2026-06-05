@@ -1,7 +1,14 @@
 import React, { useEffect, useRef, useState, type ComponentType } from "react";
 import useEmblaCarousel from "embla-carousel-react";
-import { ArrowLeft, ArrowRight, Plus } from "@/components/icon";
+import { ArrowLeft, ArrowRight, Plus, Pencil, X, Check } from "@/components/icon";
 import { kr, type Category, type Status, type Receipt, type View } from "@/lib/budget-types";
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogFooter,
+} from "@/components/ui/dialog";
 
 type ExploreRowProps = {
   onClick: () => void;

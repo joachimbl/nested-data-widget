@@ -1264,9 +1264,10 @@ export function CategoryPostsTabs({
 
   const visibleCount = columns.length;
   const depth = visibleCount - 1;
+  const isMobile = useIsMobile();
   const modeAt = (i: number): ColMode => {
     if (visibleCount === 1) return "full";
-    if (layout === "full") {
+    if (layout === "full" && !isMobile) {
       return i === visibleCount - 1 ? "grow" : "fixed25";
     }
     if (i === visibleCount - 1) return "main";

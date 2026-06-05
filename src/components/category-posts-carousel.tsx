@@ -516,15 +516,29 @@ export function CategoryPostsCarousel({
               type="button"
               onClick={back}
               aria-label="Tilbage"
-              className="absolute top-2.5 left-2.5 z-10 h-8 w-8 rounded-full bg-cream-50/95 backdrop-blur border border-cream-300 hover:bg-cream-100 flex items-center justify-center text-mint-950 shadow-sm"
+              className="absolute top-2.5 left-2.5 z-20 h-8 w-8 rounded-full bg-cream-50/95 backdrop-blur border border-cream-300 hover:bg-cream-100 flex items-center justify-center text-mint-950 shadow-sm"
             >
               <ArrowLeft className="h-4 w-4" />
             </button>
           );
         })()}
+        {(() => {
+          const edit = slides[selectedIndex]?.edit;
+          if (!edit) return null;
+          return (
+            <button
+              type="button"
+              onClick={() => openEdit(edit)}
+              aria-label={edit.label}
+              className="absolute top-2.5 right-2.5 z-20 h-8 w-8 rounded-full bg-cream-50/95 backdrop-blur border border-cream-300 hover:bg-cream-100 flex items-center justify-center text-mint-950 shadow-sm"
+            >
+              <Pencil className="h-4 w-4" />
+            </button>
+          );
+        })()}
         {slides[selectedIndex]?.tabTitle && (
-          <div className="flex items-center gap-2 px-3 py-2.5 border-b border-cream-200 h-[49px]">
-            <div className={`text-[11px] uppercase tracking-[0.16em] font-bold text-mint-950/60 truncate ${slides[selectedIndex]?.onBack ? "pl-10" : ""}`}>
+          <div className="relative flex items-center justify-center px-12 py-2.5 border-b border-cream-200 h-[49px]">
+            <div className="text-[11px] uppercase tracking-[0.16em] font-bold text-mint-950/60 truncate text-center">
               {slides[selectedIndex]?.tabTitle}
             </div>
           </div>
@@ -547,6 +561,13 @@ export function CategoryPostsCarousel({
           </div>
         </div>
       </div>
+
+      <EditTargetDialog
+        open={editOpen}
+        target={editTarget}
+        onOpenChange={setEditOpen}
+        onSave={saveEdit}
+      />
 
     </section>
   );

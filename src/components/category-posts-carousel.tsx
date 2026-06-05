@@ -97,6 +97,56 @@ export function CategoryPostsCarousel({
     setEditOpen(false);
   };
 
+  // ---- Tag overrides for individual receipt lines ----
+  const receiptKey = (r: Receipt) => `${r.vendor}|${r.date}`;
+  const [tagOverrides, setTagOverrides] = useState<Record<string, Record<number, string>>>({});
+  const [extraTags, setExtraTags] = useState<string[]>([]);
+  const lineTag = (r: Receipt, i: number): string | undefined =>
+    tagOverrides[receiptKey(r)]?.[i] ?? r.lines[i]?.tag;
+
+  // Collect all receipts globally for tag-overview computations
+  const allReceipts = useMemo<Receipt[]>(() => {
+    const out: Receipt[] = [];
+    cats.forEach((c) =>
+      c.posts.forEach((p) => {
+        (p.seneste ?? []).forEach((r) => out.push(r));
+        (p.items ?? []).forEach((it) => (it.seneste ?? []).forEach((r) => out.push(r)));
+      })
+    );
+    return out;
+  }, [cats]);
+
+  const allTags = useMemo<string[]>(() => {
+    const s = new Set<string>();
+    allReceipts.forEach((r) =>
+      r.lines.forEach((_, i) => {
+        const t = lineTag(r, i);
+        if (t) s.add(t);
+      })
+    );
+    extraTags.forEach((t) => s.add(t));
+    return Array.from(s).sort((a, b) => a.localeCompare(b, "da"));
+  }, [allReceipts, tagOverrides, extraTags]);
+
+  const [tagDialog, setTagDialog] = useState<{
+    receipt: Receipt;
+    lineIndex: number;
+    tag: string;
+  } | null>(null);
+
+  const assignTag = (rk: string, idx: number, tag: string) => {
+    setTagOverrides((prev) => ({
+      ...prev,
+      [rk]: { ...(prev[rk] ?? {}), [idx]: tag },
+    }));
+  };
+  const addExtraTag = (tag: string) => {
+    const v = tag.trim().slice(0, 40);
+    if (!v) return;
+    setExtraTags((cur) => (cur.includes(v) || allTags.includes(v) ? cur : [...cur, v]));
+  };
+
+
   const cat = path.cat ? cats.find((c) => c.key === path.cat) ?? null : null;
   const post = cat && path.post ? cat.posts.find((p) => p.key === path.post) ?? null : null;
   const item = post && path.item ? post.items?.find((it) => it.key === path.item) ?? null : null;

@@ -33,6 +33,7 @@ function BudgetExplorerPage() {
             onNavigate={() => {}}
             ExploreRow={ExploreRow}
             ReceiptList={ReceiptList}
+            fullHeight
           />
         </div>
       </main>

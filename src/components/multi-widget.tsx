@@ -306,8 +306,10 @@ export function MultiWidget({
               );
             })}
           </div>
+          </div>
         </div>
       </div>
     </section>
+
   );
 }

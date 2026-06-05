@@ -318,7 +318,7 @@ export function CategoryPostsCarousel({
               budget={c.budget}
               status={c.status}
               isActive={c.key === path.cat}
-              hasSelection={!!path.cat}
+              hasSelection={!!path.cat || !!path.dream}
               alertLabel={alertLabel}
             />
           );

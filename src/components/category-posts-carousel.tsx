@@ -700,6 +700,7 @@ export function CategoryPostsCarousel({
             },
         content: (
           <>
+            <BudgetHeader name={postName(post.key, post.name)} period={monthLabel} spent={post.spent} budget={post.budget} />
             <div className="px-4 sm:px-5 pt-4 pb-3 flex flex-wrap gap-1.5 border-b border-cream-100">
               <button
                 onClick={() => setPath({ cat: path.cat, post: post.key })}

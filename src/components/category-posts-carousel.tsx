@@ -764,17 +764,20 @@ export function CategoryPostsCarousel({
           name: postName(post.key, post.name),
         },
         content: (
-          <ReceiptList
-            list={post.seneste ?? []}
-            activeIndex={path.receipt}
-            onPick={(i: number) =>
-              setPath((cur) =>
-                cur.receipt === i
-                  ? { cat: cur.cat, post: cur.post }
-                  : { cat: cur.cat, post: cur.post, receipt: i }
-              )
-            }
-          />
+          <>
+            <BudgetHeader name={postName(post.key, post.name)} period={monthLabel} spent={post.spent} budget={post.budget} />
+            <ReceiptList
+              list={post.seneste ?? []}
+              activeIndex={path.receipt}
+              onPick={(i: number) =>
+                setPath((cur) =>
+                  cur.receipt === i
+                    ? { cat: cur.cat, post: cur.post }
+                    : { cat: cur.cat, post: cur.post, receipt: i }
+                )
+              }
+            />
+          </>
         ),
       });
     }

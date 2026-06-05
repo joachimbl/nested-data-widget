@@ -729,8 +729,10 @@ export function CategoryPostsCarousel({
             {slides.map((s, idx) => (
               <div
                 key={s.key}
-                className={`shrink-0 grow-0 h-full flex flex-col min-w-0 basis-full ${
-                  s.isSpend ? "@[720px]:basis-2/3" : "@[720px]:basis-1/3"
+                className={`shrink-0 grow-0 h-full flex-col min-w-0 basis-full ${
+                  s.hideOnNarrow ? "hidden @[720px]:flex @[720px]:basis-2/3" : "flex"
+                } ${
+                  !s.hideOnNarrow && (s.isSpend ? "@[720px]:basis-2/3" : "@[720px]:basis-1/3")
                 } ${idx > 0 ? "border-l border-cream-200" : ""} ${
                   s.variant === "dark" ? "bg-mint-950" : ""
                 }`}

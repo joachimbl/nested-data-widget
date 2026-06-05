@@ -1273,7 +1273,7 @@ export function CategoryPostsTabs({
   const modeAt = (i: number): ColMode => {
     if (visibleCount === 1) return "full";
     if (layout === "full" && !isMobile) {
-      return i === visibleCount - 1 ? "grow" : "fixed25";
+      return i === visibleCount - 1 ? "fixed75" : "fixed25";
     }
     if (i === visibleCount - 1) return "main";
     return "secondary";

@@ -877,8 +877,10 @@ function ColumnShell({
 
   return (
     <motion.div
+      layout
       initial={false}
       animate={animate}
+      exit={{ x: "100%", opacity: 0 }}
       transition={SHELL_TRANSITION}
       style={{ minWidth: 0, scrollSnapAlign: isMobile ? "center" : "end", scrollSnapStop: "always" }}
       className={`relative overflow-hidden ${bodyBg} ${borderClass}`}
@@ -1284,23 +1286,24 @@ function CategoryPostsTabs({
             className="flex overflow-x-auto scroll-smooth overscroll-x-contain"
             style={{ scrollSnapType: "x mandatory", WebkitOverflowScrolling: "touch" }}
           >
-            {columns.map((node, i) => {
-              const props = (node as React.ReactElement<ColumnShellBodyProps>).props;
-              return (
-                <ColumnShell
-                  key={(node as React.ReactElement).key ?? i}
-                  first={i === 0}
-                  isLast={i === columns.length - 1}
-                  mode={modeAt(i)}
-                  title={props.tabTitle}
-                  onTabClick={props.onTabClick}
-                  variant={props.variant}
-                >
-                  {props.children}
-                </ColumnShell>
-
-              );
-            })}
+            <AnimatePresence initial={false} mode="popLayout">
+              {columns.map((node, i) => {
+                const props = (node as React.ReactElement<ColumnShellBodyProps>).props;
+                return (
+                  <ColumnShell
+                    key={(node as React.ReactElement).key ?? i}
+                    first={i === 0}
+                    isLast={i === columns.length - 1}
+                    mode={modeAt(i)}
+                    title={props.tabTitle}
+                    onTabClick={props.onTabClick}
+                    variant={props.variant}
+                  >
+                    {props.children}
+                  </ColumnShell>
+                );
+              })}
+            </AnimatePresence>
           </div>
         </div>
       </LayoutGroup>

@@ -461,7 +461,7 @@ export function CategoryPostsCarousel({
   if (receipt) {
     slides.push({
       key: `receipt-${path.receipt}`,
-      tabTitle: receipt.vendor,
+      tabTitle: "Kvittering",
       onBack: () =>
         setPath((cur) =>
           cur.item

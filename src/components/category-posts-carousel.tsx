@@ -573,6 +573,7 @@ export function CategoryPostsCarousel({
         </div>
       ) : (
         <>
+          <BudgetHeader name={catName(cat.key, cat.name)} period={monthLabel} spent={cat.spent} budget={cat.budget} />
           {cat.posts.map((p) => {
             const overItems = p.items?.filter((it) => it.status === "over") ?? [];
             const alertLabel = overItems.length

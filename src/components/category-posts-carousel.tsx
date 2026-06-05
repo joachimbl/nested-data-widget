@@ -308,8 +308,26 @@ export function CategoryPostsCarousel({
     if (post.items && post.items.length > 0) {
       slides.push({
         key: `merged-post-${post.key}`,
-        tabTitle: post.name,
+        tabTitle: item ? itemName(post.key, item.key, item.name) : postName(post.key, post.name),
         onBack: () => setPath({ cat: path.cat, post: post.key }),
+        edit: item
+          ? {
+              kind: "item",
+              key: item.key,
+              label: `Rediger ${itemName(post.key, item.key, item.name)}`,
+              name: itemName(post.key, item.key, item.name),
+            }
+          : {
+              kind: "post",
+              key: post.key,
+              label: `Rediger ${postName(post.key, post.name)}`,
+              name: postName(post.key, post.name),
+              tagsLabel: "Tags",
+              tags: (post.items ?? []).map((it) => ({
+                key: it.key,
+                name: itemName(post.key, it.key, it.name),
+              })),
+            },
         content: (
           <>
             <div className="px-4 sm:px-5 pt-4 pb-3 flex flex-wrap gap-1.5 border-b border-cream-100">

@@ -59,6 +59,39 @@ type PathState = {
   dreamReceipt?: number;
 };
 
+function BudgetHeader({
+  name,
+  period,
+  spent,
+  budget,
+}: {
+  name: string;
+  period: string;
+  spent: number;
+  budget: number;
+}) {
+  const pct = budget > 0 ? Math.min(100, Math.round((spent / budget) * 100)) : 0;
+  const over = spent > budget;
+  return (
+    <div className="px-5 sm:px-6 pt-5 pb-4 border-b border-cream-100">
+      <div className="flex items-baseline justify-between gap-3">
+        <div className="font-display text-xl font-bold tracking-tight text-mint-950 truncate">{name}</div>
+        <div className="text-[11px] uppercase tracking-[0.16em] font-bold text-mint-950/50 shrink-0">{period}</div>
+      </div>
+      <div className="mt-2 flex items-baseline justify-between gap-2">
+        <span className="font-numeric tabular font-bold text-2xl text-mint-950">{kr(spent)}</span>
+        <span className="text-[12px] font-bold text-mint-950/55 font-numeric tabular shrink-0">af {kr(budget)}</span>
+      </div>
+      <div className="mt-2 h-1.5 rounded-full bg-cream-200 overflow-hidden">
+        <div
+          className={`h-full ${over ? "bg-rose-500" : "bg-mint-500"}`}
+          style={{ width: `${pct}%` }}
+        />
+      </div>
+    </div>
+  );
+}
+
 export function CategoryPostsCarousel({
   categories: cats,
   dreams = [],
@@ -540,6 +573,7 @@ export function CategoryPostsCarousel({
         </div>
       ) : (
         <>
+          <BudgetHeader name={catName(cat.key, cat.name)} period={monthLabel} spent={cat.spent} budget={cat.budget} />
           {cat.posts.map((p) => {
             const overItems = p.items?.filter((it) => it.status === "over") ?? [];
             const alertLabel = overItems.length
@@ -587,6 +621,7 @@ export function CategoryPostsCarousel({
       },
       content: (
         <>
+          <BudgetHeader name={catName(cat.key, cat.name)} period={monthLabel} spent={cat.spent} budget={cat.budget} />
           <div className="px-4 sm:px-5 pt-4 pb-3 flex flex-wrap gap-1.5 border-b border-cream-100">
             <button
               onClick={() => setPath({ cat: cat.key })}
@@ -665,6 +700,7 @@ export function CategoryPostsCarousel({
             },
         content: (
           <>
+            <BudgetHeader name={postName(post.key, post.name)} period={monthLabel} spent={post.spent} budget={post.budget} />
             <div className="px-4 sm:px-5 pt-4 pb-3 flex flex-wrap gap-1.5 border-b border-cream-100">
               <button
                 onClick={() => setPath({ cat: path.cat, post: post.key })}
@@ -728,17 +764,20 @@ export function CategoryPostsCarousel({
           name: postName(post.key, post.name),
         },
         content: (
-          <ReceiptList
-            list={post.seneste ?? []}
-            activeIndex={path.receipt}
-            onPick={(i: number) =>
-              setPath((cur) =>
-                cur.receipt === i
-                  ? { cat: cur.cat, post: cur.post }
-                  : { cat: cur.cat, post: cur.post, receipt: i }
-              )
-            }
-          />
+          <>
+            <BudgetHeader name={postName(post.key, post.name)} period={monthLabel} spent={post.spent} budget={post.budget} />
+            <ReceiptList
+              list={post.seneste ?? []}
+              activeIndex={path.receipt}
+              onPick={(i: number) =>
+                setPath((cur) =>
+                  cur.receipt === i
+                    ? { cat: cur.cat, post: cur.post }
+                    : { cat: cur.cat, post: cur.post, receipt: i }
+                )
+              }
+            />
+          </>
         ),
       });
     }

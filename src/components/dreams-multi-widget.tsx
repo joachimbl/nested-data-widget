@@ -373,6 +373,57 @@ export function DreamsMultiWidget({
     });
   }
 
+  const mobileHeader = showOverview ? (
+    <div className="relative overflow-hidden text-cream-50 bg-plum-950">
+      <img
+        src={dreamsBg}
+        alt=""
+        aria-hidden
+        className="absolute inset-0 h-full w-full object-cover opacity-40"
+      />
+      <div
+        aria-hidden
+        className="absolute inset-0 bg-gradient-to-br from-plum-950/90 via-plum-950/70 to-plum-900/60"
+      />
+      <div className="relative px-5 py-5 flex flex-col gap-3">
+        <div className="flex items-center justify-between">
+          <div className="inline-flex items-center gap-2 text-[10px] uppercase tracking-[0.22em] font-bold text-plum-300/90">
+            <Sparkles className="h-3.5 w-3.5" />
+            Dine drømme
+          </div>
+          <div className="text-[10px] uppercase tracking-[0.18em] font-bold text-cream-50/45">
+            {dreams.length} mål
+          </div>
+        </div>
+        <div className="font-display font-bold tracking-tight leading-[0.95] text-2xl">
+          Små skridt mod store ting.
+        </div>
+        <div>
+          <div className="flex items-baseline justify-between gap-2">
+            <span className="font-display font-bold tracking-tight font-numeric tabular text-cream-50 text-2xl leading-none">
+              {kr(totalSaved)}
+            </span>
+            <span className="text-[11px] uppercase tracking-[0.18em] font-bold text-plum-300/80 font-numeric tabular">
+              {kr(totalMonthly)}/md
+            </span>
+          </div>
+          <div className="mt-2 relative h-1.5 rounded-full bg-plum-900/60 overflow-hidden">
+            <div
+              className="absolute inset-y-0 left-0 rounded-full bg-gradient-to-r from-plum-400 to-plum-300"
+              style={{ width: `${overallPct}%` }}
+            />
+          </div>
+          <div className="mt-1.5 flex items-center justify-between text-[10px] uppercase tracking-[0.18em] font-bold">
+            <span className="text-cream-50/45">{overallPct}% af {kr(totalTarget)}</span>
+            <span className="text-plum-300/80 font-numeric tabular">
+              Næste: {nextDeadline}
+            </span>
+          </div>
+        </div>
+      </div>
+    </div>
+  ) : undefined;
+
   return (
     <MultiWidget
       eyebrow={eyebrow}
@@ -384,6 +435,7 @@ export function DreamsMultiWidget({
       showOverview={showOverview}
       hero={hero}
       heroBg="bg-plum-900"
+      mobileHeader={mobileHeader}
     />
   );
 }

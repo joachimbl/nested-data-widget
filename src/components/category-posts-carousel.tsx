@@ -77,6 +77,10 @@ export function CategoryPostsCarousel({
 
   const [editOpen, setEditOpen] = useState(false);
   const [editTarget, setEditTarget] = useState<EditTarget | null>(null);
+  const pathRef = useRef(path);
+  useEffect(() => {
+    pathRef.current = path;
+  }, [path]);
   const openEdit = (t: EditTarget) => {
     setEditTarget(t);
     setEditOpen(true);
@@ -325,7 +329,7 @@ export function CategoryPostsCarousel({
     slides.push({
       key: `posts-${cat.key}`,
       tabTitle: post ? postName(post.key, post.name) : catName(cat.key, cat.name),
-      onBack: () => setPath({ cat: cat.key }),
+      onBack: () => setPath(post ? { cat: cat.key } : {}),
       edit: post
         ? {
             kind: "post",
@@ -627,9 +631,16 @@ export function CategoryPostsCarousel({
   useEffect(() => {
     if (!emblaApi) return;
     const onSel = () => {
+      const nextIndex = emblaApi.selectedScrollSnap();
       setCanPrev(emblaApi.canScrollPrev());
       setCanNext(emblaApi.canScrollNext());
-      setSelectedIndex(emblaApi.selectedScrollSnap());
+      setSelectedIndex(nextIndex);
+      if (nextIndex === 0) {
+        const currentPath = pathRef.current;
+        if (currentPath.cat || currentPath.post || currentPath.item || typeof currentPath.receipt === "number") {
+          setPath({});
+        }
+      }
     };
     onSel();
     emblaApi.on("select", onSel);

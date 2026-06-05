@@ -586,7 +586,7 @@ export function CategoryPostsCarousel({
         </div>
       ) : (
         <>
-          <BudgetHeader name={catName(cat.key, cat.name)} period={monthLabel} spent={cat.spent} budget={cat.budget} />
+          <BudgetHeader name={catName(cat.key, cat.name)} period={monthLabel} spent={cat.spent} budget={cat.budget} status={cat.status} />
           {cat.posts.map((p) => {
             const overItems = p.items?.filter((it) => it.status === "over") ?? [];
             const alertLabel = overItems.length
@@ -634,7 +634,7 @@ export function CategoryPostsCarousel({
       },
       content: (
         <>
-          <BudgetHeader name={catName(cat.key, cat.name)} period={monthLabel} spent={cat.spent} budget={cat.budget} />
+          <BudgetHeader name={catName(cat.key, cat.name)} period={monthLabel} spent={cat.spent} budget={cat.budget} status={cat.status} />
           <div className="px-4 sm:px-5 pt-4 pb-3 flex flex-wrap gap-1.5 border-b border-cream-100">
             <button
               onClick={() => setPath({ cat: cat.key })}
@@ -713,7 +713,7 @@ export function CategoryPostsCarousel({
             },
         content: (
           <>
-            <BudgetHeader name={postName(post.key, post.name)} period={monthLabel} spent={post.spent} budget={post.budget} />
+            <BudgetHeader name={postName(post.key, post.name)} period={monthLabel} spent={post.spent} budget={post.budget} status={post.status} />
             <div className="px-4 sm:px-5 pt-4 pb-3 flex flex-wrap gap-1.5 border-b border-cream-100">
               <button
                 onClick={() => setPath({ cat: path.cat, post: post.key })}
@@ -778,7 +778,7 @@ export function CategoryPostsCarousel({
         },
         content: (
           <>
-            <BudgetHeader name={postName(post.key, post.name)} period={monthLabel} spent={post.spent} budget={post.budget} />
+            <BudgetHeader name={postName(post.key, post.name)} period={monthLabel} spent={post.spent} budget={post.budget} status={post.status} />
             <ReceiptList
               list={post.seneste ?? []}
               activeIndex={path.receipt}

@@ -353,7 +353,7 @@ export function CategoryPostsCarousel({
 
   slides.push({
     key: "cats",
-    tabTitle: cat ? catName(cat.key, cat.name) : "Kategorier",
+    tabTitle: "Kategorier",
     edit: cat
       ? {
           kind: "cat",
@@ -508,7 +508,7 @@ export function CategoryPostsCarousel({
   if (cat && !isMerged) {
     slides.push({
       key: `posts-${cat.key}`,
-      tabTitle: post ? postName(post.key, post.name) : catName(cat.key, cat.name),
+      tabTitle: catName(cat.key, cat.name),
       onBack: () => animateBackTo(post ? { cat: cat.key } : {}),
       edit: post
         ? {
@@ -641,7 +641,7 @@ export function CategoryPostsCarousel({
       slides.push({
         key: `merged-post-${post.key}`,
         isSpend: true,
-        tabTitle: item ? itemName(post.key, item.key, item.name) : postName(post.key, post.name),
+        tabTitle: postName(post.key, post.name),
         onBack: () => animateBackTo({ cat: path.cat }),
         edit: item
           ? {

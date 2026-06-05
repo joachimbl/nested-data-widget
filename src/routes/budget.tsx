@@ -1294,10 +1294,10 @@ export function CategoryPostsTabs({
   if (layout === "full") {
     return (
       <LayoutGroup>
-        <div className="bg-cream-50 border-y border-cream-300 overflow-hidden h-full">
+        <div className="bg-cream-50 border-y border-cream-300 overflow-hidden">
           <div
             ref={scrollerRef}
-            className="flex h-full overflow-x-auto scroll-smooth overscroll-x-contain"
+            className="flex overflow-x-auto scroll-smooth overscroll-x-contain items-stretch"
             style={{ scrollSnapType: "x mandatory", WebkitOverflowScrolling: "touch" }}
           >
             <AnimatePresence initial={false}>
@@ -1313,6 +1313,7 @@ export function CategoryPostsTabs({
                     tabTitle={props.tabTitle}
                     onTabClick={props.onTabClick}
                     variant={props.variant}
+                    autoHeight
                   >
                     {props.children}
                   </ColumnShell>

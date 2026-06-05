@@ -31,7 +31,7 @@ type ReceiptListProps = {
 
 type EditTag = { key: string; name: string };
 type EditTarget = {
-  kind: "cat" | "post" | "item";
+  kind: "cat" | "post" | "item" | "cats";
   key: string;
   label: string;
   name: string;

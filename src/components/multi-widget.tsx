@@ -263,10 +263,14 @@ export function MultiWidget({
                       : undefined
                   }
                   className={`relative shrink-0 grow-0 h-full flex-col min-w-0 basis-full transition-[flex-basis] duration-300 ease-out ${widthClass} ${
-                    idx > 0 ? "border-l border-cream-200" : ""
-                  } ${s.variant === "dark" ? "bg-mint-950" : "bg-white"} ${
-                    isHero && hasSelection ? "cursor-pointer" : ""
-                  }`}
+                    idx > 0 ? (hero ? "border-l border-cream-50/15" : "border-l border-cream-200") : ""
+                  } ${
+                    s.variant === "dark"
+                      ? hero
+                        ? "bg-transparent"
+                        : "bg-mint-950"
+                      : "bg-white"
+                  } ${isHero && hasSelection ? "cursor-pointer" : ""}`}
                 >
                   {hasHeader && (
                     <>

@@ -193,6 +193,10 @@ export function CategoryPostsCarousel({
       const o = { cats: { ...prev.cats }, posts: { ...prev.posts }, items: { ...prev.items } };
       if (editTarget.kind === "cat") {
         o.cats[editTarget.key] = { name: next.name };
+        (next.tags ?? []).forEach((t) => {
+          const prev = o.posts[t.key];
+          o.posts[t.key] = { name: t.name, itemNames: prev?.itemNames ?? {} };
+        });
       } else if (editTarget.kind === "cats") {
         (next.tags ?? []).forEach((t) => {
           o.cats[t.key] = { name: t.name };

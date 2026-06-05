@@ -51,11 +51,13 @@ type CarouselSlide = {
 
 export function CategoryPostsCarousel({
   categories: cats,
+  dreams = [],
   onNavigate,
   ExploreRow,
   ReceiptList,
 }: {
   categories: Category[];
+  dreams?: Array<{ key: string; name: string; monthly: number; saved: number; target: number; deadline: string }>;
   onNavigate: (v: View) => void;
   ExploreRow: ComponentType<ExploreRowProps>;
   ReceiptList: ComponentType<ReceiptListProps>;

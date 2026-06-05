@@ -846,7 +846,7 @@ const SHELL_TRANSITION = { duration: 0.32, ease: "easeOut" as const };
 
 const MODE_STYLE: Record<ColMode, { flexBasis: string; flexGrow: number; flexShrink: number }> = {
   full:      { flexBasis: "100%", flexGrow: 1, flexShrink: 1 },
-  main:      { flexBasis: "calc(100% - 56px)", flexGrow: 1, flexShrink: 0 },
+  main:      { flexBasis: "0%", flexGrow: 1, flexShrink: 1 },
   secondary: { flexBasis: "56px", flexGrow: 0, flexShrink: 0 },
   fixed25:   { flexBasis: "25%", flexGrow: 0, flexShrink: 0 },
   grow:      { flexBasis: "0%", flexGrow: 1, flexShrink: 1 },
@@ -1264,9 +1264,10 @@ export function CategoryPostsTabs({
 
   const visibleCount = columns.length;
   const depth = visibleCount - 1;
+  const isMobile = useIsMobile();
   const modeAt = (i: number): ColMode => {
     if (visibleCount === 1) return "full";
-    if (layout === "full") {
+    if (layout === "full" && !isMobile) {
       return i === visibleCount - 1 ? "grow" : "fixed25";
     }
     if (i === visibleCount - 1) return "main";

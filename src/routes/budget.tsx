@@ -810,7 +810,7 @@ export function ExploreRow({
     <button
       onClick={onClick}
       aria-current={isActive ? "true" : undefined}
-      className={`relative w-[calc(100%-1rem)] mx-2 my-1 text-left px-4 sm:px-5 py-3 ${radiusClass} transition-all duration-200 group flex items-center gap-3 outline-none focus-visible:ring-2 focus-visible:ring-mint-500 focus-visible:ring-inset focus-visible:z-10 ${stateClass}`}
+      className={`relative w-[calc(100%-1rem)] mx-2 my-1 text-left px-4 sm:px-5 py-3 ${radiusClass} hover:rounded-sm transition-all duration-200 group flex items-center gap-3 outline-none focus-visible:ring-2 focus-visible:ring-mint-500 focus-visible:ring-inset focus-visible:z-10 ${stateClass}`}
     >
       {left && (
         <div className="shrink-0 h-9 w-9 rounded-full bg-cream-100 flex items-center justify-center text-mint-950">

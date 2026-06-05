@@ -153,44 +153,74 @@ export function MultiWidget({
     return () => clearTimeout(t);
   }, [slidesLen, widthSig, emblaApi]);
 
+  const heroBleed = hero
+    ? "relative left-1/2 right-1/2 -ml-[50vw] -mr-[50vw] w-screen bg-mint-700 pt-10 pb-12 mb-[-1.5rem]"
+    : "";
+  const heroInner = hero ? "mx-auto max-w-6xl px-6" : "";
+
   return (
     <section
-      className={`space-y-3 min-w-0 max-w-full overflow-hidden ${
+      className={`${hero ? "" : "space-y-3"} min-w-0 max-w-full ${hero ? "" : "overflow-hidden"} ${
         fullHeight ? "h-full flex flex-col" : ""
-      } ${className ?? ""}`}
+      } ${heroBleed} ${className ?? ""}`}
     >
-      <div className="px-1 flex items-end justify-between gap-3">
-        <div>
-          <div className="text-xs uppercase tracking-[0.18em] text-mint-950/50 font-bold">{eyebrow}</div>
-          <h2 className="font-display text-2xl font-bold mt-1 tracking-tight">{title}</h2>
+      <div className={`${heroInner} ${hero ? "space-y-3" : ""}`}>
+        <div className="px-1 flex items-end justify-between gap-3">
+          <div>
+            <div
+              className={`text-xs uppercase tracking-[0.18em] font-bold ${
+                hero ? "text-cream-50/70" : "text-mint-950/50"
+              }`}
+            >
+              {eyebrow}
+            </div>
+            <h2
+              className={`font-display text-2xl font-bold mt-1 tracking-tight ${
+                hero ? "text-cream-50" : ""
+              }`}
+            >
+              {title}
+            </h2>
+          </div>
+          <div className="flex items-center gap-1.5">
+            <button
+              type="button"
+              onClick={handlePrev}
+              disabled={!canPrev && !hasSelection}
+              aria-label="Forrige"
+              className={`h-9 w-9 rounded-full flex items-center justify-center disabled:opacity-40 disabled:cursor-not-allowed ${
+                hero
+                  ? "border border-cream-50/30 bg-transparent hover:bg-cream-50/10 text-cream-50"
+                  : "border border-cream-300 bg-cream-50 hover:bg-cream-100 text-mint-950"
+              }`}
+            >
+              <ArrowLeft className="h-4 w-4" />
+            </button>
+            <button
+              type="button"
+              onClick={() => emblaApi?.scrollNext()}
+              disabled={!canNext}
+              aria-label="Næste"
+              className={`h-9 w-9 rounded-full flex items-center justify-center disabled:opacity-40 disabled:cursor-not-allowed ${
+                hero
+                  ? "border border-cream-50/30 bg-transparent hover:bg-cream-50/10 text-cream-50"
+                  : "border border-cream-300 bg-cream-50 hover:bg-cream-100 text-mint-950"
+              }`}
+            >
+              <ArrowRight className="h-4 w-4" />
+            </button>
+          </div>
         </div>
-        <div className="flex items-center gap-1.5">
-          <button
-            type="button"
-            onClick={handlePrev}
-            disabled={!canPrev && !hasSelection}
-            aria-label="Forrige"
-            className="h-9 w-9 rounded-full border border-cream-300 bg-cream-50 hover:bg-cream-100 disabled:opacity-40 disabled:cursor-not-allowed flex items-center justify-center text-mint-950"
-          >
-            <ArrowLeft className="h-4 w-4" />
-          </button>
-          <button
-            type="button"
-            onClick={() => emblaApi?.scrollNext()}
-            disabled={!canNext}
-            aria-label="Næste"
-            className="h-9 w-9 rounded-full border border-cream-300 bg-cream-50 hover:bg-cream-100 disabled:opacity-40 disabled:cursor-not-allowed flex items-center justify-center text-mint-950"
-          >
-            <ArrowRight className="h-4 w-4" />
-          </button>
-        </div>
-      </div>
 
-      <div
-        className={`relative overflow-hidden ${
-          fullHeight ? "flex-1 min-h-0 flex" : "rounded-3xl border border-cream-300"
-        }`}
-      >
+        <div
+          className={`relative overflow-hidden ${
+            fullHeight
+              ? "flex-1 min-h-0 flex"
+              : hero
+                ? "rounded-3xl"
+                : "rounded-3xl border border-cream-300"
+          }`}
+        >
         <div
           className={`overflow-hidden @container ${fullHeight ? "flex-1 min-w-0" : ""}`}
           ref={emblaRef}

@@ -1517,6 +1517,10 @@ function OverviewView({
 
       <CategoryPostsCarousel categories={cats} dreams={INITIAL_DREAMS} onNavigate={onNavigate} ExploreRow={ExploreRow} ReceiptList={ReceiptList} />
 
+      <DreamsMultiWidget dreams={INITIAL_DREAMS} />
+
+
+
 
       <div className="grid lg:grid-cols-3 gap-6">
         <div className="lg:col-span-2 space-y-4 order-1">

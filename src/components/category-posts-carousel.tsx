@@ -306,6 +306,12 @@ export function CategoryPostsCarousel({
     slides.push({
       key: `receipt-${path.receipt}`,
       tabTitle: receipt.vendor,
+      onBack: () =>
+        setPath((cur) =>
+          cur.item
+            ? { cat: cur.cat, post: cur.post, item: cur.item }
+            : { cat: cur.cat, post: cur.post }
+        ),
       content: (
         <div className="px-5 sm:px-6 py-5">
           <div className="flex items-baseline justify-between gap-3">

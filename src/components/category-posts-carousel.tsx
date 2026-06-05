@@ -361,7 +361,7 @@ export function CategoryPostsCarousel({
                         : "bg-transparent text-mint-950/70 border-cream-300 hover:bg-cream-50 hover:text-mint-950"
                     }`}
                   >
-                    {it.name}
+                    {itemName(post.key, it.key, it.name)}
                   </button>
                 );
               })}

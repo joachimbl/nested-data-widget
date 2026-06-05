@@ -2466,6 +2466,8 @@ function BudgetByPostPanel({
           </div>
         </div>
       </div>
+      </div>
+
 
       <BudgetSimulatorDialog open={open} onOpenChange={setOpen} categories={cats} />
 

@@ -969,10 +969,10 @@ export function CategoryPostsCarousel({
           <div className={`flex items-stretch ${fullHeight ? "h-full" : "h-[440px]"}`}>
             {slides.map((s, idx) => {
               const widthClass = s.hideOnNarrow
-                ? "hidden @[720px]:flex @[720px]:basis-2/3"
+                ? "hidden @[640px]:flex @[640px]:basis-1/2 @[960px]:basis-2/3"
                 : s.isSpend
-                  ? "flex @[720px]:basis-2/3"
-                  : "flex @[720px]:basis-1/3";
+                  ? "flex @[640px]:basis-1/2 @[960px]:basis-2/3"
+                  : "flex @[640px]:basis-1/2 @[960px]:basis-1/3";
               const hasHeader = !!(s.onBack || s.edit || s.tabTitle);
               return (
                 <div

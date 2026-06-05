@@ -657,13 +657,14 @@ export function CategoryPostsCarousel({
     loop: false,
   });
   const userScrollRef = useRef(false);
+  const programmaticRef = useRef(false);
   const [canPrev, setCanPrev] = useState(false);
   const [canNext, setCanNext] = useState(false);
   const [selectedIndex, setSelectedIndex] = useState(0);
   const hasPathSelection = !!path.cat || !!path.post || !!path.item || typeof path.receipt === "number";
 
   const clearPathIfAtStart = () => {
-    if (!emblaApi || !userScrollRef.current) return;
+    if (!emblaApi || !userScrollRef.current || programmaticRef.current) return;
     const atStart = emblaApi.scrollProgress() <= 0.01 || emblaApi.selectedScrollSnap() === 0;
     if (!atStart) return;
     const currentPath = pathRef.current;
@@ -708,12 +709,20 @@ export function CategoryPostsCarousel({
   const prevLenRef = useRef(slidesLen);
   useEffect(() => {
     if (!emblaApi) return;
+    programmaticRef.current = true;
+    userScrollRef.current = false;
     emblaApi.reInit();
     if (slidesLen > prevLenRef.current) {
       requestAnimationFrame(() => emblaApi.scrollTo(slidesLen - 1));
     }
     prevLenRef.current = slidesLen;
+    const t = setTimeout(() => {
+      programmaticRef.current = false;
+      userScrollRef.current = false;
+    }, 500);
+    return () => clearTimeout(t);
   }, [slidesLen, emblaApi]);
+
 
   return (
     <section className="space-y-3">

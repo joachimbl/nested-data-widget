@@ -744,7 +744,7 @@ export function CategoryPostsCarousel({
   const [canPrev, setCanPrev] = useState(false);
   const [canNext, setCanNext] = useState(false);
   const [selectedIndex, setSelectedIndex] = useState(0);
-  const hasPathSelection = !!path.cat || !!path.post || !!path.item || typeof path.receipt === "number";
+  const hasPathSelection = !!path.cat || !!path.post || !!path.item || typeof path.receipt === "number" || !!path.dream || typeof path.dreamReceipt === "number";
 
   const clearPathIfAtStart = () => {
     if (!emblaApi || !userScrollRef.current || programmaticRef.current) return;

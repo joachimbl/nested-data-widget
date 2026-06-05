@@ -924,7 +924,7 @@ export function CategoryPostsCarousel({
                   className={`relative shrink-0 grow-0 h-full flex-col min-w-0 basis-full transition-[flex-basis] duration-300 ease-out ${widthClass} ${
                     idx > 0 ? "border-l border-cream-200" : ""
                   } ${s.variant === "dark" ? "bg-mint-950" : ""} ${
-                    idx === 0 && !isMobile && hasPathSelection ? "blur-[10px]" : ""
+                    idx === 0 && !isMobile && hasPathSelection ? "blur-[10px] [clip-path:inset(0)]" : ""
                   }`}
                 >
                   {hasHeader && (

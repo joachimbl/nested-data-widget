@@ -62,6 +62,41 @@ export function CategoryPostsCarousel({
     cat?: string; post?: string; item?: string; receipt?: number;
   }>({});
 
+  type Overrides = {
+    cats: Record<string, { name?: string }>;
+    posts: Record<string, { name?: string; itemNames?: Record<string, string> }>;
+    items: Record<string, { name?: string }>;
+  };
+  const [overrides, setOverrides] = useState<Overrides>({ cats: {}, posts: {}, items: {} });
+  const catName = (k: string, fallback: string) => overrides.cats[k]?.name ?? fallback;
+  const postName = (k: string, fallback: string) => overrides.posts[k]?.name ?? fallback;
+  const itemName = (postKey: string, itemKey: string, fallback: string) =>
+    overrides.posts[postKey]?.itemNames?.[itemKey] ?? overrides.items[itemKey]?.name ?? fallback;
+
+  const [editOpen, setEditOpen] = useState(false);
+  const [editTarget, setEditTarget] = useState<EditTarget | null>(null);
+  const openEdit = (t: EditTarget) => {
+    setEditTarget(t);
+    setEditOpen(true);
+  };
+  const saveEdit = (next: { name: string; tags?: EditTag[] }) => {
+    if (!editTarget) return;
+    setOverrides((prev) => {
+      const o = { cats: { ...prev.cats }, posts: { ...prev.posts }, items: { ...prev.items } };
+      if (editTarget.kind === "cat") {
+        o.cats[editTarget.key] = { name: next.name };
+      } else if (editTarget.kind === "post") {
+        const itemNames: Record<string, string> = {};
+        (next.tags ?? []).forEach((t) => (itemNames[t.key] = t.name));
+        o.posts[editTarget.key] = { name: next.name, itemNames };
+      } else {
+        o.items[editTarget.key] = { name: next.name };
+      }
+      return o;
+    });
+    setEditOpen(false);
+  };
+
   const cat = path.cat ? cats.find((c) => c.key === path.cat) ?? null : null;
   const post = cat && path.post ? cat.posts.find((p) => p.key === path.post) ?? null : null;
   const item = post && path.item ? post.items?.find((it) => it.key === path.item) ?? null : null;

@@ -859,7 +859,7 @@ const MODE_STYLE_MOBILE: Record<ColMode, { flexBasis: string; flexGrow: number; 
 };
 
 function ColumnShell({
-  children, mode, variant = "default", isLast, direction = "forward",
+  children, mode, variant = "default", isLast,
 }: {
   title?: string;
   children: React.ReactNode;
@@ -868,24 +868,24 @@ function ColumnShell({
   isLast?: boolean;
   onTabClick?: () => void;
   variant?: "default" | "dark";
-  direction?: "forward" | "back";
 }) {
   const isMobile = useIsMobile();
   const isActive = mode === "main" || mode === "full";
   const bodyBg = variant === "dark" ? "bg-mint-950" : isActive || isMobile ? "bg-white" : "bg-transparent";
   const borderClass = isLast ? "" : "border-r border-cream-300";
-  const animate = isMobile ? MODE_STYLE_MOBILE[mode] : MODE_STYLE[mode];
-  // Forward nav: new column slides in from right. Back nav: exiting column slides out to right.
-  const enterX = "100%";
-  const exitX = direction === "back" ? "100%" : "-30%";
+  const styleMode = isMobile ? MODE_STYLE_MOBILE[mode] : MODE_STYLE[mode];
 
+  // Forward nav only ADDS a last column → enter from right.
+  // Back nav only REMOVES the last column → exit to right.
+  // Remaining columns smoothly re-layout via `layout` + `popLayout`.
   return (
     <motion.div
-      initial={{ x: enterX, opacity: 0 }}
-      animate={{ ...animate, x: 0, opacity: 1 }}
-      exit={{ x: exitX, opacity: 0 }}
+      layout
+      initial={{ x: "100%", opacity: 0 }}
+      animate={{ x: 0, opacity: 1 }}
+      exit={{ x: "100%", opacity: 0 }}
       transition={SHELL_TRANSITION}
-      style={{ minWidth: 0, scrollSnapAlign: isMobile ? "center" : "end", scrollSnapStop: "always" }}
+      style={{ ...styleMode, minWidth: 0, scrollSnapAlign: isMobile ? "center" : "end", scrollSnapStop: "always" }}
       className={`relative overflow-hidden ${bodyBg} ${borderClass}`}
     >
       <div className="min-w-0 w-full">
@@ -1267,13 +1267,10 @@ function CategoryPostsTabs({
   };
 
   const prevDepthRef = useRef(depth);
-  const direction: "forward" | "back" = depth >= prevDepthRef.current ? "forward" : "back";
   useEffect(() => {
+    const wasForward = depth > prevDepthRef.current;
     prevDepthRef.current = depth;
-  }, [depth]);
-
-  useEffect(() => {
-    if (depth <= prevDepthRef.current) return; // only scroll on forward nav
+    if (!wasForward) return;
     const el = scrollerRef.current;
     if (!el) return;
     requestAnimationFrame(() => {
@@ -1295,7 +1292,7 @@ function CategoryPostsTabs({
             className="flex overflow-x-auto scroll-smooth overscroll-x-contain"
             style={{ scrollSnapType: "x mandatory", WebkitOverflowScrolling: "touch" }}
           >
-            <AnimatePresence initial={false}>
+            <AnimatePresence initial={false} mode="popLayout">
               {columns.map((node, i) => {
                 const props = (node as React.ReactElement<ColumnShellBodyProps>).props;
                 return (
@@ -1307,7 +1304,6 @@ function CategoryPostsTabs({
                     title={props.tabTitle}
                     onTabClick={props.onTabClick}
                     variant={props.variant}
-                    direction={direction}
                   >
                     {props.children}
                   </ColumnShell>

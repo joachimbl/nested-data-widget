@@ -945,7 +945,7 @@ export function CategoryPostsCarousel({
         </div>
       </div>
 
-      <div className={`relative rounded-3xl border border-cream-300 overflow-hidden ${fullHeight ? "flex-1 min-h-0 flex" : ""}`}>
+      <div className={`relative overflow-hidden ${fullHeight ? "flex-1 min-h-0 flex" : "rounded-3xl border border-cream-300"}`}>
         <div
           className={`overflow-hidden @container ${fullHeight ? "flex-1 min-w-0" : ""}`}
           ref={emblaRef}
@@ -965,14 +965,14 @@ export function CategoryPostsCarousel({
                 <div
                   key={s.key}
                   onClick={() => {
-                    if (idx === 0 && !isMobile && hasPathSelection) {
+                    if (idx === 0 && !isMobile && hasPathSelection && showOverview) {
                       handlePrev();
                     }
                   }}
                   className={`relative shrink-0 grow-0 h-full flex-col min-w-0 basis-full transition-[flex-basis] duration-300 ease-out ${widthClass} ${
                     idx > 0 ? "border-l border-cream-200" : ""
                   } ${s.variant === "dark" ? "bg-mint-950" : "bg-white"} ${
-                    idx === 0 && !isMobile && hasPathSelection ? "blur-[10px] [clip-path:inset(0)] cursor-pointer" : ""
+                    idx === 0 && !isMobile && hasPathSelection && showOverview ? "blur-[10px] [clip-path:inset(0)] cursor-pointer" : ""
                   }`}
                 >
                   {hasHeader && (

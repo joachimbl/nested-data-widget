@@ -955,7 +955,7 @@ export function CategoryPostsTabs({
   const totC = statusColor(totStatus);
   const totDiff = totSpent - totBudget;
 
-  columns.push(
+  if (layout !== "full") columns.push(
     <ColumnShellBody key="overblik" tabTitle="Marts 2026" onTabClick={() => setPath({})} variant="dark">
       <div className="px-5 sm:px-6 py-5 space-y-5 text-cream-50">
         <div>

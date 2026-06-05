@@ -44,6 +44,7 @@ type CarouselSlide = {
   onBack?: () => void;
   variant?: "default" | "dark";
   edit?: EditTarget;
+  isSpend?: boolean;
   content: React.ReactNode;
 };
 

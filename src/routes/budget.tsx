@@ -1281,7 +1281,7 @@ function CategoryPostsTabs({
             className="flex h-full overflow-x-auto scroll-smooth overscroll-x-contain"
             style={{ scrollSnapType: "x mandatory", WebkitOverflowScrolling: "touch" }}
           >
-            <AnimatePresence initial={false} mode="popLayout">
+            <AnimatePresence initial={false}>
               {columns.map((node, i) => {
                 const props = (node as React.ReactElement<ColumnShellBodyProps>).props;
                 const m = modeAt(i);
@@ -1289,16 +1289,15 @@ function CategoryPostsTabs({
                   return (
                     <motion.button
                       key={(node as React.ReactElement).key ?? i}
-                      layout
-                      initial={{ x: "-100%", opacity: 0 }}
-                      animate={{ x: 0, opacity: 1 }}
-                      exit={{ x: "-100%", opacity: 0 }}
+                      initial={{ opacity: 0, flexBasis: 0, flexGrow: 0, flexShrink: 0 }}
+                      animate={{ opacity: 1, flexBasis: 56, flexGrow: 0, flexShrink: 0 }}
+                      exit={{ opacity: 0, flexBasis: 0 }}
                       transition={SHELL_TRANSITION}
                       onClick={props.onTabClick}
                       type="button"
                       aria-label={`Tilbage til ${props.tabTitle ?? ""}`.trim()}
-                      style={{ ...MODE_STYLE.secondary, minWidth: 0 }}
-                      className="relative h-full border-r border-cream-300 bg-cream-100 hover:bg-cream-200 transition-colors flex items-center justify-center text-mint-950"
+                      style={{ minWidth: 0 }}
+                      className="relative h-full border-r border-cream-300 bg-cream-100 hover:bg-cream-200 transition-colors flex items-center justify-center text-mint-950 overflow-hidden"
                     >
                       <ArrowLeft className="w-5 h-5" />
                     </motion.button>

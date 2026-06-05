@@ -2304,7 +2304,8 @@ function BudgetByPostPanel({
   }
 
   return (
-    <section className="rounded-3xl bg-white border border-cream-200 shadow-[0_8px_30px_-12px_rgba(2,44,34,0.10)] overflow-hidden">
+    <section className="grid gap-5 lg:grid-cols-[1fr_360px] items-start">
+      <div className="rounded-3xl bg-white border border-cream-200 shadow-[0_8px_30px_-12px_rgba(2,44,34,0.10)] overflow-hidden min-w-0">
       <div className="p-5 sm:p-6 flex items-start justify-between gap-4 flex-wrap border-b border-cream-200">
         <div className="flex items-start gap-3">
           <div className="h-10 w-10 rounded-2xl bg-mint-100 text-mint-700 flex items-center justify-center shrink-0">
@@ -2413,9 +2414,11 @@ function BudgetByPostPanel({
           <Plus className="h-4 w-4" /> Tilføj kategori eller mål
         </button>
       </div>
+      </div>
 
-      {/* Indtægter */}
-      <div className="p-5 sm:p-6 border-t border-cream-200">
+      {/* Sidebar: Indtægter + Rådighedsbeløb */}
+      <div className="rounded-3xl bg-white border border-cream-200 shadow-[0_8px_30px_-12px_rgba(2,44,34,0.10)] overflow-hidden lg:sticky lg:top-24">
+      <div className="p-5 sm:p-6">
         <div className="flex items-center justify-between gap-3 mb-3">
           <div className="flex items-center gap-3">
             <div className="h-9 w-9 rounded-2xl bg-mint-100 text-mint-700 flex items-center justify-center shrink-0">
@@ -2463,6 +2466,8 @@ function BudgetByPostPanel({
           </div>
         </div>
       </div>
+      </div>
+
 
       <BudgetSimulatorDialog open={open} onOpenChange={setOpen} categories={cats} />
 

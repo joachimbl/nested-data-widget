@@ -419,7 +419,7 @@ export function ProgressBar({ spent, budget, status }: { spent: number; budget: 
   const pct = Math.min(120, (spent / budget) * 100);
   const c = statusColor(status);
   return (
-    <div className={`relative h-2 rounded-full ${c.track} overflow-hidden`}>
+    <div className="relative h-2 rounded-full bg-cream-200 overflow-hidden">
       <div className={`absolute inset-y-0 left-0 ${c.bar} rounded-full transition-all`} style={{ width: `${Math.min(100, pct)}%` }} />
       {pct > 100 && (
         <div className="absolute inset-y-0 right-0 w-1 bg-rose-700 rounded-full" />

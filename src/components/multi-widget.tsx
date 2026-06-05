@@ -1,0 +1,276 @@
+import React, { useEffect, useRef, useState } from "react";
+import useEmblaCarousel from "embla-carousel-react";
+import { ArrowLeft, ArrowRight, MoreHorizontal } from "@/components/icon";
+import { useIsMobile } from "@/hooks/use-mobile";
+
+/**
+ * MultiWidget — reusable carousel widget shell.
+ *
+ * Same look, motion and interaction model as the budget category carousel:
+ * embla-driven horizontal carousel, optional dark "overview" first slide
+ * that blurs when the user drills into a selection, sticky chrome per slide
+ * (back / edit / tab title), and animated slide-width transitions.
+ *
+ * It is intentionally data-agnostic — pass it `slides`, a `hasSelection`
+ * flag, and an `onPrev` handler. Page-level state (what's selected) lives in
+ * the caller.
+ */
+
+export type MultiWidgetSlide = {
+  key: string;
+  /** Title rendered in the small tab strip at the top of the slide. */
+  tabTitle?: string;
+  /** Back arrow shown in the top-left of the slide. */
+  onBack?: () => void;
+  /** Edit action shown in the top-right (three-dots icon). */
+  onEdit?: () => void;
+  editLabel?: string;
+  /** Dark variant (used for hero / overview slides). */
+  variant?: "default" | "dark";
+  /** Wide slide (≈ 2/3 of the widget on desktop). Default is narrow (≈ 1/3). */
+  wide?: boolean;
+  /** Hide this slide on narrow containers (used by the overview slide). */
+  hideOnNarrow?: boolean;
+  content: React.ReactNode;
+};
+
+export type MultiWidgetProps = {
+  eyebrow: string;
+  title: string;
+  slides: MultiWidgetSlide[];
+  /** True when the user has drilled past the first slide — drives blur + back behaviour. */
+  hasSelection: boolean;
+  /** Walk one step back in the caller-owned selection hierarchy. */
+  onPrev: () => void;
+  fullHeight?: boolean;
+  /** Show / hide the dark overview slide. */
+  showOverview?: boolean;
+  className?: string;
+};
+
+export function MultiWidget({
+  eyebrow,
+  title,
+  slides,
+  hasSelection,
+  onPrev,
+  fullHeight = false,
+  showOverview = true,
+  className,
+}: MultiWidgetProps) {
+  const isMobile = useIsMobile();
+  const [emblaRef, emblaApi] = useEmblaCarousel({
+    align: "start",
+    containScroll: "keepSnaps",
+    loop: false,
+  });
+  const userScrollRef = useRef(false);
+  const programmaticRef = useRef(false);
+  const [canPrev, setCanPrev] = useState(false);
+  const [canNext, setCanNext] = useState(false);
+
+  const hasSelectionRef = useRef(hasSelection);
+  useEffect(() => {
+    hasSelectionRef.current = hasSelection;
+  }, [hasSelection]);
+
+  const clearOnScrollHome = () => {
+    if (!emblaApi || !userScrollRef.current || programmaticRef.current) return;
+    const atStart = emblaApi.scrollProgress() <= 0.01 || emblaApi.selectedScrollSnap() === 0;
+    if (!atStart) return;
+    if (hasSelectionRef.current) onPrev();
+    userScrollRef.current = false;
+  };
+
+  const handlePrev = () => {
+    if (!emblaApi) return;
+    if (hasSelectionRef.current) {
+      onPrev();
+      return;
+    }
+    if (emblaApi.canScrollPrev()) {
+      userScrollRef.current = true;
+      emblaApi.scrollPrev();
+    }
+  };
+
+  useEffect(() => {
+    if (!emblaApi) return;
+    const onSel = () => {
+      setCanPrev(emblaApi.canScrollPrev());
+      setCanNext(emblaApi.canScrollNext());
+      clearOnScrollHome();
+    };
+    onSel();
+    emblaApi.on("select", onSel);
+    emblaApi.on("reInit", onSel);
+    emblaApi.on("scroll", clearOnScrollHome);
+    return () => {
+      emblaApi.off("select", onSel);
+      emblaApi.off("reInit", onSel);
+      emblaApi.off("scroll", clearOnScrollHome);
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [emblaApi]);
+
+  // Re-snap when the number / shape of slides changes (drill-in/out).
+  const slidesLen = slides.length;
+  const widthSig = slides.map((s) => (s.hideOnNarrow ? "h" : s.wide ? "b" : "s")).join("|");
+  const prevLenRef = useRef(slidesLen);
+  const prevSigRef = useRef(widthSig);
+  useEffect(() => {
+    if (!emblaApi) return;
+    const lenChanged = slidesLen !== prevLenRef.current;
+    const sigChanged = widthSig !== prevSigRef.current;
+    if (!lenChanged && !sigChanged) return;
+    programmaticRef.current = true;
+    userScrollRef.current = false;
+    if (lenChanged) {
+      emblaApi.reInit();
+      if (slidesLen > prevLenRef.current) {
+        requestAnimationFrame(() => emblaApi.scrollTo(slidesLen - 1));
+      }
+    } else {
+      const keep = emblaApi.selectedScrollSnap();
+      setTimeout(() => {
+        emblaApi.reInit();
+        emblaApi.scrollTo(keep, true);
+      }, 320);
+    }
+    prevLenRef.current = slidesLen;
+    prevSigRef.current = widthSig;
+    const t = setTimeout(() => {
+      programmaticRef.current = false;
+      userScrollRef.current = false;
+    }, 500);
+    return () => clearTimeout(t);
+  }, [slidesLen, widthSig, emblaApi]);
+
+  return (
+    <section
+      className={`space-y-3 min-w-0 max-w-full overflow-hidden ${
+        fullHeight ? "h-full flex flex-col" : ""
+      } ${className ?? ""}`}
+    >
+      <div className="px-1 flex items-end justify-between gap-3">
+        <div>
+          <div className="text-xs uppercase tracking-[0.18em] text-mint-950/50 font-bold">{eyebrow}</div>
+          <h2 className="font-display text-2xl font-bold mt-1 tracking-tight">{title}</h2>
+        </div>
+        <div className="flex items-center gap-1.5">
+          <button
+            type="button"
+            onClick={handlePrev}
+            disabled={!canPrev && !hasSelection}
+            aria-label="Forrige"
+            className="h-9 w-9 rounded-full border border-cream-300 bg-cream-50 hover:bg-cream-100 disabled:opacity-40 disabled:cursor-not-allowed flex items-center justify-center text-mint-950"
+          >
+            <ArrowLeft className="h-4 w-4" />
+          </button>
+          <button
+            type="button"
+            onClick={() => emblaApi?.scrollNext()}
+            disabled={!canNext}
+            aria-label="Næste"
+            className="h-9 w-9 rounded-full border border-cream-300 bg-cream-50 hover:bg-cream-100 disabled:opacity-40 disabled:cursor-not-allowed flex items-center justify-center text-mint-950"
+          >
+            <ArrowRight className="h-4 w-4" />
+          </button>
+        </div>
+      </div>
+
+      <div
+        className={`relative overflow-hidden ${
+          fullHeight ? "flex-1 min-h-0 flex" : "rounded-3xl border border-cream-300"
+        }`}
+      >
+        <div
+          className={`overflow-hidden @container ${fullHeight ? "flex-1 min-w-0" : ""}`}
+          ref={emblaRef}
+          onPointerDown={() => {
+            userScrollRef.current = true;
+          }}
+          onTouchStart={() => {
+            userScrollRef.current = true;
+          }}
+          onWheel={() => {
+            userScrollRef.current = true;
+          }}
+        >
+          <div className={`flex items-stretch ${fullHeight ? "h-full" : "h-[440px]"}`}>
+            {slides.map((s, idx) => {
+              const widthClass = s.hideOnNarrow
+                ? "hidden @[720px]:flex @[720px]:basis-2/3"
+                : s.wide
+                  ? "flex @[720px]:basis-2/3"
+                  : "flex @[720px]:basis-1/3";
+              const hasHeader = !!(s.onBack || s.onEdit || s.tabTitle);
+              const isHero = idx === 0 && !isMobile && showOverview;
+              return (
+                <div
+                  key={s.key}
+                  onClick={() => {
+                    if (isHero && hasSelection) handlePrev();
+                  }}
+                  style={
+                    isHero
+                      ? {
+                          filter: hasSelection ? "blur(10px)" : "blur(0px)",
+                          clipPath: "inset(0)",
+                          transition: "filter 300ms ease-out",
+                        }
+                      : undefined
+                  }
+                  className={`relative shrink-0 grow-0 h-full flex-col min-w-0 basis-full transition-[flex-basis] duration-300 ease-out ${widthClass} ${
+                    idx > 0 ? "border-l border-cream-200" : ""
+                  } ${s.variant === "dark" ? "bg-mint-950" : "bg-white"} ${
+                    isHero && hasSelection ? "cursor-pointer" : ""
+                  }`}
+                >
+                  {hasHeader && (
+                    <>
+                      {s.onBack && (
+                        <button
+                          type="button"
+                          onClick={s.onBack}
+                          aria-label="Tilbage"
+                          className="absolute top-2.5 left-2.5 z-30 h-8 w-8 rounded-full bg-cream-50/95 backdrop-blur border border-cream-300 hover:bg-cream-100 flex items-center justify-center text-mint-950 shadow-sm"
+                        >
+                          <ArrowLeft className="h-4 w-4" />
+                        </button>
+                      )}
+                      {s.onEdit && (
+                        <button
+                          type="button"
+                          onClick={s.onEdit}
+                          aria-label={s.editLabel ?? "Rediger"}
+                          className="absolute top-2.5 right-2.5 z-30 h-8 w-8 rounded-full bg-transparent hover:bg-cream-100 flex items-center justify-center text-mint-950"
+                        >
+                          <MoreHorizontal className="h-5 w-5" />
+                        </button>
+                      )}
+                      {s.tabTitle && (
+                        <div className="relative flex items-center justify-center px-12 py-2.5 border-b border-cream-200 h-[49px]">
+                          <div
+                            className={`text-[11px] uppercase tracking-[0.16em] font-bold truncate text-center ${
+                              s.variant === "dark" ? "text-cream-50/70" : "text-mint-950/60"
+                            }`}
+                          >
+                            {s.tabTitle}
+                          </div>
+                        </div>
+                      )}
+                    </>
+                  )}
+                  <div className="min-w-0 flex-1 overflow-y-auto overflow-x-hidden overscroll-contain">
+                    {s.content}
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+}

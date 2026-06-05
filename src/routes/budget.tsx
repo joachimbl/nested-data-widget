@@ -878,8 +878,8 @@ function ColumnShell({
   return (
     <motion.div
       layout
-      initial={false}
-      animate={animate}
+      initial={{ x: "100%", opacity: 0 }}
+      animate={{ ...animate, x: 0, opacity: 1 }}
       exit={{ x: "100%", opacity: 0 }}
       transition={SHELL_TRANSITION}
       style={{ minWidth: 0, scrollSnapAlign: isMobile ? "center" : "end", scrollSnapStop: "always" }}

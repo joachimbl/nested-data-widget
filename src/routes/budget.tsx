@@ -796,7 +796,7 @@ export function ExploreRow({
   hasSelection?: boolean;
   alertLabel?: string;
 }) {
-  void statusColor;
+  
   const remaining = Math.max(budget - spent, 0);
   const over = Math.max(spent - budget, 0);
   const pct = budget > 0 ? Math.round((spent / budget) * 100) : 0;

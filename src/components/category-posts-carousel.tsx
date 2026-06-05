@@ -642,7 +642,22 @@ export function CategoryPostsCarousel({
         onSave={saveEdit}
       />
 
+      <TagDialog
+        state={tagDialog}
+        onClose={() => setTagDialog(null)}
+        allTags={allTags}
+        allReceipts={allReceipts}
+        lineTag={lineTag}
+        onAssign={(tag) => {
+          if (!tagDialog) return;
+          assignTag(receiptKey(tagDialog.receipt), tagDialog.lineIndex, tag);
+          setTagDialog({ ...tagDialog, tag });
+        }}
+        onAddTag={addExtraTag}
+      />
+
     </section>
+
   );
 }
 

@@ -726,22 +726,25 @@ export function CategoryPostsCarousel({
         })()}
         <div className="overflow-hidden @container" ref={emblaRef}>
           <div className="flex h-[400px] items-stretch">
-            {slides.map((s, idx) => (
-              <div
-                key={s.key}
-                className={`shrink-0 grow-0 h-full flex-col min-w-0 basis-full ${
-                  s.hideOnNarrow ? "hidden @[720px]:flex @[720px]:basis-2/3" : "flex"
-                } ${
-                  !s.hideOnNarrow && (s.isSpend ? "@[720px]:basis-2/3" : "@[720px]:basis-1/3")
-                } ${idx > 0 ? "border-l border-cream-200" : ""} ${
-                  s.variant === "dark" ? "bg-mint-950" : ""
-                }`}
-              >
-                <div className="min-w-0 flex-1 overflow-y-auto overflow-x-hidden overscroll-contain">
-                  {s.content}
+            {slides.map((s, idx) => {
+              const widthClass = s.hideOnNarrow
+                ? "hidden @[720px]:flex @[720px]:basis-2/3"
+                : s.isSpend
+                  ? "flex @[720px]:basis-2/3"
+                  : "flex @[720px]:basis-1/3";
+              return (
+                <div
+                  key={s.key}
+                  className={`shrink-0 grow-0 h-full flex-col min-w-0 basis-full ${widthClass} ${
+                    idx > 0 ? "border-l border-cream-200" : ""
+                  } ${s.variant === "dark" ? "bg-mint-950" : ""}`}
+                >
+                  <div className="min-w-0 flex-1 overflow-y-auto overflow-x-hidden overscroll-contain">
+                    {s.content}
+                  </div>
                 </div>
-              </div>
-            ))}
+              );
+            })}
           </div>
         </div>
       </div>

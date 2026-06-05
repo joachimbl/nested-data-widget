@@ -23,7 +23,6 @@ type ReceiptListProps = {
 
 type CarouselSlide = {
   key: string;
-  width: number;
   tabTitle?: string;
   onBack?: () => void;
   variant?: "default" | "dark";
@@ -83,7 +82,6 @@ export function CategoryPostsCarousel({
 
   slides.push({
     key: "cats",
-    width: 360,
     tabTitle: cat?.name ?? "Kategorier",
     content: (
       <>
@@ -118,7 +116,6 @@ export function CategoryPostsCarousel({
   if (cat && !isMerged) {
     slides.push({
       key: `posts-${cat.key}`,
-      width: 360,
       tabTitle: post?.name ?? cat.name,
       onBack: () => setPath({ cat: cat.key }),
       content: cat.posts.length === 0 ? (
@@ -170,7 +167,6 @@ export function CategoryPostsCarousel({
   if (cat && isMerged) {
     slides.push({
       key: `merged-${cat.key}`,
-      width: 380,
       tabTitle: cat.name,
       onBack: () => setPath({ cat: cat.key }),
       content: (
@@ -230,7 +226,6 @@ export function CategoryPostsCarousel({
     if (post.items && post.items.length > 0) {
       slides.push({
         key: `merged-post-${post.key}`,
-        width: 360,
         tabTitle: post.name,
         onBack: () => setPath({ cat: path.cat, post: post.key }),
         content: (
@@ -288,7 +283,6 @@ export function CategoryPostsCarousel({
     } else {
       slides.push({
         key: `receipts-${post.key}`,
-        width: 340,
         tabTitle: post.name,
         onBack: () => setPath({ cat: path.cat, post: post.key }),
         content: (
@@ -311,7 +305,6 @@ export function CategoryPostsCarousel({
   if (receipt) {
     slides.push({
       key: `receipt-${path.receipt}`,
-      width: 280,
       tabTitle: receipt.vendor,
       content: (
         <div className="px-5 sm:px-6 py-5">
@@ -432,7 +425,7 @@ export function CategoryPostsCarousel({
                 className={`shrink-0 grow-0 h-full flex flex-col ${
                   idx > 0 ? "border-l border-cream-200" : ""
                 } ${s.variant === "dark" ? "bg-mint-950" : ""}`}
-                style={{ flexBasis: `min(${s.width}px, 100%)`, maxWidth: `${s.width}px` }}
+                style={{ flex: "0 0 clamp(50%, 360px, 100%)" }}
               >
                 <div className="min-w-0 flex-1 overflow-y-auto overscroll-contain">
                   {s.content}

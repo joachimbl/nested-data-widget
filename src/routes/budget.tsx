@@ -1273,6 +1273,7 @@ function CategoryPostsTabs({
   }, [depth]);
 
   useEffect(() => {
+    if (depth <= prevDepthRef.current) return; // only scroll on forward nav
     const el = scrollerRef.current;
     if (!el) return;
     requestAnimationFrame(() => {

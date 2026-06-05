@@ -992,9 +992,9 @@ export function CategoryPostsCarousel({
                           type="button"
                           onClick={() => s.edit && openEdit(s.edit)}
                           aria-label={s.edit.label}
-                          className="absolute top-2.5 right-2.5 z-30 h-8 w-8 rounded-full bg-cream-50/95 backdrop-blur border border-cream-300 hover:bg-cream-100 flex items-center justify-center text-mint-950 shadow-sm"
+                          className="absolute top-2.5 right-2.5 z-30 h-8 w-8 rounded-full bg-transparent hover:bg-cream-100 flex items-center justify-center text-mint-950"
                         >
-                          <Pencil className="h-4 w-4" />
+                          <MoreHorizontal className="h-5 w-5" />
                         </button>
                       )}
                       {s.tabTitle && (

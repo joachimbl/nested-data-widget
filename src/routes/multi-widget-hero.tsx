@@ -1,12 +1,17 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { DreamsMultiWidget } from "@/components/dreams-multi-widget";
+import { RecipesMultiWidget } from "@/components/recipes-multi-widget";
+import {
+  AlbumsMultiWidget,
+  WorkoutsMultiWidget,
+} from "@/components/extra-multi-widgets";
 import { INITIAL_DREAMS } from "./budget";
 
 export const Route = createFileRoute("/multi-widget-hero")({
   head: () => ({
     meta: [
       { title: "MultiWidget hero — Myntr" },
-      { name: "description", content: "MultiWidget brugt som hero-sektion." },
+      { name: "description", content: "MultiWidget brugt som hero-sektion og i flere kontekster." },
     ],
   }),
   component: MultiWidgetHeroPage,
@@ -34,21 +39,63 @@ function MultiWidgetHeroPage() {
       <main className="mx-auto max-w-6xl px-6 py-12 space-y-6">
         <DreamsMultiWidget dreams={INITIAL_DREAMS} hero />
 
-        {/* Next colored section — touches bottom of hero band */}
+        {/* Section: recipes */}
         <section className="bg-cream-200 -mx-[50vw] left-1/2 right-1/2 relative w-screen ml-[-50vw] mr-[-50vw] py-20">
-          <div className="mx-auto max-w-6xl px-6">
-            <div className="text-xs uppercase tracking-[0.18em] font-bold text-mint-950/50">
-              Næste sektion
+          <div className="mx-auto max-w-6xl px-6 space-y-8">
+            <div>
+              <div className="text-xs uppercase tracking-[0.18em] font-bold text-mint-950/50">
+                Eksempel · drill-down med filtre
+              </div>
+              <h2 className="font-display text-3xl font-bold mt-2 tracking-tight">
+                Fra kategori til indkøbsliste
+              </h2>
+              <p className="mt-3 text-mint-950/70 max-w-prose">
+                Samme carousel-mønster — kategori → opskrifter med filterchips → autogenereret
+                indkøbsliste med afkrydsning.
+              </p>
             </div>
-            <h2 className="font-display text-3xl font-bold mt-2 tracking-tight">
-              Her stopper hero-sektionen
-            </h2>
-            <p className="mt-3 text-mint-950/70 max-w-prose">
-              De hvide slides ovenfor rammer kanten ned mod denne sektion — ingen luft imellem.
-            </p>
+            <RecipesMultiWidget />
+          </div>
+        </section>
+
+        {/* Section: music */}
+        <section className="bg-cream-50 -mx-[50vw] left-1/2 right-1/2 relative w-screen ml-[-50vw] mr-[-50vw] py-20">
+          <div className="mx-auto max-w-6xl px-6 space-y-8">
+            <div>
+              <div className="text-xs uppercase tracking-[0.18em] font-bold text-mint-950/50">
+                Eksempel · katalog → detalje
+              </div>
+              <h2 className="font-display text-3xl font-bold mt-2 tracking-tight">
+                Albums &amp; tracks
+              </h2>
+              <p className="mt-3 text-mint-950/70 max-w-prose">
+                Album-liste → trackliste → enkelt track med en mini-afspiller og like-handling.
+              </p>
+            </div>
+            <AlbumsMultiWidget />
+          </div>
+        </section>
+
+        {/* Section: workouts */}
+        <section className="bg-cream-200 -mx-[50vw] left-1/2 right-1/2 relative w-screen ml-[-50vw] mr-[-50vw] py-20 mb-[-3rem]">
+          <div className="mx-auto max-w-6xl px-6 space-y-8">
+            <div>
+              <div className="text-xs uppercase tracking-[0.18em] font-bold text-mint-950/50">
+                Eksempel · checklist-flow
+              </div>
+              <h2 className="font-display text-3xl font-bold mt-2 tracking-tight">
+                Træningsprogram med progress
+              </h2>
+              <p className="mt-3 text-mint-950/70 max-w-prose">
+                Program → øvelser med progressbar → detaljevisning hvor du markerer øvelsen
+                som færdig.
+              </p>
+            </div>
+            <WorkoutsMultiWidget />
           </div>
         </section>
       </main>
     </div>
   );
 }
+

@@ -223,13 +223,20 @@ export function MultiWidget({
           </div>
         </div>
 
+        {mobileHeader && (
+          <div className="md:hidden rounded-t-3xl border border-cream-300 border-b-0 overflow-hidden">
+            {mobileHeader}
+          </div>
+        )}
         <div
           className={`relative overflow-hidden ${
             fullHeight
               ? "flex-1 min-h-0 flex"
               : hero
                 ? "rounded-3xl"
-                : "rounded-3xl border border-cream-300"
+                : mobileHeader
+                  ? "rounded-b-3xl md:rounded-3xl border border-cream-300 md:border-t"
+                  : "rounded-3xl border border-cream-300"
           }`}
         >
         <div

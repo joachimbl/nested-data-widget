@@ -44,6 +44,7 @@ type CarouselSlide = {
   onBack?: () => void;
   variant?: "default" | "dark";
   edit?: EditTarget;
+  isSpend?: boolean;
   content: React.ReactNode;
 };
 
@@ -291,6 +292,7 @@ export function CategoryPostsCarousel({
   if (cat && isMerged) {
     slides.push({
       key: `merged-${cat.key}`,
+      isSpend: true,
       tabTitle: catName(cat.key, cat.name),
       onBack: () => setPath(path.post ? { cat: cat.key } : {}),
       edit: {
@@ -358,6 +360,7 @@ export function CategoryPostsCarousel({
     if (post.items && post.items.length > 0) {
       slides.push({
         key: `merged-post-${post.key}`,
+        isSpend: true,
         tabTitle: item ? itemName(post.key, item.key, item.name) : postName(post.key, post.name),
         onBack: () => setPath({ cat: path.cat, post: post.key }),
         edit: item
@@ -433,6 +436,7 @@ export function CategoryPostsCarousel({
     } else {
       slides.push({
         key: `receipts-${post.key}`,
+        isSpend: true,
         tabTitle: postName(post.key, post.name),
         onBack: () => setPath({ cat: path.cat, post: post.key }),
         edit: {
@@ -616,15 +620,16 @@ export function CategoryPostsCarousel({
             </div>
           </div>
         )}
-        <div className="overflow-hidden" ref={emblaRef}>
+        <div className="overflow-hidden @container" ref={emblaRef}>
           <div className="flex h-[400px] items-stretch">
             {slides.map((s, idx) => (
               <div
                 key={s.key}
-                className={`shrink-0 grow-0 h-full flex flex-col ${
-                  idx > 0 ? "border-l border-cream-200" : ""
-                } ${s.variant === "dark" ? "bg-mint-950" : ""}`}
-                style={{ flex: "0 0 clamp(50%, 360px, 100%)" }}
+                className={`shrink-0 grow-0 h-full flex flex-col basis-full ${
+                  s.isSpend ? "@[720px]:basis-2/3" : "@[720px]:basis-1/3"
+                } ${idx > 0 ? "border-l border-cream-200" : ""} ${
+                  s.variant === "dark" ? "bg-mint-950" : ""
+                }`}
               >
                 <div className="min-w-0 flex-1 overflow-y-auto overscroll-contain">
                   {s.content}

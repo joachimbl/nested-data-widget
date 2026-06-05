@@ -417,6 +417,13 @@ export function CategoryPostsCarousel({
             </button>
           );
         })()}
+        {slides[selectedIndex]?.tabTitle && (
+          <div className="flex items-center gap-2 px-3 py-2.5 border-b border-cream-200 h-[49px]">
+            <div className={`text-[11px] uppercase tracking-[0.16em] font-bold text-mint-950/60 truncate ${slides[selectedIndex]?.onBack ? "pl-10" : ""}`}>
+              {slides[selectedIndex]?.tabTitle}
+            </div>
+          </div>
+        )}
         <div className="overflow-hidden" ref={emblaRef}>
           <div className="flex h-[400px] items-stretch">
             {slides.map((s, idx) => (
@@ -427,13 +434,6 @@ export function CategoryPostsCarousel({
                 } ${s.variant === "dark" ? "bg-mint-950" : ""}`}
                 style={{ flexBasis: `min(${s.width}px, 100%)`, maxWidth: `${s.width}px` }}
               >
-                {s.tabTitle && (
-                  <div className="flex items-center gap-2 px-3 py-2.5 border-b border-cream-200 shrink-0 h-[49px]">
-                    <div className={`text-[11px] uppercase tracking-[0.16em] font-bold text-mint-950/60 truncate ${idx === selectedIndex && s.onBack ? "pl-10" : ""}`}>
-                      {s.tabTitle}
-                    </div>
-                  </div>
-                )}
                 <div className="min-w-0 flex-1 overflow-y-auto overscroll-contain">
                   {s.content}
                 </div>

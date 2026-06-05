@@ -383,6 +383,7 @@ export function DreamsMultiWidget({
       fullHeight={fullHeight}
       showOverview={showOverview}
       hero={hero}
+      heroBg="bg-plum-900"
     />
   );
 }

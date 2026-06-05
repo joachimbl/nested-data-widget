@@ -46,11 +46,14 @@ export type MultiWidgetProps = {
   /** Show / hide the dark overview slide. */
   showOverview?: boolean;
   /**
-   * Hero mode — render as a full-bleed band (edge-to-edge green background, no
-   * outer border-radius, no bottom gap to the next page section). Slides
-   * themselves keep their normal look.
+   * Hero mode — render as a full-bleed band (edge-to-edge background, no
+   * outer border-radius, no bottom gap to the next page section). The first
+   * slide becomes transparent so the hero background color shows through it;
+   * the white content slides reach the bottom edge of the hero band.
    */
   hero?: boolean;
+  /** Tailwind class(es) for the hero band background. Defaults to bg-mint-700. */
+  heroBg?: string;
   className?: string;
 };
 
@@ -63,6 +66,7 @@ export function MultiWidget({
   fullHeight = false,
   showOverview = true,
   hero = false,
+  heroBg = "bg-mint-700",
   className,
 }: MultiWidgetProps) {
   const isMobile = useIsMobile();
@@ -154,7 +158,7 @@ export function MultiWidget({
   }, [slidesLen, widthSig, emblaApi]);
 
   const heroBleed = hero
-    ? "relative left-1/2 right-1/2 -ml-[50vw] -mr-[50vw] w-screen bg-mint-700 pt-10 pb-12 mb-[-1.5rem]"
+    ? `relative left-1/2 right-1/2 -ml-[50vw] -mr-[50vw] w-screen ${heroBg} pt-10 pb-0 mb-[-1.5rem]`
     : "";
   const heroInner = hero ? "mx-auto max-w-6xl px-6" : "";
 
@@ -259,10 +263,14 @@ export function MultiWidget({
                       : undefined
                   }
                   className={`relative shrink-0 grow-0 h-full flex-col min-w-0 basis-full transition-[flex-basis] duration-300 ease-out ${widthClass} ${
-                    idx > 0 ? "border-l border-cream-200" : ""
-                  } ${s.variant === "dark" ? "bg-mint-950" : "bg-white"} ${
-                    isHero && hasSelection ? "cursor-pointer" : ""
-                  }`}
+                    idx > 0 ? (hero ? "border-l border-cream-50/15" : "border-l border-cream-200") : ""
+                  } ${
+                    s.variant === "dark"
+                      ? hero
+                        ? "bg-transparent"
+                        : "bg-mint-950"
+                      : "bg-white"
+                  } ${isHero && hasSelection ? "cursor-pointer" : ""}`}
                 >
                   {hasHeader && (
                     <>

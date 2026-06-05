@@ -34,6 +34,7 @@ import {
   SecurityCheckFreeIcons,
   LockedFreeIcons,
   PencilEdit02FreeIcons,
+  MoreHorizontalFreeIcons,
 } from "@hugeicons/core-free-icons";
 import type { ComponentProps } from "react";
 

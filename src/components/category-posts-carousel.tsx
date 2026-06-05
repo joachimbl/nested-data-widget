@@ -199,7 +199,7 @@ export function CategoryPostsCarousel({
           <ReceiptList
             list={filteredMerged}
             activeIndex={path.receipt}
-            onPick={(i) =>
+            onPick={(i: number) =>
               setPath((cur) =>
                 cur.receipt === i
                   ? { cat: cur.cat, post: cur.post }
@@ -260,7 +260,7 @@ export function CategoryPostsCarousel({
             <ReceiptList
               list={filteredPostMerged}
               activeIndex={path.receipt}
-              onPick={(i) =>
+              onPick={(i: number) =>
                 setPath((cur) =>
                   cur.receipt === i
                     ? { cat: cur.cat, post: cur.post, item: cur.item }
@@ -281,7 +281,7 @@ export function CategoryPostsCarousel({
           <ReceiptList
             list={post.seneste ?? []}
             activeIndex={path.receipt}
-            onPick={(i) =>
+            onPick={(i: number) =>
               setPath((cur) =>
                 cur.receipt === i
                   ? { cat: cur.cat, post: cur.post }

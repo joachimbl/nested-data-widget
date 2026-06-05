@@ -475,14 +475,37 @@ export function CategoryPostsCarousel({
             <div className="text-xs font-bold text-mint-950/50 font-numeric tabular">{receipt.date}</div>
           </div>
           <div className="text-xs text-mint-950/55 font-bold mt-1">Overført fra {receipt.account}</div>
-          <div className="mt-4 space-y-2">
-            {receipt.lines.map((l, i) => (
-              <div key={i} className="flex items-baseline justify-between text-sm">
-                <span className="text-mint-950/70 font-bold">{l.label}</span>
-                <span className="font-numeric tabular font-bold text-mint-950">{kr(l.amount)}</span>
-              </div>
-            ))}
+          <div className="mt-4 space-y-1.5">
+            {receipt.lines.map((l, i) => {
+              const tag = lineTag(receipt, i);
+              return (
+                <div key={i} className="flex items-center justify-between gap-2 text-sm py-1">
+                  <div className="min-w-0 flex-1 flex items-center gap-2">
+                    <span className="text-mint-950/80 font-bold truncate">{l.label}</span>
+                    {tag ? (
+                      <button
+                        type="button"
+                        onClick={() => setTagDialog({ receipt, lineIndex: i, tag })}
+                        className="shrink-0 inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-[0.1em] bg-mint-50 text-mint-950 border border-mint-200 hover:bg-mint-100 transition-colors"
+                      >
+                        {tag}
+                      </button>
+                    ) : (
+                      <button
+                        type="button"
+                        onClick={() => setTagDialog({ receipt, lineIndex: i, tag: "" })}
+                        className="shrink-0 inline-flex items-center gap-0.5 px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-[0.1em] bg-transparent text-mint-950/50 border border-dashed border-cream-300 hover:bg-cream-50"
+                      >
+                        <Plus className="h-2.5 w-2.5" /> Mærke
+                      </button>
+                    )}
+                  </div>
+                  <span className="font-numeric tabular font-bold text-mint-950 shrink-0">{kr(l.amount)}</span>
+                </div>
+              );
+            })}
           </div>
+
           <div className="mt-4 pt-3 border-t border-cream-200 flex items-baseline justify-between">
             <span className="text-xs uppercase tracking-[0.18em] text-mint-950/50 font-bold">I alt</span>
             <span className="font-numeric tabular font-bold text-2xl text-mint-950">{kr(receipt.amount)}</span>

@@ -809,16 +809,8 @@ export function ExploreRow({
     <button
       onClick={onClick}
       aria-current={isActive ? "true" : undefined}
-      className={`relative w-full text-left px-4 sm:px-5 py-3 rounded-2xl transition-all duration-200 group flex items-center gap-3 outline-none focus-visible:ring-2 focus-visible:ring-mint-500 focus-visible:ring-inset focus-visible:z-10 ${stateClass}`}
+      className={`relative w-[calc(100%-1rem)] mx-2 my-1 text-left px-4 sm:px-5 py-3 rounded-2xl transition-all duration-200 group flex items-center gap-3 outline-none focus-visible:ring-2 focus-visible:ring-mint-500 focus-visible:ring-inset focus-visible:z-10 ${stateClass}`}
     >
-      {isActive && (
-        <span
-          aria-hidden
-          className={`absolute left-0 top-2 bottom-2 w-[3px] rounded-r-full ${
-            status === "over" ? "bg-rose-500" : status === "warn" ? "bg-amber-400" : "bg-mint-500"
-          }`}
-        />
-      )}
       {left && (
         <div className="shrink-0 h-9 w-9 rounded-full bg-cream-100 flex items-center justify-center text-mint-950">
           {left}

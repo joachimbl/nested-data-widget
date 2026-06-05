@@ -383,8 +383,14 @@ export function CategoryPostsCarousel({
     } else {
       slides.push({
         key: `receipts-${post.key}`,
-        tabTitle: post.name,
+        tabTitle: postName(post.key, post.name),
         onBack: () => setPath({ cat: path.cat, post: post.key }),
+        edit: {
+          kind: "post",
+          key: post.key,
+          label: `Rediger ${postName(post.key, post.name)}`,
+          name: postName(post.key, post.name),
+        },
         content: (
           <ReceiptList
             list={post.seneste ?? []}

@@ -82,7 +82,6 @@ export function CategoryPostsCarousel({
 
   slides.push({
     key: "cats",
-    width: 360,
     tabTitle: cat?.name ?? "Kategorier",
     content: (
       <>

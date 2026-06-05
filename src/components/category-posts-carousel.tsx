@@ -1,6 +1,6 @@
 import React, { useEffect, useMemo, useRef, useState, type ComponentType } from "react";
 import useEmblaCarousel from "embla-carousel-react";
-import { ArrowLeft, ArrowRight, Plus, Pencil, X, Check, Wallet, Target, Sparkles } from "@/components/icon";
+import { ArrowLeft, ArrowRight, Plus, MoreHorizontal, X, Check, Wallet, Target, Sparkles } from "@/components/icon";
 import { kr, type Category, type Status, type Receipt, type ReceiptLine, type View } from "@/lib/budget-types";
 import { useIsMobile } from "@/hooks/use-mobile";
 import {
@@ -31,7 +31,7 @@ type ReceiptListProps = {
 
 type EditTag = { key: string; name: string };
 type EditTarget = {
-  kind: "cat" | "post" | "item";
+  kind: "cat" | "post" | "item" | "cats";
   key: string;
   label: string;
   name: string;
@@ -193,6 +193,14 @@ export function CategoryPostsCarousel({
       const o = { cats: { ...prev.cats }, posts: { ...prev.posts }, items: { ...prev.items } };
       if (editTarget.kind === "cat") {
         o.cats[editTarget.key] = { name: next.name };
+        (next.tags ?? []).forEach((t) => {
+          const prev = o.posts[t.key];
+          o.posts[t.key] = { name: t.name, itemNames: prev?.itemNames ?? {} };
+        });
+      } else if (editTarget.kind === "cats") {
+        (next.tags ?? []).forEach((t) => {
+          o.cats[t.key] = { name: t.name };
+        });
       } else if (editTarget.kind === "post") {
         const itemNames: Record<string, string> = {};
         (next.tags ?? []).forEach((t) => (itemNames[t.key] = t.name));
@@ -389,14 +397,14 @@ export function CategoryPostsCarousel({
   slides.push({
     key: "cats",
     tabTitle: "Kategorier",
-    edit: cat
-      ? {
-          kind: "cat",
-          key: cat.key,
-          label: `Rediger ${catName(cat.key, cat.name)}`,
-          name: catName(cat.key, cat.name),
-        }
-      : undefined,
+    edit: {
+      kind: "cats",
+      key: "__cats__",
+      label: "Rediger kategorier",
+      name: "Kategorier",
+      tagsLabel: "Kategorier",
+      tags: cats.map((c) => ({ key: c.key, name: catName(c.key, c.name) })),
+    },
     content: (
       <>
         {cats.map((c) => {
@@ -545,19 +553,14 @@ export function CategoryPostsCarousel({
       key: `posts-${cat.key}`,
       tabTitle: catName(cat.key, cat.name),
       onBack: () => animateBackTo(post ? { cat: cat.key } : {}),
-      edit: post
-        ? {
-            kind: "post",
-            key: post.key,
-            label: `Rediger ${postName(post.key, post.name)}`,
-            name: postName(post.key, post.name),
-            tagsLabel: "Tags",
-            tags: (post.items ?? []).map((it) => ({
-              key: it.key,
-              name: itemName(post.key, it.key, it.name),
-            })),
-          }
-        : undefined,
+      edit: {
+        kind: "cat",
+        key: cat.key,
+        label: `Rediger ${catName(cat.key, cat.name)}`,
+        name: catName(cat.key, cat.name),
+        tagsLabel: "Poster",
+        tags: cat.posts.map((p) => ({ key: p.key, name: postName(p.key, p.name) })),
+      },
       content: cat.posts.length === 0 ? (
         <div className="text-center py-10 px-5">
           <div className="mx-auto h-10 w-10 rounded-xl bg-cream-50 border border-dashed border-cream-300 flex items-center justify-center text-mint-950/40 mb-2">
@@ -992,9 +995,9 @@ export function CategoryPostsCarousel({
                           type="button"
                           onClick={() => s.edit && openEdit(s.edit)}
                           aria-label={s.edit.label}
-                          className="absolute top-2.5 right-2.5 z-30 h-8 w-8 rounded-full bg-cream-50/95 backdrop-blur border border-cream-300 hover:bg-cream-100 flex items-center justify-center text-mint-950 shadow-sm"
+                          className="absolute top-2.5 right-2.5 z-30 h-8 w-8 rounded-full bg-transparent hover:bg-cream-100 flex items-center justify-center text-mint-950"
                         >
-                          <Pencil className="h-4 w-4" />
+                          <MoreHorizontal className="h-5 w-5" />
                         </button>
                       )}
                       {s.tabTitle && (

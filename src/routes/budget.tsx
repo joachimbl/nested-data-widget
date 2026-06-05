@@ -40,51 +40,8 @@ const trend = (base: number, amp: number, spike = 0) =>
   }));
 
 // ---------- mock data ----------
-export type Status = "ok" | "warn" | "over";
-
-export type Category = {
-  key: string;
-  name: string;
-  icon: typeof Home;
-  budget: number;
-  spent: number;
-  status: Status;
-  trend: { m: number; v: number }[];
-  posts: Post[];
-};
-
-export type Post = {
-  key: string;
-  name: string;
-  helper?: string;
-  budget: number;
-  spent: number;
-  status: Status;
-  trend: { m: number; v: number }[];
-  items?: Item[];
-  seneste?: Receipt[];
-};
-
-export type Item = {
-  key: string;
-  name: string;
-  budget: number;
-  spent: number;
-  status: Status;
-  trend: { m: number; v: number }[];
-  typical?: number;
-  loft?: number;
-  faste?: { name: string; amount: number; cadence: string; next: string }[];
-  seneste?: Receipt[];
-};
-
-export type Receipt = {
-  date: string;
-  vendor: string;
-  amount: number;
-  account: string;
-  lines: { label: string; amount: number }[];
-};
+export type { Status, Category, Post, Item, Receipt } from "@/lib/budget-types";
+import type { Status, Category, Post, Item, Receipt } from "@/lib/budget-types";
 
 const altidEnergi: Receipt = {
   date: "2/3-2026",

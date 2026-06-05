@@ -2,7 +2,9 @@ import { useState } from "react";
 import { ArrowRight, Sparkles, Target } from "@/components/icon";
 import { MultiWidget, type MultiWidgetSlide } from "@/components/multi-widget";
 import { kr } from "@/lib/budget-types";
-import dreamsBg from "@/assets/dreams-bg.jpg";
+import dreamsBgAsset from "@/assets/dreams-bg.jpg.asset.json";
+
+const dreamsBg = dreamsBgAsset.url;
 
 export type DreamItem = {
   key: string;

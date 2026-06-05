@@ -344,6 +344,101 @@ export function CategoryPostsCarousel({
     ),
   });
 
+  const dream = path.dream ? dreams.find((d) => d.key === path.dream) ?? null : null;
+  const dreamDeposits: Receipt[] = dream
+    ? (() => {
+        const n = Math.max(1, Math.round(dream.saved / Math.max(1, dream.monthly)));
+        const months = ["jan", "feb", "mar", "apr", "maj", "jun", "jul", "aug", "sep", "okt", "nov", "dec"];
+        const now = new Date(2026, 2, 1); // mar 2026 reference
+        const out: Receipt[] = [];
+        let remaining = dream.saved;
+        for (let i = 0; i < n; i++) {
+          const d = new Date(now.getFullYear(), now.getMonth() - i, 1);
+          const amt = i === n - 1 ? remaining : dream.monthly;
+          remaining -= amt;
+          out.push({
+            vendor: `Overførsel til ${dream.name}`,
+            date: `1. ${months[d.getMonth()]} ${d.getFullYear()}`,
+            amount: amt,
+            account: "Lønkonto",
+            lines: [{ label: `Månedlig opsparing · ${dream.name}`, amount: amt }],
+          });
+        }
+        return out;
+      })()
+    : [];
+  const dreamReceipt = dream && typeof path.dreamReceipt === "number" ? dreamDeposits[path.dreamReceipt] ?? null : null;
+
+  if (dream) {
+    const pct = dream.target > 0 ? Math.min(100, Math.round((dream.saved / dream.target) * 100)) : 0;
+    slides.push({
+      key: `dream-${dream.key}`,
+      isSpend: true,
+      tabTitle: dream.name,
+      onBack: () => setPath({}),
+      content: (
+        <>
+          <div className="px-5 sm:px-6 pt-5 pb-4 border-b border-cream-100">
+            <div className="flex items-baseline justify-between gap-3">
+              <div className="font-display text-xl font-bold tracking-tight text-mint-950">{dream.name}</div>
+              <div className="text-[11px] uppercase tracking-[0.16em] font-bold text-mint-950/50">{dream.deadline}</div>
+            </div>
+            <div className="mt-2 flex items-baseline justify-between gap-2">
+              <span className="font-numeric tabular font-bold text-2xl text-mint-950">{kr(dream.saved)}</span>
+              <span className="text-[12px] font-bold text-mint-950/55 font-numeric tabular">af {kr(dream.target)}</span>
+            </div>
+            <div className="mt-2 h-1.5 rounded-full bg-cream-200 overflow-hidden">
+              <div className="h-full bg-mint-500" style={{ width: `${pct}%` }} />
+            </div>
+            <div className="mt-1 text-[11px] text-mint-950/50 font-bold">{pct}% sparet op · {kr(dream.monthly)}/md</div>
+          </div>
+          <ReceiptList
+            list={dreamDeposits}
+            activeIndex={path.dreamReceipt}
+            onPick={(i: number) =>
+              setPath((cur) =>
+                cur.dreamReceipt === i
+                  ? { dream: cur.dream }
+                  : { dream: cur.dream, dreamReceipt: i }
+              )
+            }
+          />
+        </>
+      ),
+    });
+  }
+
+  if (dreamReceipt) {
+    slides.push({
+      key: `dream-receipt-${path.dreamReceipt}`,
+      tabTitle: "Indbetaling",
+      onBack: () => setPath((cur) => ({ dream: cur.dream })),
+      content: (
+        <div className="px-5 sm:px-6 py-5">
+          <div className="flex items-baseline justify-between gap-3">
+            <div className="font-display text-2xl font-bold tracking-tight">{dreamReceipt.vendor}</div>
+            <div className="text-xs font-bold text-mint-950/50 font-numeric tabular">{dreamReceipt.date}</div>
+          </div>
+          <div className="text-xs text-mint-950/55 font-bold mt-1">Overført fra {dreamReceipt.account}</div>
+          <div className="mt-4 space-y-1.5">
+            {dreamReceipt.lines.map((l, i) => (
+              <div key={i} className="flex items-center justify-between gap-2 text-sm py-1">
+                <span className="text-mint-950/80 font-bold truncate">{l.label}</span>
+                <span className="font-numeric tabular font-bold text-mint-950 shrink-0">{kr(l.amount)}</span>
+              </div>
+            ))}
+          </div>
+          <div className="mt-4 pt-3 border-t border-cream-200 flex items-baseline justify-between">
+            <span className="text-xs uppercase tracking-[0.18em] text-mint-950/50 font-bold">I alt</span>
+            <span className="font-numeric tabular font-bold text-2xl text-mint-950">{kr(dreamReceipt.amount)}</span>
+          </div>
+        </div>
+      ),
+    });
+  }
+
+
+
 
   if (cat && !isMerged) {
     slides.push({

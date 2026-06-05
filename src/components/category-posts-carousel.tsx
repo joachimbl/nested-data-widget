@@ -241,8 +241,16 @@ export function CategoryPostsCarousel({
   if (cat && isMerged) {
     slides.push({
       key: `merged-${cat.key}`,
-      tabTitle: cat.name,
+      tabTitle: catName(cat.key, cat.name),
       onBack: () => setPath({ cat: cat.key }),
+      edit: {
+        kind: "cat",
+        key: cat.key,
+        label: `Rediger ${catName(cat.key, cat.name)}`,
+        name: catName(cat.key, cat.name),
+        tagsLabel: "Poster",
+        tags: cat.posts.map((p) => ({ key: p.key, name: postName(p.key, p.name) })),
+      },
       content: (
         <>
           <div className="px-4 sm:px-5 pt-4 pb-3 flex flex-wrap gap-1.5 border-b border-cream-100">
@@ -275,7 +283,7 @@ export function CategoryPostsCarousel({
                       : "bg-transparent text-mint-950/70 border-cream-300 hover:bg-cream-50 hover:text-mint-950"
                   }`}
                 >
-                  {p.name}
+                  {postName(p.key, p.name)}
                 </button>
               );
             })}

@@ -1427,8 +1427,9 @@ export function ReceiptList({
         const stateClass = !hasSelection
           ? "bg-transparent hover:bg-cream-50 focus-visible:bg-cream-50"
           : isActive
-            ? "bg-mint-100/70 ring-2 ring-inset ring-mint-500 hover:bg-mint-100 focus-visible:bg-mint-100"
+            ? "bg-mint-100/70 hover:bg-mint-100 focus-visible:bg-mint-100"
             : "bg-transparent opacity-40 hover:opacity-100 hover:bg-cream-50 focus-visible:opacity-100 focus-visible:bg-cream-50";
+        const radiusClass = isActive ? "rounded-sm" : "rounded-2xl";
         const diff = typeof r.expected === "number" ? r.amount - r.expected : 0;
         const diffPct = typeof r.expected === "number" && r.expected > 0 ? Math.abs(diff) / r.expected : 0;
         // Treat tiny variances (<2%) as on plan.
@@ -1439,7 +1440,7 @@ export function ReceiptList({
             key={i}
             onClick={() => onPick(i)}
             aria-current={isActive ? "true" : undefined}
-            className={`relative w-[calc(100%-1rem)] mx-2 my-1 text-left px-4 sm:px-5 py-3 rounded-2xl flex items-center gap-3 transition-all duration-200 outline-none focus-visible:ring-2 focus-visible:ring-mint-500 focus-visible:ring-inset focus-visible:z-10 ${stateClass}`}
+            className={`relative w-[calc(100%-1rem)] mx-2 my-1 text-left px-4 sm:px-5 py-3 ${radiusClass} flex items-center gap-3 transition-all duration-200 outline-none focus-visible:ring-2 focus-visible:ring-mint-500 focus-visible:ring-inset focus-visible:z-10 ${stateClass}`}
           >
             <div className="flex-1 min-w-0">
               <div className="font-bold text-mint-950 truncate text-[15px] flex items-center gap-2 flex-wrap">

@@ -965,7 +965,9 @@ export function CategoryPostsCarousel({
                   key={s.key}
                   className={`shrink-0 grow-0 h-full flex-col min-w-0 basis-full transition-[flex-basis] duration-300 ease-out ${widthClass} ${
                     idx > 0 ? "border-l border-cream-200" : ""
-                  } ${s.variant === "dark" ? "bg-mint-950" : ""}`}
+                  } ${s.variant === "dark" ? "bg-mint-950" : ""} ${
+                    idx === 0 && !isMobile && hasPathSelection ? "blur-[10px]" : ""
+                  }`}
                 >
                   <div className="min-w-0 flex-1 overflow-y-auto overflow-x-hidden overscroll-contain">
                     {s.content}

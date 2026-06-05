@@ -66,6 +66,7 @@ export function CategoryPostsCarousel({
   ExploreRow,
   ReceiptList,
   fullHeight = false,
+  showOverview = true,
 }: {
   categories: Category[];
   dreams?: Array<{ key: string; name: string; monthly: number; saved: number; target: number; deadline: string }>;
@@ -73,6 +74,7 @@ export function CategoryPostsCarousel({
   ExploreRow: ComponentType<ExploreRowProps>;
   ReceiptList: ComponentType<ReceiptListProps>;
   fullHeight?: boolean;
+  showOverview?: boolean;
 }) {
   const [path, setPath] = useState<PathState>({});
   const isMobile = useIsMobile();

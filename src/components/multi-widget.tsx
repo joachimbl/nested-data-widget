@@ -45,6 +45,12 @@ export type MultiWidgetProps = {
   fullHeight?: boolean;
   /** Show / hide the dark overview slide. */
   showOverview?: boolean;
+  /**
+   * Hero mode — render as a full-bleed band (edge-to-edge green background, no
+   * outer border-radius, no bottom gap to the next page section). Slides
+   * themselves keep their normal look.
+   */
+  hero?: boolean;
   className?: string;
 };
 

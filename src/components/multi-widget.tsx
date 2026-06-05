@@ -235,7 +235,7 @@ export function MultiWidget({
               : hero
                 ? "rounded-3xl"
                 : mobileHeader
-                  ? "rounded-b-3xl md:rounded-3xl border border-cream-300 md:border-t"
+                  ? "rounded-b-3xl md:rounded-3xl border border-t-0 md:border-t border-cream-300"
                   : "rounded-3xl border border-cream-300"
           }`}
         >

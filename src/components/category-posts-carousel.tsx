@@ -620,15 +620,16 @@ export function CategoryPostsCarousel({
             </div>
           </div>
         )}
-        <div className="overflow-hidden" ref={emblaRef}>
+        <div className="overflow-hidden @container" ref={emblaRef}>
           <div className="flex h-[400px] items-stretch">
             {slides.map((s, idx) => (
               <div
                 key={s.key}
-                className={`shrink-0 grow-0 h-full flex flex-col ${
-                  idx > 0 ? "border-l border-cream-200" : ""
-                } ${s.variant === "dark" ? "bg-mint-950" : ""}`}
-                style={{ flex: "0 0 clamp(50%, 360px, 100%)" }}
+                className={`shrink-0 grow-0 h-full flex flex-col basis-full ${
+                  s.isSpend ? "@[720px]:basis-2/3" : "@[720px]:basis-1/3"
+                } ${idx > 0 ? "border-l border-cream-200" : ""} ${
+                  s.variant === "dark" ? "bg-mint-950" : ""
+                }`}
               >
                 <div className="min-w-0 flex-1 overflow-y-auto overscroll-contain">
                   {s.content}

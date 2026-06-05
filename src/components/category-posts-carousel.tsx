@@ -572,3 +572,148 @@ export function CategoryPostsCarousel({
     </section>
   );
 }
+
+function EditTargetDialog({
+  open,
+  target,
+  onOpenChange,
+  onSave,
+}: {
+  open: boolean;
+  target: EditTarget | null;
+  onOpenChange: (v: boolean) => void;
+  onSave: (next: { name: string; tags?: EditTag[] }) => void;
+}) {
+  const [name, setName] = useState("");
+  const [tags, setTags] = useState<EditTag[]>([]);
+  const [newTag, setNewTag] = useState("");
+
+  useEffect(() => {
+    if (open && target) {
+      setName(target.name);
+      setTags(target.tags ? target.tags.map((t) => ({ ...t })) : []);
+      setNewTag("");
+    }
+  }, [open, target]);
+
+  if (!target) return null;
+
+  const addTag = () => {
+    const v = newTag.trim();
+    if (!v) return;
+    setTags((cur) => [...cur, { key: `new-${Date.now()}`, name: v.slice(0, 40) }]);
+    setNewTag("");
+  };
+
+  const updateTag = (i: number, v: string) =>
+    setTags((cur) => cur.map((t, idx) => (idx === i ? { ...t, name: v.slice(0, 40) } : t)));
+
+  const removeTag = (i: number) =>
+    setTags((cur) => cur.filter((_, idx) => idx !== i));
+
+  const handleSave = () => {
+    const trimmed = name.trim().slice(0, 60);
+    if (!trimmed) return;
+    onSave({
+      name: trimmed,
+      tags: target.tags
+        ? tags.map((t) => ({ key: t.key, name: t.name.trim().slice(0, 40) || t.name })).filter((t) => t.name)
+        : undefined,
+    });
+  };
+
+  return (
+    <Dialog open={open} onOpenChange={onOpenChange}>
+      <DialogContent className="sm:max-w-md">
+        <DialogHeader>
+          <DialogTitle>{target.label}</DialogTitle>
+        </DialogHeader>
+
+        <div className="space-y-4">
+          <div className="space-y-1.5">
+            <label className="text-[11px] uppercase tracking-[0.16em] font-bold text-mint-950/60">
+              Navn
+            </label>
+            <input
+              type="text"
+              value={name}
+              onChange={(e) => setName(e.target.value.slice(0, 60))}
+              maxLength={60}
+              className="w-full rounded-xl border border-cream-300 bg-cream-50 px-3 py-2 text-sm font-bold text-mint-950 outline-none focus:border-mint-950 focus:bg-white"
+            />
+          </div>
+
+          {target.tags && (
+            <div className="space-y-2">
+              <label className="text-[11px] uppercase tracking-[0.16em] font-bold text-mint-950/60">
+                {target.tagsLabel ?? "Tags"}
+              </label>
+              <div className="space-y-1.5">
+                {tags.map((t, i) => (
+                  <div key={t.key} className="flex items-center gap-1.5">
+                    <input
+                      type="text"
+                      value={t.name}
+                      onChange={(e) => updateTag(i, e.target.value)}
+                      maxLength={40}
+                      className="flex-1 rounded-full border border-cream-300 bg-cream-50 px-3 py-1.5 text-[12px] font-bold text-mint-950 outline-none focus:border-mint-950 focus:bg-white"
+                    />
+                    <button
+                      type="button"
+                      onClick={() => removeTag(i)}
+                      aria-label="Fjern"
+                      className="h-7 w-7 rounded-full border border-cream-300 bg-cream-50 hover:bg-cream-100 flex items-center justify-center text-mint-950/70"
+                    >
+                      <X className="h-3.5 w-3.5" />
+                    </button>
+                  </div>
+                ))}
+              </div>
+              <div className="flex items-center gap-1.5 pt-1">
+                <input
+                  type="text"
+                  value={newTag}
+                  onChange={(e) => setNewTag(e.target.value.slice(0, 40))}
+                  onKeyDown={(e) => {
+                    if (e.key === "Enter") {
+                      e.preventDefault();
+                      addTag();
+                    }
+                  }}
+                  maxLength={40}
+                  placeholder="Tilføj…"
+                  className="flex-1 rounded-full border border-dashed border-cream-300 bg-transparent px-3 py-1.5 text-[12px] font-bold text-mint-950 placeholder:text-mint-950/40 outline-none focus:border-mint-950 focus:bg-cream-50"
+                />
+                <button
+                  type="button"
+                  onClick={addTag}
+                  aria-label="Tilføj tag"
+                  className="h-7 w-7 rounded-full bg-mint-950 hover:bg-mint-900 text-cream-50 flex items-center justify-center"
+                >
+                  <Plus className="h-3.5 w-3.5" />
+                </button>
+              </div>
+            </div>
+          )}
+        </div>
+
+        <DialogFooter>
+          <button
+            type="button"
+            onClick={() => onOpenChange(false)}
+            className="px-4 py-2 rounded-full border border-cream-300 bg-cream-50 hover:bg-cream-100 text-mint-950 text-sm font-bold"
+          >
+            Annuller
+          </button>
+          <button
+            type="button"
+            onClick={handleSave}
+            className="px-4 py-2 rounded-full bg-mint-950 hover:bg-mint-900 text-cream-50 text-sm font-bold inline-flex items-center gap-1.5"
+          >
+            <Check className="h-4 w-4" /> Gem
+          </button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
+  );
+}

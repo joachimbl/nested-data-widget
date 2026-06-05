@@ -49,6 +49,15 @@ type CarouselSlide = {
   content: React.ReactNode;
 };
 
+type PathState = {
+  cat?: string;
+  post?: string;
+  item?: string;
+  receipt?: number;
+  dream?: string;
+  dreamReceipt?: number;
+};
+
 export function CategoryPostsCarousel({
   categories: cats,
   dreams = [],
@@ -62,9 +71,18 @@ export function CategoryPostsCarousel({
   ExploreRow: ComponentType<ExploreRowProps>;
   ReceiptList: ComponentType<ReceiptListProps>;
 }) {
-  const [path, setPath] = useState<{
-    cat?: string; post?: string; item?: string; receipt?: number; dream?: string; dreamReceipt?: number;
-  }>({});
+  const [path, setPath] = useState<PathState>({});
+  const [emblaRef, emblaApi] = useEmblaCarousel({
+    align: "start",
+    containScroll: "keepSnaps",
+    loop: false,
+  });
+  const userScrollRef = useRef(false);
+  const programmaticRef = useRef(false);
+  const backTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const [canPrev, setCanPrev] = useState(false);
+  const [canNext, setCanNext] = useState(false);
+  const [selectedIndex, setSelectedIndex] = useState(0);
 
   type Overrides = {
     cats: Record<string, { name?: string }>;
@@ -83,6 +101,46 @@ export function CategoryPostsCarousel({
   useEffect(() => {
     pathRef.current = path;
   }, [path]);
+
+  useEffect(() => {
+    return () => {
+      if (backTimeoutRef.current) clearTimeout(backTimeoutRef.current);
+    };
+  }, []);
+
+  const previousPath = (current: PathState): PathState => {
+    if (typeof current.dreamReceipt === "number") return { dream: current.dream };
+    if (current.dream) return {};
+    if (typeof current.receipt === "number") {
+      return current.item
+        ? { cat: current.cat, post: current.post, item: current.item }
+        : { cat: current.cat, post: current.post };
+    }
+    if (current.item) return { cat: current.cat, post: current.post };
+    if (current.post) return { cat: current.cat };
+    if (current.cat) return {};
+    return {};
+  };
+
+  const animateBackTo = (nextPath: PathState) => {
+    if (backTimeoutRef.current) clearTimeout(backTimeoutRef.current);
+    programmaticRef.current = true;
+    userScrollRef.current = false;
+
+    if (emblaApi?.canScrollPrev()) {
+      emblaApi.scrollPrev();
+      backTimeoutRef.current = setTimeout(() => {
+        setPath(nextPath);
+        backTimeoutRef.current = null;
+      }, 330);
+      return;
+    }
+
+    setPath(nextPath);
+    requestAnimationFrame(() => {
+      programmaticRef.current = false;
+    });
+  };
   const openEdit = (t: EditTarget) => {
     setEditTarget(t);
     setEditOpen(true);

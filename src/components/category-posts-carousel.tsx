@@ -2,6 +2,7 @@ import React, { useEffect, useMemo, useRef, useState, type ComponentType } from 
 import useEmblaCarousel from "embla-carousel-react";
 import { ArrowLeft, ArrowRight, Plus, Pencil, X, Check, Wallet, Target, Sparkles } from "@/components/icon";
 import { kr, type Category, type Status, type Receipt, type ReceiptLine, type View } from "@/lib/budget-types";
+import { useIsMobile } from "@/hooks/use-mobile";
 import {
   Dialog,
   DialogContent,
@@ -72,6 +73,7 @@ export function CategoryPostsCarousel({
   ReceiptList: ComponentType<ReceiptListProps>;
 }) {
   const [path, setPath] = useState<PathState>({});
+  const isMobile = useIsMobile();
   const [emblaRef, emblaApi] = useEmblaCarousel({
     align: "start",
     containScroll: "keepSnaps",
@@ -262,7 +264,7 @@ export function CategoryPostsCarousel({
   const totPct = totBudget > 0 ? Math.min(Math.round((totSpent / totBudget) * 100), 999) : 0;
   const monthLabel = "Marts 2026";
 
-  slides.push({
+  if (!isMobile) slides.push({
     key: "overview",
     isSpend: true,
     hideOnNarrow: true,
@@ -872,7 +874,7 @@ export function CategoryPostsCarousel({
 
 
   return (
-    <section className="space-y-3">
+    <section className="space-y-3 min-w-0 max-w-full overflow-hidden">
       <div className="px-1 flex items-end justify-between gap-3">
         <div>
           <div className="text-xs uppercase tracking-[0.18em] text-mint-950/50 font-bold">Kategorier &amp; poster · Carousel</div>

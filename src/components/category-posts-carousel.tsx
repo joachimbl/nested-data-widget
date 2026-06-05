@@ -751,7 +751,7 @@ export function CategoryPostsCarousel({
     const atStart = emblaApi.scrollProgress() <= 0.01 || emblaApi.selectedScrollSnap() === 0;
     if (!atStart) return;
     const currentPath = pathRef.current;
-    if (currentPath.cat || currentPath.post || currentPath.item || typeof currentPath.receipt === "number") {
+    if (currentPath.cat || currentPath.post || currentPath.item || typeof currentPath.receipt === "number" || currentPath.dream || typeof currentPath.dreamReceipt === "number") {
       setPath({});
     }
     userScrollRef.current = false;

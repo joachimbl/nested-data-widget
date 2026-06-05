@@ -641,7 +641,7 @@ export function CategoryPostsCarousel({
       slides.push({
         key: `merged-post-${post.key}`,
         isSpend: true,
-        tabTitle: item ? itemName(post.key, item.key, item.name) : postName(post.key, post.name),
+        tabTitle: postName(post.key, post.name),
         onBack: () => animateBackTo({ cat: path.cat }),
         edit: item
           ? {

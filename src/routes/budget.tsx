@@ -854,7 +854,7 @@ const MODE_STYLE: Record<ColMode, { flexBasis: string; flexGrow: number; flexShr
 };
 
 function ColumnShell({
-  children, mode, variant = "default", isLast, onTabClick, tabTitle,
+  children, mode, variant = "default", isLast, onTabClick, tabTitle, autoHeight = false,
 }: {
   tabTitle?: string;
   children: React.ReactNode;
@@ -863,11 +863,14 @@ function ColumnShell({
   isLast?: boolean;
   onTabClick?: () => void;
   variant?: "default" | "dark";
+  autoHeight?: boolean;
 }) {
   const isCollapsed = mode === "secondary";
   const bodyBg = variant === "dark" ? "bg-mint-950" : isCollapsed ? "bg-cream-100" : "bg-white";
   const borderClass = isLast ? "" : "border-r border-cream-300";
   const styleMode = MODE_STYLE[mode];
+  const heightClass = autoHeight ? "" : "h-full";
+  const innerHeightClass = autoHeight ? "" : "h-full overflow-y-auto overscroll-contain";
 
   return (
     <motion.div
@@ -876,7 +879,7 @@ function ColumnShell({
       exit={{ x: 40, opacity: 0 }}
       transition={SHELL_TRANSITION}
       style={{ minWidth: 0 }}
-      className={`relative overflow-hidden h-full ${bodyBg} ${borderClass} ${isCollapsed ? "hover:bg-cream-200 transition-colors cursor-pointer" : ""}`}
+      className={`relative overflow-hidden ${heightClass} ${bodyBg} ${borderClass} ${isCollapsed ? "hover:bg-cream-200 transition-colors cursor-pointer" : ""}`}
       onClick={isCollapsed ? onTabClick : undefined}
       role={isCollapsed ? "button" : undefined}
       aria-label={isCollapsed ? `Tilbage til ${tabTitle ?? ""}`.trim() : undefined}
@@ -884,7 +887,7 @@ function ColumnShell({
       <motion.div
         animate={{ opacity: isCollapsed ? 0 : 1 }}
         transition={{ duration: 0.18, ease: "easeOut" }}
-        className="min-w-0 w-full h-full overflow-y-auto overscroll-contain"
+        className={`min-w-0 w-full ${innerHeightClass}`}
         style={{ pointerEvents: isCollapsed ? "none" : "auto" }}
       >
         {children}

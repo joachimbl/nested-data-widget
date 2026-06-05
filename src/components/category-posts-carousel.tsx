@@ -362,7 +362,7 @@ export function CategoryPostsCarousel({
         key: `merged-post-${post.key}`,
         isSpend: true,
         tabTitle: item ? itemName(post.key, item.key, item.name) : postName(post.key, post.name),
-        onBack: () => setPath({ cat: path.cat, post: post.key }),
+        onBack: () => setPath({ cat: path.cat }),
         edit: item
           ? {
               kind: "item",
@@ -438,7 +438,7 @@ export function CategoryPostsCarousel({
         key: `receipts-${post.key}`,
         isSpend: true,
         tabTitle: postName(post.key, post.name),
-        onBack: () => setPath({ cat: path.cat, post: post.key }),
+        onBack: () => setPath({ cat: path.cat }),
         edit: {
           kind: "post",
           key: post.key,

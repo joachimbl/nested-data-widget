@@ -5,6 +5,7 @@ import {
   AreaChart, Area, BarChart, Bar, Cell, XAxis, YAxis, Tooltip, ResponsiveContainer, ReferenceLine,
   PieChart, Pie, ComposedChart, Line, Legend,
 } from "recharts";
+import { AlertTriangle } from "lucide-react";
 import {
   ArrowLeft, ArrowRight, ArrowUpRight, ArrowDownRight,
   Home, Utensils, Car, Sparkles, Flame, TrendingUp, Plus, Wallet, Target, Check, X,
@@ -775,8 +776,8 @@ export function ExploreRow({
         <div className="flex items-baseline gap-2 min-w-0">
           <span className="font-bold text-mint-950 truncate text-[15px]">{name}</span>
           {alertLabel && status !== "over" && (
-            <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-full text-[10px] font-bold bg-rose-50 text-rose-700 border border-rose-200">
-              <Flame className="h-2.5 w-2.5" /> {alertLabel}
+            <span className="inline-flex items-center justify-center h-5 w-5 rounded-full bg-rose-50 text-rose-600 border border-rose-200" title={alertLabel}>
+              <AlertTriangle className="h-3 w-3" />
             </span>
           )}
           <span className={`ml-auto shrink-0 font-numeric font-bold tabular text-[15px] ${c.text}`}>

@@ -1051,7 +1051,7 @@ export function CategoryPostsTabs({
   // Col: Posts in cat — skipped for merged categories (use filter chips instead)
   if (cat && !isMerged) {
     columns.push(
-      <ColumnShellBody key={`posts-${cat.key}`} tabTitle={post?.name ?? cat.name} onTabClick={() => setPath({})}>
+      <ColumnShellBody key={`posts-${cat.key}`} tabTitle={post?.name ?? cat.name} onTabClick={() => setPath({ cat: path.cat })}>
         {cat.posts.length === 0 ? (
           <div className="text-center py-10 px-5">
             <div className="mx-auto h-10 w-10 rounded-xl bg-cream-50 border border-dashed border-cream-300 flex items-center justify-center text-mint-950/40 mb-2">
@@ -1104,7 +1104,7 @@ export function CategoryPostsTabs({
       <ColumnShellBody
         key={`merged-${cat.key}`}
         tabTitle={cat.name}
-        onTabClick={() => setPath({})}
+        onTabClick={() => setPath({ cat: path.cat, post: path.post })}
       >
         <div className="px-4 sm:px-5 pt-4 pb-3 flex flex-wrap gap-1.5 border-b border-cream-100">
           <button
@@ -1164,7 +1164,7 @@ export function CategoryPostsTabs({
         <ColumnShellBody
           key={`merged-post-${post.key}`}
           tabTitle={post.name}
-          onTabClick={() => setPath({ cat: path.cat })}
+          onTabClick={() => setPath({ cat: path.cat, post: path.post, item: path.item })}
 
         >
           <div className="px-4 sm:px-5 pt-4 pb-3 flex flex-wrap gap-1.5 border-b border-cream-100">
@@ -1221,7 +1221,7 @@ export function CategoryPostsTabs({
         <ColumnShellBody
           key={`receipts-${post.key}`}
           tabTitle={post.name}
-          onTabClick={() => setPath({ cat: path.cat })}
+          onTabClick={() => setPath({ cat: path.cat, post: path.post })}
         >
           <ReceiptList
             list={post.seneste ?? []}

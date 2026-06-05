@@ -1,14 +1,8 @@
 import React, { useEffect, useRef, useState } from "react";
 import useEmblaCarousel from "embla-carousel-react";
 import { ArrowLeft, ArrowRight, Plus } from "@/components/icon";
-import {
-  kr,
-  ExploreRow,
-  ReceiptList,
-  type Category,
-  type Receipt,
-  type View,
-} from "@/routes/budget";
+import { kr, type Category, type Receipt, type View } from "@/lib/budget-types";
+import { ExploreRow, ReceiptList } from "@/routes/budget";
 
 
 type CarouselSlide = {

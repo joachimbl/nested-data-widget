@@ -1295,12 +1295,32 @@ function CategoryPostsTabs({
             <AnimatePresence initial={false} mode="popLayout">
               {columns.map((node, i) => {
                 const props = (node as React.ReactElement<ColumnShellBodyProps>).props;
+                const m = modeAt(i);
+                if (m === "secondary") {
+                  return (
+                    <motion.button
+                      key={(node as React.ReactElement).key ?? i}
+                      layout
+                      initial={{ x: "-100%", opacity: 0 }}
+                      animate={{ x: 0, opacity: 1 }}
+                      exit={{ x: "-100%", opacity: 0 }}
+                      transition={SHELL_TRANSITION}
+                      onClick={props.onTabClick}
+                      type="button"
+                      aria-label={`Tilbage til ${props.tabTitle ?? ""}`.trim()}
+                      style={{ ...MODE_STYLE.secondary, minWidth: 0 }}
+                      className="relative h-full border-r border-cream-300 bg-cream-100 hover:bg-cream-200 transition-colors flex items-center justify-center text-mint-950"
+                    >
+                      <ArrowLeft className="w-5 h-5" />
+                    </motion.button>
+                  );
+                }
                 return (
                   <ColumnShell
                     key={(node as React.ReactElement).key ?? i}
                     first={i === 0}
                     isLast={i === columns.length - 1}
-                    mode={modeAt(i)}
+                    mode={m}
                     title={props.tabTitle}
                     onTabClick={props.onTabClick}
                     variant={props.variant}

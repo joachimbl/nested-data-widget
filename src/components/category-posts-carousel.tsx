@@ -812,7 +812,7 @@ export function CategoryPostsCarousel({
             {receipt.lines.map((l, i) => {
               const tag = lineTag(receipt, i);
               return (
-                <div key={i} className="flex items-center justify-between gap-2 text-sm py-1">
+                <div key={i} className="flex items-center justify-between gap-2 text-xs py-1">
                   <div className="min-w-0 flex-1 flex items-center gap-2">
                     <span className="text-mint-950/80 font-bold truncate">{l.label}</span>
                     {tag ? (

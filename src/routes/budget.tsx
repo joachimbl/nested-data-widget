@@ -859,7 +859,7 @@ const MODE_STYLE_MOBILE: Record<ColMode, { flexBasis: string; flexGrow: number; 
 };
 
 function ColumnShell({
-  children, mode, variant = "default", isLast,
+  children, mode, variant = "default", isLast, direction = "forward",
 }: {
   title?: string;
   children: React.ReactNode;
@@ -868,19 +868,22 @@ function ColumnShell({
   isLast?: boolean;
   onTabClick?: () => void;
   variant?: "default" | "dark";
+  direction?: "forward" | "back";
 }) {
   const isMobile = useIsMobile();
   const isActive = mode === "main" || mode === "full";
   const bodyBg = variant === "dark" ? "bg-mint-950" : isActive || isMobile ? "bg-white" : "bg-transparent";
   const borderClass = isLast ? "" : "border-r border-cream-300";
   const animate = isMobile ? MODE_STYLE_MOBILE[mode] : MODE_STYLE[mode];
+  const enterX = direction === "forward" ? "100%" : "-100%";
+  const exitX = direction === "forward" ? "-100%" : "100%";
 
   return (
     <motion.div
       layout
-      initial={{ x: "100%", opacity: 0 }}
+      initial={{ x: enterX, opacity: 0 }}
       animate={{ ...animate, x: 0, opacity: 1 }}
-      exit={{ x: "100%", opacity: 0 }}
+      exit={{ x: exitX, opacity: 0 }}
       transition={SHELL_TRANSITION}
       style={{ minWidth: 0, scrollSnapAlign: isMobile ? "center" : "end", scrollSnapStop: "always" }}
       className={`relative overflow-hidden ${bodyBg} ${borderClass}`}

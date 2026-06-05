@@ -1350,11 +1350,6 @@ export function CategoryPostsTabs({
 
   return (
     <section className="space-y-3">
-      <div className="px-1">
-        <div className="text-xs uppercase tracking-[0.18em] text-mint-950/50 font-bold">Kategorier &amp; poster</div>
-        <h2 className="font-display text-2xl font-bold mt-1 tracking-tight">Udforsk en kategori</h2>
-      </div>
-
       <LayoutGroup>
         <div className="bg-cream-50 rounded-3xl border border-cream-300 overflow-hidden h-[400px]">
           <div

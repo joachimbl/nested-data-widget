@@ -1,0 +1,428 @@
+import React, { useEffect, useRef, useState } from "react";
+import useEmblaCarousel from "embla-carousel-react";
+import { ArrowLeft, ArrowRight, Plus } from "@/components/icon";
+import {
+  kr,
+  type Category,
+  type Receipt,
+} from "@/routes/budget";
+import { ExploreRow, ReceiptList, type View } from "@/components/budget-shared";
+
+type CarouselSlide = {
+  key: string;
+  width: number;
+  tabTitle?: string;
+  onBack?: () => void;
+  variant?: "default" | "dark";
+  content: React.ReactNode;
+};
+
+export function CategoryPostsCarousel({
+  categories: cats,
+  onNavigate,
+}: {
+  categories: Category[];
+  onNavigate: (v: View) => void;
+}) {
+  const [path, setPath] = useState<{
+    cat?: string; post?: string; item?: string; receipt?: number;
+  }>({});
+
+  const cat = path.cat ? cats.find((c) => c.key === path.cat) ?? null : null;
+  const post = cat && path.post ? cat.posts.find((p) => p.key === path.post) ?? null : null;
+  const item = post && path.item ? post.items?.find((it) => it.key === path.item) ?? null : null;
+
+  const isMerged = !!cat && cat.posts.length > 0 && cat.posts.every((p) => !p.items || p.items.length === 0);
+  const mergedReceipts: (Receipt & { label?: string; __postKey?: string })[] = isMerged && cat
+    ? cat.posts.flatMap((p) => (p.seneste ?? []).map((r) => ({ ...r, label: p.name, __postKey: p.key })))
+    : [];
+  const filteredMerged = path.post
+    ? mergedReceipts.filter((r) => r.__postKey === path.post)
+    : mergedReceipts;
+
+  const isPostMerged = !!post && !!post.items && post.items.length > 0;
+  const mergedPostReceipts: (Receipt & { label?: string; __itemKey?: string; cadence?: string; expected?: number })[] = isPostMerged && post
+    ? (post.items ?? []).flatMap((it) =>
+        (it.seneste ?? []).map((r) => {
+          const f = it.faste?.find(
+            (x) => r.vendor === x.name || r.vendor.toLowerCase().includes(x.name.toLowerCase())
+          );
+          return { ...r, label: it.name, __itemKey: it.key, cadence: f?.cadence, expected: f?.amount };
+        })
+      )
+    : [];
+  const filteredPostMerged = path.item
+    ? mergedPostReceipts.filter((r) => r.__itemKey === path.item)
+    : mergedPostReceipts;
+
+  const receiptSource: (Receipt & { label?: string })[] | undefined =
+    isMerged ? filteredMerged
+    : isPostMerged ? filteredPostMerged
+    : item?.seneste ?? (post && !post.items ? post.seneste : undefined);
+  const receipt =
+    typeof path.receipt === "number" ? receiptSource?.[path.receipt] ?? null : null;
+
+  const slides: CarouselSlide[] = [];
+
+  slides.push({
+    key: "cats",
+    width: 360,
+    tabTitle: cat?.name ?? "Kategorier",
+    content: (
+      <>
+        {cats.map((c) => {
+          const overPosts = c.posts.filter((p) =>
+            p.status === "over" || (p.items?.some((it) => it.status === "over") ?? false)
+          );
+          const alertLabel = overPosts.length
+            ? overPosts.length === 1
+              ? `${overPosts[0].name} over budget`
+              : `${overPosts.length} poster over budget`
+            : undefined;
+          return (
+            <ExploreRow
+              key={c.key}
+              onClick={() => setPath((p) => (p.cat === c.key ? {} : { cat: c.key }))}
+              left={<c.icon className="h-5 w-5" />}
+              name={c.name}
+              spent={c.spent}
+              budget={c.budget}
+              status={c.status}
+              isActive={c.key === path.cat}
+              hasSelection={!!path.cat}
+              alertLabel={alertLabel}
+            />
+          );
+        })}
+      </>
+    ),
+  });
+
+  if (cat && !isMerged) {
+    slides.push({
+      key: `posts-${cat.key}`,
+      width: 360,
+      tabTitle: post?.name ?? cat.name,
+      onBack: () => setPath({ cat: cat.key }),
+      content: cat.posts.length === 0 ? (
+        <div className="text-center py-10 px-5">
+          <div className="mx-auto h-10 w-10 rounded-xl bg-cream-50 border border-dashed border-cream-300 flex items-center justify-center text-mint-950/40 mb-2">
+            <Plus className="h-4 w-4" />
+          </div>
+          <div className="text-sm font-bold text-mint-950">Ingen poster endnu</div>
+          <button
+            onClick={() => onNavigate({ level: "category", cat: cat.key })}
+            className="mt-3 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-mint-950 text-cream-50 text-xs font-bold hover:bg-mint-900 transition-colors"
+          >
+            <Plus className="h-3.5 w-3.5" /> Tilføj første post
+          </button>
+        </div>
+      ) : (
+        <>
+          {cat.posts.map((p) => {
+            const overItems = p.items?.filter((it) => it.status === "over") ?? [];
+            const alertLabel = overItems.length
+              ? overItems.length === 1
+                ? `${overItems[0].name} over budget`
+                : `${overItems.length} ting over budget`
+              : undefined;
+            return (
+              <ExploreRow
+                key={p.key}
+                onClick={() =>
+                  setPath((cur) =>
+                    cur.post === p.key ? { cat: cur.cat } : { cat: cur.cat, post: p.key }
+                  )
+                }
+                name={p.name}
+                helper={p.helper}
+                spent={p.spent}
+                budget={p.budget}
+                status={p.status}
+                isActive={p.key === path.post}
+                hasSelection={!!path.post}
+                alertLabel={alertLabel}
+              />
+            );
+          })}
+        </>
+      ),
+    });
+  }
+
+  if (cat && isMerged) {
+    slides.push({
+      key: `merged-${cat.key}`,
+      width: 380,
+      tabTitle: cat.name,
+      onBack: () => setPath({ cat: cat.key }),
+      content: (
+        <>
+          <div className="px-4 sm:px-5 pt-4 pb-3 flex flex-wrap gap-1.5 border-b border-cream-100">
+            <button
+              onClick={() => setPath({ cat: cat.key })}
+              aria-pressed={!path.post}
+              className={`px-2.5 py-1 rounded-full text-[11px] font-bold border transition-colors ${
+                !path.post
+                  ? "bg-mint-950 text-cream-50 border-mint-950"
+                  : "bg-transparent text-mint-950/70 border-cream-300 hover:bg-cream-50 hover:text-mint-950"
+              }`}
+            >
+              Alle
+            </button>
+            {cat.posts.map((p) => {
+              const active = path.post === p.key;
+              return (
+                <button
+                  key={p.key}
+                  onClick={() =>
+                    setPath((cur) => ({
+                      cat: cur.cat,
+                      post: active ? undefined : p.key,
+                    }))
+                  }
+                  aria-pressed={active}
+                  className={`px-2.5 py-1 rounded-full text-[11px] font-bold border transition-colors ${
+                    active
+                      ? "bg-mint-950 text-cream-50 border-mint-950"
+                      : "bg-transparent text-mint-950/70 border-cream-300 hover:bg-cream-50 hover:text-mint-950"
+                  }`}
+                >
+                  {p.name}
+                </button>
+              );
+            })}
+          </div>
+          <ReceiptList
+            list={filteredMerged}
+            activeIndex={path.receipt}
+            onPick={(i) =>
+              setPath((cur) =>
+                cur.receipt === i
+                  ? { cat: cur.cat, post: cur.post }
+                  : { cat: cur.cat, post: cur.post, receipt: i }
+              )
+            }
+          />
+        </>
+      ),
+    });
+  }
+
+  if (post && !isMerged) {
+    if (post.items && post.items.length > 0) {
+      slides.push({
+        key: `merged-post-${post.key}`,
+        width: 360,
+        tabTitle: post.name,
+        onBack: () => setPath({ cat: path.cat, post: post.key }),
+        content: (
+          <>
+            <div className="px-4 sm:px-5 pt-4 pb-3 flex flex-wrap gap-1.5 border-b border-cream-100">
+              <button
+                onClick={() => setPath({ cat: path.cat, post: post.key })}
+                aria-pressed={!path.item}
+                className={`px-2.5 py-1 rounded-full text-[11px] font-bold border transition-colors ${
+                  !path.item
+                    ? "bg-mint-950 text-cream-50 border-mint-950"
+                    : "bg-transparent text-mint-950/70 border-cream-300 hover:bg-cream-50 hover:text-mint-950"
+                }`}
+              >
+                Alle
+              </button>
+              {(post.items ?? []).map((it) => {
+                const active = path.item === it.key;
+                return (
+                  <button
+                    key={it.key}
+                    onClick={() =>
+                      setPath((cur) => ({
+                        cat: cur.cat,
+                        post: cur.post,
+                        item: active ? undefined : it.key,
+                      }))
+                    }
+                    aria-pressed={active}
+                    className={`px-2.5 py-1 rounded-full text-[11px] font-bold border transition-colors ${
+                      active
+                        ? "bg-mint-950 text-cream-50 border-mint-950"
+                        : "bg-transparent text-mint-950/70 border-cream-300 hover:bg-cream-50 hover:text-mint-950"
+                    }`}
+                  >
+                    {it.name}
+                  </button>
+                );
+              })}
+            </div>
+            <ReceiptList
+              list={filteredPostMerged}
+              activeIndex={path.receipt}
+              onPick={(i) =>
+                setPath((cur) =>
+                  cur.receipt === i
+                    ? { cat: cur.cat, post: cur.post, item: cur.item }
+                    : { cat: cur.cat, post: cur.post, item: cur.item, receipt: i }
+                )
+              }
+            />
+          </>
+        ),
+      });
+    } else {
+      slides.push({
+        key: `receipts-${post.key}`,
+        width: 340,
+        tabTitle: post.name,
+        onBack: () => setPath({ cat: path.cat, post: post.key }),
+        content: (
+          <ReceiptList
+            list={post.seneste ?? []}
+            activeIndex={path.receipt}
+            onPick={(i) =>
+              setPath((cur) =>
+                cur.receipt === i
+                  ? { cat: cur.cat, post: cur.post }
+                  : { cat: cur.cat, post: cur.post, receipt: i }
+              )
+            }
+          />
+        ),
+      });
+    }
+  }
+
+  if (receipt) {
+    slides.push({
+      key: `receipt-${path.receipt}`,
+      width: 280,
+      tabTitle: receipt.vendor,
+      content: (
+        <div className="px-5 sm:px-6 py-5">
+          <div className="flex items-baseline justify-between gap-3">
+            <div className="font-display text-2xl font-bold tracking-tight">{receipt.vendor}</div>
+            <div className="text-xs font-bold text-mint-950/50 font-numeric tabular">{receipt.date}</div>
+          </div>
+          <div className="text-xs text-mint-950/55 font-bold mt-1">Overført fra {receipt.account}</div>
+          <div className="mt-4 space-y-2">
+            {receipt.lines.map((l, i) => (
+              <div key={i} className="flex items-baseline justify-between text-sm">
+                <span className="text-mint-950/70 font-bold">{l.label}</span>
+                <span className="font-numeric tabular font-bold text-mint-950">{kr(l.amount)}</span>
+              </div>
+            ))}
+          </div>
+          <div className="mt-4 pt-3 border-t border-cream-200 flex items-baseline justify-between">
+            <span className="text-xs uppercase tracking-[0.18em] text-mint-950/50 font-bold">I alt</span>
+            <span className="font-numeric tabular font-bold text-2xl text-mint-950">{kr(receipt.amount)}</span>
+          </div>
+        </div>
+      ),
+    });
+  }
+
+  const [emblaRef, emblaApi] = useEmblaCarousel({
+    align: "center",
+    containScroll: "trimSnaps",
+    loop: false,
+  });
+  const [canPrev, setCanPrev] = useState(false);
+  const [canNext, setCanNext] = useState(false);
+
+  useEffect(() => {
+    if (!emblaApi) return;
+    const onSel = () => {
+      setCanPrev(emblaApi.canScrollPrev());
+      setCanNext(emblaApi.canScrollNext());
+    };
+    onSel();
+    emblaApi.on("select", onSel);
+    emblaApi.on("reInit", onSel);
+    return () => {
+      emblaApi.off("select", onSel);
+      emblaApi.off("reInit", onSel);
+    };
+  }, [emblaApi]);
+
+  const slidesLen = slides.length;
+  const prevLenRef = useRef(slidesLen);
+  useEffect(() => {
+    if (!emblaApi) return;
+    emblaApi.reInit();
+    if (slidesLen > prevLenRef.current) {
+      requestAnimationFrame(() => emblaApi.scrollTo(slidesLen - 1));
+    }
+    prevLenRef.current = slidesLen;
+  }, [slidesLen, emblaApi]);
+
+  return (
+    <section className="space-y-3">
+      <div className="px-1 flex items-end justify-between gap-3">
+        <div>
+          <div className="text-xs uppercase tracking-[0.18em] text-mint-950/50 font-bold">Kategorier &amp; poster · Carousel</div>
+          <h2 className="font-display text-2xl font-bold mt-1 tracking-tight">Udforsk en kategori</h2>
+        </div>
+        <div className="flex items-center gap-1.5">
+          <button
+            type="button"
+            onClick={() => emblaApi?.scrollPrev()}
+            disabled={!canPrev}
+            aria-label="Forrige"
+            className="h-9 w-9 rounded-full border border-cream-300 bg-cream-50 hover:bg-cream-100 disabled:opacity-40 disabled:cursor-not-allowed flex items-center justify-center text-mint-950"
+          >
+            <ArrowLeft className="h-4 w-4" />
+          </button>
+          <button
+            type="button"
+            onClick={() => emblaApi?.scrollNext()}
+            disabled={!canNext}
+            aria-label="Næste"
+            className="h-9 w-9 rounded-full border border-cream-300 bg-cream-50 hover:bg-cream-100 disabled:opacity-40 disabled:cursor-not-allowed flex items-center justify-center text-mint-950"
+          >
+            <ArrowRight className="h-4 w-4" />
+          </button>
+        </div>
+      </div>
+
+      <div className="overflow-hidden" ref={emblaRef}>
+        <div className="flex gap-3 py-1 px-1 h-[400px] items-stretch">
+          {slides.map((s) => (
+            <div
+              key={s.key}
+              className="shrink-0 grow-0 h-full"
+              style={{ flexBasis: `min(${s.width}px, 100%)`, maxWidth: `${s.width}px` }}
+            >
+              <div
+                className={`h-full rounded-3xl border border-cream-300 overflow-hidden flex flex-col ${
+                  s.variant === "dark" ? "bg-mint-950" : "bg-white"
+                }`}
+              >
+                {(s.onBack || s.tabTitle) && (
+                  <div className="flex items-center gap-2 px-3 py-2.5 border-b border-cream-200 shrink-0">
+                    {s.onBack && (
+                      <button
+                        type="button"
+                        onClick={s.onBack}
+                        aria-label={`Tilbage til ${s.tabTitle ?? ""}`.trim()}
+                        className="h-7 w-7 rounded-full bg-cream-100 hover:bg-cream-200 flex items-center justify-center text-mint-950 shrink-0"
+                      >
+                        <ArrowLeft className="h-3.5 w-3.5" />
+                      </button>
+                    )}
+                    {s.tabTitle && (
+                      <div className="text-[11px] uppercase tracking-[0.16em] font-bold text-mint-950/60 truncate">
+                        {s.tabTitle}
+                      </div>
+                    )}
+                  </div>
+                )}
+                <div className="min-w-0 flex-1 overflow-y-auto overscroll-contain">
+                  {s.content}
+                </div>
+              </div>
+            </div>
+          ))}
+        </div>
+      </div>
+    </section>
+  );
+}

@@ -945,7 +945,7 @@ export function CategoryPostsCarousel({
         </div>
       </div>
 
-      <div className={`relative rounded-3xl border border-cream-300 overflow-hidden ${fullHeight ? "flex-1 min-h-0 flex" : ""}`}>
+      <div className={`relative overflow-hidden ${fullHeight ? "flex-1 min-h-0 flex" : "rounded-3xl border border-cream-300"}`}>
         <div
           className={`overflow-hidden @container ${fullHeight ? "flex-1 min-w-0" : ""}`}
           ref={emblaRef}

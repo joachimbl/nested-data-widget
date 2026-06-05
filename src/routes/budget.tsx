@@ -877,8 +877,10 @@ function ColumnShell({
 
   return (
     <motion.div
+      layout
       initial={false}
       animate={animate}
+      exit={{ x: "100%", opacity: 0 }}
       transition={SHELL_TRANSITION}
       style={{ minWidth: 0, scrollSnapAlign: isMobile ? "center" : "end", scrollSnapStop: "always" }}
       className={`relative overflow-hidden ${bodyBg} ${borderClass}`}

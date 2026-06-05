@@ -167,7 +167,6 @@ export function CategoryPostsCarousel({
   if (cat && isMerged) {
     slides.push({
       key: `merged-${cat.key}`,
-      width: 380,
       tabTitle: cat.name,
       onBack: () => setPath({ cat: cat.key }),
       content: (
@@ -227,7 +226,6 @@ export function CategoryPostsCarousel({
     if (post.items && post.items.length > 0) {
       slides.push({
         key: `merged-post-${post.key}`,
-        width: 360,
         tabTitle: post.name,
         onBack: () => setPath({ cat: path.cat, post: post.key }),
         content: (
@@ -285,7 +283,6 @@ export function CategoryPostsCarousel({
     } else {
       slides.push({
         key: `receipts-${post.key}`,
-        width: 340,
         tabTitle: post.name,
         onBack: () => setPath({ cat: path.cat, post: post.key }),
         content: (
@@ -308,7 +305,6 @@ export function CategoryPostsCarousel({
   if (receipt) {
     slides.push({
       key: `receipt-${path.receipt}`,
-      width: 280,
       tabTitle: receipt.vendor,
       content: (
         <div className="px-5 sm:px-6 py-5">

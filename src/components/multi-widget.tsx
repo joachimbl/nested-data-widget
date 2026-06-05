@@ -54,6 +54,12 @@ export type MultiWidgetProps = {
   hero?: boolean;
   /** Tailwind class(es) for the hero band background. Defaults to bg-mint-700. */
   heroBg?: string;
+  /**
+   * Content rendered above the carousel on mobile only. Visually connected
+   * to the widget (no gap, shared rounded-top). Use this to surface the
+   * overview / hero info on mobile where the first slide is hidden.
+   */
+  mobileHeader?: React.ReactNode;
   className?: string;
 };
 

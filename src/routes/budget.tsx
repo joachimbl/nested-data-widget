@@ -1253,6 +1253,9 @@ export function CategoryPostsTabs({
   const depth = visibleCount - 1;
   const modeAt = (i: number): ColMode => {
     if (visibleCount === 1) return "full";
+    if (layout === "full") {
+      return i === visibleCount - 1 ? "grow" : "fixed25";
+    }
     if (i === visibleCount - 1) return "main";
     return "secondary";
   };

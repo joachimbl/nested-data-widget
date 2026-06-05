@@ -2,6 +2,7 @@ import React, { useEffect, useMemo, useRef, useState, type ComponentType } from 
 import useEmblaCarousel from "embla-carousel-react";
 import { ArrowLeft, ArrowRight, Plus, Pencil, X, Check, Wallet, Target, Sparkles } from "@/components/icon";
 import { kr, type Category, type Status, type Receipt, type ReceiptLine, type View } from "@/lib/budget-types";
+import { useIsMobile } from "@/hooks/use-mobile";
 import {
   Dialog,
   DialogContent,

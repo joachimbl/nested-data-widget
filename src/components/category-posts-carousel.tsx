@@ -904,15 +904,15 @@ export function CategoryPostsCarousel({
         </div>
       </div>
 
-      <div className="relative rounded-3xl border border-cream-300 bg-white overflow-hidden">
+      <div className={`relative rounded-3xl border border-cream-300 bg-white overflow-hidden ${fullHeight ? "flex-1 min-h-0 flex" : ""}`}>
         <div
-          className="overflow-hidden @container"
+          className={`overflow-hidden @container ${fullHeight ? "flex-1 min-w-0" : ""}`}
           ref={emblaRef}
           onPointerDown={() => { userScrollRef.current = true; }}
           onTouchStart={() => { userScrollRef.current = true; }}
           onWheel={() => { userScrollRef.current = true; }}
         >
-          <div className="flex h-[400px] items-stretch">
+          <div className={`flex items-stretch ${fullHeight ? "h-full" : "h-[400px]"}`}>
             {slides.map((s, idx) => {
               const widthClass = s.hideOnNarrow
                 ? "hidden @[720px]:flex @[720px]:basis-2/3"

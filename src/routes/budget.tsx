@@ -18,6 +18,7 @@ import { Button } from "@/components/ui/button";
 import { Accordion, AccordionItem, AccordionTrigger, AccordionContent } from "@/components/ui/accordion";
 import { useIsMobile } from "@/hooks/use-mobile";
 import { CategoryPostsCarousel } from "@/components/category-posts-carousel";
+import { DreamsMultiWidget } from "@/components/dreams-multi-widget";
 
 export const Route = createFileRoute("/budget")({
   head: () => ({

@@ -2264,7 +2264,7 @@ function KpiCard({
 type Dream = { key: string; name: string; target: number; saved: number; deadline: string; monthly: number };
 type Income = { key: string; name: string; amount: number };
 
-const INITIAL_DREAMS: Dream[] = [
+export const INITIAL_DREAMS: Dream[] = [
   { key: "nz-2027", name: "New Zealand 2027", target: 80000, saved: 18500, deadline: "Mar 2027", monthly: 4500 },
   { key: "kokken", name: "Nyt køkken", target: 120000, saved: 32000, deadline: "Dec 2027", monthly: 3500 },
   { key: "buffer", name: "Buffer (6 mdr.)", target: 90000, saved: 41000, deadline: "Løbende", monthly: 2000 },

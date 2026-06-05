@@ -853,9 +853,9 @@ const MODE_STYLE: Record<ColMode, { flexBasis: string; flexGrow: number; flexShr
 };
 
 function ColumnShell({
-  children, mode, variant = "default", isLast,
+  children, mode, variant = "default", isLast, onTabClick, tabTitle,
 }: {
-  title?: string;
+  tabTitle?: string;
   children: React.ReactNode;
   mode: ColMode;
   first?: boolean;
@@ -863,8 +863,8 @@ function ColumnShell({
   onTabClick?: () => void;
   variant?: "default" | "dark";
 }) {
-  const isActive = mode !== "secondary";
-  const bodyBg = variant === "dark" ? "bg-mint-950" : isActive ? "bg-white" : "bg-transparent";
+  const isCollapsed = mode === "secondary";
+  const bodyBg = variant === "dark" ? "bg-mint-950" : isCollapsed ? "bg-cream-100" : "bg-white";
   const borderClass = isLast ? "" : "border-r border-cream-300";
   const styleMode = MODE_STYLE[mode];
 
@@ -875,11 +875,24 @@ function ColumnShell({
       exit={{ x: 40, opacity: 0 }}
       transition={SHELL_TRANSITION}
       style={{ minWidth: 0 }}
-      className={`relative overflow-hidden h-full ${bodyBg} ${borderClass}`}
+      className={`relative overflow-hidden h-full ${bodyBg} ${borderClass} ${isCollapsed ? "hover:bg-cream-200 transition-colors cursor-pointer" : ""}`}
+      onClick={isCollapsed ? onTabClick : undefined}
+      role={isCollapsed ? "button" : undefined}
+      aria-label={isCollapsed ? `Tilbage til ${tabTitle ?? ""}`.trim() : undefined}
     >
-      <div className="min-w-0 w-full h-full overflow-y-auto overscroll-contain">
+      <motion.div
+        animate={{ opacity: isCollapsed ? 0 : 1 }}
+        transition={{ duration: 0.18, ease: "easeOut" }}
+        className="min-w-0 w-full h-full overflow-y-auto overscroll-contain"
+        style={{ pointerEvents: isCollapsed ? "none" : "auto" }}
+      >
         {children}
-      </div>
+      </motion.div>
+      {isCollapsed && (
+        <div className="absolute inset-0 flex items-center justify-center text-mint-950 pointer-events-none">
+          <ArrowLeft className="w-5 h-5" />
+        </div>
+      )}
     </motion.div>
   );
 }

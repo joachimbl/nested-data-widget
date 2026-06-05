@@ -875,12 +875,12 @@ function ColumnShell({
   const bodyBg = variant === "dark" ? "bg-mint-950" : isActive || isMobile ? "bg-white" : "bg-transparent";
   const borderClass = isLast ? "" : "border-r border-cream-300";
   const animate = isMobile ? MODE_STYLE_MOBILE[mode] : MODE_STYLE[mode];
-  const enterX = direction === "forward" ? "100%" : "-100%";
-  const exitX = direction === "forward" ? "-100%" : "100%";
+  // Forward nav: new column slides in from right. Back nav: exiting column slides out to right.
+  const enterX = "100%";
+  const exitX = direction === "back" ? "100%" : "-30%";
 
   return (
     <motion.div
-      layout
       initial={{ x: enterX, opacity: 0 }}
       animate={{ ...animate, x: 0, opacity: 1 }}
       exit={{ x: exitX, opacity: 0 }}

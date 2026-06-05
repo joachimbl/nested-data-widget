@@ -135,7 +135,15 @@ export function CategoryPostsCarousel({
 
   slides.push({
     key: "cats",
-    tabTitle: cat?.name ?? "Kategorier",
+    tabTitle: cat ? catName(cat.key, cat.name) : "Kategorier",
+    edit: cat
+      ? {
+          kind: "cat",
+          key: cat.key,
+          label: `Rediger ${catName(cat.key, cat.name)}`,
+          name: catName(cat.key, cat.name),
+        }
+      : undefined,
     content: (
       <>
         {cats.map((c) => {
@@ -144,7 +152,7 @@ export function CategoryPostsCarousel({
           );
           const alertLabel = overPosts.length
             ? overPosts.length === 1
-              ? `${overPosts[0].name} over budget`
+              ? `${postName(overPosts[0].key, overPosts[0].name)} over budget`
               : `${overPosts.length} poster over budget`
             : undefined;
           return (
@@ -152,7 +160,7 @@ export function CategoryPostsCarousel({
               key={c.key}
               onClick={() => setPath((p) => (p.cat === c.key ? {} : { cat: c.key }))}
               left={<c.icon className="h-5 w-5" />}
-              name={c.name}
+              name={catName(c.key, c.name)}
               spent={c.spent}
               budget={c.budget}
               status={c.status}

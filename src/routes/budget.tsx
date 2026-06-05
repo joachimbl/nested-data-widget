@@ -1490,7 +1490,7 @@ function OverviewView({
         </aside>
       </div>
       <CategoryPostsTabs categories={cats} onNavigate={onNavigate} />
-      <CategoryPostsCarousel categories={cats} onNavigate={onNavigate} />
+      <CategoryPostsCarousel categories={cats} onNavigate={onNavigate} ExploreRow={ExploreRow} ReceiptList={ReceiptList} />
 
       <OverviewInsights categories={cats} onPick={onPick} />
       <BudgetByPostPanel categories={cats} onPick={onPick} />

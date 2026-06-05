@@ -41,12 +41,14 @@ export type Item = {
   seneste?: Receipt[];
 };
 
+export type ReceiptLine = { label: string; amount: number; tag?: string };
+
 export type Receipt = {
   date: string;
   vendor: string;
   amount: number;
   account: string;
-  lines: { label: string; amount: number }[];
+  lines: ReceiptLine[];
 };
 
 export type View =

@@ -73,6 +73,7 @@ export function MultiWidget({
   showOverview = true,
   hero = false,
   heroBg = "bg-mint-700",
+  mobileHeader,
   className,
 }: MultiWidgetProps) {
   const isMobile = useIsMobile();

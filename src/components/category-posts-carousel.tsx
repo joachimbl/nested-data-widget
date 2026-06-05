@@ -436,6 +436,7 @@ export function CategoryPostsCarousel({
     } else {
       slides.push({
         key: `receipts-${post.key}`,
+        isSpend: true,
         tabTitle: postName(post.key, post.name),
         onBack: () => setPath({ cat: path.cat, post: post.key }),
         edit: {

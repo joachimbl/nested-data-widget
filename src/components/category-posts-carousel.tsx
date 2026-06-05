@@ -404,7 +404,7 @@ export function CategoryPostsCarousel({
 
       <div className="relative rounded-3xl border border-cream-300 bg-white overflow-hidden">
         {(() => {
-          const back = [...slides].reverse().find((s) => s.onBack)?.onBack;
+          const back = slides[selectedIndex]?.onBack;
           if (!back) return null;
           return (
             <button
@@ -429,7 +429,7 @@ export function CategoryPostsCarousel({
               >
                 {s.tabTitle && (
                   <div className="flex items-center gap-2 px-3 py-2.5 border-b border-cream-200 shrink-0 h-[49px]">
-                    <div className={`text-[11px] uppercase tracking-[0.16em] font-bold text-mint-950/60 truncate ${idx === 0 ? "pl-10" : ""}`}>
+                    <div className={`text-[11px] uppercase tracking-[0.16em] font-bold text-mint-950/60 truncate ${idx === selectedIndex && s.onBack ? "pl-10" : ""}`}>
                       {s.tabTitle}
                     </div>
                   </div>

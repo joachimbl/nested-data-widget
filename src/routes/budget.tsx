@@ -1336,6 +1336,9 @@ type ColumnShellBodyProps = {
 // Passthrough element — only its props are read above to build ColumnShells.
 function ColumnShellBody(_props: ColumnShellBodyProps) {
   return null;
+}
+
+
 
 type CarouselSlide = {
   key: string;

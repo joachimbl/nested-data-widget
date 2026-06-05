@@ -777,7 +777,7 @@ function BudgetVsSpentChart<T extends { key: string; name: string; budget: numbe
   );
 }
 
-function ExploreRow({
+export function ExploreRow({
   onClick, left, name, helper, spent, budget, status, isActive, hasSelection, alertLabel,
 }: {
   onClick: () => void;

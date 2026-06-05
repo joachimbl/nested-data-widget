@@ -792,16 +792,6 @@ export function CategoryPostsCarousel({
     });
   }
 
-  const [emblaRef, emblaApi] = useEmblaCarousel({
-    align: "start",
-    containScroll: "keepSnaps",
-    loop: false,
-  });
-  const userScrollRef = useRef(false);
-  const programmaticRef = useRef(false);
-  const [canPrev, setCanPrev] = useState(false);
-  const [canNext, setCanNext] = useState(false);
-  const [selectedIndex, setSelectedIndex] = useState(0);
   const hasPathSelection = !!path.cat || !!path.post || !!path.item || typeof path.receipt === "number" || !!path.dream || typeof path.dreamReceipt === "number";
 
   const clearPathIfAtStart = () => {
@@ -817,13 +807,16 @@ export function CategoryPostsCarousel({
 
   const handlePrev = () => {
     if (!emblaApi) return;
+    if (hasPathSelection) {
+      animateBackTo(previousPath(pathRef.current));
+      return;
+    }
     if (emblaApi.canScrollPrev()) {
       userScrollRef.current = true;
       emblaApi.scrollPrev();
       requestAnimationFrame(clearPathIfAtStart);
       return;
     }
-    if (hasPathSelection) setPath({});
   };
 
   useEffect(() => {

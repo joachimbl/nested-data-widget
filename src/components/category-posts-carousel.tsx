@@ -353,7 +353,7 @@ export function CategoryPostsCarousel({
 
   slides.push({
     key: "cats",
-    tabTitle: cat ? catName(cat.key, cat.name) : "Kategorier",
+    tabTitle: "Kategorier",
     edit: cat
       ? {
           kind: "cat",

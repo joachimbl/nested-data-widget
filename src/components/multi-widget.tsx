@@ -158,7 +158,7 @@ export function MultiWidget({
   }, [slidesLen, widthSig, emblaApi]);
 
   const heroBleed = hero
-    ? "relative left-1/2 right-1/2 -ml-[50vw] -mr-[50vw] w-screen bg-mint-700 pt-10 pb-12 mb-[-1.5rem]"
+    ? `relative left-1/2 right-1/2 -ml-[50vw] -mr-[50vw] w-screen ${heroBg} pt-10 pb-0 mb-[-1.5rem]`
     : "";
   const heroInner = hero ? "mx-auto max-w-6xl px-6" : "";
 

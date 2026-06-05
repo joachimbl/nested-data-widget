@@ -132,6 +132,9 @@ export function CategoryPostsCarousel({
       backTimeoutRef.current = setTimeout(() => {
         setPath(nextPath);
         backTimeoutRef.current = null;
+        setTimeout(() => {
+          programmaticRef.current = false;
+        }, 220);
       }, 330);
       return;
     }

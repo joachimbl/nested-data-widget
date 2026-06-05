@@ -549,19 +549,14 @@ export function CategoryPostsCarousel({
       key: `posts-${cat.key}`,
       tabTitle: catName(cat.key, cat.name),
       onBack: () => animateBackTo(post ? { cat: cat.key } : {}),
-      edit: post
-        ? {
-            kind: "post",
-            key: post.key,
-            label: `Rediger ${postName(post.key, post.name)}`,
-            name: postName(post.key, post.name),
-            tagsLabel: "Tags",
-            tags: (post.items ?? []).map((it) => ({
-              key: it.key,
-              name: itemName(post.key, it.key, it.name),
-            })),
-          }
-        : undefined,
+      edit: {
+        kind: "cat",
+        key: cat.key,
+        label: `Rediger ${catName(cat.key, cat.name)}`,
+        name: catName(cat.key, cat.name),
+        tagsLabel: "Poster",
+        tags: cat.posts.map((p) => ({ key: p.key, name: postName(p.key, p.name) })),
+      },
       content: cat.posts.length === 0 ? (
         <div className="text-center py-10 px-5">
           <div className="mx-auto h-10 w-10 rounded-xl bg-cream-50 border border-dashed border-cream-300 flex items-center justify-center text-mint-950/40 mb-2">

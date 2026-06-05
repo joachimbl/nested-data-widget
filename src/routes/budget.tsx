@@ -1295,7 +1295,7 @@ function CategoryPostsTabs({
             className="flex overflow-x-auto scroll-smooth overscroll-x-contain"
             style={{ scrollSnapType: "x mandatory", WebkitOverflowScrolling: "touch" }}
           >
-            <AnimatePresence initial={false} mode="popLayout">
+            <AnimatePresence initial={false}>
               {columns.map((node, i) => {
                 const props = (node as React.ReactElement<ColumnShellBodyProps>).props;
                 return (

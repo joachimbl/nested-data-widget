@@ -382,6 +382,7 @@ export function DreamsMultiWidget({
       onPrev={onPrev}
       fullHeight={fullHeight}
       showOverview={showOverview}
+      hero={hero}
     />
   );
 }

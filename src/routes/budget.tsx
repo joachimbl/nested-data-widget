@@ -1502,8 +1502,6 @@ function OverviewView({
   const status: Status = totSpent > totBudget ? "over" : totSpent / totBudget > 0.9 ? "warn" : "ok";
   return (
     <div className="space-y-6">
-      <CategoryPostsCarousel categories={cats} dreams={INITIAL_DREAMS} onNavigate={onNavigate} ExploreRow={ExploreRow} ReceiptList={ReceiptList} />
-
       <div className="px-1 flex items-end justify-between gap-4 flex-wrap">
         <div>
           <div className="text-xs uppercase tracking-[0.18em] text-mint-950/50 font-bold">Marts 2026</div>
@@ -1516,6 +1514,8 @@ function OverviewView({
           Kalenderoverblik <ArrowRight className="h-4 w-4" />
         </button>
       </div>
+
+      <CategoryPostsCarousel categories={cats} dreams={INITIAL_DREAMS} onNavigate={onNavigate} ExploreRow={ExploreRow} ReceiptList={ReceiptList} />
 
 
       <div className="grid lg:grid-cols-3 gap-6">

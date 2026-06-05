@@ -876,7 +876,7 @@ export function CategoryPostsCarousel({
 
 
   return (
-    <section className="space-y-3 min-w-0 max-w-full overflow-hidden">
+    <section className={`space-y-3 min-w-0 max-w-full overflow-hidden ${fullHeight ? "h-full flex flex-col" : ""}`}>
       <div className="px-1 flex items-end justify-between gap-3">
         <div>
           <div className="text-xs uppercase tracking-[0.18em] text-mint-950/50 font-bold">Kategorier &amp; poster · Carousel</div>

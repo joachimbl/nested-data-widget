@@ -351,7 +351,7 @@ export function DreamsMultiWidget({
             Overført fra {selectedDeposit.account}
           </div>
           <div className="mt-4 space-y-1.5">
-            <div className="flex items-center justify-between gap-2 text-sm py-1">
+            <div className="flex items-center justify-between gap-2 text-xs py-1">
               <span className="text-mint-950/80 font-bold truncate">{selectedDeposit.label}</span>
               <span className="font-numeric tabular font-bold text-mint-950 shrink-0">
                 {kr(selectedDeposit.amount)}

@@ -3,10 +3,13 @@ import useEmblaCarousel from "embla-carousel-react";
 import { ArrowLeft, ArrowRight, Plus } from "@/components/icon";
 import {
   kr,
+  ExploreRow,
+  ReceiptList,
   type Category,
   type Receipt,
+  type View,
 } from "@/routes/budget";
-import { ExploreRow, ReceiptList, type View } from "@/components/budget-shared";
+
 
 type CarouselSlide = {
   key: string;

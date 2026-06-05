@@ -59,6 +59,39 @@ type PathState = {
   dreamReceipt?: number;
 };
 
+function BudgetHeader({
+  name,
+  period,
+  spent,
+  budget,
+}: {
+  name: string;
+  period: string;
+  spent: number;
+  budget: number;
+}) {
+  const pct = budget > 0 ? Math.min(100, Math.round((spent / budget) * 100)) : 0;
+  const over = spent > budget;
+  return (
+    <div className="px-5 sm:px-6 pt-5 pb-4 border-b border-cream-100">
+      <div className="flex items-baseline justify-between gap-3">
+        <div className="font-display text-xl font-bold tracking-tight text-mint-950 truncate">{name}</div>
+        <div className="text-[11px] uppercase tracking-[0.16em] font-bold text-mint-950/50 shrink-0">{period}</div>
+      </div>
+      <div className="mt-2 flex items-baseline justify-between gap-2">
+        <span className="font-numeric tabular font-bold text-2xl text-mint-950">{kr(spent)}</span>
+        <span className="text-[12px] font-bold text-mint-950/55 font-numeric tabular shrink-0">af {kr(budget)}</span>
+      </div>
+      <div className="mt-2 h-1.5 rounded-full bg-cream-200 overflow-hidden">
+        <div
+          className={`h-full ${over ? "bg-rose-500" : "bg-mint-500"}`}
+          style={{ width: `${pct}%` }}
+        />
+      </div>
+    </div>
+  );
+}
+
 export function CategoryPostsCarousel({
   categories: cats,
   dreams = [],

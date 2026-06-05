@@ -1164,7 +1164,7 @@ export function CategoryPostsTabs({
         <ColumnShellBody
           key={`merged-post-${post.key}`}
           tabTitle={post.name}
-          onTabClick={() => setPath({ cat: path.cat })}
+          onTabClick={() => setPath({ cat: path.cat, post: path.post, item: path.item })}
 
         >
           <div className="px-4 sm:px-5 pt-4 pb-3 flex flex-wrap gap-1.5 border-b border-cream-100">

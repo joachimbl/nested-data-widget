@@ -1603,7 +1603,6 @@ function OverviewView({
           </div>
         </aside>
       </div>
-      <CategoryPostsCarousel categories={cats} onNavigate={onNavigate} ExploreRow={ExploreRow} ReceiptList={ReceiptList} />
 
       <OverviewInsights categories={cats} onPick={onPick} />
       <BudgetByPostPanel categories={cats} onPick={onPick} />

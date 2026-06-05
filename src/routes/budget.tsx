@@ -16,7 +16,7 @@ import {
 import { Button } from "@/components/ui/button";
 import { Accordion, AccordionItem, AccordionTrigger, AccordionContent } from "@/components/ui/accordion";
 import { useIsMobile } from "@/hooks/use-mobile";
-import useEmblaCarousel from "embla-carousel-react";
+import { CategoryPostsCarousel } from "@/components/category-posts-carousel";
 
 export const Route = createFileRoute("/budget")({
   head: () => ({

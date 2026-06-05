@@ -63,7 +63,7 @@ export function CategoryPostsCarousel({
   ReceiptList: ComponentType<ReceiptListProps>;
 }) {
   const [path, setPath] = useState<{
-    cat?: string; post?: string; item?: string; receipt?: number;
+    cat?: string; post?: string; item?: string; receipt?: number; dream?: string; dreamReceipt?: number;
   }>({});
 
   type Overrides = {

@@ -1518,7 +1518,7 @@ function OverviewView({
 
       <CategoryPostsCarousel categories={cats} dreams={INITIAL_DREAMS} onNavigate={onNavigate} ExploreRow={ExploreRow} ReceiptList={ReceiptList} />
 
-      <DreamsMultiWidget dreams={INITIAL_DREAMS} />
+      <DreamsMultiWidget dreams={INITIAL_DREAMS} hero />
 
 
 

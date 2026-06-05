@@ -14,6 +14,7 @@ import { Route as StyleguideRouteImport } from './routes/styleguide'
 import { Route as OnboardingRouteImport } from './routes/onboarding'
 import { Route as DashboardRouteImport } from './routes/dashboard'
 import { Route as BudgetFlatRouteImport } from './routes/budget-flat'
+import { Route as BudgetExplorerRouteImport } from './routes/budget-explorer'
 import { Route as BudgetRouteImport } from './routes/budget'
 import { Route as IndexRouteImport } from './routes/index'
 
@@ -42,6 +43,11 @@ const BudgetFlatRoute = BudgetFlatRouteImport.update({
   path: '/budget-flat',
   getParentRoute: () => rootRouteImport,
 } as any)
+const BudgetExplorerRoute = BudgetExplorerRouteImport.update({
+  id: '/budget-explorer',
+  path: '/budget-explorer',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const BudgetRoute = BudgetRouteImport.update({
   id: '/budget',
   path: '/budget',
@@ -56,6 +62,7 @@ const IndexRoute = IndexRouteImport.update({
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/budget': typeof BudgetRoute
+  '/budget-explorer': typeof BudgetExplorerRoute
   '/budget-flat': typeof BudgetFlatRoute
   '/dashboard': typeof DashboardRoute
   '/onboarding': typeof OnboardingRoute
@@ -65,6 +72,7 @@ export interface FileRoutesByFullPath {
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/budget': typeof BudgetRoute
+  '/budget-explorer': typeof BudgetExplorerRoute
   '/budget-flat': typeof BudgetFlatRoute
   '/dashboard': typeof DashboardRoute
   '/onboarding': typeof OnboardingRoute
@@ -75,6 +83,7 @@ export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/budget': typeof BudgetRoute
+  '/budget-explorer': typeof BudgetExplorerRoute
   '/budget-flat': typeof BudgetFlatRoute
   '/dashboard': typeof DashboardRoute
   '/onboarding': typeof OnboardingRoute
@@ -86,6 +95,7 @@ export interface FileRouteTypes {
   fullPaths:
     | '/'
     | '/budget'
+    | '/budget-explorer'
     | '/budget-flat'
     | '/dashboard'
     | '/onboarding'
@@ -95,6 +105,7 @@ export interface FileRouteTypes {
   to:
     | '/'
     | '/budget'
+    | '/budget-explorer'
     | '/budget-flat'
     | '/dashboard'
     | '/onboarding'
@@ -104,6 +115,7 @@ export interface FileRouteTypes {
     | '__root__'
     | '/'
     | '/budget'
+    | '/budget-explorer'
     | '/budget-flat'
     | '/dashboard'
     | '/onboarding'
@@ -114,6 +126,7 @@ export interface FileRouteTypes {
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   BudgetRoute: typeof BudgetRoute
+  BudgetExplorerRoute: typeof BudgetExplorerRoute
   BudgetFlatRoute: typeof BudgetFlatRoute
   DashboardRoute: typeof DashboardRoute
   OnboardingRoute: typeof OnboardingRoute
@@ -158,6 +171,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof BudgetFlatRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/budget-explorer': {
+      id: '/budget-explorer'
+      path: '/budget-explorer'
+      fullPath: '/budget-explorer'
+      preLoaderRoute: typeof BudgetExplorerRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/budget': {
       id: '/budget'
       path: '/budget'
@@ -178,6 +198,7 @@ declare module '@tanstack/react-router' {
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   BudgetRoute: BudgetRoute,
+  BudgetExplorerRoute: BudgetExplorerRoute,
   BudgetFlatRoute: BudgetFlatRoute,
   DashboardRoute: DashboardRoute,
   OnboardingRoute: OnboardingRoute,

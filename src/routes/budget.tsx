@@ -840,7 +840,7 @@ export function ExploreRow({
 }
 
 
-type ColMode = "full" | "main" | "secondary";
+type ColMode = "full" | "main" | "secondary" | "fixed25" | "grow";
 
 const SHELL_TRANSITION = { duration: 0.32, ease: "easeOut" as const };
 
@@ -848,6 +848,8 @@ const MODE_STYLE: Record<ColMode, { flexBasis: string; flexGrow: number; flexShr
   full:      { flexBasis: "100%", flexGrow: 1, flexShrink: 1 },
   main:      { flexBasis: "calc(100% - 56px)", flexGrow: 1, flexShrink: 0 },
   secondary: { flexBasis: "56px", flexGrow: 0, flexShrink: 0 },
+  fixed25:   { flexBasis: "25%", flexGrow: 0, flexShrink: 0 },
+  grow:      { flexBasis: "0%", flexGrow: 1, flexShrink: 1 },
 };
 
 function ColumnShell({
@@ -861,7 +863,7 @@ function ColumnShell({
   onTabClick?: () => void;
   variant?: "default" | "dark";
 }) {
-  const isActive = mode === "main" || mode === "full";
+  const isActive = mode !== "secondary";
   const bodyBg = variant === "dark" ? "bg-mint-950" : isActive ? "bg-white" : "bg-transparent";
   const borderClass = isLast ? "" : "border-r border-cream-300";
   const styleMode = MODE_STYLE[mode];
@@ -885,12 +887,14 @@ function ColumnShell({
 
 
 
-function CategoryPostsTabs({
+export function CategoryPostsTabs({
   categories: cats,
   onNavigate,
+  layout = "widget",
 }: {
   categories: Category[];
   onNavigate: (v: View) => void;
+  layout?: "widget" | "full";
 }) {
   const [path, setPath] = useState<{
     cat?: string; post?: string; item?: string; receipt?: number;
@@ -951,7 +955,7 @@ function CategoryPostsTabs({
   const totC = statusColor(totStatus);
   const totDiff = totSpent - totBudget;
 
-  columns.push(
+  if (layout !== "full") columns.push(
     <ColumnShellBody key="overblik" tabTitle="Marts 2026" onTabClick={() => setPath({})} variant="dark">
       <div className="px-5 sm:px-6 py-5 space-y-5 text-cream-50">
         <div>
@@ -1249,6 +1253,9 @@ function CategoryPostsTabs({
   const depth = visibleCount - 1;
   const modeAt = (i: number): ColMode => {
     if (visibleCount === 1) return "full";
+    if (layout === "full") {
+      return i === visibleCount - 1 ? "grow" : "fixed25";
+    }
     if (i === visibleCount - 1) return "main";
     return "secondary";
   };
@@ -1264,6 +1271,40 @@ function CategoryPostsTabs({
       el.scrollTo({ left: el.scrollWidth, behavior: "smooth" });
     });
   }, [depth]);
+
+  if (layout === "full") {
+    return (
+      <LayoutGroup>
+        <div className="bg-cream-50 border-y border-cream-300 overflow-hidden h-full">
+          <div
+            ref={scrollerRef}
+            className="flex h-full overflow-x-auto scroll-smooth overscroll-x-contain"
+            style={{ scrollSnapType: "x mandatory", WebkitOverflowScrolling: "touch" }}
+          >
+            <AnimatePresence initial={false}>
+              {columns.map((node, i) => {
+                const props = (node as React.ReactElement<ColumnShellBodyProps>).props;
+                const m = modeAt(i);
+                return (
+                  <ColumnShell
+                    key={(node as React.ReactElement).key ?? i}
+                    first={i === 0}
+                    isLast={i === columns.length - 1}
+                    mode={m}
+                    title={props.tabTitle}
+                    onTabClick={props.onTabClick}
+                    variant={props.variant}
+                  >
+                    {props.children}
+                  </ColumnShell>
+                );
+              })}
+            </AnimatePresence>
+          </div>
+        </div>
+      </LayoutGroup>
+    );
+  }
 
   return (
     <section className="space-y-3">

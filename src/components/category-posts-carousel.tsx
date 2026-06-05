@@ -324,32 +324,20 @@ export function CategoryPostsCarousel({
           );
         })}
         {dreams.map((d) => {
-          const pct = Math.min(100, Math.round((d.saved / d.target) * 100));
+          const pct = d.target > 0 ? Math.min(100, Math.round((d.saved / d.target) * 100)) : 0;
           return (
-            <button
+            <ExploreRow
               key={d.key}
-              type="button"
-              onClick={() => onNavigate({ level: "overview" })}
-              className="w-full text-left px-4 sm:px-5 py-3.5 hover:bg-purple-50/50 transition-colors flex items-center gap-3 border-t border-cream-100"
-            >
-              <div className="shrink-0 h-9 w-9 rounded-2xl bg-purple-100 text-purple-700 flex items-center justify-center">
-                <Sparkles className="h-4 w-4" />
-              </div>
-              <div className="flex-1 min-w-0">
-                <div className="flex items-center gap-1.5 flex-wrap">
-                  <span className="font-bold text-mint-950 text-[15px] truncate">{d.name}</span>
-                  <span className="inline-flex items-center px-1.5 py-0.5 rounded-full text-[9px] font-bold uppercase tracking-wider bg-purple-50 text-purple-700 border border-purple-200">Mål</span>
-                </div>
-                <div className="mt-1.5 h-1.5 rounded-full bg-purple-100 overflow-hidden">
-                  <div className="h-full bg-purple-500" style={{ width: `${pct}%` }} />
-                </div>
-                <div className="mt-1 text-[11px] text-mint-950/50 font-bold">{pct}% sparet op · {d.deadline}</div>
-              </div>
-              <div className="shrink-0 text-right">
-                <div className="font-numeric tabular font-bold text-[15px] text-purple-700">{kr(d.monthly)}</div>
-                <div className="text-[10px] text-mint-950/40 font-bold">/md</div>
-              </div>
-            </button>
+              onClick={() => setPath((p) => (p.dream === d.key ? {} : { dream: d.key }))}
+              left={<Sparkles className="h-5 w-5" />}
+              name={d.name}
+              helper={`${pct}% · ${d.deadline}`}
+              spent={d.saved}
+              budget={d.target}
+              status="ok"
+              isActive={d.key === path.dream}
+              hasSelection={!!path.dream || !!path.cat}
+            />
           );
         })}
       </>

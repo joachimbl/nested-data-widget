@@ -1768,7 +1768,7 @@ function CategoryPostsCarousel({
 
 
 
-function ReceiptList({
+export function ReceiptList({
   list, activeIndex, onPick,
 }: {
   list: (Receipt & { label?: string; cadence?: string; expected?: number })[];

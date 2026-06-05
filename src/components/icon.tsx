@@ -89,3 +89,4 @@ export const ShieldKey = make(ShieldKeyFreeIcons);
 export const SecurityCheck = make(SecurityCheckFreeIcons);
 export const Locked = make(LockedFreeIcons);
 export const Pencil = make(PencilEdit02FreeIcons);
+export const MoreHorizontal = make(MoreHorizontalFreeIcons);

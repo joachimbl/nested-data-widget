@@ -351,7 +351,7 @@ export const totalSpent = categories.reduce((a, c) => a + c.spent, 0);
 export const totalTrend = trend(18000, 1200, 1800);
 
 // ---------- view state ----------
-type View =
+export type View =
   | { level: "overview" }
   | { level: "calendar" }
   | { level: "category"; cat: string }

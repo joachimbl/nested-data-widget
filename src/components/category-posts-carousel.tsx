@@ -264,7 +264,7 @@ export function CategoryPostsCarousel({
   const totPct = totBudget > 0 ? Math.min(Math.round((totSpent / totBudget) * 100), 999) : 0;
   const monthLabel = "Marts 2026";
 
-  slides.push({
+  if (!isMobile) slides.push({
     key: "overview",
     isSpend: true,
     hideOnNarrow: true,

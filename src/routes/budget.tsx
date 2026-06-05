@@ -1051,7 +1051,7 @@ export function CategoryPostsTabs({
   // Col: Posts in cat — skipped for merged categories (use filter chips instead)
   if (cat && !isMerged) {
     columns.push(
-      <ColumnShellBody key={`posts-${cat.key}`} tabTitle={post?.name ?? cat.name} onTabClick={() => setPath({})}>
+      <ColumnShellBody key={`posts-${cat.key}`} tabTitle={post?.name ?? cat.name} onTabClick={() => setPath({ cat: path.cat })}>
         {cat.posts.length === 0 ? (
           <div className="text-center py-10 px-5">
             <div className="mx-auto h-10 w-10 rounded-xl bg-cream-50 border border-dashed border-cream-300 flex items-center justify-center text-mint-950/40 mb-2">

@@ -28,11 +28,22 @@ type ReceiptListProps = {
   onPick: (i: number) => void;
 };
 
+type EditTag = { key: string; name: string };
+type EditTarget = {
+  kind: "cat" | "post" | "item";
+  key: string;
+  label: string;
+  name: string;
+  tagsLabel?: string;
+  tags?: EditTag[];
+};
+
 type CarouselSlide = {
   key: string;
   tabTitle?: string;
   onBack?: () => void;
   variant?: "default" | "dark";
+  edit?: EditTarget;
   content: React.ReactNode;
 };
 

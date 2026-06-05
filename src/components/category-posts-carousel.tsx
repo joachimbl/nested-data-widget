@@ -433,7 +433,7 @@ export function CategoryPostsCarousel({
       key: `dream-${dream.key}`,
       isSpend: true,
       tabTitle: dream.name,
-      onBack: () => setPath({}),
+      onBack: () => animateBackTo({}),
       content: (
         <>
           <div className="px-5 sm:px-6 pt-5 pb-4 border-b border-cream-100">
@@ -470,7 +470,7 @@ export function CategoryPostsCarousel({
     slides.push({
       key: `dream-receipt-${path.dreamReceipt}`,
       tabTitle: "Indbetaling",
-      onBack: () => setPath((cur) => ({ dream: cur.dream })),
+      onBack: () => animateBackTo({ dream: pathRef.current.dream }),
       content: (
         <div className="px-5 sm:px-6 py-5">
           <div className="flex items-baseline justify-between gap-3">
@@ -502,7 +502,7 @@ export function CategoryPostsCarousel({
     slides.push({
       key: `posts-${cat.key}`,
       tabTitle: post ? postName(post.key, post.name) : catName(cat.key, cat.name),
-      onBack: () => setPath(post ? { cat: cat.key } : {}),
+      onBack: () => animateBackTo(post ? { cat: cat.key } : {}),
       edit: post
         ? {
             kind: "post",
@@ -567,7 +567,7 @@ export function CategoryPostsCarousel({
       key: `merged-${cat.key}`,
       isSpend: true,
       tabTitle: catName(cat.key, cat.name),
-      onBack: () => setPath(path.post ? { cat: cat.key } : {}),
+      onBack: () => animateBackTo(path.post ? { cat: cat.key } : {}),
       edit: {
         kind: "cat",
         key: cat.key,
@@ -635,7 +635,7 @@ export function CategoryPostsCarousel({
         key: `merged-post-${post.key}`,
         isSpend: true,
         tabTitle: item ? itemName(post.key, item.key, item.name) : postName(post.key, post.name),
-        onBack: () => setPath({ cat: path.cat }),
+        onBack: () => animateBackTo({ cat: path.cat }),
         edit: item
           ? {
               kind: "item",
@@ -711,7 +711,7 @@ export function CategoryPostsCarousel({
         key: `receipts-${post.key}`,
         isSpend: true,
         tabTitle: postName(post.key, post.name),
-        onBack: () => setPath({ cat: path.cat }),
+        onBack: () => animateBackTo({ cat: path.cat }),
         edit: {
           kind: "post",
           key: post.key,
@@ -739,12 +739,7 @@ export function CategoryPostsCarousel({
     slides.push({
       key: `receipt-${path.receipt}`,
       tabTitle: "Kvittering",
-      onBack: () =>
-        setPath((cur) =>
-          cur.item
-            ? { cat: cur.cat, post: cur.post, item: cur.item }
-            : { cat: cur.cat, post: cur.post }
-        ),
+      onBack: () => animateBackTo(previousPath(pathRef.current)),
       content: (
         <div className="px-5 sm:px-6 py-5">
           <div className="flex items-baseline justify-between gap-3">

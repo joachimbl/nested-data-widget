@@ -887,12 +887,14 @@ function ColumnShell({
 
 
 
-function CategoryPostsTabs({
+export function CategoryPostsTabs({
   categories: cats,
   onNavigate,
+  layout = "widget",
 }: {
   categories: Category[];
   onNavigate: (v: View) => void;
+  layout?: "widget" | "full";
 }) {
   const [path, setPath] = useState<{
     cat?: string; post?: string; item?: string; receipt?: number;

@@ -62,6 +62,7 @@ export function MultiWidget({
   onPrev,
   fullHeight = false,
   showOverview = true,
+  hero = false,
   className,
 }: MultiWidgetProps) {
   const isMobile = useIsMobile();

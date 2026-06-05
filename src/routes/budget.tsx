@@ -308,13 +308,8 @@ export const totalSpent = categories.reduce((a, c) => a + c.spent, 0);
 export const totalTrend = trend(18000, 1200, 1800);
 
 // ---------- view state ----------
-export type View =
-  | { level: "overview" }
-  | { level: "calendar" }
-  | { level: "category"; cat: string }
-  | { level: "post"; cat: string; post: string }
-  | { level: "item"; cat: string; post: string; item: string }
-  | { level: "receipt"; cat: string; post: string; item: string; receiptIndex: number };
+export type { View } from "@/lib/budget-types";
+import type { View } from "@/lib/budget-types";
 
 export function statusColor(s: Status) {
   if (s === "over") return { bar: "bg-rose-500", track: "bg-rose-100", text: "text-rose-600", pill: "bg-rose-50 text-rose-600 border-rose-200" };

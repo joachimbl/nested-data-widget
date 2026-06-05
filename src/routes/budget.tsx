@@ -886,9 +886,9 @@ function ColumnShell({
       exit={{ x: "100%", opacity: 0 }}
       transition={SHELL_TRANSITION}
       style={{ ...styleMode, minWidth: 0, scrollSnapAlign: isMobile ? "center" : "end", scrollSnapStop: "always" }}
-      className={`relative overflow-hidden ${bodyBg} ${borderClass}`}
+      className={`relative overflow-hidden h-full ${bodyBg} ${borderClass}`}
     >
-      <div className="min-w-0 w-full">
+      <div className="min-w-0 w-full h-full overflow-y-auto overscroll-contain">
         {children}
       </div>
     </motion.div>

@@ -65,12 +65,14 @@ export function CategoryPostsCarousel({
   onNavigate,
   ExploreRow,
   ReceiptList,
+  fullHeight = false,
 }: {
   categories: Category[];
   dreams?: Array<{ key: string; name: string; monthly: number; saved: number; target: number; deadline: string }>;
   onNavigate: (v: View) => void;
   ExploreRow: ComponentType<ExploreRowProps>;
   ReceiptList: ComponentType<ReceiptListProps>;
+  fullHeight?: boolean;
 }) {
   const [path, setPath] = useState<PathState>({});
   const isMobile = useIsMobile();

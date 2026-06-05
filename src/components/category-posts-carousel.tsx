@@ -805,3 +805,176 @@ function EditTargetDialog({
     </Dialog>
   );
 }
+
+function TagDialog({
+  state,
+  onClose,
+  allTags,
+  allReceipts,
+  lineTag,
+  onAssign,
+  onAddTag,
+}: {
+  state: { receipt: Receipt; lineIndex: number; tag: string } | null;
+  onClose: () => void;
+  allTags: string[];
+  allReceipts: Receipt[];
+  lineTag: (r: Receipt, i: number) => string | undefined;
+  onAssign: (tag: string) => void;
+  onAddTag: (tag: string) => void;
+}) {
+  const [newTag, setNewTag] = useState("");
+  useEffect(() => {
+    if (state) setNewTag("");
+  }, [state]);
+
+  const stats = useMemo(() => {
+    if (!state?.tag) return null;
+    const tag = state.tag;
+    type Hit = { receipt: Receipt; line: ReceiptLine };
+    const hits: Hit[] = [];
+    allReceipts.forEach((r) => {
+      r.lines.forEach((line, i) => {
+        if (lineTag(r, i) === tag) hits.push({ receipt: r, line });
+      });
+    });
+    const total = hits.reduce((s, h) => s + h.line.amount, 0);
+    const monthly = new Map<string, number>();
+    hits.forEach((h) => {
+      // parse "3/3-2026" -> "3-2026"
+      const m = h.receipt.date.match(/(\d+)\/(\d+)-(\d+)/);
+      const key = m ? `${m[2]}/${m[3]}` : h.receipt.date;
+      monthly.set(key, (monthly.get(key) ?? 0) + h.line.amount);
+    });
+    const months = Array.from(monthly.entries());
+    const maxM = Math.max(1, ...months.map(([, v]) => v));
+    return { hits, total, months, maxM };
+  }, [state, allReceipts, lineTag]);
+
+  return (
+    <Dialog open={!!state} onOpenChange={(o) => !o && onClose()}>
+      <DialogContent className="sm:max-w-md">
+        <DialogHeader>
+          <DialogTitle>
+            {state?.tag ? state.tag : "Tilføj mærke"}
+          </DialogTitle>
+        </DialogHeader>
+
+        {state && (
+          <div className="space-y-5">
+            {state.tag && stats && (
+              <div className="rounded-2xl border border-cream-200 bg-cream-50 p-3 space-y-3">
+                <div className="flex items-baseline justify-between">
+                  <span className="text-[11px] uppercase tracking-[0.16em] font-bold text-mint-950/60">
+                    Forbrug i alt
+                  </span>
+                  <span className="font-numeric tabular font-bold text-xl text-mint-950">
+                    {kr(stats.total)}
+                  </span>
+                </div>
+                <div className="text-[11px] font-bold text-mint-950/55">
+                  {stats.hits.length} vare{stats.hits.length === 1 ? "" : "r"} på tværs af {new Set(stats.hits.map((h) => h.receipt.vendor)).size} butik
+                </div>
+                {stats.months.length > 0 && (
+                  <div className="space-y-1">
+                    {stats.months.map(([m, v]) => (
+                      <div key={m} className="flex items-center gap-2">
+                        <span className="text-[10px] font-bold text-mint-950/60 w-12 font-numeric tabular">{m}</span>
+                        <div className="flex-1 h-2 rounded-full bg-cream-200 overflow-hidden">
+                          <div
+                            className="h-full bg-mint-950"
+                            style={{ width: `${(v / stats.maxM) * 100}%` }}
+                          />
+                        </div>
+                        <span className="text-[10px] font-bold text-mint-950 font-numeric tabular w-14 text-right">{kr(v)}</span>
+                      </div>
+                    ))}
+                  </div>
+                )}
+                <div className="pt-2 border-t border-cream-200 max-h-32 overflow-y-auto space-y-1">
+                  {stats.hits.slice(0, 12).map((h, i) => (
+                    <div key={i} className="flex items-center justify-between text-[12px]">
+                      <span className="text-mint-950/75 font-bold truncate">{h.line.label}</span>
+                      <span className="text-mint-950/50 font-bold text-[10px] ml-2 shrink-0">{h.receipt.vendor}</span>
+                      <span className="font-numeric tabular font-bold text-mint-950 ml-2 shrink-0">{kr(h.line.amount)}</span>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
+
+            <div className="space-y-2">
+              <label className="text-[11px] uppercase tracking-[0.16em] font-bold text-mint-950/60">
+                {state.tag ? "Skift mærke" : "Vælg mærke"}
+              </label>
+              <div className="flex flex-wrap gap-1.5">
+                {allTags.map((t) => {
+                  const active = t === state.tag;
+                  return (
+                    <button
+                      key={t}
+                      type="button"
+                      onClick={() => onAssign(t)}
+                      className={`px-2.5 py-1 rounded-full text-[11px] font-bold border transition-colors ${
+                        active
+                          ? "bg-mint-950 text-cream-50 border-mint-950"
+                          : "bg-transparent text-mint-950/70 border-cream-300 hover:bg-cream-50 hover:text-mint-950"
+                      }`}
+                    >
+                      {t}
+                    </button>
+                  );
+                })}
+              </div>
+
+              <div className="flex items-center gap-1.5 pt-1">
+                <input
+                  type="text"
+                  value={newTag}
+                  onChange={(e) => setNewTag(e.target.value.slice(0, 40))}
+                  onKeyDown={(e) => {
+                    if (e.key === "Enter") {
+                      e.preventDefault();
+                      const v = newTag.trim();
+                      if (!v) return;
+                      onAddTag(v);
+                      onAssign(v);
+                      setNewTag("");
+                    }
+                  }}
+                  maxLength={40}
+                  placeholder="Nyt mærke…"
+                  className="flex-1 rounded-full border border-dashed border-cream-300 bg-transparent px-3 py-1.5 text-[12px] font-bold text-mint-950 placeholder:text-mint-950/40 outline-none focus:border-mint-950 focus:bg-cream-50"
+                />
+                <button
+                  type="button"
+                  onClick={() => {
+                    const v = newTag.trim();
+                    if (!v) return;
+                    onAddTag(v);
+                    onAssign(v);
+                    setNewTag("");
+                  }}
+                  aria-label="Tilføj mærke"
+                  className="h-7 w-7 rounded-full bg-mint-950 hover:bg-mint-900 text-cream-50 flex items-center justify-center"
+                >
+                  <Plus className="h-3.5 w-3.5" />
+                </button>
+              </div>
+            </div>
+          </div>
+        )}
+
+        <DialogFooter>
+          <button
+            type="button"
+            onClick={onClose}
+            className="px-4 py-2 rounded-full bg-mint-950 hover:bg-mint-900 text-cream-50 text-sm font-bold inline-flex items-center gap-1.5"
+          >
+            <Check className="h-4 w-4" /> Færdig
+          </button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
+  );
+}

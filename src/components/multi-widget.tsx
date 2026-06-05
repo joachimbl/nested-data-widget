@@ -46,11 +46,14 @@ export type MultiWidgetProps = {
   /** Show / hide the dark overview slide. */
   showOverview?: boolean;
   /**
-   * Hero mode — render as a full-bleed band (edge-to-edge green background, no
-   * outer border-radius, no bottom gap to the next page section). Slides
-   * themselves keep their normal look.
+   * Hero mode — render as a full-bleed band (edge-to-edge background, no
+   * outer border-radius, no bottom gap to the next page section). The first
+   * slide becomes transparent so the hero background color shows through it;
+   * the white content slides reach the bottom edge of the hero band.
    */
   hero?: boolean;
+  /** Tailwind class(es) for the hero band background. Defaults to bg-mint-700. */
+  heroBg?: string;
   className?: string;
 };
 
@@ -63,6 +66,7 @@ export function MultiWidget({
   fullHeight = false,
   showOverview = true,
   hero = false,
+  heroBg = "bg-mint-700",
   className,
 }: MultiWidgetProps) {
   const isMobile = useIsMobile();

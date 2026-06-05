@@ -29,8 +29,8 @@ export const Route = createFileRoute("/budget")({
 });
 
 // ---------- formatters ----------
-export const kr = (n: number) => `${n.toLocaleString("da-DK")} kr.`;
-export const krShort = (n: number) => `${n.toLocaleString("da-DK")} kr`;
+export { kr, krShort } from "@/lib/budget-types";
+import { kr } from "@/lib/budget-types";
 
 // ---------- shared trend ----------
 const trend = (base: number, amp: number, spike = 0) =>

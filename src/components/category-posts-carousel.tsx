@@ -586,10 +586,16 @@ export function CategoryPostsCarousel({
 
       <div className="relative rounded-3xl border border-cream-300 bg-white overflow-hidden">
         {(() => {
-          const headSlide = slides[slides.length - 1] ?? slides[selectedIndex];
-          const back = headSlide?.onBack;
-          const edit = headSlide?.edit;
-          const tabTitle = headSlide?.tabTitle;
+          const findLast = <T,>(pick: (s: CarouselSlide) => T | undefined): T | undefined => {
+            for (let i = slides.length - 1; i >= 0; i--) {
+              const v = pick(slides[i]);
+              if (v !== undefined) return v;
+            }
+            return undefined;
+          };
+          const back = findLast((s) => s.onBack);
+          const edit = findLast((s) => s.edit);
+          const tabTitle = findLast((s) => s.tabTitle);
           return (
             <>
               {back && (

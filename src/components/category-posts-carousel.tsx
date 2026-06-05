@@ -73,6 +73,7 @@ export function CategoryPostsCarousel({
   ReceiptList: ComponentType<ReceiptListProps>;
 }) {
   const [path, setPath] = useState<PathState>({});
+  const isMobile = useIsMobile();
   const [emblaRef, emblaApi] = useEmblaCarousel({
     align: "start",
     containScroll: "keepSnaps",

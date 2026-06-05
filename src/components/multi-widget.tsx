@@ -54,6 +54,12 @@ export type MultiWidgetProps = {
   hero?: boolean;
   /** Tailwind class(es) for the hero band background. Defaults to bg-mint-700. */
   heroBg?: string;
+  /**
+   * Content rendered above the carousel on mobile only. Visually connected
+   * to the widget (no gap, shared rounded-top). Use this to surface the
+   * overview / hero info on mobile where the first slide is hidden.
+   */
+  mobileHeader?: React.ReactNode;
   className?: string;
 };
 
@@ -67,6 +73,7 @@ export function MultiWidget({
   showOverview = true,
   hero = false,
   heroBg = "bg-mint-700",
+  mobileHeader,
   className,
 }: MultiWidgetProps) {
   const isMobile = useIsMobile();
@@ -216,13 +223,20 @@ export function MultiWidget({
           </div>
         </div>
 
+        {mobileHeader && (
+          <div className="md:hidden rounded-t-3xl border border-cream-300 border-b-0 overflow-hidden">
+            {mobileHeader}
+          </div>
+        )}
         <div
           className={`relative overflow-hidden ${
             fullHeight
               ? "flex-1 min-h-0 flex"
               : hero
                 ? "rounded-3xl"
-                : "rounded-3xl border border-cream-300"
+                : mobileHeader
+                  ? "rounded-b-3xl md:rounded-3xl border border-t-0 md:border-t border-cream-300"
+                  : "rounded-3xl border border-cream-300"
           }`}
         >
         <div

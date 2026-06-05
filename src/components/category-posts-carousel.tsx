@@ -400,7 +400,21 @@ export function CategoryPostsCarousel({
         </div>
       </div>
 
-      <div className="rounded-3xl border border-cream-300 bg-white overflow-hidden">
+      <div className="relative rounded-3xl border border-cream-300 bg-white overflow-hidden">
+        {(() => {
+          const back = [...slides].reverse().find((s) => s.onBack)?.onBack;
+          if (!back) return null;
+          return (
+            <button
+              type="button"
+              onClick={back}
+              aria-label="Tilbage"
+              className="absolute top-2.5 left-2.5 z-10 h-8 w-8 rounded-full bg-cream-50/95 backdrop-blur border border-cream-300 hover:bg-cream-100 flex items-center justify-center text-mint-950 shadow-sm"
+            >
+              <ArrowLeft className="h-4 w-4" />
+            </button>
+          );
+        })()}
         <div className="overflow-hidden" ref={emblaRef}>
           <div className="flex h-[400px] items-stretch">
             {slides.map((s, idx) => (
@@ -411,23 +425,11 @@ export function CategoryPostsCarousel({
                 } ${s.variant === "dark" ? "bg-mint-950" : ""}`}
                 style={{ flexBasis: `min(${s.width}px, 100%)`, maxWidth: `${s.width}px` }}
               >
-                {(s.onBack || s.tabTitle) && (
-                  <div className="flex items-center gap-2 px-3 py-2.5 border-b border-cream-200 shrink-0">
-                    {s.onBack && (
-                      <button
-                        type="button"
-                        onClick={s.onBack}
-                        aria-label={`Tilbage til ${s.tabTitle ?? ""}`.trim()}
-                        className="h-7 w-7 rounded-full bg-cream-100 hover:bg-cream-200 flex items-center justify-center text-mint-950 shrink-0"
-                      >
-                        <ArrowLeft className="h-3.5 w-3.5" />
-                      </button>
-                    )}
-                    {s.tabTitle && (
-                      <div className="text-[11px] uppercase tracking-[0.16em] font-bold text-mint-950/60 truncate">
-                        {s.tabTitle}
-                      </div>
-                    )}
+                {s.tabTitle && (
+                  <div className="flex items-center gap-2 px-3 py-2.5 border-b border-cream-200 shrink-0 h-[49px]">
+                    <div className={`text-[11px] uppercase tracking-[0.16em] font-bold text-mint-950/60 truncate ${idx === 0 ? "pl-10" : ""}`}>
+                      {s.tabTitle}
+                    </div>
                   </div>
                 )}
                 <div className="min-w-0 flex-1 overflow-y-auto overscroll-contain">
@@ -438,6 +440,7 @@ export function CategoryPostsCarousel({
           </div>
         </div>
       </div>
+
     </section>
   );
 }

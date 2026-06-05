@@ -292,7 +292,7 @@ export function CategoryPostsCarousel({
     slides.push({
       key: `merged-${cat.key}`,
       tabTitle: catName(cat.key, cat.name),
-      onBack: () => setPath({ cat: cat.key }),
+      onBack: () => setPath(path.post ? { cat: cat.key } : {}),
       edit: {
         kind: "cat",
         key: cat.key,

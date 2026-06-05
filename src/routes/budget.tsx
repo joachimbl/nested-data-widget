@@ -1337,31 +1337,13 @@ export function CategoryPostsTabs({
               {columns.map((node, i) => {
                 const props = (node as React.ReactElement<ColumnShellBodyProps>).props;
                 const m = modeAt(i);
-                if (m === "secondary") {
-                  return (
-                    <motion.button
-                      key={(node as React.ReactElement).key ?? i}
-                      initial={{ opacity: 0, flexBasis: 0, flexGrow: 0, flexShrink: 0 }}
-                      animate={{ opacity: 1, flexBasis: 56, flexGrow: 0, flexShrink: 0 }}
-                      exit={{ opacity: 0, flexBasis: 0 }}
-                      transition={SHELL_TRANSITION}
-                      onClick={props.onTabClick}
-                      type="button"
-                      aria-label={`Tilbage til ${props.tabTitle ?? ""}`.trim()}
-                      style={{ minWidth: 0 }}
-                      className="relative h-full border-r border-cream-300 bg-cream-100 hover:bg-cream-200 transition-colors flex items-center justify-center text-mint-950 overflow-hidden"
-                    >
-                      <ArrowLeft className="w-5 h-5" />
-                    </motion.button>
-                  );
-                }
                 return (
                   <ColumnShell
                     key={(node as React.ReactElement).key ?? i}
                     first={i === 0}
                     isLast={i === columns.length - 1}
                     mode={m}
-                    title={props.tabTitle}
+                    tabTitle={props.tabTitle}
                     onTabClick={props.onTabClick}
                     variant={props.variant}
                   >

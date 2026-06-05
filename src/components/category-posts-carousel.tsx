@@ -400,18 +400,16 @@ export function CategoryPostsCarousel({
         </div>
       </div>
 
-      <div className="overflow-hidden" ref={emblaRef}>
-        <div className="flex gap-3 py-1 px-1 h-[400px] items-stretch">
-          {slides.map((s) => (
-            <div
-              key={s.key}
-              className="shrink-0 grow-0 h-full"
-              style={{ flexBasis: `min(${s.width}px, 100%)`, maxWidth: `${s.width}px` }}
-            >
+      <div className="rounded-3xl border border-cream-300 bg-white overflow-hidden">
+        <div className="overflow-hidden" ref={emblaRef}>
+          <div className="flex h-[400px] items-stretch">
+            {slides.map((s, idx) => (
               <div
-                className={`h-full rounded-3xl border border-cream-300 overflow-hidden flex flex-col ${
-                  s.variant === "dark" ? "bg-mint-950" : "bg-white"
-                }`}
+                key={s.key}
+                className={`shrink-0 grow-0 h-full flex flex-col ${
+                  idx > 0 ? "border-l border-cream-200" : ""
+                } ${s.variant === "dark" ? "bg-mint-950" : ""}`}
+                style={{ flexBasis: `min(${s.width}px, 100%)`, maxWidth: `${s.width}px` }}
               >
                 {(s.onBack || s.tabTitle) && (
                   <div className="flex items-center gap-2 px-3 py-2.5 border-b border-cream-200 shrink-0">
@@ -436,8 +434,8 @@ export function CategoryPostsCarousel({
                   {s.content}
                 </div>
               </div>
-            </div>
-          ))}
+            ))}
+          </div>
         </div>
       </div>
     </section>

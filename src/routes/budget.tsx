@@ -886,9 +886,9 @@ function ColumnShell({
       exit={{ x: "100%", opacity: 0 }}
       transition={SHELL_TRANSITION}
       style={{ ...styleMode, minWidth: 0, scrollSnapAlign: isMobile ? "center" : "end", scrollSnapStop: "always" }}
-      className={`relative overflow-hidden ${bodyBg} ${borderClass}`}
+      className={`relative overflow-hidden h-full ${bodyBg} ${borderClass}`}
     >
-      <div className="min-w-0 w-full">
+      <div className="min-w-0 w-full h-full overflow-y-auto overscroll-contain">
         {children}
       </div>
     </motion.div>
@@ -1286,10 +1286,10 @@ function CategoryPostsTabs({
       </div>
 
       <LayoutGroup>
-        <div className="bg-cream-50 rounded-3xl border border-cream-300 overflow-hidden">
+        <div className="bg-cream-50 rounded-3xl border border-cream-300 overflow-hidden h-[640px]">
           <div
             ref={scrollerRef}
-            className="flex overflow-x-auto scroll-smooth overscroll-x-contain"
+            className="flex h-full overflow-x-auto scroll-smooth overscroll-x-contain"
             style={{ scrollSnapType: "x mandatory", WebkitOverflowScrolling: "touch" }}
           >
             <AnimatePresence initial={false} mode="popLayout">

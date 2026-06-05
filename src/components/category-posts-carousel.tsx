@@ -425,7 +425,7 @@ export function CategoryPostsCarousel({
                 className={`shrink-0 grow-0 h-full flex flex-col ${
                   idx > 0 ? "border-l border-cream-200" : ""
                 } ${s.variant === "dark" ? "bg-mint-950" : ""}`}
-                style={{ flexBasis: `min(${s.width}px, 100%)`, maxWidth: `${s.width}px` }}
+                style={{ flex: "0 0 clamp(50%, 360px, 100%)" }}
               >
                 <div className="min-w-0 flex-1 overflow-y-auto overscroll-contain">
                   {s.content}

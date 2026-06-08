@@ -445,7 +445,7 @@ export function StatusPill({ status }: { status: Status }) {
 }
 
 // ---------- main ----------
-export function BudgetPage() {
+export function BudgetPage({ hideOverview = false }: { hideOverview?: boolean }) {
   const [view, setView] = useState<View>({ level: "overview" });
   // Lokale justeringer (rebalance + faste betalinger). Holdes pr. side.
   const [catBudget, setCatBudget] = useState<Record<string, number>>({});

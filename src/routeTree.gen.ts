@@ -9,6 +9,7 @@
 // Additionally, you should also exclude this file from your linter and/or formatter to prevent it from being checked or modified.
 
 import { Route as rootRouteImport } from './routes/__root'
+import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as DemoSidenavRouteImport } from './routes/demo.sidenav'
 import { Route as DemoResponsiveRouteImport } from './routes/demo.responsive'
@@ -19,6 +20,11 @@ import { Route as DemoInlineRouteImport } from './routes/demo.inline'
 import { Route as DemoHeroRouteImport } from './routes/demo.hero'
 import { Route as DemoFullpageRouteImport } from './routes/demo.fullpage'
 
+const SitemapDotxmlRoute = SitemapDotxmlRouteImport.update({
+  id: '/sitemap.xml',
+  path: '/sitemap.xml',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
@@ -67,6 +73,7 @@ const DemoFullpageRoute = DemoFullpageRouteImport.update({
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/sitemap.xml': typeof SitemapDotxmlRoute
   '/demo/fullpage': typeof DemoFullpageRoute
   '/demo/hero': typeof DemoHeroRoute
   '/demo/inline': typeof DemoInlineRoute
@@ -78,6 +85,7 @@ export interface FileRoutesByFullPath {
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/sitemap.xml': typeof SitemapDotxmlRoute
   '/demo/fullpage': typeof DemoFullpageRoute
   '/demo/hero': typeof DemoHeroRoute
   '/demo/inline': typeof DemoInlineRoute
@@ -90,6 +98,7 @@ export interface FileRoutesByTo {
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/sitemap.xml': typeof SitemapDotxmlRoute
   '/demo/fullpage': typeof DemoFullpageRoute
   '/demo/hero': typeof DemoHeroRoute
   '/demo/inline': typeof DemoInlineRoute
@@ -103,6 +112,7 @@ export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
+    | '/sitemap.xml'
     | '/demo/fullpage'
     | '/demo/hero'
     | '/demo/inline'
@@ -114,6 +124,7 @@ export interface FileRouteTypes {
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
+    | '/sitemap.xml'
     | '/demo/fullpage'
     | '/demo/hero'
     | '/demo/inline'
@@ -125,6 +136,7 @@ export interface FileRouteTypes {
   id:
     | '__root__'
     | '/'
+    | '/sitemap.xml'
     | '/demo/fullpage'
     | '/demo/hero'
     | '/demo/inline'
@@ -137,6 +149,7 @@ export interface FileRouteTypes {
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  SitemapDotxmlRoute: typeof SitemapDotxmlRoute
   DemoFullpageRoute: typeof DemoFullpageRoute
   DemoHeroRoute: typeof DemoHeroRoute
   DemoInlineRoute: typeof DemoInlineRoute
@@ -149,6 +162,13 @@ export interface RootRouteChildren {
 
 declare module '@tanstack/react-router' {
   interface FileRoutesByPath {
+    '/sitemap.xml': {
+      id: '/sitemap.xml'
+      path: '/sitemap.xml'
+      fullPath: '/sitemap.xml'
+      preLoaderRoute: typeof SitemapDotxmlRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/': {
       id: '/'
       path: '/'
@@ -217,6 +237,7 @@ declare module '@tanstack/react-router' {
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  SitemapDotxmlRoute: SitemapDotxmlRoute,
   DemoFullpageRoute: DemoFullpageRoute,
   DemoHeroRoute: DemoHeroRoute,
   DemoInlineRoute: DemoInlineRoute,

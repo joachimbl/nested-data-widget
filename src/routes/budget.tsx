@@ -19,6 +19,7 @@ import { Accordion, AccordionItem, AccordionTrigger, AccordionContent } from "@/
 import { useIsMobile } from "@/hooks/use-mobile";
 import { CategoryPostsCarousel } from "@/components/category-posts-carousel";
 import { DreamsMultiWidget } from "@/components/dreams-multi-widget";
+import { BudgetNav, BudgetBottomNav } from "@/components/budget-nav";
 
 export const Route = createFileRoute("/budget")({
   head: () => ({
@@ -512,18 +513,14 @@ function BudgetPage() {
       <header className="border-b border-cream-300 bg-white/70 backdrop-blur sticky top-0 z-20">
         <div className="mx-auto max-w-6xl px-6 py-4 flex items-center justify-between gap-4">
           <Link to="/" className="font-display text-xl tracking-tight font-bold">myntr.</Link>
-          <nav className="flex items-center gap-1 text-sm font-bold">
-            <Link to="/dashboard" className="px-3 py-1.5 rounded-full hover:bg-cream-100 text-mint-950/70">Dashboard</Link>
-            <Link to="/budget" className="px-3 py-1.5 rounded-full bg-mint-950 text-cream-50">Budget</Link>
-            <Link to="/styleguide" className="px-3 py-1.5 rounded-full hover:bg-cream-100 text-mint-950/70">Design</Link>
-          </nav>
+          <BudgetNav />
         </div>
         <div className="mx-auto max-w-6xl px-6 pb-3">
           <Breadcrumb view={view} setView={setView} cat={cat} post={post} item={item} />
         </div>
       </header>
 
-      <main className="mx-auto max-w-6xl px-6 py-10">
+      <main className="mx-auto max-w-6xl px-6 py-10 pb-24 md:pb-10">
         {view.level === "overview" && (
           <OverviewView
             categories={effCategories}
@@ -562,6 +559,7 @@ function BudgetPage() {
           <ReceiptView receipt={receipt} cat={cat} post={post} item={item} onBack={() => setView({ level: "item", cat: cat.key, post: post.key, item: item.key })} />
         )}
       </main>
+      <BudgetBottomNav />
     </div>
   );
 }

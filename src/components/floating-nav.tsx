@@ -27,7 +27,7 @@ export function FloatingNav() {
         onClick={() => setOpen(!open)}
         aria-label={open ? "Luk navigation" : "Åbn navigation"}
         aria-expanded={open}
-        className="fixed bottom-6 right-6 z-[100] h-14 w-14 rounded-full bg-mint-950 text-cream-50 shadow-[0_8px_30px_-8px_rgba(2,44,34,0.45)] flex items-center justify-center transition-all hover:scale-[1.06] active:scale-95"
+        className="fixed bottom-20 md:bottom-6 right-6 z-[100] h-14 w-14 rounded-full bg-mint-950 text-cream-50 shadow-[0_8px_30px_-8px_rgba(2,44,34,0.45)] flex items-center justify-center transition-all hover:scale-[1.06] active:scale-95"
       >
         {open ? <X className="h-6 w-6" /> : <Menu className="h-6 w-6" />}
       </button>
@@ -39,7 +39,7 @@ export function FloatingNav() {
             onClick={() => setOpen(false)}
             aria-hidden="true"
           />
-          <nav className="fixed bottom-24 right-6 z-[95] w-56 bg-white rounded-2xl shadow-[0_20px_50px_-12px_rgba(2,44,34,0.25)] border border-mint-950/5 overflow-hidden">
+          <nav className="fixed bottom-[9.5rem] md:bottom-24 right-6 z-[95] w-56 bg-white rounded-2xl shadow-[0_20px_50px_-12px_rgba(2,44,34,0.25)] border border-mint-950/5 overflow-hidden">
             <div className="px-4 py-3 border-b border-mint-950/5">
               <span className="text-[10px] font-bold uppercase tracking-[0.2em] text-mint-950/50">
                 Undersider

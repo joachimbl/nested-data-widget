@@ -320,7 +320,7 @@ export function MultiWidget({
             fullHeight
               ? "flex-1 min-h-0 flex"
               : hero
-                ? "rounded-3xl"
+                ? ""
                 : mobileHeader
                   ? "rounded-b-3xl md:rounded-3xl border border-t-0 md:border-t border-slate-200"
                   : "rounded-3xl border border-slate-200"

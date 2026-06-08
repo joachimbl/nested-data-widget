@@ -242,7 +242,9 @@ function Onboarding() {
   }
 
   return (
-    <div className="min-h-dvh bg-cream-100 text-foreground flex flex-col">
+    <div className="min-h-screen flex bg-cream-100 text-foreground">
+      <AppSidebar />
+      <div className="flex-1 min-w-0 flex flex-col pb-16 md:pb-0">
       {/* Top chrome */}
       <header className="px-4 sm:px-8 py-4 flex items-center justify-between">
         <Link to="/" className="flex items-center text-mint-950">

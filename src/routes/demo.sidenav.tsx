@@ -261,7 +261,7 @@ function SidenavDemo() {
                 hasSelection={section !== null}
                 onPrev={onPrev}
                 fullHeight
-                showCover={false}
+              
               />
             </div>
           </div>

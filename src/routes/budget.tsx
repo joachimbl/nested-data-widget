@@ -1613,8 +1613,7 @@ function OverviewView({
       <OverviewInsights categories={cats} onPick={onPick} />
       
       <UnexpectedPanel categories={cats} onNavigate={onNavigate} />
-      <ServiceDeductionSuggestion categories={cats} onNavigate={onNavigate} />
-      <RebalancePanel categories={cats} onApply={onRebalance} />
+
     </div>
   );
 }
@@ -2657,7 +2656,7 @@ function MyntrSuggestion({
 // =================================================================
 // RebalancePanel — forslag baseret på 12 mdr. snit
 // =================================================================
-function RebalancePanel({
+export function RebalancePanel({
   categories: cats,
   onApply,
 }: {
@@ -3800,7 +3799,7 @@ function findDeductions(cats: Category[]): DeductionMatch[] {
   return out;
 }
 
-function ServiceDeductionSuggestion({
+export function ServiceDeductionSuggestion({
   categories: cats,
   onNavigate,
 }: {

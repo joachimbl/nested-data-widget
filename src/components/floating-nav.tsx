@@ -39,7 +39,7 @@ export function FloatingNav() {
             onClick={() => setOpen(false)}
             aria-hidden="true"
           />
-          <nav className="fixed bottom-24 right-6 z-[95] w-56 bg-white rounded-2xl shadow-[0_20px_50px_-12px_rgba(2,44,34,0.25)] border border-mint-950/5 overflow-hidden">
+          <nav className="fixed bottom-[9.5rem] md:bottom-24 right-6 z-[95] w-56 bg-white rounded-2xl shadow-[0_20px_50px_-12px_rgba(2,44,34,0.25)] border border-mint-950/5 overflow-hidden">
             <div className="px-4 py-3 border-b border-mint-950/5">
               <span className="text-[10px] font-bold uppercase tracking-[0.2em] text-mint-950/50">
                 Undersider

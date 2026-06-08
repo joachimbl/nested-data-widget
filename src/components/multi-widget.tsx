@@ -339,11 +339,12 @@ export function MultiWidget({
           >
             <div className={`flex items-stretch ${fullHeight ? "h-full" : "h-[440px]"}`}>
               {slides.map((s, idx) => {
+                const desktopSize: MultiWidgetSlideSize = s.size ?? (s.wide ? "2/3" : "1/3");
+                const desktopClass = DESKTOP_SIZE_CLASS[desktopSize];
+                // Mobile: basis-full (default). Small tablet: 1/2. Desktop: per-slide size.
                 const widthClass = s.hideOnNarrow
-                  ? "hidden @[640px]:flex @[640px]:basis-1/2 @[960px]:basis-2/3"
-                  : s.wide
-                    ? "flex @[640px]:basis-1/2 @[960px]:basis-2/3"
-                    : "flex @[640px]:basis-1/2 @[960px]:basis-1/3";
+                  ? `hidden @[640px]:flex @[640px]:basis-1/2 ${desktopClass}`
+                  : `flex @[640px]:basis-1/2 ${desktopClass}`;
                 const hasHeader = !!(s.onBack || s.onEdit || s.tabTitle);
                 const isHero = idx === 0 && !isMobile && showOverview;
                 return (

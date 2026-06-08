@@ -6,7 +6,7 @@ import {
   Compass,
   LayoutGrid,
   Sparkles,
-  Layers,
+  // (Layers removed — no longer used)
   Rocket,
   Palette,
   PartyPopper,

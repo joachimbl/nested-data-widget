@@ -40,7 +40,7 @@ function ErrorComponent({ error, reset }: { error: Error; reset: () => void }) {
     <div className="flex min-h-screen items-center justify-center bg-white px-4">
       <div className="max-w-md text-center">
         <h1 className="text-xl font-semibold text-slate-900">This page didn't load</h1>
-        <p className="mt-2 text-sm text-slate-600">{error.message}</p>
+        <p className="mt-2 text-sm text-slate-600">Something went wrong. Please try refreshing the page.</p>
         <div className="mt-6 flex justify-center gap-2">
           <button
             onClick={() => {

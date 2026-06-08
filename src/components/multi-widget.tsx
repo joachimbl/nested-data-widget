@@ -78,8 +78,13 @@ export type MultiWidgetProps = {
   onPrev: () => void;
   /** Fill the parent's height instead of using the default 440px card. */
   fullHeight?: boolean;
-  /** Show / hide the dark overview slide (the first slide). */
-  showOverview?: boolean;
+  /**
+   * Show / hide the cover slide (the first slide). When true (default), the
+   * first slide is shown in the carousel on desktop and — if it has
+   * `hideOnNarrow` — automatically rendered as a block above the widget on
+   * mobile (unless an explicit `mobileHeader` is provided).
+   */
+  showCover?: boolean;
   /**
    * Hero mode — render as a full-bleed band (edge-to-edge background, no
    * outer border-radius). The first slide becomes transparent so the hero
@@ -90,8 +95,8 @@ export type MultiWidgetProps = {
   heroBg?: string;
   /**
    * Content rendered above the carousel on mobile only. Visually connected
-   * to the widget (no gap, shared rounded-top). Use this to surface the
-   * overview / hero info on mobile where the first slide is hidden.
+   * to the widget (no gap, shared rounded-top). Overrides the automatic
+   * mobile cover block.
    */
   mobileHeader?: React.ReactNode;
   className?: string;
@@ -117,13 +122,28 @@ export function MultiWidget({
   hasSelection,
   onPrev,
   fullHeight = false,
-  showOverview = true,
+  showCover = true,
   hero = false,
   heroBg = "bg-slate-900",
   mobileHeader,
   className,
 }: MultiWidgetProps) {
   const isMobile = useIsMobile();
+  const coverSlide = showCover ? slides[0] ?? null : null;
+  const displaySlides = showCover ? slides : slides.slice(1);
+  const autoMobileHeader =
+    !mobileHeader && coverSlide && coverSlide.hideOnNarrow ? coverSlide : null;
+  const effectiveMobileHeader =
+    mobileHeader ??
+    (autoMobileHeader ? (
+      <div
+        className={
+          autoMobileHeader.variant === "dark" ? "bg-slate-900 text-white" : "bg-white"
+        }
+      >
+        {autoMobileHeader.content}
+      </div>
+    ) : null);
   const [emblaRef, emblaApi] = useEmblaCarousel({
     align: "start",
     containScroll: "keepSnaps",
@@ -213,8 +233,8 @@ export function MultiWidget({
   }, [emblaApi]);
 
   // Re-snap when the number / shape of slides changes (drill-in/out).
-  const slidesLen = slides.length;
-  const widthSig = slides
+  const slidesLen = displaySlides.length;
+  const widthSig = displaySlides
     .map((s) => `${s.hideOnNarrow ? "h" : "v"}:${s.size ?? (s.wide ? "2/3" : "1/3")}`)
     .join("|");
   const prevLenRef = useRef(slidesLen);
@@ -280,9 +300,9 @@ export function MultiWidget({
     >
       <div className={`${heroInner} ${hero ? "space-y-3" : ""}`}>
 
-        {mobileHeader && (
+        {effectiveMobileHeader && (
           <div className="md:hidden rounded-t-3xl border border-slate-200 border-b-0 overflow-hidden">
-            {mobileHeader}
+            {effectiveMobileHeader}
           </div>
         )}
         <div
@@ -291,7 +311,7 @@ export function MultiWidget({
               ? "flex-1 min-h-0 flex"
               : hero
                 ? ""
-                : mobileHeader
+                : effectiveMobileHeader
                   ? "rounded-b-3xl md:rounded-3xl border border-t-0 md:border-t border-slate-200"
                   : "rounded-3xl border border-slate-200"
           }`}
@@ -313,7 +333,7 @@ export function MultiWidget({
             }}
           >
             <div className={`flex items-stretch ${fullHeight ? "h-full" : "h-[440px]"}`}>
-              {slides.map((s, idx) => {
+              {displaySlides.map((s, idx) => {
                 const desktopSize: MultiWidgetSlideSize = s.size ?? (s.wide ? "2/3" : "1/3");
                 const desktopClass = DESKTOP_SIZE_CLASS[desktopSize];
                 // Mobile: basis-full (default). Small tablet: 1/2. Desktop: per-slide size.
@@ -321,7 +341,7 @@ export function MultiWidget({
                   ? `hidden @[640px]:flex @[640px]:basis-1/2 ${desktopClass}`
                   : `flex @[640px]:basis-1/2 ${desktopClass}`;
                 const hasHeader = !!(s.onBack || s.onEdit || s.tabTitle);
-                const isHero = idx === 0 && !isMobile && showOverview;
+                const isHero = idx === 0 && !isMobile && showCover;
                 return (
                   <div
                     key={s.key}

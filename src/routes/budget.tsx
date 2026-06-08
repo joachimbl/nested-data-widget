@@ -1613,8 +1613,7 @@ function OverviewView({
       <OverviewInsights categories={cats} onPick={onPick} />
       
       <UnexpectedPanel categories={cats} onNavigate={onNavigate} />
-      <ServiceDeductionSuggestion categories={cats} onNavigate={onNavigate} />
-      <RebalancePanel categories={cats} onApply={onRebalance} />
+
     </div>
   );
 }

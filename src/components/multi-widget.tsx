@@ -218,7 +218,9 @@ export function MultiWidget({
 
   // Re-snap when the number / shape of slides changes (drill-in/out).
   const slidesLen = slides.length;
-  const widthSig = slides.map((s) => (s.hideOnNarrow ? "h" : s.wide ? "b" : "s")).join("|");
+  const widthSig = slides
+    .map((s) => `${s.hideOnNarrow ? "h" : "v"}:${s.size ?? (s.wide ? "2/3" : "1/3")}`)
+    .join("|");
   const prevLenRef = useRef(slidesLen);
   const prevSigRef = useRef(widthSig);
   useEffect(() => {

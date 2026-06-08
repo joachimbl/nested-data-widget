@@ -19,6 +19,13 @@ import { ArrowLeft, ArrowRight, MoreHorizontal } from "lucide-react";
  * flag, and an `onPrev` handler.
  */
 
+/**
+ * Desktop slide width, expressed as a fraction of the widget container.
+ * Applied at the @[960px] container breakpoint. Mobile is always full width;
+ * small tablet (@[640px]) is always 1/2.
+ */
+export type MultiWidgetSlideSize = "1/4" | "1/3" | "1/2" | "2/3" | "3/4" | "full";
+
 export type MultiWidgetSlide = {
   /** Stable react key for this slide. */
   key: string;
@@ -32,12 +39,26 @@ export type MultiWidgetSlide = {
   editLabel?: string;
   /** Dark variant (used for hero / overview slides). */
   variant?: "default" | "dark";
-  /** Wide slide (≈ 2/3 of the widget on desktop). Default is narrow (≈ 1/3). */
+  /**
+   * Desktop slide width (applied at @[960px]). Defaults to "1/3".
+   * Mobile is always full width; small tablet (@[640px]) is always 1/2.
+   */
+  size?: MultiWidgetSlideSize;
+  /** Shortcut for `size: "2/3"`. Kept for backward compatibility. */
   wide?: boolean;
   /** Hide this slide on narrow containers (used by the overview slide). */
   hideOnNarrow?: boolean;
   /** Arbitrary react content rendered inside the slide body. */
   content: React.ReactNode;
+};
+
+const DESKTOP_SIZE_CLASS: Record<MultiWidgetSlideSize, string> = {
+  "1/4": "@[960px]:basis-1/4",
+  "1/3": "@[960px]:basis-1/3",
+  "1/2": "@[960px]:basis-1/2",
+  "2/3": "@[960px]:basis-2/3",
+  "3/4": "@[960px]:basis-3/4",
+  full: "@[960px]:basis-full",
 };
 
 export type MultiWidgetProps = {
@@ -197,7 +218,9 @@ export function MultiWidget({
 
   // Re-snap when the number / shape of slides changes (drill-in/out).
   const slidesLen = slides.length;
-  const widthSig = slides.map((s) => (s.hideOnNarrow ? "h" : s.wide ? "b" : "s")).join("|");
+  const widthSig = slides
+    .map((s) => `${s.hideOnNarrow ? "h" : "v"}:${s.size ?? (s.wide ? "2/3" : "1/3")}`)
+    .join("|");
   const prevLenRef = useRef(slidesLen);
   const prevSigRef = useRef(widthSig);
   useEffect(() => {
@@ -318,11 +341,12 @@ export function MultiWidget({
           >
             <div className={`flex items-stretch ${fullHeight ? "h-full" : "h-[440px]"}`}>
               {slides.map((s, idx) => {
+                const desktopSize: MultiWidgetSlideSize = s.size ?? (s.wide ? "2/3" : "1/3");
+                const desktopClass = DESKTOP_SIZE_CLASS[desktopSize];
+                // Mobile: basis-full (default). Small tablet: 1/2. Desktop: per-slide size.
                 const widthClass = s.hideOnNarrow
-                  ? "hidden @[640px]:flex @[640px]:basis-1/2 @[960px]:basis-2/3"
-                  : s.wide
-                    ? "flex @[640px]:basis-1/2 @[960px]:basis-2/3"
-                    : "flex @[640px]:basis-1/2 @[960px]:basis-1/3";
+                  ? `hidden @[640px]:flex @[640px]:basis-1/2 ${desktopClass}`
+                  : `flex @[640px]:basis-1/2 ${desktopClass}`;
                 const hasHeader = !!(s.onBack || s.onEdit || s.tabTitle);
                 const isHero = idx === 0 && !isMobile && showOverview;
                 return (

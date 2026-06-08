@@ -1,54 +1,54 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { DocsLayout } from "@/components/docs-layout";
 import { MultiWidget } from "@/components/multi-widget";
+import { useBudgetSlides } from "@/components/demo-data";
 
 export const Route = createFileRoute("/demo/inline")({ component: InlineDemo });
 
 function InlineDemo() {
+  const { slides, hasSelection, onPrev } = useBudgetSlides();
   return (
     <DocsLayout>
-      <div className="mx-auto max-w-6xl px-6 py-10 space-y-6">
-        <h1 className="text-3xl font-bold tracking-tight">Inline widget</h1>
-        <p className="text-slate-600">
-          Default mode: a 440px-tall rounded card. Sits inline in normal page flow alongside
-          other content.
-        </p>
+      <div className="mx-auto max-w-4xl px-6 py-10 space-y-6">
+        <header>
+          <div className="text-xs font-bold uppercase tracking-[0.18em] text-slate-500">
+            Inline · budgeting
+          </div>
+          <h1 className="mt-2 text-3xl font-bold tracking-tight">Budget categories</h1>
+          <p className="mt-2 text-slate-600">
+            A drill-down widget sitting in the middle of a normal article. Click a category, then a
+            transaction. The widget keeps its own scroll, the page keeps its own scroll.
+          </p>
+        </header>
 
-        <article className="prose max-w-none">
-          <p className="text-slate-700">
-            Some body text above the widget. The widget is just a regular block element here. It
-            doesn't take over the page — it's part of the document flow, with its own
-            scroll-handling for the slide content.
+        <article className="prose max-w-none text-slate-700 leading-relaxed">
+          <p>
+            November was a busy month — Diwali, two weekend trips, the new espresso machine. The
+            real story is in the categories, so let's pull them up.
           </p>
         </article>
 
         <MultiWidget
-          eyebrow="Inline"
-          title="Card-mode widget"
-          hasSelection={false}
-          onPrev={() => {}}
-          showOverview={false}
-          slides={[
-            { key: "a", tabTitle: "Intro", content: <Body>This is the default inline mode.</Body> },
-            { key: "b", tabTitle: "Specs", content: <Body>Height is fixed to 440px.</Body> },
-            { key: "c", tabTitle: "More", content: <Body>Border, rounded-3xl corners.</Body> },
-          ]}
+          eyebrow="November"
+          title="Where the money went"
+          slides={slides}
+          hasSelection={hasSelection}
+          onPrev={onPrev}
         />
 
-        <article className="prose max-w-none">
-          <p className="text-slate-700">
-            More body text below. Notice the widget never escapes its container.
+        <article className="prose max-w-none text-slate-700 leading-relaxed">
+          <p>
+            Body text continues below. The widget is just a block element — it's nested in the
+            same max-width column as the rest of the prose, with its own border and rounded
+            corners. This is the default "inline" mode.
+          </p>
+          <p>
+            Try resizing your browser: on mobile the slides fill the full width, on tablet they
+            switch to two side-by-side, and on desktop the widget shows the dark overview slide
+            with the categories and a wide detail slide.
           </p>
         </article>
       </div>
     </DocsLayout>
-  );
-}
-
-function Body({ children }: { children: React.ReactNode }) {
-  return (
-    <div className="p-6">
-      <p className="text-slate-700">{children}</p>
-    </div>
   );
 }

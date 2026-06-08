@@ -11,6 +11,7 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as WrappedRouteImport } from './routes/wrapped'
 import { Route as StyleguideRouteImport } from './routes/styleguide'
+import { Route as SavingsTipsRouteImport } from './routes/savings-tips'
 import { Route as OnboardingRouteImport } from './routes/onboarding'
 import { Route as DreamsRouteImport } from './routes/dreams'
 import { Route as DashboardRouteImport } from './routes/dashboard'
@@ -30,6 +31,11 @@ const WrappedRoute = WrappedRouteImport.update({
 const StyleguideRoute = StyleguideRouteImport.update({
   id: '/styleguide',
   path: '/styleguide',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SavingsTipsRoute = SavingsTipsRouteImport.update({
+  id: '/savings-tips',
+  path: '/savings-tips',
   getParentRoute: () => rootRouteImport,
 } as any)
 const OnboardingRoute = OnboardingRouteImport.update({
@@ -91,6 +97,7 @@ export interface FileRoutesByFullPath {
   '/dashboard': typeof DashboardRoute
   '/dreams': typeof DreamsRoute
   '/onboarding': typeof OnboardingRoute
+  '/savings-tips': typeof SavingsTipsRoute
   '/styleguide': typeof StyleguideRoute
   '/wrapped': typeof WrappedRoute
   '/budget/juster': typeof BudgetJusterRoute
@@ -105,6 +112,7 @@ export interface FileRoutesByTo {
   '/dashboard': typeof DashboardRoute
   '/dreams': typeof DreamsRoute
   '/onboarding': typeof OnboardingRoute
+  '/savings-tips': typeof SavingsTipsRoute
   '/styleguide': typeof StyleguideRoute
   '/wrapped': typeof WrappedRoute
   '/budget/juster': typeof BudgetJusterRoute
@@ -120,6 +128,7 @@ export interface FileRoutesById {
   '/dashboard': typeof DashboardRoute
   '/dreams': typeof DreamsRoute
   '/onboarding': typeof OnboardingRoute
+  '/savings-tips': typeof SavingsTipsRoute
   '/styleguide': typeof StyleguideRoute
   '/wrapped': typeof WrappedRoute
   '/budget_/juster': typeof BudgetJusterRoute
@@ -136,6 +145,7 @@ export interface FileRouteTypes {
     | '/dashboard'
     | '/dreams'
     | '/onboarding'
+    | '/savings-tips'
     | '/styleguide'
     | '/wrapped'
     | '/budget/juster'
@@ -150,6 +160,7 @@ export interface FileRouteTypes {
     | '/dashboard'
     | '/dreams'
     | '/onboarding'
+    | '/savings-tips'
     | '/styleguide'
     | '/wrapped'
     | '/budget/juster'
@@ -164,6 +175,7 @@ export interface FileRouteTypes {
     | '/dashboard'
     | '/dreams'
     | '/onboarding'
+    | '/savings-tips'
     | '/styleguide'
     | '/wrapped'
     | '/budget_/juster'
@@ -179,6 +191,7 @@ export interface RootRouteChildren {
   DashboardRoute: typeof DashboardRoute
   DreamsRoute: typeof DreamsRoute
   OnboardingRoute: typeof OnboardingRoute
+  SavingsTipsRoute: typeof SavingsTipsRoute
   StyleguideRoute: typeof StyleguideRoute
   WrappedRoute: typeof WrappedRoute
   BudgetJusterRoute: typeof BudgetJusterRoute
@@ -200,6 +213,13 @@ declare module '@tanstack/react-router' {
       path: '/styleguide'
       fullPath: '/styleguide'
       preLoaderRoute: typeof StyleguideRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/savings-tips': {
+      id: '/savings-tips'
+      path: '/savings-tips'
+      fullPath: '/savings-tips'
+      preLoaderRoute: typeof SavingsTipsRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/onboarding': {
@@ -283,6 +303,7 @@ const rootRouteChildren: RootRouteChildren = {
   DashboardRoute: DashboardRoute,
   DreamsRoute: DreamsRoute,
   OnboardingRoute: OnboardingRoute,
+  SavingsTipsRoute: SavingsTipsRoute,
   StyleguideRoute: StyleguideRoute,
   WrappedRoute: WrappedRoute,
   BudgetJusterRoute: BudgetJusterRoute,
@@ -292,3 +313,13 @@ const rootRouteChildren: RootRouteChildren = {
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
   ._addFileTypes<FileRouteTypes>()
+
+import type { getRouter } from './router.tsx'
+import type { startInstance } from './start.ts'
+declare module '@tanstack/react-start' {
+  interface Register {
+    ssr: true
+    router: Awaited<ReturnType<typeof getRouter>>
+    config: Awaited<ReturnType<typeof startInstance.getOptions>>
+  }
+}

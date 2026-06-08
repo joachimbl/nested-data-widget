@@ -1607,6 +1607,15 @@ function SavingsPotential() {
           Du har set alle forslag. Vi finder nye i næste uge ✨
         </div>
       )}
+
+      <div className="mt-5 flex justify-end">
+        <Link
+          to="/savings-tips"
+          className="inline-flex items-center gap-1.5 text-sm font-bold text-mint-700 hover:text-mint-900"
+        >
+          Se alle spare tips <ArrowUpRight className="h-3.5 w-3.5" />
+        </Link>
+      </div>
     </section>
   );
 }

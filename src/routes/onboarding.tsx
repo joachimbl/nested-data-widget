@@ -20,6 +20,8 @@ import {
   Plus,
 } from "@/components/icon";
 import myntrLogo from "@/assets/myntr-wordmark.svg";
+import { AppSidebar } from "@/components/app-sidebar";
+import { AppBottomNav } from "@/components/app-bottom-nav";
 
 export const Route = createFileRoute("/onboarding")({
   head: () => ({

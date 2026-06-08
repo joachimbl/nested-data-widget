@@ -13,6 +13,7 @@ import {
   PartyPopper,
   Component,
   Calendar,
+  Sliders,
   ChevronDown,
   type LucideIcon,
 } from "lucide-react";

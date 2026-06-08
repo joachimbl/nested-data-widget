@@ -1606,7 +1606,7 @@ function SavingsPotential() {
   );
 }
 
-function SwapCard({ s, accepted, onAccept, onDismiss }: {
+export function SwapCard({ s, accepted, onAccept, onDismiss }: {
   s: Swap; accepted: boolean; onAccept: () => void; onDismiss: () => void;
 }) {
   const monthly = (s.fromPrice - s.toPrice) * s.freq;

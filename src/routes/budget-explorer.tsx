@@ -16,7 +16,7 @@ export const Route = createFileRoute("/budget-explorer")({
 function BudgetExplorerPage() {
   return (
     <div className="h-screen w-screen flex flex-col bg-cream-50 text-mint-950 overflow-hidden">
-      <header className="border-b border-cream-300 bg-white/70 backdrop-blur shrink-0">
+      <header className="hidden md:block border-b border-cream-300 bg-white/70 backdrop-blur shrink-0">
         <div className="px-6 py-4 flex items-center justify-between gap-4">
           <Link to="/" className="font-display text-xl tracking-tight font-bold">myntr.</Link>
           <BudgetNav />

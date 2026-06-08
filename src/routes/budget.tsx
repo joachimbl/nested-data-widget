@@ -511,7 +511,7 @@ function BudgetPage() {
   return (
     <div className="min-h-screen bg-cream-50 text-mint-950">
       <header className="border-b border-cream-300 bg-white/70 backdrop-blur sticky top-0 z-20">
-        <div className="mx-auto max-w-6xl px-6 py-4 flex items-center justify-between gap-4">
+        <div className="hidden md:flex mx-auto max-w-6xl px-6 py-4 items-center justify-between gap-4">
           <Link to="/" className="font-display text-xl tracking-tight font-bold">myntr.</Link>
           <BudgetNav />
         </div>

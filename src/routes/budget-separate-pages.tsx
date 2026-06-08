@@ -8,5 +8,5 @@ export const Route = createFileRoute("/budget-separate-pages")({
       { name: "description", content: "Demo: budget med separate sider for hvert niveau." },
     ],
   }),
-  component: BudgetPage,
+  component: () => <BudgetPage hideOverview />,
 });

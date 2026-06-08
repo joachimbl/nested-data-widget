@@ -70,22 +70,22 @@ const totalAll = CATS.reduce((s, c) => s + sumCat(c), 0);
 // ---- page ---------------------------------------------------------------
 
 type Cfg = {
-  showOverview: boolean;
+  showCover: boolean;
   fullHeight: boolean;
   hero: boolean;
   showBack: boolean;
   showEdit: boolean;
-  darkOverview: boolean;
+  darkCover: boolean;
   detailSize: MultiWidgetSlideSize;
 };
 
 const DEFAULT_CFG: Cfg = {
-  showOverview: true,
+  showCover: true,
   fullHeight: false,
   hero: false,
   showBack: true,
   showEdit: true,
-  darkOverview: true,
+  darkCover: true,
   detailSize: "2/3",
 };
 
@@ -107,17 +107,17 @@ function PlaygroundPage() {
 
     list.push({
       key: "overview",
-      variant: cfg.darkOverview ? "dark" : "default",
+      variant: cfg.darkCover ? "dark" : "default",
       hideOnNarrow: true,
       content: (
         <div
           className={`p-6 h-full flex flex-col justify-end ${
-            cfg.darkOverview ? "text-white" : "text-slate-900"
+            cfg.darkCover ? "text-white" : "text-slate-900"
           }`}
         >
           <div
             className={`text-xs uppercase tracking-wider ${
-              cfg.darkOverview ? "text-white/60" : "text-slate-500"
+              cfg.darkCover ? "text-white/60" : "text-slate-500"
             }`}
           >
             November
@@ -125,7 +125,7 @@ function PlaygroundPage() {
           <div className="mt-1 text-3xl font-bold">Budget</div>
           <div
             className={`text-sm ${
-              cfg.darkOverview ? "text-white/60" : "text-slate-500"
+              cfg.darkCover ? "text-white/60" : "text-slate-500"
             }`}
           >
             ${totalAll.toFixed(0)} tracked
@@ -227,9 +227,9 @@ function PlaygroundPage() {
           <aside className="space-y-5 rounded-2xl border border-slate-200 p-5 h-fit lg:sticky lg:top-20">
             <Group title="Widget props">
               <Toggle
-                label="showOverview"
-                checked={cfg.showOverview}
-                onChange={(v) => setCfg({ ...cfg, showOverview: v })}
+                label="showCover"
+                checked={cfg.showCover}
+                onChange={(v) => setCfg({ ...cfg, showCover: v })}
               />
               <Toggle
                 label="fullHeight"
@@ -246,8 +246,8 @@ function PlaygroundPage() {
             <Group title="Slides">
               <Toggle
                 label="dark overview"
-                checked={cfg.darkOverview}
-                onChange={(v) => setCfg({ ...cfg, darkOverview: v })}
+                checked={cfg.darkCover}
+                onChange={(v) => setCfg({ ...cfg, darkCover: v })}
               />
               <Toggle
                 label="back buttons"
@@ -293,7 +293,7 @@ function PlaygroundPage() {
               slides={slides}
               hasSelection={hasSelection}
               onPrev={onPrev}
-              showOverview={cfg.showOverview}
+              showCover={cfg.showCover}
               fullHeight={cfg.fullHeight}
               hero={cfg.hero}
             />
@@ -476,7 +476,7 @@ function generateCode(cfg: Cfg): string {
     `hasSelection={catId !== null}`,
     `onPrev={onPrev}`,
   ];
-  if (!cfg.showOverview) props.push(`showOverview={false}`);
+  if (!cfg.showCover) props.push(`showCover={false}`);
   if (cfg.fullHeight) props.push(`fullHeight`);
   if (cfg.hero) props.push(`hero`);
 
@@ -485,7 +485,7 @@ function generateCode(cfg: Cfg): string {
   const detailSize = cfg.detailSize === "1/3" ? "" : `\n      size: "${cfg.detailSize}",`;
   const back = cfg.showBack ? `\n      onBack: () => setTxId(null),` : "";
   const edit = cfg.showEdit ? `\n      onEdit: () => {},` : "";
-  const variant = cfg.darkOverview ? `"dark"` : `"default"`;
+  const variant = cfg.darkCover ? `"dark"` : `"default"`;
 
   return `import { useState } from "react";
 import { MultiWidget, type MultiWidgetSlide } from "@/components/multi-widget";

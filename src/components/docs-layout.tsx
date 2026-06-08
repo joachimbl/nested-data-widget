@@ -17,6 +17,7 @@ export function DocsLayout({ children }: { children: ReactNode }) {
             <NavLink to="/demo/responsive">Responsive</NavLink>
             <NavLink to="/demo/levels">Levels</NavLink>
             <NavLink to="/demo/sidenav">Sidenav</NavLink>
+            <NavLink to="/demo/map">Map</NavLink>
             <NavLink to="/demo/playground">Playground</NavLink>
           </nav>
         </div>

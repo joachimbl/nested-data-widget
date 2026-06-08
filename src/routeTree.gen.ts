@@ -13,6 +13,7 @@ import { Route as IndexRouteImport } from './routes/index'
 import { Route as DemoSidenavRouteImport } from './routes/demo.sidenav'
 import { Route as DemoResponsiveRouteImport } from './routes/demo.responsive'
 import { Route as DemoPlaygroundRouteImport } from './routes/demo.playground'
+import { Route as DemoMapRouteImport } from './routes/demo.map'
 import { Route as DemoLevelsRouteImport } from './routes/demo.levels'
 import { Route as DemoInlineRouteImport } from './routes/demo.inline'
 import { Route as DemoHeroRouteImport } from './routes/demo.hero'
@@ -36,6 +37,11 @@ const DemoResponsiveRoute = DemoResponsiveRouteImport.update({
 const DemoPlaygroundRoute = DemoPlaygroundRouteImport.update({
   id: '/demo/playground',
   path: '/demo/playground',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const DemoMapRoute = DemoMapRouteImport.update({
+  id: '/demo/map',
+  path: '/demo/map',
   getParentRoute: () => rootRouteImport,
 } as any)
 const DemoLevelsRoute = DemoLevelsRouteImport.update({
@@ -65,6 +71,7 @@ export interface FileRoutesByFullPath {
   '/demo/hero': typeof DemoHeroRoute
   '/demo/inline': typeof DemoInlineRoute
   '/demo/levels': typeof DemoLevelsRoute
+  '/demo/map': typeof DemoMapRoute
   '/demo/playground': typeof DemoPlaygroundRoute
   '/demo/responsive': typeof DemoResponsiveRoute
   '/demo/sidenav': typeof DemoSidenavRoute
@@ -75,6 +82,7 @@ export interface FileRoutesByTo {
   '/demo/hero': typeof DemoHeroRoute
   '/demo/inline': typeof DemoInlineRoute
   '/demo/levels': typeof DemoLevelsRoute
+  '/demo/map': typeof DemoMapRoute
   '/demo/playground': typeof DemoPlaygroundRoute
   '/demo/responsive': typeof DemoResponsiveRoute
   '/demo/sidenav': typeof DemoSidenavRoute
@@ -86,6 +94,7 @@ export interface FileRoutesById {
   '/demo/hero': typeof DemoHeroRoute
   '/demo/inline': typeof DemoInlineRoute
   '/demo/levels': typeof DemoLevelsRoute
+  '/demo/map': typeof DemoMapRoute
   '/demo/playground': typeof DemoPlaygroundRoute
   '/demo/responsive': typeof DemoResponsiveRoute
   '/demo/sidenav': typeof DemoSidenavRoute
@@ -98,6 +107,7 @@ export interface FileRouteTypes {
     | '/demo/hero'
     | '/demo/inline'
     | '/demo/levels'
+    | '/demo/map'
     | '/demo/playground'
     | '/demo/responsive'
     | '/demo/sidenav'
@@ -108,6 +118,7 @@ export interface FileRouteTypes {
     | '/demo/hero'
     | '/demo/inline'
     | '/demo/levels'
+    | '/demo/map'
     | '/demo/playground'
     | '/demo/responsive'
     | '/demo/sidenav'
@@ -118,6 +129,7 @@ export interface FileRouteTypes {
     | '/demo/hero'
     | '/demo/inline'
     | '/demo/levels'
+    | '/demo/map'
     | '/demo/playground'
     | '/demo/responsive'
     | '/demo/sidenav'
@@ -129,6 +141,7 @@ export interface RootRouteChildren {
   DemoHeroRoute: typeof DemoHeroRoute
   DemoInlineRoute: typeof DemoInlineRoute
   DemoLevelsRoute: typeof DemoLevelsRoute
+  DemoMapRoute: typeof DemoMapRoute
   DemoPlaygroundRoute: typeof DemoPlaygroundRoute
   DemoResponsiveRoute: typeof DemoResponsiveRoute
   DemoSidenavRoute: typeof DemoSidenavRoute
@@ -162,6 +175,13 @@ declare module '@tanstack/react-router' {
       path: '/demo/playground'
       fullPath: '/demo/playground'
       preLoaderRoute: typeof DemoPlaygroundRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/demo/map': {
+      id: '/demo/map'
+      path: '/demo/map'
+      fullPath: '/demo/map'
+      preLoaderRoute: typeof DemoMapRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/demo/levels': {
@@ -201,6 +221,7 @@ const rootRouteChildren: RootRouteChildren = {
   DemoHeroRoute: DemoHeroRoute,
   DemoInlineRoute: DemoInlineRoute,
   DemoLevelsRoute: DemoLevelsRoute,
+  DemoMapRoute: DemoMapRoute,
   DemoPlaygroundRoute: DemoPlaygroundRoute,
   DemoResponsiveRoute: DemoResponsiveRoute,
   DemoSidenavRoute: DemoSidenavRoute,
@@ -208,3 +229,13 @@ const rootRouteChildren: RootRouteChildren = {
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
   ._addFileTypes<FileRouteTypes>()
+
+import type { getRouter } from './router.tsx'
+import type { startInstance } from './start.ts'
+declare module '@tanstack/react-start' {
+  interface Register {
+    ssr: true
+    router: Awaited<ReturnType<typeof getRouter>>
+    config: Awaited<ReturnType<typeof startInstance.getOptions>>
+  }
+}

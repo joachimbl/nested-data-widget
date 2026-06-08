@@ -51,6 +51,20 @@ function MapDemo() {
 
   const slides: MultiWidgetSlide[] = [
     {
+      key: "overview",
+      variant: "dark",
+      hideOnNarrow: true,
+      content: (
+        <div className="p-6 text-white">
+          <div className="text-xs uppercase tracking-widest text-white/60">Map filter</div>
+          <div className="mt-2 text-3xl font-bold">{PLACES.length} places</div>
+          <p className="mt-3 text-sm text-white/70">
+            Pick a category to filter the pins, then a place to focus the map and see details.
+          </p>
+        </div>
+      ),
+    },
+    {
       key: "categories",
       tabTitle: "Categories",
       content: (

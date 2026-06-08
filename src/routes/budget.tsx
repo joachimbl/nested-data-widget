@@ -511,7 +511,6 @@ function BudgetPage() {
   }
 
   return (
-    <div className="min-h-screen bg-cream-50 text-mint-950">
     <div className="min-h-screen bg-cream-50 text-mint-950 flex">
       <AppSidebar />
       <div className="flex-1 min-w-0">

@@ -1452,7 +1452,7 @@ function Transactions() {
 }
 
 // ---------- SAVINGS POTENTIAL ----------
-type Swap = {
+export type Swap = {
   id: string;
   category: string;
   emoji: string;

@@ -982,8 +982,9 @@ function StyleguidePage() {
           <CodeBlock code={skillMd} />
         </section>
 
-      </main>
-      <SiteFooter />
+        </main>
+      </div>
+      <AppBottomNav />
     </div>
   );
 }

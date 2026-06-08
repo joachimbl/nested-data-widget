@@ -84,6 +84,8 @@ export function MultiWidget({
   });
   const userScrollRef = useRef(false);
   const programmaticRef = useRef(false);
+  const touchStartRef = useRef<{ x: number; y: number } | null>(null);
+  const touchLastYRef = useRef<number | null>(null);
   const [canPrev, setCanPrev] = useState(false);
   const [canNext, setCanNext] = useState(false);
 
@@ -109,6 +111,42 @@ export function MultiWidget({
     if (emblaApi.canScrollPrev()) {
       userScrollRef.current = true;
       emblaApi.scrollPrev();
+    }
+  };
+
+  const handleContentTouchStart = (event: React.TouchEvent<HTMLDivElement>) => {
+    const touch = event.touches[0];
+    if (!touch) return;
+    touchStartRef.current = { x: touch.clientX, y: touch.clientY };
+    touchLastYRef.current = touch.clientY;
+    userScrollRef.current = true;
+  };
+
+  const handleContentTouchMove = (event: React.TouchEvent<HTMLDivElement>) => {
+    if (!isMobile || !touchStartRef.current) return;
+    const touch = event.touches[0];
+    if (!touch) return;
+
+    const scrollEl = event.currentTarget;
+    const start = touchStartRef.current;
+    const verticalDistance = Math.abs(touch.clientY - start.y);
+    const horizontalDistance = Math.abs(touch.clientX - start.x);
+    if (horizontalDistance > verticalDistance) return;
+
+    const lastY = touchLastYRef.current ?? touch.clientY;
+    const deltaY = lastY - touch.clientY;
+    touchLastYRef.current = touch.clientY;
+    if (deltaY === 0) return;
+
+    const maxScrollTop = scrollEl.scrollHeight - scrollEl.clientHeight;
+    const atTop = scrollEl.scrollTop <= 1;
+    const atBottom = scrollEl.scrollTop >= maxScrollTop - 1;
+    const scrollingPastTop = deltaY < 0 && atTop;
+    const scrollingPastBottom = deltaY > 0 && atBottom;
+
+    if (scrollingPastTop || scrollingPastBottom) {
+      window.scrollBy({ top: deltaY, behavior: "auto" });
+      event.preventDefault();
     }
   };
 
@@ -321,7 +359,19 @@ export function MultiWidget({
                       )}
                     </>
                   )}
-                  <div className="min-w-0 flex-1 overflow-y-auto overflow-x-hidden overscroll-auto">
+                  <div
+                    className="min-w-0 flex-1 overflow-y-auto overflow-x-hidden overscroll-auto"
+                    onTouchStart={handleContentTouchStart}
+                    onTouchMove={handleContentTouchMove}
+                    onTouchEnd={() => {
+                      touchStartRef.current = null;
+                      touchLastYRef.current = null;
+                    }}
+                    onTouchCancel={() => {
+                      touchStartRef.current = null;
+                      touchLastYRef.current = null;
+                    }}
+                  >
                     {s.content}
                   </div>
                 </div>

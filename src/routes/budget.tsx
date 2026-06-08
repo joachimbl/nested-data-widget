@@ -522,6 +522,7 @@ function BudgetPage() {
         </header>
 
         <main className="mx-auto max-w-6xl px-6 py-10 pb-24 md:pb-10">
+          <div className="mb-6"><BudgetSubNav /></div>
           {view.level === "overview" && (
             <OverviewView
               categories={effCategories}

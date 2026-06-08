@@ -2,11 +2,13 @@ import { useState } from "react";
 import { Link, useRouter } from "@tanstack/react-router";
 import { MoreHorizontal } from "lucide-react";
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
-import { APP_NAV } from "./app-sidebar";
+import { APP_NAV_ITEMS } from "./app-sidebar";
 
 const PRIMARY_PATHS = ["/", "/dashboard", "/budget", "/budget-explorer"] as const;
-const PRIMARY = PRIMARY_PATHS.map((p) => APP_NAV.find((i) => i.to === p)!);
-const REST = APP_NAV.filter((i) => !PRIMARY_PATHS.includes(i.to as (typeof PRIMARY_PATHS)[number]));
+const PRIMARY = PRIMARY_PATHS.map((p) => APP_NAV_ITEMS.find((i) => i.to === p)!);
+const REST = APP_NAV_ITEMS.filter(
+  (i) => !PRIMARY_PATHS.includes(i.to as (typeof PRIMARY_PATHS)[number]),
+);
 
 /** Mobile-only bottom nav with 4 primary tabs + 'Mere' that opens a sheet. */
 export function AppBottomNav() {

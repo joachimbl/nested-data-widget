@@ -1,50 +1,47 @@
-# Ny widget: "Udforsk en kategori" som carousel
+## Goal
 
-Lægger en **kopi** af den eksisterende widget under den nuværende på `/budget`. Originalen røres ikke. Den nye version bruger Embla (allerede installeret som `embla-carousel-react` via `src/components/ui/carousel.tsx`) i stedet for vores håndlavede column-shells — samme drill-down state, men præsenteret som en owlCarousel-agtig carousel med center-mode og variable slide-bredder.
+A new demo route `/demo/map` that pairs `MultiWidget` with an interactive map. As the user drills through levels, the map filters its pins and finally zooms to a single place — showing how the widget can act as a filter UI for spatial data.
 
-## Adfærd
+## UX
 
-- Førte slide droppes (den mørkegrønne "Overblik"). Carouslen starter på **Kategorier**.
-- Antallet af slides afhænger af klik-state (samme `path`-logik som i dag):
-  - `[Kategorier]`
-  - `[Kategorier, Poster]` når kategori valgt (eller `[Kategorier, Merged-liste]` for merged-kategorier)
-  - `[Kategorier, Poster, Kvitteringer/Items]` når post valgt
-  - `[Kategorier, …, Kvittering]` når kvittering valgt
-- Container-bredde styrer hvor mange slides der vises:
-  - `< 640px` → 1 slide ad gangen, fuld bredde
-  - `≥ 640px` → 2 slides synlige hvis pladsen tillader det, ellers 1
-  - Bredere containere viser flere
-- Slide-bredder er **variable** (ikke `basis-full`):
-  - Kategorier / Poster / Items-liste / Merged-liste: bred (~360px)
-  - Kvittering: smal (~280px)
-  - Faktiske px sættes pr. slide via inline `flex: 0 0 <px>`
-- Embla settes med `align: "center"`, `containScroll: "trimSnaps"`, `loop: false`. Når man klikker dybere, scrolles automatisk til det nye sidste slide via `api.scrollTo(lastIndex)`.
-- Pile/prikker genbruges fra `CarouselPrevious`/`CarouselNext`-mønsteret men placeres inde i widget-headeren (samme look som i dag).
+3-level drill-down:
 
-## Slide-typer (i denne nye widget)
+1. **Categories** — Restaurants 🍴, Pharmacies 💊, Parking 🅿, Cafés ☕, Shops 🛍. All pins visible on the map, colored by category.
+2. **Places in category** — list with name + address. Map filters to only pins of that category and `fitBounds` to them. Hovering a row highlights its pin.
+3. **Place detail** — wide (`size: "2/3"`) slide with address, rating + review count, note, opening hours. Map zooms in (`flyTo`) and the selected pin pops with a highlight ring.
 
-| # | Slide | Hvornår | Bredde | Indhold |
-|---|-------|---------|--------|---------|
-| 1 | **Kategorier** | altid | bred (~360px) | liste af `ExploreRow` for hver kategori |
-| 2a | **Poster** | kategori valgt, ikke-merged | bred (~360px) | liste af `ExploreRow` for kategoriens poster + tom-state |
-| 2b | **Merged-liste** | merged kategori (fx Faste, Mad) | bred (~380px) | filter-chips (Alle + poster) + `ReceiptList` |
-| 3a | **Items + kvitteringer** | post med `items` | bred (~360px) | filter-chips (Alle + items) + `ReceiptList` |
-| 3b | **Kvitteringer** | post uden items | bred (~340px) | `ReceiptList` |
-| 4 | **Kvittering (detalje)** | kvittering valgt | **smal (~280px)** | vendor, dato, linjer, total |
+Layout: split view on desktop — map on the left (~60%), widget on the right (~40%). On mobile the map sits as a fixed-height block above the widget (uses the auto mobile-header pattern with a custom block).
 
-(Den gamle mørkegrønne "Overblik"-slide er fjernet i den nye version.)
+## Tech
 
-## Tekniske noter
+- **Map library:** `react-leaflet` + `leaflet` (MIT, no API key needed, tiles from OpenStreetMap). Keeps the library demo dependency-free for anyone forking the repo. Marker SVG icons are inlined (no broken default-icon issue).
+- **Data:** ~15 hard-coded POIs around Copenhagen (Nyhavn area) in `src/components/map-data.ts`. Each: `{ id, name, category, address, lat, lng, rating, reviewCount, note }`.
+- **Widget integration:** reuses `MultiWidget` 1:1, with state `{ categoryId, placeId }` and the same `onPrev` pattern as the other demos.
+- **Map↔widget sync:**
+  - Visible pins = filter by `categoryId` (all if null).
+  - `useEffect` on `categoryId` → `map.fitBounds` of filtered pins.
+  - `useEffect` on `placeId` → `map.flyTo(place, zoom=17)`.
+  - Clicking a pin selects it in the widget (sets both `categoryId` and `placeId`).
 
-- Ny fil: `src/components/explore-carousel.tsx` der eksporterer `ExploreCarousel`. Holder ikke ny forretningslogik — modtager `cats`, `path`, `setPath`, `onNavigate` som props.
-- Bygger på primitiverne i `src/components/ui/carousel.tsx` (Embla). Slide-bredder sættes med inline style (`style={{ flex: '0 0 280px' }}`) i stedet for `basis-full`-klassen.
-- En `useEffect` på `path` kalder `api.scrollTo(api.scrollSnapList().length - 1)` så det sidst tilføjede slide centreres når man drill'er ind.
-- Responsive bredder hentes fra `useIsMobile()` + container-`ResizeObserver` så widget'en virker både i fullwidth og i smalt grid.
-- I `OverviewView` i `src/routes/budget.tsx` tilføjes `<ExploreCarousel … />` **under** den eksisterende widget (rundt om linje ~1320). Den gamle widget forbliver urørt.
-- Fast højde 400px bevares (samme som original) med intern scroll i hvert slide.
+## Files
 
-## Hvad vi IKKE gør
+- **new** `src/routes/demo.map.tsx` — route, layout, state, widget config.
+- **new** `src/components/map-view.tsx` — Leaflet wrapper (renders `<MapContainer>`, pins, handles fitBounds / flyTo via `useMap`).
+- **new** `src/components/map-data.ts` — POI list + category metadata (emoji, color).
+- **edit** `src/components/docs-layout.tsx` — add "Map filter" link to the demo nav.
+- **install** `leaflet`, `react-leaflet`, `@types/leaflet` via `bun add`.
+- **edit** `src/routes/__root.tsx` — add `<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">` to `head()` so Leaflet styles load.
 
-- Ingen ændringer i original-widget'en, dens animationer, eller dens state.
-- Ingen ny data, ingen ændring i `setPath`-shape.
-- Ingen auto-play.
+## Verify
+
+- Open `/demo/map` on desktop: all 15 pins visible, 5 categories listed.
+- Pick "Restaurants": only restaurant pins remain, map re-bounds to them.
+- Pick a specific restaurant: detail slide shows metadata, map flies to the pin with highlight ring.
+- Back arrows on each slide walk one step back, and the map state reverts accordingly.
+- Mobile (390px): map block sits above the widget, drill-down still works, pins clickable.
+
+## Out of scope
+
+- No Google Maps / API keys / connector setup — Leaflet + OSM tiles only.
+- No real reviews data — mocked.
+- No search / geocoding — fixed POI list.

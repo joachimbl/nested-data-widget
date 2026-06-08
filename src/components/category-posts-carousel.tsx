@@ -937,10 +937,62 @@ export function CategoryPostsCarousel({
     return () => clearTimeout(t);
   }, [slidesLen, widthSig, emblaApi]);
 
+  const showMobileHeader = isMobile && showOverview && !fullHeight;
+
   return (
     <section className={`space-y-3 min-w-0 max-w-full overflow-hidden ${fullHeight ? "h-full flex flex-col" : ""}`}>
+      {showMobileHeader && (
+        <div className="md:hidden rounded-t-3xl border border-cream-300 border-b-0 overflow-hidden">
+          <div className="relative overflow-hidden text-cream-50 bg-mint-950">
+            <div
+              aria-hidden
+              className="pointer-events-none absolute -top-20 -right-16 h-56 w-56 rounded-full bg-mint-500/15 blur-3xl"
+            />
+            <div className="relative px-5 py-5 flex flex-col gap-3">
+              <div className="flex items-center justify-between">
+                <div className="inline-flex items-center gap-2 text-[10px] uppercase tracking-[0.22em] font-bold text-mint-300/90">
+                  <Sparkles className="h-3.5 w-3.5" />
+                  {monthLabel}
+                </div>
+                <div className="text-[10px] uppercase tracking-[0.18em] font-bold text-cream-50/45">Status</div>
+              </div>
+              <div>
+                <div className="text-[10px] uppercase tracking-[0.2em] font-bold text-mint-300/80">
+                  Brugt af {kr(totBudget)}
+                </div>
+                <div className="flex items-baseline justify-between gap-2 mt-1">
+                  <span className="font-display font-bold tracking-tight font-numeric tabular text-cream-50 text-2xl leading-none">
+                    {kr(totSpent)}
+                  </span>
+                  <span className="text-[11px] font-bold text-mint-200 font-numeric tabular">
+                    {totDiff >= 0 ? `${kr(totDiff)} over` : `${kr(tilbage)} tilbage`}
+                  </span>
+                </div>
+                <div className="mt-2 relative h-1.5 rounded-full bg-mint-900/60 overflow-hidden">
+                  <div
+                    className="absolute inset-y-0 left-0 rounded-full bg-gradient-to-r from-mint-400 to-mint-300"
+                    style={{ width: `${Math.min(totPct, 100)}%` }}
+                  />
+                </div>
+                <div className="mt-1.5 flex items-center justify-between text-[10px] uppercase tracking-[0.18em] font-bold">
+                  <span className="text-cream-50/45">{totPct} % af budget</span>
+                  <span className="text-mint-300/80 font-numeric tabular">
+                    {daysLeft} dage · {kr(perDay)}/dag
+                  </span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
       <div
-        className={`relative overflow-hidden ${fullHeight ? "flex-1 min-h-0 flex" : "rounded-3xl border border-cream-300"}`}
+        className={`relative overflow-hidden ${
+          fullHeight
+            ? "flex-1 min-h-0 flex"
+            : showMobileHeader
+              ? "rounded-b-3xl md:rounded-3xl border border-t-0 md:border-t border-cream-300"
+              : "rounded-3xl border border-cream-300"
+        }`}
       >
         <div
           className={`overflow-hidden @container ${fullHeight ? "flex-1 min-w-0" : ""}`}

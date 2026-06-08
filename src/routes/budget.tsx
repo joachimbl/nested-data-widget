@@ -3799,7 +3799,7 @@ function findDeductions(cats: Category[]): DeductionMatch[] {
   return out;
 }
 
-function ServiceDeductionSuggestion({
+export function ServiceDeductionSuggestion({
   categories: cats,
   onNavigate,
 }: {

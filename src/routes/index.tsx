@@ -50,6 +50,8 @@ function HomePage() {
   return (
     <DocsLayout>
       <Hero />
+      <PowerDemo />
+      <Story />
       <Section id="quickstart" title="Quick start">
         <p>
           The package is a single React file: <code>src/components/multi-widget.tsx</code>. It

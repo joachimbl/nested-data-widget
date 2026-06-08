@@ -11,11 +11,10 @@ export function DocsLayout({ children }: { children: ReactNode }) {
           </Link>
           <nav className="flex items-center gap-1 text-sm">
             <NavLink to="/">Docs</NavLink>
-            <NavLink to="/demo/basic">Basic</NavLink>
-            <NavLink to="/demo/drilldown">Drill-down</NavLink>
             <NavLink to="/demo/inline">Inline</NavLink>
             <NavLink to="/demo/fullpage">Full page</NavLink>
             <NavLink to="/demo/hero">Hero</NavLink>
+            <NavLink to="/demo/responsive">Responsive</NavLink>
           </nav>
         </div>
       </header>

@@ -10,33 +10,102 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as DemoInlineRouteImport } from './routes/demo.inline'
+import { Route as DemoHeroRouteImport } from './routes/demo.hero'
+import { Route as DemoFullpageRouteImport } from './routes/demo.fullpage'
+import { Route as DemoDrilldownRouteImport } from './routes/demo.drilldown'
+import { Route as DemoBasicRouteImport } from './routes/demo.basic'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const DemoInlineRoute = DemoInlineRouteImport.update({
+  id: '/demo/inline',
+  path: '/demo/inline',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const DemoHeroRoute = DemoHeroRouteImport.update({
+  id: '/demo/hero',
+  path: '/demo/hero',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const DemoFullpageRoute = DemoFullpageRouteImport.update({
+  id: '/demo/fullpage',
+  path: '/demo/fullpage',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const DemoDrilldownRoute = DemoDrilldownRouteImport.update({
+  id: '/demo/drilldown',
+  path: '/demo/drilldown',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const DemoBasicRoute = DemoBasicRouteImport.update({
+  id: '/demo/basic',
+  path: '/demo/basic',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/demo/basic': typeof DemoBasicRoute
+  '/demo/drilldown': typeof DemoDrilldownRoute
+  '/demo/fullpage': typeof DemoFullpageRoute
+  '/demo/hero': typeof DemoHeroRoute
+  '/demo/inline': typeof DemoInlineRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/demo/basic': typeof DemoBasicRoute
+  '/demo/drilldown': typeof DemoDrilldownRoute
+  '/demo/fullpage': typeof DemoFullpageRoute
+  '/demo/hero': typeof DemoHeroRoute
+  '/demo/inline': typeof DemoInlineRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/demo/basic': typeof DemoBasicRoute
+  '/demo/drilldown': typeof DemoDrilldownRoute
+  '/demo/fullpage': typeof DemoFullpageRoute
+  '/demo/hero': typeof DemoHeroRoute
+  '/demo/inline': typeof DemoInlineRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/'
+  fullPaths:
+    | '/'
+    | '/demo/basic'
+    | '/demo/drilldown'
+    | '/demo/fullpage'
+    | '/demo/hero'
+    | '/demo/inline'
   fileRoutesByTo: FileRoutesByTo
-  to: '/'
-  id: '__root__' | '/'
+  to:
+    | '/'
+    | '/demo/basic'
+    | '/demo/drilldown'
+    | '/demo/fullpage'
+    | '/demo/hero'
+    | '/demo/inline'
+  id:
+    | '__root__'
+    | '/'
+    | '/demo/basic'
+    | '/demo/drilldown'
+    | '/demo/fullpage'
+    | '/demo/hero'
+    | '/demo/inline'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  DemoBasicRoute: typeof DemoBasicRoute
+  DemoDrilldownRoute: typeof DemoDrilldownRoute
+  DemoFullpageRoute: typeof DemoFullpageRoute
+  DemoHeroRoute: typeof DemoHeroRoute
+  DemoInlineRoute: typeof DemoInlineRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -48,12 +117,62 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/demo/inline': {
+      id: '/demo/inline'
+      path: '/demo/inline'
+      fullPath: '/demo/inline'
+      preLoaderRoute: typeof DemoInlineRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/demo/hero': {
+      id: '/demo/hero'
+      path: '/demo/hero'
+      fullPath: '/demo/hero'
+      preLoaderRoute: typeof DemoHeroRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/demo/fullpage': {
+      id: '/demo/fullpage'
+      path: '/demo/fullpage'
+      fullPath: '/demo/fullpage'
+      preLoaderRoute: typeof DemoFullpageRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/demo/drilldown': {
+      id: '/demo/drilldown'
+      path: '/demo/drilldown'
+      fullPath: '/demo/drilldown'
+      preLoaderRoute: typeof DemoDrilldownRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/demo/basic': {
+      id: '/demo/basic'
+      path: '/demo/basic'
+      fullPath: '/demo/basic'
+      preLoaderRoute: typeof DemoBasicRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  DemoBasicRoute: DemoBasicRoute,
+  DemoDrilldownRoute: DemoDrilldownRoute,
+  DemoFullpageRoute: DemoFullpageRoute,
+  DemoHeroRoute: DemoHeroRoute,
+  DemoInlineRoute: DemoInlineRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
   ._addFileTypes<FileRouteTypes>()
+
+import type { getRouter } from './router.tsx'
+import type { startInstance } from './start.ts'
+declare module '@tanstack/react-start' {
+  interface Register {
+    ssr: true
+    router: Awaited<ReturnType<typeof getRouter>>
+    config: Awaited<ReturnType<typeof startInstance.getOptions>>
+  }
+}

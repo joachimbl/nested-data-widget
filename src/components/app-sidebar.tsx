@@ -12,6 +12,7 @@ import {
   Palette,
   PartyPopper,
   Component,
+  Calendar,
   ChevronDown,
   type LucideIcon,
 } from "lucide-react";

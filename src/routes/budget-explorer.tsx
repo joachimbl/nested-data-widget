@@ -26,7 +26,7 @@ function BudgetExplorerPage() {
           ExploreRow={ExploreRow}
           ReceiptList={ReceiptList}
           fullHeight
-          showOverview={false}
+          showOverview={true}
         />
       </main>
       <AppBottomNav />

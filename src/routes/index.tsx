@@ -15,10 +15,19 @@ function HomePage() {
         <p>
           The package is a single React file: <code>src/components/multi-widget.tsx</code>. It
           depends only on <code>react</code>, <code>embla-carousel-react</code> and{" "}
-          <code>lucide-react</code>. Copy the file into your project or install the deps and import
-          it.
+          <code>lucide-react</code>. Install the deps and copy the file in.
         </p>
-        <CodeBlock>{`bun add embla-carousel-react lucide-react`}</CodeBlock>
+        <CodeBlock>{`# 1. Install peer deps
+bun add react embla-carousel-react lucide-react
+# or: npm install / pnpm add / yarn add
+
+# 2. Copy the component
+curl -o src/components/multi-widget.tsx \\
+  https://raw.githubusercontent.com/<you>/multi-widget/main/src/components/multi-widget.tsx`}</CodeBlock>
+        <p>
+          Tailwind CSS (v3 or v4) is required — all styling is utility classes. Then import and
+          render:
+        </p>
         <CodeBlock>{`import { MultiWidget } from "@/components/multi-widget";
 
 <MultiWidget
@@ -33,6 +42,38 @@ function HomePage() {
   ]}
 />`}</CodeBlock>
         <LiveBasic />
+      </Section>
+
+      <Section id="stacks" title="Works with any React stack">
+        <p>
+          MultiWidget is a plain React 18/19 component — no framework lock-in. Drop it into any
+          setup that renders React + Tailwind.
+        </p>
+        <div className="overflow-x-auto">
+          <table className="w-full text-sm border border-slate-200 rounded-lg overflow-hidden">
+            <thead className="bg-slate-50 text-left">
+              <tr>
+                <th className="p-3">Stack</th>
+                <th className="p-3">Status</th>
+                <th className="p-3">Notes</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-slate-200">
+              <StackRow stack="Next.js (App or Pages)" status="✅" note={`Add "use client" in App router.`} />
+              <StackRow stack="Vite + React" status="✅" note="Drop-in." />
+              <StackRow stack="TanStack Start" status="✅" note="This repo is built with it." />
+              <StackRow stack="Remix / React Router v7" status="✅" note="Client component (Embla is browser-only)." />
+              <StackRow stack="Astro" status="✅" note="React island: client:load or client:visible." />
+              <StackRow stack="Laravel + Inertia (React)" status="✅" note="Drop into any Inertia page." />
+              <StackRow stack="Laravel Blade / Livewire" status="⚠️" note="Needs a React island wrapper." />
+              <StackRow stack="Vue / Svelte / Angular" status="❌" note="Would need a port — Embla wiring is small." />
+            </tbody>
+          </table>
+        </div>
+        <p>
+          Hard requirements: <strong>React 18+</strong> and <strong>Tailwind CSS</strong>. Nothing
+          else.
+        </p>
       </Section>
 
       <Section id="data" title="What kind of data can I pass in?">
@@ -175,8 +216,9 @@ const slides = [
   {...rest}
 />`}</CodeBlock>
         <p>
-          Need more depth? <DemoLink to="/demo/levels">See the 2-to-5 level demo</DemoLink> — add
-          one <code>useState</code> and one conditional slide per level.
+          Need more depth? <DemoLink to="/demo/levels">See the 2-to-5 level demo</DemoLink>, or
+          try the <DemoLink to="/demo/playground">live playground</DemoLink> — paste bullet text
+          and see it as a drill-down at any depth.
         </p>
       </Section>
 
@@ -259,6 +301,16 @@ function Row({ name, type, def, desc }: { name: string; type: string; def: strin
       <td className="p-3 font-mono text-xs text-slate-600">{type}</td>
       <td className="p-3 font-mono text-xs text-slate-500">{def}</td>
       <td className="p-3 text-slate-700">{desc}</td>
+    </tr>
+  );
+}
+
+function StackRow({ stack, status, note }: { stack: string; status: string; note: string }) {
+  return (
+    <tr>
+      <td className="p-3 font-medium text-slate-900">{stack}</td>
+      <td className="p-3 text-center">{status}</td>
+      <td className="p-3 text-slate-600">{note}</td>
     </tr>
   );
 }

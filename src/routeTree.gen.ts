@@ -11,6 +11,7 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as DemoResponsiveRouteImport } from './routes/demo.responsive'
+import { Route as DemoPlaygroundRouteImport } from './routes/demo.playground'
 import { Route as DemoLevelsRouteImport } from './routes/demo.levels'
 import { Route as DemoInlineRouteImport } from './routes/demo.inline'
 import { Route as DemoHeroRouteImport } from './routes/demo.hero'
@@ -24,6 +25,11 @@ const IndexRoute = IndexRouteImport.update({
 const DemoResponsiveRoute = DemoResponsiveRouteImport.update({
   id: '/demo/responsive',
   path: '/demo/responsive',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const DemoPlaygroundRoute = DemoPlaygroundRouteImport.update({
+  id: '/demo/playground',
+  path: '/demo/playground',
   getParentRoute: () => rootRouteImport,
 } as any)
 const DemoLevelsRoute = DemoLevelsRouteImport.update({
@@ -53,6 +59,7 @@ export interface FileRoutesByFullPath {
   '/demo/hero': typeof DemoHeroRoute
   '/demo/inline': typeof DemoInlineRoute
   '/demo/levels': typeof DemoLevelsRoute
+  '/demo/playground': typeof DemoPlaygroundRoute
   '/demo/responsive': typeof DemoResponsiveRoute
 }
 export interface FileRoutesByTo {
@@ -61,6 +68,7 @@ export interface FileRoutesByTo {
   '/demo/hero': typeof DemoHeroRoute
   '/demo/inline': typeof DemoInlineRoute
   '/demo/levels': typeof DemoLevelsRoute
+  '/demo/playground': typeof DemoPlaygroundRoute
   '/demo/responsive': typeof DemoResponsiveRoute
 }
 export interface FileRoutesById {
@@ -70,6 +78,7 @@ export interface FileRoutesById {
   '/demo/hero': typeof DemoHeroRoute
   '/demo/inline': typeof DemoInlineRoute
   '/demo/levels': typeof DemoLevelsRoute
+  '/demo/playground': typeof DemoPlaygroundRoute
   '/demo/responsive': typeof DemoResponsiveRoute
 }
 export interface FileRouteTypes {
@@ -80,6 +89,7 @@ export interface FileRouteTypes {
     | '/demo/hero'
     | '/demo/inline'
     | '/demo/levels'
+    | '/demo/playground'
     | '/demo/responsive'
   fileRoutesByTo: FileRoutesByTo
   to:
@@ -88,6 +98,7 @@ export interface FileRouteTypes {
     | '/demo/hero'
     | '/demo/inline'
     | '/demo/levels'
+    | '/demo/playground'
     | '/demo/responsive'
   id:
     | '__root__'
@@ -96,6 +107,7 @@ export interface FileRouteTypes {
     | '/demo/hero'
     | '/demo/inline'
     | '/demo/levels'
+    | '/demo/playground'
     | '/demo/responsive'
   fileRoutesById: FileRoutesById
 }
@@ -105,6 +117,7 @@ export interface RootRouteChildren {
   DemoHeroRoute: typeof DemoHeroRoute
   DemoInlineRoute: typeof DemoInlineRoute
   DemoLevelsRoute: typeof DemoLevelsRoute
+  DemoPlaygroundRoute: typeof DemoPlaygroundRoute
   DemoResponsiveRoute: typeof DemoResponsiveRoute
 }
 
@@ -122,6 +135,13 @@ declare module '@tanstack/react-router' {
       path: '/demo/responsive'
       fullPath: '/demo/responsive'
       preLoaderRoute: typeof DemoResponsiveRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/demo/playground': {
+      id: '/demo/playground'
+      path: '/demo/playground'
+      fullPath: '/demo/playground'
+      preLoaderRoute: typeof DemoPlaygroundRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/demo/levels': {
@@ -161,6 +181,7 @@ const rootRouteChildren: RootRouteChildren = {
   DemoHeroRoute: DemoHeroRoute,
   DemoInlineRoute: DemoInlineRoute,
   DemoLevelsRoute: DemoLevelsRoute,
+  DemoPlaygroundRoute: DemoPlaygroundRoute,
   DemoResponsiveRoute: DemoResponsiveRoute,
 }
 export const routeTree = rootRouteImport

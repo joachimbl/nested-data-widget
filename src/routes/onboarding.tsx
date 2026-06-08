@@ -243,9 +243,8 @@ function Onboarding() {
     <div className="min-h-dvh bg-cream-100 text-foreground flex flex-col">
       {/* Top chrome */}
       <header className="px-4 sm:px-8 py-4 flex items-center justify-between">
-        <Link to="/" className="flex items-center gap-2 text-mint-950">
-          <img src={myntrLogo} alt="Myntr" className="h-8 w-auto object-contain" />
-          <span className="font-display font-black tracking-tight">Myntr</span>
+        <Link to="/" className="flex items-center text-mint-950">
+          <img src={myntrLogo} alt="Myntr" className="h-7 w-auto object-contain" />
         </Link>
         <Link
           to="/dashboard"

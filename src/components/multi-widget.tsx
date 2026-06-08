@@ -247,6 +247,26 @@ export function MultiWidget({
     return () => clearTimeout(t);
   }, [slidesLen, widthSig, emblaApi]);
 
+  // Re-init when the carousel viewport itself changes width (resizable parents,
+  // sidebars opening, etc.). Without this, Embla keeps stale snap positions
+  // and slides can appear cut off or unreachable.
+  const viewportRef = useRef<HTMLDivElement | null>(null);
+  useEffect(() => {
+    if (!emblaApi || !viewportRef.current) return;
+    if (typeof ResizeObserver === "undefined") return;
+    let lastW = viewportRef.current.clientWidth;
+    const ro = new ResizeObserver((entries) => {
+      const w = entries[0]?.contentRect.width ?? 0;
+      if (Math.abs(w - lastW) < 1) return;
+      lastW = w;
+      const keep = emblaApi.selectedScrollSnap();
+      emblaApi.reInit();
+      emblaApi.scrollTo(keep, true);
+    });
+    ro.observe(viewportRef.current);
+    return () => ro.disconnect();
+  }, [emblaApi]);
+
   const heroBleed = hero
     ? `relative left-1/2 right-1/2 -ml-[50vw] -mr-[50vw] w-screen ${heroBg} pt-10 pb-0 mb-[-1.5rem]`
     : "";

@@ -125,7 +125,7 @@ function ResponsiveDemo() {
         >
           <div className="relative" style={{ width }}>
             {width < 640 && slides[0] && (
-              <div className="rounded-t-3xl border border-slate-200 border-b-0 overflow-hidden bg-slate-900 text-white">
+              <div className="mb-3 rounded-2xl overflow-hidden bg-slate-900 text-white">
                 {slides[0].content}
               </div>
             )}
@@ -135,7 +135,6 @@ function ResponsiveDemo() {
               slides={slides}
               hasSelection={hasSelection}
               onPrev={onPrev}
-              className={width < 640 ? "[&>div>div:nth-child(2)]:rounded-t-none [&>div>div:nth-child(2)]:border-t-0" : ""}
             />
             {/* Drag handle */}
             <div

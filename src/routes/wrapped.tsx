@@ -7,6 +7,8 @@ import {
 import {
   ArrowLeft, ArrowRight, Sparkles, Coffee, Pizza, Milk, Croissant, Flame, Target, PiggyBank,
 } from "@/components/icon";
+import { AppSidebar } from "@/components/app-sidebar";
+import { AppBottomNav } from "@/components/app-bottom-nav";
 
 export const Route = createFileRoute("/wrapped")({
   head: () => ({
@@ -46,32 +48,36 @@ const topMerchants = [
 // ---------- shell ----------
 function Wrapped() {
   return (
-    <div className="min-h-dvh bg-mint-950 text-mint-50 overflow-x-hidden">
-      <TopBar />
-      <Slide bg="bg-mint-950">
-        <Intro />
-      </Slide>
-      <Slide bg="bg-[#0a3a2c]">
-        <BigNumber />
-      </Slide>
-      <Slide bg="bg-[#143d35]">
-        <PizzaSwap />
-      </Slide>
-      <Slide bg="bg-[#0c2e26]">
-        <CoffeeFact />
-      </Slide>
-      <Slide bg="bg-[#082d22]">
-        <MonthlyChart />
-      </Slide>
-      <Slide bg="bg-[#143d35]">
-        <TopMerchants />
-      </Slide>
-      <Slide bg="bg-[#0c2e26]">
-        <MissedHints />
-      </Slide>
-      <Slide bg="bg-mint-950">
-        <Outro />
-      </Slide>
+    <div className="min-h-screen flex bg-mint-950 text-mint-50">
+      <AppSidebar />
+      <div className="flex-1 min-w-0 overflow-x-hidden pb-16 md:pb-0">
+        <TopBar />
+        <Slide bg="bg-mint-950">
+          <Intro />
+        </Slide>
+        <Slide bg="bg-[#0a3a2c]">
+          <BigNumber />
+        </Slide>
+        <Slide bg="bg-[#143d35]">
+          <PizzaSwap />
+        </Slide>
+        <Slide bg="bg-[#0c2e26]">
+          <CoffeeFact />
+        </Slide>
+        <Slide bg="bg-[#082d22]">
+          <MonthlyChart />
+        </Slide>
+        <Slide bg="bg-[#143d35]">
+          <TopMerchants />
+        </Slide>
+        <Slide bg="bg-[#0c2e26]">
+          <MissedHints />
+        </Slide>
+        <Slide bg="bg-mint-950">
+          <Outro />
+        </Slide>
+      </div>
+      <AppBottomNav />
     </div>
   );
 }

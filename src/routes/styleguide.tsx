@@ -10,7 +10,8 @@ import {
   CartesianGrid,
   Legend,
 } from "recharts";
-import { SiteHeader, SiteFooter } from "@/components/site-chrome";
+import { AppSidebar } from "@/components/app-sidebar";
+import { AppBottomNav } from "@/components/app-bottom-nav";
 
 import {
   ArrowUpRight,
@@ -486,9 +487,10 @@ const logos: LogoItem[] = [
 
 function StyleguidePage() {
   return (
-    <div className="bg-cream-50 min-h-screen">
-      <SiteHeader />
-      <main className="mx-auto max-w-7xl px-6 pt-32 pb-24 space-y-20">
+    <div className="min-h-screen flex bg-cream-50">
+      <AppSidebar />
+      <div className="flex-1 min-w-0 pb-16 md:pb-0">
+        <main className="mx-auto max-w-7xl px-6 pt-10 pb-24 space-y-20">
         {/* Header */}
         <header className="space-y-4">
           <span className="inline-flex items-center gap-2 rounded-full bg-mint-100 text-mint-900 px-3 py-1 text-xs font-bold uppercase tracking-widest">
@@ -980,8 +982,9 @@ function StyleguidePage() {
           <CodeBlock code={skillMd} />
         </section>
 
-      </main>
-      <SiteFooter />
+        </main>
+      </div>
+      <AppBottomNav />
     </div>
   );
 }

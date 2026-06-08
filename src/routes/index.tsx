@@ -1,10 +1,49 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import type { ReactNode } from "react";
+import { useState, type ReactNode } from "react";
 import { CodeBlock, DocsLayout } from "@/components/docs-layout";
 import { MultiWidget } from "@/components/multi-widget";
 
 export const Route = createFileRoute("/")({
   component: HomePage,
+  head: () => ({
+    meta: [
+      { title: "Data Drill-Down Widget — Responsive React component for complex data" },
+      {
+        name: "description",
+        content:
+          "Open-source responsive React component that lets users drill into levels of complex data. Built for finance dashboards. By Joachim Blicher for myntr.dk.",
+      },
+      { property: "og:title", content: "Data Drill-Down Widget — Responsive React component" },
+      {
+        property: "og:description",
+        content:
+          "Open-source responsive React component for diving into levels of complex data.",
+      },
+      { property: "og:url", content: "/" },
+    ],
+    links: [{ rel: "canonical", href: "/" }],
+    scripts: [
+      {
+        type: "application/ld+json",
+        children: JSON.stringify({
+          "@context": "https://schema.org",
+          "@type": "SoftwareApplication",
+          name: "Data Drill-Down Widget",
+          applicationCategory: "DeveloperApplication",
+          operatingSystem: "Web",
+          description:
+            "Open-source responsive React component that lets users drill into levels of complex data.",
+          license: "https://opensource.org/licenses/MIT",
+          author: {
+            "@type": "Person",
+            name: "Joachim Blicher",
+            url: "https://www.linkedin.com/in/joachimblicher",
+          },
+          offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
+        }),
+      },
+    ],
+  }),
 });
 
 function HomePage() {

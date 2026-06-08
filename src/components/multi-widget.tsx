@@ -259,52 +259,6 @@ export function MultiWidget({
       } ${heroBleed} ${className ?? ""}`}
     >
       <div className={`${heroInner} ${hero ? "space-y-3" : ""}`}>
-        <div className="px-1 flex items-end justify-between gap-3">
-          <div>
-            <div
-              className={`text-xs uppercase tracking-[0.18em] font-semibold ${
-                hero ? "text-white/70" : "text-slate-500"
-              }`}
-            >
-              {eyebrow}
-            </div>
-            <h2
-              className={`text-2xl font-bold mt-1 tracking-tight ${
-                hero ? "text-white" : "text-slate-900"
-              }`}
-            >
-              {title}
-            </h2>
-          </div>
-          <div className="flex items-center gap-1.5">
-            <button
-              type="button"
-              onClick={handlePrev}
-              disabled={!canPrev && !hasSelection}
-              aria-label="Previous"
-              className={`h-9 w-9 rounded-full flex items-center justify-center disabled:opacity-40 disabled:cursor-not-allowed ${
-                hero
-                  ? "border border-white/30 bg-transparent hover:bg-white/10 text-white"
-                  : "border border-slate-300 bg-white hover:bg-slate-100 text-slate-900"
-              }`}
-            >
-              <ArrowLeft className="h-4 w-4" />
-            </button>
-            <button
-              type="button"
-              onClick={() => emblaApi?.scrollNext()}
-              disabled={!canNext}
-              aria-label="Next"
-              className={`h-9 w-9 rounded-full flex items-center justify-center disabled:opacity-40 disabled:cursor-not-allowed ${
-                hero
-                  ? "border border-white/30 bg-transparent hover:bg-white/10 text-white"
-                  : "border border-slate-300 bg-white hover:bg-slate-100 text-slate-900"
-              }`}
-            >
-              <ArrowRight className="h-4 w-4" />
-            </button>
-          </div>
-        </div>
 
         {mobileHeader && (
           <div className="md:hidden rounded-t-3xl border border-slate-200 border-b-0 overflow-hidden">

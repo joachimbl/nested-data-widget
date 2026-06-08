@@ -298,33 +298,283 @@ function Hero() {
     <div className="border-b border-slate-200 bg-gradient-to-b from-slate-50 to-white">
       <div className="mx-auto max-w-6xl px-6 py-16 md:py-24">
         <div className="text-xs font-bold uppercase tracking-[0.18em] text-slate-500">
-          Open-source React component
+          Open-source · MIT · Responsive React
         </div>
         <h1 className="mt-3 text-4xl md:text-6xl font-bold tracking-tight">
-          MultiWidget
+          Data Drill-Down Widget
         </h1>
         <p className="mt-4 max-w-2xl text-lg text-slate-600">
-          A reusable carousel widget shell for React: drill-down selection, sticky per-slide
-          chrome, hero / inline / full-page modes. One file. Three deps.
+          A responsive React component that lets users dive into levels of complex data —
+          dashboards, taxonomies, geo-data, finance reports. One file. Three deps. MIT licensed.
         </p>
-        <div className="mt-6 flex gap-3">
-          <Link
-            to="/demo/inline"
+        <p className="mt-3 max-w-2xl text-sm text-slate-500">
+          Made by{" "}
+          <a
+            href="https://www.linkedin.com/in/joachimblicher"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="underline underline-offset-2 hover:text-slate-900"
+          >
+            Joachim Blicher
+          </a>{" "}
+          for{" "}
+          <a
+            href="https://myntr.dk"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="underline underline-offset-2 hover:text-slate-900"
+          >
+            myntr.dk
+          </a>
+          .
+        </p>
+        <div className="mt-6 flex flex-wrap gap-3">
+          <a
+            href="#power"
             className="rounded-md bg-slate-900 px-4 py-2 text-sm font-semibold text-white hover:bg-slate-800"
           >
-            See demos
-          </Link>
+            See it in action
+          </a>
           <a
             href="#quickstart"
             className="rounded-md border border-slate-300 px-4 py-2 text-sm font-semibold hover:bg-slate-100"
           >
             Quick start
           </a>
+          <Link
+            to="/demo/playground"
+            className="rounded-md border border-slate-300 px-4 py-2 text-sm font-semibold hover:bg-slate-100"
+          >
+            Playground
+          </Link>
         </div>
       </div>
     </div>
   );
 }
+
+function Story() {
+  return (
+    <section className="mx-auto max-w-6xl px-6 py-12 border-b border-slate-100">
+      <h2 className="text-2xl font-bold tracking-tight">Why this exists</h2>
+      <div className="mt-4 space-y-3 text-slate-700 leading-relaxed text-[15px] max-w-3xl">
+        <p>
+          I built this while working on{" "}
+          <a
+            href="https://myntr.dk"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="underline underline-offset-2 hover:text-slate-900"
+          >
+            myntr.dk
+          </a>
+          , a finance product where users need to navigate deeply nested data: accounts → categories
+          → transactions → splits. Traditional tables and accordions felt heavy and broke down on
+          mobile.
+        </p>
+        <p>
+          I wanted an interactive, almost playful, way for users to <em>dive</em> into complex
+          financial data — one level at a time, with full context still visible. Nothing off the
+          shelf did exactly that, so I open-sourced what I built.
+        </p>
+        <p className="text-sm text-slate-500">
+          — Joachim Blicher
+        </p>
+      </div>
+    </section>
+  );
+}
+
+type Account = { id: string; name: string; balance: number };
+type Txn = { id: string; name: string; amount: number };
+const ACCOUNTS: { account: Account; txns: Txn[] }[] = [
+  {
+    account: { id: "ops", name: "Operating", balance: 184_220 },
+    txns: [
+      { id: "t1", name: "Stripe payout", amount: 12_430 },
+      { id: "t2", name: "AWS", amount: -2_140 },
+      { id: "t3", name: "Payroll", amount: -48_900 },
+      { id: "t4", name: "Customer — Acme", amount: 9_800 },
+    ],
+  },
+  {
+    account: { id: "sav", name: "Savings", balance: 512_000 },
+    txns: [
+      { id: "t5", name: "Interest", amount: 1_240 },
+      { id: "t6", name: "Transfer in", amount: 25_000 },
+    ],
+  },
+  {
+    account: { id: "tax", name: "Tax reserve", balance: 96_500 },
+    txns: [
+      { id: "t7", name: "VAT set aside", amount: 8_200 },
+      { id: "t8", name: "Corp tax", amount: -22_000 },
+    ],
+  },
+];
+
+function fmt(n: number) {
+  return (n < 0 ? "-" : "") + "$" + Math.abs(n).toLocaleString("en-US");
+}
+
+function PowerDemo() {
+  const [accountId, setAccountId] = useState<string | null>(null);
+  const [txnId, setTxnId] = useState<string | null>(null);
+
+  const total = ACCOUNTS.reduce((s, a) => s + a.account.balance, 0);
+  const selected = ACCOUNTS.find((a) => a.account.id === accountId) ?? null;
+  const txn = selected?.txns.find((t) => t.id === txnId) ?? null;
+
+  const slides = [
+    {
+      key: "overview",
+      variant: "dark" as const,
+      hideOnNarrow: true,
+      content: (
+        <div className="p-6 text-white">
+          <div className="text-xs uppercase tracking-widest text-white/60">Total assets</div>
+          <div className="mt-2 text-4xl font-bold">{fmt(total)}</div>
+          <p className="mt-3 text-sm text-white/70">
+            Drill into an account, then a transaction. Each level keeps context — no modal, no
+            page change.
+          </p>
+        </div>
+      ),
+    },
+    {
+      key: "accounts",
+      tabTitle: "Accounts",
+      content: (
+        <ul className="divide-y divide-slate-100">
+          {ACCOUNTS.map((a) => (
+            <li key={a.account.id}>
+              <button
+                onClick={() => {
+                  setAccountId(a.account.id);
+                  setTxnId(null);
+                }}
+                className={`w-full text-left px-4 py-3 hover:bg-slate-50 flex items-center justify-between ${
+                  accountId === a.account.id ? "bg-slate-50" : ""
+                }`}
+              >
+                <span className="font-medium text-slate-900">{a.account.name}</span>
+                <span className="text-sm text-slate-600">{fmt(a.account.balance)}</span>
+              </button>
+            </li>
+          ))}
+        </ul>
+      ),
+    },
+    ...(selected
+      ? [
+          {
+            key: "txns-" + selected.account.id,
+            tabTitle: selected.account.name,
+            onBack: () => {
+              setAccountId(null);
+              setTxnId(null);
+            },
+            content: (
+              <ul className="divide-y divide-slate-100">
+                {selected.txns.map((t) => (
+                  <li key={t.id}>
+                    <button
+                      onClick={() => setTxnId(t.id)}
+                      className={`w-full text-left px-4 py-3 hover:bg-slate-50 flex items-center justify-between ${
+                        txnId === t.id ? "bg-slate-50" : ""
+                      }`}
+                    >
+                      <span className="text-slate-900">{t.name}</span>
+                      <span
+                        className={`text-sm tabular-nums ${
+                          t.amount < 0 ? "text-rose-600" : "text-emerald-600"
+                        }`}
+                      >
+                        {fmt(t.amount)}
+                      </span>
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            ),
+          },
+        ]
+      : []),
+    ...(txn && selected
+      ? [
+          {
+            key: "txn-" + txn.id,
+            tabTitle: "Transaction",
+            wide: true,
+            onBack: () => setTxnId(null),
+            content: (
+              <div className="p-6">
+                <div className="text-xs uppercase tracking-widest text-slate-500">
+                  {selected.account.name}
+                </div>
+                <div className="mt-2 text-2xl font-bold text-slate-900">{txn.name}</div>
+                <div
+                  className={`mt-1 text-3xl font-bold tabular-nums ${
+                    txn.amount < 0 ? "text-rose-600" : "text-emerald-600"
+                  }`}
+                >
+                  {fmt(txn.amount)}
+                </div>
+                <dl className="mt-6 grid grid-cols-2 gap-4 text-sm">
+                  <div>
+                    <dt className="text-slate-500">Account</dt>
+                    <dd className="text-slate-900">{selected.account.name}</dd>
+                  </div>
+                  <div>
+                    <dt className="text-slate-500">Reference</dt>
+                    <dd className="text-slate-900 font-mono">{txn.id.toUpperCase()}</dd>
+                  </div>
+                  <div>
+                    <dt className="text-slate-500">Type</dt>
+                    <dd className="text-slate-900">{txn.amount < 0 ? "Outflow" : "Inflow"}</dd>
+                  </div>
+                  <div>
+                    <dt className="text-slate-500">Status</dt>
+                    <dd className="text-emerald-600">Posted</dd>
+                  </div>
+                </dl>
+              </div>
+            ),
+          },
+        ]
+      : []),
+  ];
+
+  return (
+    <section id="power" className="border-b border-slate-100 bg-slate-50">
+      <div className="mx-auto max-w-6xl px-6 py-12">
+        <div className="text-xs font-bold uppercase tracking-[0.18em] text-slate-500">
+          Live example
+        </div>
+        <h2 className="mt-2 text-2xl md:text-3xl font-bold tracking-tight">
+          Three levels of finance data, one widget
+        </h2>
+        <p className="mt-2 max-w-2xl text-slate-600">
+          Click an account, then a transaction. The widget walks you in and back out — and stays
+          responsive on mobile.
+        </p>
+        <div className="mt-6">
+          <MultiWidget
+            eyebrow="Q3 2026"
+            title="Cash position"
+            hasSelection={accountId !== null}
+            onPrev={() => {
+              if (txnId) setTxnId(null);
+              else setAccountId(null);
+            }}
+            slides={slides}
+          />
+        </div>
+      </div>
+    </section>
+  );
+}
+
 
 function Section({ id, title, children }: { id: string; title: string; children: ReactNode }) {
   return (

@@ -15,6 +15,7 @@ import { Route as SavingsTipsRouteImport } from './routes/savings-tips'
 import { Route as OnboardingRouteImport } from './routes/onboarding'
 import { Route as DreamsRouteImport } from './routes/dreams'
 import { Route as DashboardRouteImport } from './routes/dashboard'
+import { Route as BudgetSeparatePagesRouteImport } from './routes/budget-separate-pages'
 import { Route as BudgetFlatRouteImport } from './routes/budget-flat'
 import { Route as BudgetExplorerRouteImport } from './routes/budget-explorer'
 import { Route as BudgetRouteImport } from './routes/budget'
@@ -51,6 +52,11 @@ const DreamsRoute = DreamsRouteImport.update({
 const DashboardRoute = DashboardRouteImport.update({
   id: '/dashboard',
   path: '/dashboard',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const BudgetSeparatePagesRoute = BudgetSeparatePagesRouteImport.update({
+  id: '/budget-separate-pages',
+  path: '/budget-separate-pages',
   getParentRoute: () => rootRouteImport,
 } as any)
 const BudgetFlatRoute = BudgetFlatRouteImport.update({
@@ -94,6 +100,7 @@ export interface FileRoutesByFullPath {
   '/budget': typeof BudgetRoute
   '/budget-explorer': typeof BudgetExplorerRoute
   '/budget-flat': typeof BudgetFlatRoute
+  '/budget-separate-pages': typeof BudgetSeparatePagesRoute
   '/dashboard': typeof DashboardRoute
   '/dreams': typeof DreamsRoute
   '/onboarding': typeof OnboardingRoute
@@ -109,6 +116,7 @@ export interface FileRoutesByTo {
   '/budget': typeof BudgetRoute
   '/budget-explorer': typeof BudgetExplorerRoute
   '/budget-flat': typeof BudgetFlatRoute
+  '/budget-separate-pages': typeof BudgetSeparatePagesRoute
   '/dashboard': typeof DashboardRoute
   '/dreams': typeof DreamsRoute
   '/onboarding': typeof OnboardingRoute
@@ -125,6 +133,7 @@ export interface FileRoutesById {
   '/budget': typeof BudgetRoute
   '/budget-explorer': typeof BudgetExplorerRoute
   '/budget-flat': typeof BudgetFlatRoute
+  '/budget-separate-pages': typeof BudgetSeparatePagesRoute
   '/dashboard': typeof DashboardRoute
   '/dreams': typeof DreamsRoute
   '/onboarding': typeof OnboardingRoute
@@ -142,6 +151,7 @@ export interface FileRouteTypes {
     | '/budget'
     | '/budget-explorer'
     | '/budget-flat'
+    | '/budget-separate-pages'
     | '/dashboard'
     | '/dreams'
     | '/onboarding'
@@ -157,6 +167,7 @@ export interface FileRouteTypes {
     | '/budget'
     | '/budget-explorer'
     | '/budget-flat'
+    | '/budget-separate-pages'
     | '/dashboard'
     | '/dreams'
     | '/onboarding'
@@ -172,6 +183,7 @@ export interface FileRouteTypes {
     | '/budget'
     | '/budget-explorer'
     | '/budget-flat'
+    | '/budget-separate-pages'
     | '/dashboard'
     | '/dreams'
     | '/onboarding'
@@ -188,6 +200,7 @@ export interface RootRouteChildren {
   BudgetRoute: typeof BudgetRoute
   BudgetExplorerRoute: typeof BudgetExplorerRoute
   BudgetFlatRoute: typeof BudgetFlatRoute
+  BudgetSeparatePagesRoute: typeof BudgetSeparatePagesRoute
   DashboardRoute: typeof DashboardRoute
   DreamsRoute: typeof DreamsRoute
   OnboardingRoute: typeof OnboardingRoute
@@ -241,6 +254,13 @@ declare module '@tanstack/react-router' {
       path: '/dashboard'
       fullPath: '/dashboard'
       preLoaderRoute: typeof DashboardRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/budget-separate-pages': {
+      id: '/budget-separate-pages'
+      path: '/budget-separate-pages'
+      fullPath: '/budget-separate-pages'
+      preLoaderRoute: typeof BudgetSeparatePagesRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/budget-flat': {
@@ -300,6 +320,7 @@ const rootRouteChildren: RootRouteChildren = {
   BudgetRoute: BudgetRoute,
   BudgetExplorerRoute: BudgetExplorerRoute,
   BudgetFlatRoute: BudgetFlatRoute,
+  BudgetSeparatePagesRoute: BudgetSeparatePagesRoute,
   DashboardRoute: DashboardRoute,
   DreamsRoute: DreamsRoute,
   OnboardingRoute: OnboardingRoute,

@@ -939,29 +939,6 @@ export function CategoryPostsCarousel({
 
   return (
     <section className={`space-y-3 min-w-0 max-w-full overflow-hidden ${fullHeight ? "h-full flex flex-col" : ""}`}>
-      <div className="px-1 flex items-end justify-between gap-3">
-        <div className="flex items-center gap-1.5">
-          <button
-            type="button"
-            onClick={handlePrev}
-            disabled={!canPrev && !hasPathSelection}
-            aria-label="Forrige"
-            className="h-9 w-9 rounded-full border border-cream-300 bg-cream-50 hover:bg-cream-100 disabled:opacity-40 disabled:cursor-not-allowed flex items-center justify-center text-mint-950"
-          >
-            <ArrowLeft className="h-4 w-4" />
-          </button>
-          <button
-            type="button"
-            onClick={() => emblaApi?.scrollNext()}
-            disabled={!canNext}
-            aria-label="Næste"
-            className="h-9 w-9 rounded-full border border-cream-300 bg-cream-50 hover:bg-cream-100 disabled:opacity-40 disabled:cursor-not-allowed flex items-center justify-center text-mint-950"
-          >
-            <ArrowRight className="h-4 w-4" />
-          </button>
-        </div>
-      </div>
-
       <div
         className={`relative overflow-hidden ${fullHeight ? "flex-1 min-h-0 flex" : "rounded-3xl border border-cream-300"}`}
       >

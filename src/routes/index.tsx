@@ -305,6 +305,16 @@ function Row({ name, type, def, desc }: { name: string; type: string; def: strin
   );
 }
 
+function StackRow({ stack, status, note }: { stack: string; status: string; note: string }) {
+  return (
+    <tr>
+      <td className="p-3 font-medium text-slate-900">{stack}</td>
+      <td className="p-3 text-center">{status}</td>
+      <td className="p-3 text-slate-600">{note}</td>
+    </tr>
+  );
+}
+
 function DemoLink({ to, children }: { to: string; children: ReactNode }) {
   return (
     <Link to={to} className="text-slate-900 underline underline-offset-2 hover:text-slate-600">

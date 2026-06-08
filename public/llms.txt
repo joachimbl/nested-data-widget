@@ -1,0 +1,18 @@
+# Data Drill-Down Widget
+
+> Open-source responsive React component (MultiWidget) that lets users dive into levels of complex data — dashboards, taxonomies, geo data, finance reports. One file, three deps, MIT licensed. By Joachim Blicher for myntr.dk.
+
+## Pages
+
+- [Home](/): Overview, quick start, props reference and live drill-down demo.
+
+## Examples
+
+- [Inline](/demo/inline): Widget embedded inside an article — budget categories → transactions.
+- [Hero band](/demo/hero): Full-bleed coloured hero band with a travel wishlist drill-down.
+- [Full page](/demo/fullpage): Widget filling the viewport as a recipe explorer.
+- [Levels](/demo/levels): Five-level drill: year → month → category → transaction → line item.
+- [Map](/demo/map): MultiWidget as a drill-down filter over a Leaflet map.
+- [Playground](/demo/playground): Toggle every prop live and copy the matching JSX.
+- [Responsive](/demo/responsive): Drag to resize from 320px to 1200px and watch the layout adapt.
+- [Sidenav](/demo/sidenav): First slide as a sidebar navigation, rest as the workspace.

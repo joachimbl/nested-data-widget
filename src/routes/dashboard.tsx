@@ -27,7 +27,7 @@ export const Route = createFileRoute("/dashboard")({
 });
 
 // ---------- mock data ----------
-const kr = (n: number) => `${n.toLocaleString("da-DK")} kr`;
+export const kr = (n: number) => `${n.toLocaleString("da-DK")} kr`;
 
 const balanceData = Array.from({ length: 30 }, (_, i) => ({
   d: i + 1,
@@ -1385,12 +1385,17 @@ function Goals({ followed = [] }: { followed?: string[] }) {
   ];
   return (
     <div className="rounded-3xl bg-mint-950 text-mint-50 p-6">
-      <div className="flex items-center justify-between">
+      <div className="flex items-center justify-between gap-3">
         <div>
           <div className="text-xs uppercase tracking-widest text-mint-200/70">Drømme</div>
           <div className="font-sans font-bold text-2xl tabular-nums mt-1">3 i gang</div>
         </div>
-        <button className="rounded-full bg-sun-300 text-mint-950 text-xs font-bold px-3 py-1.5">+ Ny</button>
+        <Link
+          to="/dreams"
+          className="rounded-full bg-sun-300 text-mint-950 text-xs font-bold px-3 py-1.5 hover:bg-sun-200 transition-colors"
+        >
+          Administrer
+        </Link>
       </div>
       <div className="mt-5 space-y-4">
         {goals.map(g => {
@@ -1452,7 +1457,7 @@ function Transactions() {
 }
 
 // ---------- SAVINGS POTENTIAL ----------
-type Swap = {
+export type Swap = {
   id: string;
   category: string;
   emoji: string;
@@ -1465,7 +1470,7 @@ type Swap = {
   vibe: "lille" | "mellem" | "stor";
 };
 
-const SWAPS: Swap[] = [
+export const SWAPS: Swap[] = [
   {
     id: "nutella",
     category: "Dagligvarer",
@@ -1602,11 +1607,20 @@ function SavingsPotential() {
           Du har set alle forslag. Vi finder nye i næste uge ✨
         </div>
       )}
+
+      <div className="mt-5 flex justify-end">
+        <Link
+          to="/savings-tips"
+          className="inline-flex items-center gap-1.5 text-sm font-bold text-mint-700 hover:text-mint-900"
+        >
+          Se alle spare tips <ArrowUpRight className="h-3.5 w-3.5" />
+        </Link>
+      </div>
     </section>
   );
 }
 
-function SwapCard({ s, accepted, onAccept, onDismiss }: {
+export function SwapCard({ s, accepted, onAccept, onDismiss }: {
   s: Swap; accepted: boolean; onAccept: () => void; onDismiss: () => void;
 }) {
   const monthly = (s.fromPrice - s.toPrice) * s.freq;

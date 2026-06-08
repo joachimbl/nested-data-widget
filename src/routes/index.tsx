@@ -49,7 +49,8 @@ function HomePage() {
   onEdit?: () => void;    // shows a "..." button (top-right)
   editLabel?: string;     // aria-label for the edit button
   variant?: "default" | "dark";
-  wide?: boolean;         // 2/3 width instead of 1/3
+  size?: "1/4" | "1/3" | "1/2" | "2/3" | "3/4" | "full"; // desktop width
+  wide?: boolean;         // shortcut for size: "2/3"
   hideOnNarrow?: boolean; // hide this slide on small containers
 };`}</CodeBlock>
         <p>

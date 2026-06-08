@@ -2656,7 +2656,7 @@ function MyntrSuggestion({
 // =================================================================
 // RebalancePanel — forslag baseret på 12 mdr. snit
 // =================================================================
-function RebalancePanel({
+export function RebalancePanel({
   categories: cats,
   onApply,
 }: {

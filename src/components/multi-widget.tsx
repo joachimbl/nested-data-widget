@@ -133,8 +133,6 @@ export function MultiWidget({
   const programmaticRef = useRef(false);
   const touchStartRef = useRef<{ x: number; y: number } | null>(null);
   const touchLastYRef = useRef<number | null>(null);
-  const [canPrev, setCanPrev] = useState(false);
-  const [canNext, setCanNext] = useState(false);
 
   const hasSelectionRef = useRef(hasSelection);
   useEffect(() => {

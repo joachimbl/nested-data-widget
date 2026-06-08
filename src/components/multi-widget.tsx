@@ -78,8 +78,13 @@ export type MultiWidgetProps = {
   onPrev: () => void;
   /** Fill the parent's height instead of using the default 440px card. */
   fullHeight?: boolean;
-  /** Show / hide the dark overview slide (the first slide). */
-  showOverview?: boolean;
+  /**
+   * Show / hide the cover slide (the first slide). When true (default), the
+   * first slide is shown in the carousel on desktop and — if it has
+   * `hideOnNarrow` — automatically rendered as a block above the widget on
+   * mobile (unless an explicit `mobileHeader` is provided).
+   */
+  showCover?: boolean;
   /**
    * Hero mode — render as a full-bleed band (edge-to-edge background, no
    * outer border-radius). The first slide becomes transparent so the hero
@@ -90,8 +95,8 @@ export type MultiWidgetProps = {
   heroBg?: string;
   /**
    * Content rendered above the carousel on mobile only. Visually connected
-   * to the widget (no gap, shared rounded-top). Use this to surface the
-   * overview / hero info on mobile where the first slide is hidden.
+   * to the widget (no gap, shared rounded-top). Overrides the automatic
+   * mobile cover block.
    */
   mobileHeader?: React.ReactNode;
   className?: string;

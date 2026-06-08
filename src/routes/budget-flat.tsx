@@ -255,6 +255,8 @@ function BudgetFlatPage() {
           )}
         </SheetContent>
       </Sheet>
+      </div>
+      <AppBottomNav />
     </div>
   );
 }

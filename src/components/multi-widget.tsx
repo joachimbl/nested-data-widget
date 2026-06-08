@@ -86,6 +86,12 @@ export type MultiWidgetProps = {
    */
   showCover?: boolean;
   /**
+   * When false, the cover slide does NOT auto-render as a block above the
+   * widget on mobile. Use when the cover only makes sense on desktop.
+   * Defaults to true.
+   */
+  coverOnMobile?: boolean;
+  /**
    * Hero mode — render as a full-bleed band (edge-to-edge background, no
    * outer border-radius). The first slide becomes transparent so the hero
    * background colour shows through it.
@@ -123,6 +129,7 @@ export function MultiWidget({
   onPrev,
   fullHeight = false,
   showCover = true,
+  coverOnMobile = true,
   hero = false,
   heroBg = "bg-slate-900",
   mobileHeader,
@@ -132,7 +139,9 @@ export function MultiWidget({
   const coverSlide = showCover ? slides[0] ?? null : null;
   const displaySlides = showCover ? slides : slides.slice(1);
   const autoMobileHeader =
-    !mobileHeader && coverSlide && coverSlide.hideOnNarrow ? coverSlide : null;
+    !mobileHeader && coverOnMobile && coverSlide && coverSlide.hideOnNarrow
+      ? coverSlide
+      : null;
   const effectiveMobileHeader =
     mobileHeader ??
     (autoMobileHeader ? (

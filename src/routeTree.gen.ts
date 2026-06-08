@@ -9,321 +9,107 @@
 // Additionally, you should also exclude this file from your linter and/or formatter to prevent it from being checked or modified.
 
 import { Route as rootRouteImport } from './routes/__root'
-import { Route as WrappedRouteImport } from './routes/wrapped'
-import { Route as StyleguideRouteImport } from './routes/styleguide'
-import { Route as SavingsTipsRouteImport } from './routes/savings-tips'
-import { Route as OnboardingRouteImport } from './routes/onboarding'
-import { Route as MyntrAssistentRouteImport } from './routes/myntr-assistent'
-import { Route as DreamsRouteImport } from './routes/dreams'
-import { Route as DashboardRouteImport } from './routes/dashboard'
-import { Route as BudgetSeparatePagesRouteImport } from './routes/budget-separate-pages'
-import { Route as BudgetKalenderRouteImport } from './routes/budget-kalender'
-import { Route as BudgetFlatRouteImport } from './routes/budget-flat'
-import { Route as BudgetExplorerRouteImport } from './routes/budget-explorer'
-import { Route as BudgetRouteImport } from './routes/budget'
 import { Route as IndexRouteImport } from './routes/index'
-import { Route as ComponentsMultiWidgetRouteImport } from './routes/components/multi-widget'
-import { Route as ComponentsExplorerRouteImport } from './routes/components/explorer'
-import { Route as BudgetJusterRouteImport } from './routes/budget_.juster'
+import { Route as DemoInlineRouteImport } from './routes/demo.inline'
+import { Route as DemoHeroRouteImport } from './routes/demo.hero'
+import { Route as DemoFullpageRouteImport } from './routes/demo.fullpage'
+import { Route as DemoDrilldownRouteImport } from './routes/demo.drilldown'
+import { Route as DemoBasicRouteImport } from './routes/demo.basic'
 
-const WrappedRoute = WrappedRouteImport.update({
-  id: '/wrapped',
-  path: '/wrapped',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const StyleguideRoute = StyleguideRouteImport.update({
-  id: '/styleguide',
-  path: '/styleguide',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const SavingsTipsRoute = SavingsTipsRouteImport.update({
-  id: '/savings-tips',
-  path: '/savings-tips',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const OnboardingRoute = OnboardingRouteImport.update({
-  id: '/onboarding',
-  path: '/onboarding',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const MyntrAssistentRoute = MyntrAssistentRouteImport.update({
-  id: '/myntr-assistent',
-  path: '/myntr-assistent',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const DreamsRoute = DreamsRouteImport.update({
-  id: '/dreams',
-  path: '/dreams',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const DashboardRoute = DashboardRouteImport.update({
-  id: '/dashboard',
-  path: '/dashboard',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const BudgetSeparatePagesRoute = BudgetSeparatePagesRouteImport.update({
-  id: '/budget-separate-pages',
-  path: '/budget-separate-pages',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const BudgetKalenderRoute = BudgetKalenderRouteImport.update({
-  id: '/budget-kalender',
-  path: '/budget-kalender',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const BudgetFlatRoute = BudgetFlatRouteImport.update({
-  id: '/budget-flat',
-  path: '/budget-flat',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const BudgetExplorerRoute = BudgetExplorerRouteImport.update({
-  id: '/budget-explorer',
-  path: '/budget-explorer',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const BudgetRoute = BudgetRouteImport.update({
-  id: '/budget',
-  path: '/budget',
-  getParentRoute: () => rootRouteImport,
-} as any)
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
-const ComponentsMultiWidgetRoute = ComponentsMultiWidgetRouteImport.update({
-  id: '/components/multi-widget',
-  path: '/components/multi-widget',
+const DemoInlineRoute = DemoInlineRouteImport.update({
+  id: '/demo/inline',
+  path: '/demo/inline',
   getParentRoute: () => rootRouteImport,
 } as any)
-const ComponentsExplorerRoute = ComponentsExplorerRouteImport.update({
-  id: '/components/explorer',
-  path: '/components/explorer',
+const DemoHeroRoute = DemoHeroRouteImport.update({
+  id: '/demo/hero',
+  path: '/demo/hero',
   getParentRoute: () => rootRouteImport,
 } as any)
-const BudgetJusterRoute = BudgetJusterRouteImport.update({
-  id: '/budget_/juster',
-  path: '/budget/juster',
+const DemoFullpageRoute = DemoFullpageRouteImport.update({
+  id: '/demo/fullpage',
+  path: '/demo/fullpage',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const DemoDrilldownRoute = DemoDrilldownRouteImport.update({
+  id: '/demo/drilldown',
+  path: '/demo/drilldown',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const DemoBasicRoute = DemoBasicRouteImport.update({
+  id: '/demo/basic',
+  path: '/demo/basic',
   getParentRoute: () => rootRouteImport,
 } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
-  '/budget': typeof BudgetRoute
-  '/budget-explorer': typeof BudgetExplorerRoute
-  '/budget-flat': typeof BudgetFlatRoute
-  '/budget-kalender': typeof BudgetKalenderRoute
-  '/budget-separate-pages': typeof BudgetSeparatePagesRoute
-  '/dashboard': typeof DashboardRoute
-  '/dreams': typeof DreamsRoute
-  '/myntr-assistent': typeof MyntrAssistentRoute
-  '/onboarding': typeof OnboardingRoute
-  '/savings-tips': typeof SavingsTipsRoute
-  '/styleguide': typeof StyleguideRoute
-  '/wrapped': typeof WrappedRoute
-  '/budget/juster': typeof BudgetJusterRoute
-  '/components/explorer': typeof ComponentsExplorerRoute
-  '/components/multi-widget': typeof ComponentsMultiWidgetRoute
+  '/demo/basic': typeof DemoBasicRoute
+  '/demo/drilldown': typeof DemoDrilldownRoute
+  '/demo/fullpage': typeof DemoFullpageRoute
+  '/demo/hero': typeof DemoHeroRoute
+  '/demo/inline': typeof DemoInlineRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
-  '/budget': typeof BudgetRoute
-  '/budget-explorer': typeof BudgetExplorerRoute
-  '/budget-flat': typeof BudgetFlatRoute
-  '/budget-kalender': typeof BudgetKalenderRoute
-  '/budget-separate-pages': typeof BudgetSeparatePagesRoute
-  '/dashboard': typeof DashboardRoute
-  '/dreams': typeof DreamsRoute
-  '/myntr-assistent': typeof MyntrAssistentRoute
-  '/onboarding': typeof OnboardingRoute
-  '/savings-tips': typeof SavingsTipsRoute
-  '/styleguide': typeof StyleguideRoute
-  '/wrapped': typeof WrappedRoute
-  '/budget/juster': typeof BudgetJusterRoute
-  '/components/explorer': typeof ComponentsExplorerRoute
-  '/components/multi-widget': typeof ComponentsMultiWidgetRoute
+  '/demo/basic': typeof DemoBasicRoute
+  '/demo/drilldown': typeof DemoDrilldownRoute
+  '/demo/fullpage': typeof DemoFullpageRoute
+  '/demo/hero': typeof DemoHeroRoute
+  '/demo/inline': typeof DemoInlineRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
-  '/budget': typeof BudgetRoute
-  '/budget-explorer': typeof BudgetExplorerRoute
-  '/budget-flat': typeof BudgetFlatRoute
-  '/budget-kalender': typeof BudgetKalenderRoute
-  '/budget-separate-pages': typeof BudgetSeparatePagesRoute
-  '/dashboard': typeof DashboardRoute
-  '/dreams': typeof DreamsRoute
-  '/myntr-assistent': typeof MyntrAssistentRoute
-  '/onboarding': typeof OnboardingRoute
-  '/savings-tips': typeof SavingsTipsRoute
-  '/styleguide': typeof StyleguideRoute
-  '/wrapped': typeof WrappedRoute
-  '/budget_/juster': typeof BudgetJusterRoute
-  '/components/explorer': typeof ComponentsExplorerRoute
-  '/components/multi-widget': typeof ComponentsMultiWidgetRoute
+  '/demo/basic': typeof DemoBasicRoute
+  '/demo/drilldown': typeof DemoDrilldownRoute
+  '/demo/fullpage': typeof DemoFullpageRoute
+  '/demo/hero': typeof DemoHeroRoute
+  '/demo/inline': typeof DemoInlineRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
-    | '/budget'
-    | '/budget-explorer'
-    | '/budget-flat'
-    | '/budget-kalender'
-    | '/budget-separate-pages'
-    | '/dashboard'
-    | '/dreams'
-    | '/myntr-assistent'
-    | '/onboarding'
-    | '/savings-tips'
-    | '/styleguide'
-    | '/wrapped'
-    | '/budget/juster'
-    | '/components/explorer'
-    | '/components/multi-widget'
+    | '/demo/basic'
+    | '/demo/drilldown'
+    | '/demo/fullpage'
+    | '/demo/hero'
+    | '/demo/inline'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
-    | '/budget'
-    | '/budget-explorer'
-    | '/budget-flat'
-    | '/budget-kalender'
-    | '/budget-separate-pages'
-    | '/dashboard'
-    | '/dreams'
-    | '/myntr-assistent'
-    | '/onboarding'
-    | '/savings-tips'
-    | '/styleguide'
-    | '/wrapped'
-    | '/budget/juster'
-    | '/components/explorer'
-    | '/components/multi-widget'
+    | '/demo/basic'
+    | '/demo/drilldown'
+    | '/demo/fullpage'
+    | '/demo/hero'
+    | '/demo/inline'
   id:
     | '__root__'
     | '/'
-    | '/budget'
-    | '/budget-explorer'
-    | '/budget-flat'
-    | '/budget-kalender'
-    | '/budget-separate-pages'
-    | '/dashboard'
-    | '/dreams'
-    | '/myntr-assistent'
-    | '/onboarding'
-    | '/savings-tips'
-    | '/styleguide'
-    | '/wrapped'
-    | '/budget_/juster'
-    | '/components/explorer'
-    | '/components/multi-widget'
+    | '/demo/basic'
+    | '/demo/drilldown'
+    | '/demo/fullpage'
+    | '/demo/hero'
+    | '/demo/inline'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
-  BudgetRoute: typeof BudgetRoute
-  BudgetExplorerRoute: typeof BudgetExplorerRoute
-  BudgetFlatRoute: typeof BudgetFlatRoute
-  BudgetKalenderRoute: typeof BudgetKalenderRoute
-  BudgetSeparatePagesRoute: typeof BudgetSeparatePagesRoute
-  DashboardRoute: typeof DashboardRoute
-  DreamsRoute: typeof DreamsRoute
-  MyntrAssistentRoute: typeof MyntrAssistentRoute
-  OnboardingRoute: typeof OnboardingRoute
-  SavingsTipsRoute: typeof SavingsTipsRoute
-  StyleguideRoute: typeof StyleguideRoute
-  WrappedRoute: typeof WrappedRoute
-  BudgetJusterRoute: typeof BudgetJusterRoute
-  ComponentsExplorerRoute: typeof ComponentsExplorerRoute
-  ComponentsMultiWidgetRoute: typeof ComponentsMultiWidgetRoute
+  DemoBasicRoute: typeof DemoBasicRoute
+  DemoDrilldownRoute: typeof DemoDrilldownRoute
+  DemoFullpageRoute: typeof DemoFullpageRoute
+  DemoHeroRoute: typeof DemoHeroRoute
+  DemoInlineRoute: typeof DemoInlineRoute
 }
 
 declare module '@tanstack/react-router' {
   interface FileRoutesByPath {
-    '/wrapped': {
-      id: '/wrapped'
-      path: '/wrapped'
-      fullPath: '/wrapped'
-      preLoaderRoute: typeof WrappedRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/styleguide': {
-      id: '/styleguide'
-      path: '/styleguide'
-      fullPath: '/styleguide'
-      preLoaderRoute: typeof StyleguideRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/savings-tips': {
-      id: '/savings-tips'
-      path: '/savings-tips'
-      fullPath: '/savings-tips'
-      preLoaderRoute: typeof SavingsTipsRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/onboarding': {
-      id: '/onboarding'
-      path: '/onboarding'
-      fullPath: '/onboarding'
-      preLoaderRoute: typeof OnboardingRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/myntr-assistent': {
-      id: '/myntr-assistent'
-      path: '/myntr-assistent'
-      fullPath: '/myntr-assistent'
-      preLoaderRoute: typeof MyntrAssistentRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/dreams': {
-      id: '/dreams'
-      path: '/dreams'
-      fullPath: '/dreams'
-      preLoaderRoute: typeof DreamsRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/dashboard': {
-      id: '/dashboard'
-      path: '/dashboard'
-      fullPath: '/dashboard'
-      preLoaderRoute: typeof DashboardRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/budget-separate-pages': {
-      id: '/budget-separate-pages'
-      path: '/budget-separate-pages'
-      fullPath: '/budget-separate-pages'
-      preLoaderRoute: typeof BudgetSeparatePagesRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/budget-kalender': {
-      id: '/budget-kalender'
-      path: '/budget-kalender'
-      fullPath: '/budget-kalender'
-      preLoaderRoute: typeof BudgetKalenderRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/budget-flat': {
-      id: '/budget-flat'
-      path: '/budget-flat'
-      fullPath: '/budget-flat'
-      preLoaderRoute: typeof BudgetFlatRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/budget-explorer': {
-      id: '/budget-explorer'
-      path: '/budget-explorer'
-      fullPath: '/budget-explorer'
-      preLoaderRoute: typeof BudgetExplorerRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/budget': {
-      id: '/budget'
-      path: '/budget'
-      fullPath: '/budget'
-      preLoaderRoute: typeof BudgetRouteImport
-      parentRoute: typeof rootRouteImport
-    }
     '/': {
       id: '/'
       path: '/'
@@ -331,25 +117,39 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/components/multi-widget': {
-      id: '/components/multi-widget'
-      path: '/components/multi-widget'
-      fullPath: '/components/multi-widget'
-      preLoaderRoute: typeof ComponentsMultiWidgetRouteImport
+    '/demo/inline': {
+      id: '/demo/inline'
+      path: '/demo/inline'
+      fullPath: '/demo/inline'
+      preLoaderRoute: typeof DemoInlineRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/components/explorer': {
-      id: '/components/explorer'
-      path: '/components/explorer'
-      fullPath: '/components/explorer'
-      preLoaderRoute: typeof ComponentsExplorerRouteImport
+    '/demo/hero': {
+      id: '/demo/hero'
+      path: '/demo/hero'
+      fullPath: '/demo/hero'
+      preLoaderRoute: typeof DemoHeroRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/budget_/juster': {
-      id: '/budget_/juster'
-      path: '/budget/juster'
-      fullPath: '/budget/juster'
-      preLoaderRoute: typeof BudgetJusterRouteImport
+    '/demo/fullpage': {
+      id: '/demo/fullpage'
+      path: '/demo/fullpage'
+      fullPath: '/demo/fullpage'
+      preLoaderRoute: typeof DemoFullpageRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/demo/drilldown': {
+      id: '/demo/drilldown'
+      path: '/demo/drilldown'
+      fullPath: '/demo/drilldown'
+      preLoaderRoute: typeof DemoDrilldownRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/demo/basic': {
+      id: '/demo/basic'
+      path: '/demo/basic'
+      fullPath: '/demo/basic'
+      preLoaderRoute: typeof DemoBasicRouteImport
       parentRoute: typeof rootRouteImport
     }
   }
@@ -357,32 +157,12 @@ declare module '@tanstack/react-router' {
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
-  BudgetRoute: BudgetRoute,
-  BudgetExplorerRoute: BudgetExplorerRoute,
-  BudgetFlatRoute: BudgetFlatRoute,
-  BudgetKalenderRoute: BudgetKalenderRoute,
-  BudgetSeparatePagesRoute: BudgetSeparatePagesRoute,
-  DashboardRoute: DashboardRoute,
-  DreamsRoute: DreamsRoute,
-  MyntrAssistentRoute: MyntrAssistentRoute,
-  OnboardingRoute: OnboardingRoute,
-  SavingsTipsRoute: SavingsTipsRoute,
-  StyleguideRoute: StyleguideRoute,
-  WrappedRoute: WrappedRoute,
-  BudgetJusterRoute: BudgetJusterRoute,
-  ComponentsExplorerRoute: ComponentsExplorerRoute,
-  ComponentsMultiWidgetRoute: ComponentsMultiWidgetRoute,
+  DemoBasicRoute: DemoBasicRoute,
+  DemoDrilldownRoute: DemoDrilldownRoute,
+  DemoFullpageRoute: DemoFullpageRoute,
+  DemoHeroRoute: DemoHeroRoute,
+  DemoInlineRoute: DemoInlineRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
   ._addFileTypes<FileRouteTypes>()
-
-import type { getRouter } from './router.tsx'
-import type { startInstance } from './start.ts'
-declare module '@tanstack/react-start' {
-  interface Register {
-    ssr: true
-    router: Awaited<ReturnType<typeof getRouter>>
-    config: Awaited<ReturnType<typeof startInstance.getOptions>>
-  }
-}

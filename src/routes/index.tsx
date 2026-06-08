@@ -174,6 +174,10 @@ const slides = [
   onPrev={() => setSelected(null)}
   {...rest}
 />`}</CodeBlock>
+        <p>
+          Need more depth? <DemoLink to="/demo/levels">See the 2-to-5 level demo</DemoLink> — add
+          one <code>useState</code> and one conditional slide per level.
+        </p>
       </Section>
 
       <Section id="props" title="Props reference">

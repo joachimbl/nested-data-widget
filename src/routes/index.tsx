@@ -7,21 +7,22 @@ export const Route = createFileRoute("/")({
   component: HomePage,
   head: () => ({
     meta: [
-      { title: "Data Drill-Down Widget — Responsive React component for complex data" },
+      { title: "Data Drill-Down Widget — Responsive React Component" },
       {
         name: "description",
         content:
-          "Open-source responsive React component that lets users drill into levels of complex data. Built for finance dashboards. By Joachim Blicher for myntr.dk.",
+          "Open-source responsive React component for drilling into levels of complex data. Built for finance dashboards. MIT licensed.",
       },
-      { property: "og:title", content: "Data Drill-Down Widget — Responsive React component" },
+      { property: "og:title", content: "Data Drill-Down Widget — Responsive React Component" },
       {
         property: "og:description",
         content:
-          "Open-source responsive React component for diving into levels of complex data.",
+          "Open-source responsive React component for drilling into levels of complex data. MIT.",
       },
-      { property: "og:url", content: "/" },
+      { property: "og:url", content: "https://data-drill-down-widget.lovable.app/" },
+      { property: "og:type", content: "website" },
     ],
-    links: [{ rel: "canonical", href: "/" }],
+    links: [{ rel: "canonical", href: "https://data-drill-down-widget.lovable.app/" }],
     scripts: [
       {
         type: "application/ld+json",
@@ -42,9 +43,35 @@ export const Route = createFileRoute("/")({
           offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
         }),
       },
+      {
+        type: "application/ld+json",
+        children: JSON.stringify({
+          "@context": "https://schema.org",
+          "@type": "FAQPage",
+          mainEntity: [
+            {
+              "@type": "Question",
+              name: "Works with any React stack?",
+              acceptedAnswer: {
+                "@type": "Answer",
+                text: "Yes. MultiWidget is a plain React 18/19 component. Drop it into Next.js, Vite, TanStack Start, Remix/React Router v7, Astro or Inertia. Hard requirements are React 18+ and Tailwind CSS — nothing else.",
+              },
+            },
+            {
+              "@type": "Question",
+              name: "What kind of data can I pass in?",
+              acceptedAnswer: {
+                "@type": "Answer",
+                text: "Anything renderable. Each slide takes a content: React.ReactNode, so you can pass text, lists, forms, charts, images or nested components. The widget owns no data — you map your own array into slides.",
+              },
+            },
+          ],
+        }),
+      },
     ],
   }),
 });
+
 
 function HomePage() {
   return (

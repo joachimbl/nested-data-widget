@@ -277,107 +277,107 @@ export function MultiWidget({
                   : "rounded-3xl border border-cream-300"
           }`}
         >
-        <div
-          className={`overflow-hidden @container ${fullHeight ? "flex-1 min-w-0" : ""}`}
-          ref={emblaRef}
-          onPointerDown={() => {
-            userScrollRef.current = true;
-          }}
-          onTouchStart={() => {
-            userScrollRef.current = true;
-          }}
-          onWheel={() => {
-            userScrollRef.current = true;
-          }}
-        >
-          <div className={`flex items-stretch ${fullHeight ? "h-full" : "h-[440px]"}`}>
-            {slides.map((s, idx) => {
-              const widthClass = s.hideOnNarrow
-                ? "hidden @[640px]:flex @[640px]:basis-1/2 @[960px]:basis-2/3"
-                : s.wide
-                  ? "flex @[640px]:basis-1/2 @[960px]:basis-2/3"
-                  : "flex @[640px]:basis-1/2 @[960px]:basis-1/3";
-              const hasHeader = !!(s.onBack || s.onEdit || s.tabTitle);
-              const isHero = idx === 0 && !isMobile && showOverview;
-              return (
-                <div
-                  key={s.key}
-                  onClick={() => {
-                    if (isHero && hasSelection) handlePrev();
-                  }}
-                  style={
-                    isHero
-                      ? {
-                          filter: hasSelection ? "blur(10px)" : "blur(0px)",
-                          clipPath: "inset(0)",
-                          transition: "filter 300ms ease-out",
-                        }
-                      : undefined
-                  }
-                  className={`relative shrink-0 grow-0 h-full flex-col min-w-0 basis-full transition-[flex-basis] duration-300 ease-out ${widthClass} ${
-                    idx > 0 ? (hero ? "border-l border-cream-50/15" : "border-l border-cream-200") : ""
-                  } ${
-                    s.variant === "dark"
-                      ? hero
-                        ? "bg-transparent"
-                        : "bg-mint-950"
-                      : "bg-white"
-                  } ${isHero && hasSelection ? "cursor-pointer" : ""}`}
-                >
-                  {hasHeader && (
-                    <>
-                      {s.onBack && (
-                        <button
-                          type="button"
-                          onClick={s.onBack}
-                          aria-label="Tilbage"
-                          className="absolute top-2.5 left-2.5 z-30 h-8 w-8 rounded-full bg-cream-50/95 backdrop-blur border border-cream-300 hover:bg-cream-100 flex items-center justify-center text-mint-950 shadow-sm"
-                        >
-                          <ArrowLeft className="h-4 w-4" />
-                        </button>
-                      )}
-                      {s.onEdit && (
-                        <button
-                          type="button"
-                          onClick={s.onEdit}
-                          aria-label={s.editLabel ?? "Rediger"}
-                          className="absolute top-2.5 right-2.5 z-30 h-8 w-8 rounded-full bg-transparent hover:bg-cream-100 flex items-center justify-center text-mint-950"
-                        >
-                          <MoreHorizontal className="h-5 w-5" />
-                        </button>
-                      )}
-                      {s.tabTitle && (
-                        <div className="relative flex items-center justify-center px-12 py-2.5 border-b border-cream-200 h-[49px]">
-                          <div
-                            className={`text-[11px] uppercase tracking-[0.16em] font-bold truncate text-center ${
-                              s.variant === "dark" ? "text-cream-50/70" : "text-mint-950/60"
-                            }`}
-                          >
-                            {s.tabTitle}
-                          </div>
-                        </div>
-                      )}
-                    </>
-                  )}
+          <div
+            className={`overflow-hidden @container ${fullHeight ? "flex-1 min-w-0" : ""}`}
+            ref={emblaRef}
+            onPointerDown={() => {
+              userScrollRef.current = true;
+            }}
+            onTouchStart={() => {
+              userScrollRef.current = true;
+            }}
+            onWheel={() => {
+              userScrollRef.current = true;
+            }}
+          >
+            <div className={`flex items-stretch ${fullHeight ? "h-full" : "h-[440px]"}`}>
+              {slides.map((s, idx) => {
+                const widthClass = s.hideOnNarrow
+                  ? "hidden @[640px]:flex @[640px]:basis-1/2 @[960px]:basis-2/3"
+                  : s.wide
+                    ? "flex @[640px]:basis-1/2 @[960px]:basis-2/3"
+                    : "flex @[640px]:basis-1/2 @[960px]:basis-1/3";
+                const hasHeader = !!(s.onBack || s.onEdit || s.tabTitle);
+                const isHero = idx === 0 && !isMobile && showOverview;
+                return (
                   <div
-                    className="min-w-0 flex-1 overflow-y-auto overflow-x-hidden overscroll-auto"
-                    onTouchStart={handleContentTouchStart}
-                    onTouchMove={handleContentTouchMove}
-                    onTouchEnd={() => {
-                      touchStartRef.current = null;
-                      touchLastYRef.current = null;
+                    key={s.key}
+                    onClick={() => {
+                      if (isHero && hasSelection) handlePrev();
                     }}
-                    onTouchCancel={() => {
-                      touchStartRef.current = null;
-                      touchLastYRef.current = null;
-                    }}
+                    style={
+                      isHero
+                        ? {
+                            filter: hasSelection ? "blur(10px)" : "blur(0px)",
+                            clipPath: "inset(0)",
+                            transition: "filter 300ms ease-out",
+                          }
+                        : undefined
+                    }
+                    className={`relative shrink-0 grow-0 h-full flex-col min-w-0 basis-full transition-[flex-basis] duration-300 ease-out ${widthClass} ${
+                      idx > 0 ? (hero ? "border-l border-cream-50/15" : "border-l border-cream-200") : ""
+                    } ${
+                      s.variant === "dark"
+                        ? hero
+                          ? "bg-transparent"
+                          : "bg-mint-950"
+                        : "bg-white"
+                    } ${isHero && hasSelection ? "cursor-pointer" : ""}`}
                   >
-                    {s.content}
+                    {hasHeader && (
+                      <>
+                        {s.onBack && (
+                          <button
+                            type="button"
+                            onClick={s.onBack}
+                            aria-label="Tilbage"
+                            className="absolute top-2.5 left-2.5 z-30 h-8 w-8 rounded-full bg-cream-50/95 backdrop-blur border border-cream-300 hover:bg-cream-100 flex items-center justify-center text-mint-950 shadow-sm"
+                          >
+                            <ArrowLeft className="h-4 w-4" />
+                          </button>
+                        )}
+                        {s.onEdit && (
+                          <button
+                            type="button"
+                            onClick={s.onEdit}
+                            aria-label={s.editLabel ?? "Rediger"}
+                            className="absolute top-2.5 right-2.5 z-30 h-8 w-8 rounded-full bg-transparent hover:bg-cream-100 flex items-center justify-center text-mint-950"
+                          >
+                            <MoreHorizontal className="h-5 w-5" />
+                          </button>
+                        )}
+                        {s.tabTitle && (
+                          <div className="relative flex items-center justify-center px-12 py-2.5 border-b border-cream-200 h-[49px]">
+                            <div
+                              className={`text-[11px] uppercase tracking-[0.16em] font-bold truncate text-center ${
+                                s.variant === "dark" ? "text-cream-50/70" : "text-mint-950/60"
+                              }`}
+                            >
+                              {s.tabTitle}
+                            </div>
+                          </div>
+                        )}
+                      </>
+                    )}
+                    <div
+                      className="min-w-0 flex-1 overflow-y-auto overflow-x-hidden overscroll-auto"
+                      onTouchStart={handleContentTouchStart}
+                      onTouchMove={handleContentTouchMove}
+                      onTouchEnd={() => {
+                        touchStartRef.current = null;
+                        touchLastYRef.current = null;
+                      }}
+                      onTouchCancel={() => {
+                        touchStartRef.current = null;
+                        touchLastYRef.current = null;
+                      }}
+                    >
+                      {s.content}
+                    </div>
                   </div>
-                </div>
-              );
-            })}
-          </div>
+                );
+              })}
+            </div>
           </div>
         </div>
       </div>

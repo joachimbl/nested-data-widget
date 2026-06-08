@@ -124,6 +124,11 @@ function ResponsiveDemo() {
           className="rounded-2xl border border-dashed border-slate-300 bg-slate-50 p-3 overflow-hidden"
         >
           <div className="relative" style={{ width }}>
+            {width < 640 && slides[0] && (
+              <div className="mb-3 rounded-2xl overflow-hidden bg-slate-900 text-white">
+                {slides[0].content}
+              </div>
+            )}
             <MultiWidget
               eyebrow="November"
               title="Budget"

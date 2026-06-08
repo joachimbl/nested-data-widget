@@ -129,6 +129,7 @@ export function MultiWidget({
   onPrev,
   fullHeight = false,
   showCover = true,
+  coverOnMobile = true,
   hero = false,
   heroBg = "bg-slate-900",
   mobileHeader,
@@ -138,7 +139,9 @@ export function MultiWidget({
   const coverSlide = showCover ? slides[0] ?? null : null;
   const displaySlides = showCover ? slides : slides.slice(1);
   const autoMobileHeader =
-    !mobileHeader && coverSlide && coverSlide.hideOnNarrow ? coverSlide : null;
+    !mobileHeader && coverOnMobile && coverSlide && coverSlide.hideOnNarrow
+      ? coverSlide
+      : null;
   const effectiveMobileHeader =
     mobileHeader ??
     (autoMobileHeader ? (

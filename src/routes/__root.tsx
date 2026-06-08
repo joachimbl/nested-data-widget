@@ -62,16 +62,29 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
-      { title: "MultiWidget — a reusable React carousel widget shell" },
+      { title: "MultiWidget — Open-source React drill-down carousel component" },
       {
         name: "description",
         content:
-          "Open-source React carousel widget with drill-down navigation, sticky chrome, hero, inline and full-page modes.",
+          "MultiWidget is a free, open-source React carousel component with drill-down navigation, sticky chrome, and hero / inline / full-page modes. Works with Next.js, Vite, Remix, TanStack Start, Astro and Inertia. MIT licensed.",
       },
-      { property: "og:title", content: "MultiWidget" },
+      {
+        name: "keywords",
+        content:
+          "react carousel, drill down component, react widget, embla react, multiwidget, open source react component, tailwind carousel, nextjs carousel, react slider, accordion alternative",
+      },
+      { property: "og:title", content: "MultiWidget — Open-source React drill-down carousel" },
       {
         property: "og:description",
-        content: "A reusable React carousel widget shell. Open source, MIT.",
+        content:
+          "A reusable React carousel widget shell with drill-down navigation. One file. Three deps. MIT.",
+      },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary_large_image" },
+      { name: "twitter:title", content: "MultiWidget — React drill-down carousel" },
+      {
+        name: "twitter:description",
+        content: "Open-source React component. Works with any React stack.",
       },
     ],
     links: [{ rel: "stylesheet", href: appCss }],

@@ -3,7 +3,20 @@ import { DocsLayout } from "@/components/docs-layout";
 import { MultiWidget } from "@/components/multi-widget";
 import { useTravelSlides } from "@/components/demo-data";
 
-export const Route = createFileRoute("/demo/hero")({ component: HeroDemo });
+export const Route = createFileRoute("/demo/hero")({
+  head: () => ({
+    meta: [
+      { title: "Hero band — MultiWidget demo" },
+      { name: "description", content: "Render MultiWidget as a full-bleed coloured hero band. Drill into a city to see its highlights." },
+      { property: "og:title", content: "Hero band — MultiWidget demo" },
+      { property: "og:description", content: "A travel wishlist rendered as a full-bleed coloured hero band with drill-down." },
+      { property: "og:url", content: "https://data-drill-down-widget.lovable.app/demo/hero" },
+      { property: "og:type", content: "article" },
+    ],
+    links: [{ rel: "canonical", href: "https://data-drill-down-widget.lovable.app/demo/hero" }],
+  }),
+  component: HeroDemo,
+});
 
 function HeroDemo() {
   const { slides, hasSelection, onPrev } = useTravelSlides();

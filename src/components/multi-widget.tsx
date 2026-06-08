@@ -233,8 +233,8 @@ export function MultiWidget({
   }, [emblaApi]);
 
   // Re-snap when the number / shape of slides changes (drill-in/out).
-  const slidesLen = slides.length;
-  const widthSig = slides
+  const slidesLen = displaySlides.length;
+  const widthSig = displaySlides
     .map((s) => `${s.hideOnNarrow ? "h" : "v"}:${s.size ?? (s.wide ? "2/3" : "1/3")}`)
     .join("|");
   const prevLenRef = useRef(slidesLen);

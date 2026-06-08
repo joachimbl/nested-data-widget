@@ -51,24 +51,6 @@ function MapDemo() {
 
   const slides: MultiWidgetSlide[] = [
     {
-      key: "overview",
-      variant: "dark",
-      hideOnNarrow: true,
-      content: (
-        <div className="p-6 h-full flex flex-col justify-between text-white">
-          <div>
-            <div className="text-xs uppercase tracking-wider text-white/60">
-              Copenhagen · Nyhavn
-            </div>
-            <div className="mt-1 text-3xl font-bold">Around me</div>
-          </div>
-          <div className="text-sm text-white/60">
-            {PLACES.length} places · {CATEGORIES.length} categories
-          </div>
-        </div>
-      ),
-    },
-    {
       key: "categories",
       tabTitle: "Categories",
       content: (
@@ -220,6 +202,7 @@ function MapDemo() {
               hasSelection={categoryId !== null}
               onPrev={onPrev}
               fullHeight
+              showCover={false}
             />
           </div>
         </div>

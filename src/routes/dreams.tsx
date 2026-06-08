@@ -141,7 +141,7 @@ function DreamsPage() {
                       className="h-9 w-9 rounded-full grid place-items-center text-mint-950/40 hover:text-rose-600 hover:bg-rose-50 transition-colors"
                       aria-label="Slet"
                     >
-                      <Trash2 className="h-4 w-4" />
+                      <X className="h-4 w-4" />
                     </button>
                   </div>
 

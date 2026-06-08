@@ -17,7 +17,7 @@ import {
 import { Button } from "@/components/ui/button";
 import { Accordion, AccordionItem, AccordionTrigger, AccordionContent } from "@/components/ui/accordion";
 import { useIsMobile } from "@/hooks/use-mobile";
-import { CategoryPostsCarousel } from "@/components/category-posts-carousel";
+
 import { DreamsMultiWidget } from "@/components/dreams-multi-widget";
 
 import { AppSidebar } from "@/components/app-sidebar";
@@ -1517,7 +1517,11 @@ function OverviewView({
         </button>
       </div>
 
-      <CategoryPostsCarousel categories={cats} dreams={INITIAL_DREAMS} onNavigate={onNavigate} ExploreRow={ExploreRow} ReceiptList={ReceiptList} />
+
+
+
+
+
 
       
 

@@ -1,7 +1,6 @@
 import { useState } from "react";
 import { Link, useRouter } from "@tanstack/react-router";
 import {
-  Home,
   LayoutDashboard,
   Wallet,
   Compass,

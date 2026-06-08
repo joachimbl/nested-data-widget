@@ -17,6 +17,7 @@ import { Route as MyntrAssistentRouteImport } from './routes/myntr-assistent'
 import { Route as DreamsRouteImport } from './routes/dreams'
 import { Route as DashboardRouteImport } from './routes/dashboard'
 import { Route as BudgetSeparatePagesRouteImport } from './routes/budget-separate-pages'
+import { Route as BudgetKalenderRouteImport } from './routes/budget-kalender'
 import { Route as BudgetFlatRouteImport } from './routes/budget-flat'
 import { Route as BudgetExplorerRouteImport } from './routes/budget-explorer'
 import { Route as BudgetRouteImport } from './routes/budget'
@@ -65,6 +66,11 @@ const BudgetSeparatePagesRoute = BudgetSeparatePagesRouteImport.update({
   path: '/budget-separate-pages',
   getParentRoute: () => rootRouteImport,
 } as any)
+const BudgetKalenderRoute = BudgetKalenderRouteImport.update({
+  id: '/budget-kalender',
+  path: '/budget-kalender',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const BudgetFlatRoute = BudgetFlatRouteImport.update({
   id: '/budget-flat',
   path: '/budget-flat',
@@ -106,6 +112,7 @@ export interface FileRoutesByFullPath {
   '/budget': typeof BudgetRoute
   '/budget-explorer': typeof BudgetExplorerRoute
   '/budget-flat': typeof BudgetFlatRoute
+  '/budget-kalender': typeof BudgetKalenderRoute
   '/budget-separate-pages': typeof BudgetSeparatePagesRoute
   '/dashboard': typeof DashboardRoute
   '/dreams': typeof DreamsRoute
@@ -123,6 +130,7 @@ export interface FileRoutesByTo {
   '/budget': typeof BudgetRoute
   '/budget-explorer': typeof BudgetExplorerRoute
   '/budget-flat': typeof BudgetFlatRoute
+  '/budget-kalender': typeof BudgetKalenderRoute
   '/budget-separate-pages': typeof BudgetSeparatePagesRoute
   '/dashboard': typeof DashboardRoute
   '/dreams': typeof DreamsRoute
@@ -141,6 +149,7 @@ export interface FileRoutesById {
   '/budget': typeof BudgetRoute
   '/budget-explorer': typeof BudgetExplorerRoute
   '/budget-flat': typeof BudgetFlatRoute
+  '/budget-kalender': typeof BudgetKalenderRoute
   '/budget-separate-pages': typeof BudgetSeparatePagesRoute
   '/dashboard': typeof DashboardRoute
   '/dreams': typeof DreamsRoute
@@ -160,6 +169,7 @@ export interface FileRouteTypes {
     | '/budget'
     | '/budget-explorer'
     | '/budget-flat'
+    | '/budget-kalender'
     | '/budget-separate-pages'
     | '/dashboard'
     | '/dreams'
@@ -177,6 +187,7 @@ export interface FileRouteTypes {
     | '/budget'
     | '/budget-explorer'
     | '/budget-flat'
+    | '/budget-kalender'
     | '/budget-separate-pages'
     | '/dashboard'
     | '/dreams'
@@ -194,6 +205,7 @@ export interface FileRouteTypes {
     | '/budget'
     | '/budget-explorer'
     | '/budget-flat'
+    | '/budget-kalender'
     | '/budget-separate-pages'
     | '/dashboard'
     | '/dreams'
@@ -212,6 +224,7 @@ export interface RootRouteChildren {
   BudgetRoute: typeof BudgetRoute
   BudgetExplorerRoute: typeof BudgetExplorerRoute
   BudgetFlatRoute: typeof BudgetFlatRoute
+  BudgetKalenderRoute: typeof BudgetKalenderRoute
   BudgetSeparatePagesRoute: typeof BudgetSeparatePagesRoute
   DashboardRoute: typeof DashboardRoute
   DreamsRoute: typeof DreamsRoute
@@ -283,6 +296,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof BudgetSeparatePagesRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/budget-kalender': {
+      id: '/budget-kalender'
+      path: '/budget-kalender'
+      fullPath: '/budget-kalender'
+      preLoaderRoute: typeof BudgetKalenderRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/budget-flat': {
       id: '/budget-flat'
       path: '/budget-flat'
@@ -340,6 +360,7 @@ const rootRouteChildren: RootRouteChildren = {
   BudgetRoute: BudgetRoute,
   BudgetExplorerRoute: BudgetExplorerRoute,
   BudgetFlatRoute: BudgetFlatRoute,
+  BudgetKalenderRoute: BudgetKalenderRoute,
   BudgetSeparatePagesRoute: BudgetSeparatePagesRoute,
   DashboardRoute: DashboardRoute,
   DreamsRoute: DreamsRoute,

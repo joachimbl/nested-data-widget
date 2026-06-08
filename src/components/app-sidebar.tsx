@@ -12,6 +12,7 @@ import {
   Palette,
   PartyPopper,
   Component,
+  Calendar,
   ChevronDown,
   type LucideIcon,
 } from "lucide-react";
@@ -39,6 +40,7 @@ export const APP_NAV: AppNavEntry[] = [
   { to: "/myntr-assistent", label: "Myntr assistent", Icon: Sparkles },
   { to: "/budget-explorer", label: "Forbrug", Icon: Receipt },
   { to: "/budget", label: "Budget", Icon: Wallet },
+  { to: "/budget-kalender", label: "Kalender", Icon: Calendar },
   { to: "/budget-flat", label: "Budget accordion demo", Icon: LayoutGrid },
   { to: "/budget-separate-pages", label: "Budget separate pages demo", Icon: LayoutGrid },
   { to: "/onboarding", label: "Onboarding", Icon: Rocket },

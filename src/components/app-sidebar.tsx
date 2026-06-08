@@ -6,7 +6,8 @@ import {
   Compass,
   LayoutGrid,
   Sparkles,
-  
+  PiggyBank,
+  Receipt,
   Rocket,
   Palette,
   PartyPopper,

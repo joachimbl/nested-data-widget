@@ -1,7 +1,8 @@
 import React, { useEffect, useMemo, useRef, useState, type ComponentType } from "react";
 import useEmblaCarousel from "embla-carousel-react";
+import { AreaChart, Area, XAxis, YAxis, ReferenceLine, Tooltip, ResponsiveContainer } from "recharts";
 import { ArrowLeft, ArrowRight, Plus, MoreHorizontal, X, Check, Wallet, Target, Sparkles } from "@/components/icon";
-import { kr, type Category, type Status, type Receipt, type ReceiptLine, type View } from "@/lib/budget-types";
+import { kr, krShort, type Category, type Status, type Receipt, type ReceiptLine, type View } from "@/lib/budget-types";
 import { useIsMobile } from "@/hooks/use-mobile";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from "@/components/ui/dialog";
 

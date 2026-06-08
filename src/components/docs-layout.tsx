@@ -7,7 +7,7 @@ export function DocsLayout({ children }: { children: ReactNode }) {
       <header className="sticky top-0 z-50 border-b border-slate-200 bg-white/90 backdrop-blur">
         <div className="mx-auto max-w-6xl px-6 h-14 flex items-center justify-between">
           <Link to="/" className="font-bold tracking-tight">
-            MultiWidget<span className="text-slate-400">.tsx</span>
+            Data Drill-Down<span className="text-slate-400"> Widget</span>
           </Link>
           <nav className="flex items-center gap-1 text-sm">
             <NavLink to="/">Docs</NavLink>

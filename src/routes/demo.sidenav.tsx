@@ -26,7 +26,7 @@ const TEAM = [
   { id: "t3", name: "Sofia L.", role: "PM", email: "sofia@example.com" },
 ];
 
-export default function SidenavDemo() {
+function SidenavDemo() {
   const [section, setSection] = useState<string | null>(null);
   const [projectId, setProjectId] = useState<string | null>(null);
 

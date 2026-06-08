@@ -1,5 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { categories, ExploreRow, ReceiptList, INITIAL_DREAMS } from "./budget";
+import { BudgetNav, BudgetBottomNav } from "@/components/budget-nav";
 import { CategoryPostsCarousel } from "@/components/category-posts-carousel";
 
 export const Route = createFileRoute("/budget-explorer")({

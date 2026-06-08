@@ -240,7 +240,7 @@ const slides = [
               <Row name="hasSelection" type="boolean" def="—" desc="True when drilled in. Drives blur + prev-button behaviour." />
               <Row name="onPrev" type="() => void" def="—" desc="Walk one step back in the caller-owned selection." />
               <Row name="fullHeight" type="boolean" def="false" desc="Fill parent height instead of using 440px card." />
-              <Row name="showOverview" type="boolean" def="true" desc="Show or hide the dark first slide." />
+              <Row name="showCover" type="boolean" def="true" desc="Show or hide the dark first slide." />
               <Row name="hero" type="boolean" def="false" desc="Render as a full-bleed coloured band." />
               <Row name="heroBg" type="string" def="bg-slate-900" desc="Tailwind class for the hero band background." />
               <Row name="mobileHeader" type="ReactNode" def="—" desc="Content shown above the carousel on mobile only." />
@@ -331,7 +331,7 @@ function LiveBasic() {
         title="A simple widget"
         hasSelection={false}
         onPrev={() => {}}
-        showOverview={false}
+        showCover={false}
         slides={[
           { key: "a", tabTitle: "One", content: <Pad>Slide one</Pad> },
           { key: "b", tabTitle: "Two", content: <Pad>Slide two</Pad> },

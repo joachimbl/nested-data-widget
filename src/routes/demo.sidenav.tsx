@@ -261,7 +261,7 @@ function SidenavDemo() {
                 hasSelection={section !== null}
                 onPrev={onPrev}
                 fullHeight
-                showOverview={false}
+                showCover={false}
               />
             </div>
           </div>
@@ -286,7 +286,7 @@ const slides = [
 // Place it in a fixed-width column next to your content
 <div className="grid grid-cols-[280px_1fr] gap-4">
   <div className="h-screen">
-    <MultiWidget slides={slides} fullHeight showOverview={false} ... />
+    <MultiWidget slides={slides} fullHeight showCover={false} ... />
   </div>
   <main>…</main>
 </div>`}</CodeBlock>

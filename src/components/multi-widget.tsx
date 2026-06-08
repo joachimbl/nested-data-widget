@@ -298,7 +298,10 @@ export function MultiWidget({
         >
           <div
             className={`overflow-hidden @container ${fullHeight ? "flex-1 min-w-0" : ""}`}
-            ref={emblaRef}
+            ref={(el) => {
+              emblaRef(el);
+              viewportRef.current = el;
+            }}
             onPointerDown={() => {
               userScrollRef.current = true;
             }}

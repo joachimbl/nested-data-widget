@@ -19,7 +19,7 @@ import { Accordion, AccordionItem, AccordionTrigger, AccordionContent } from "@/
 import { useIsMobile } from "@/hooks/use-mobile";
 import { CategoryPostsCarousel } from "@/components/category-posts-carousel";
 import { DreamsMultiWidget } from "@/components/dreams-multi-widget";
-import { BudgetNav, BudgetBottomNav } from "@/components/budget-nav";
+
 import { AppSidebar } from "@/components/app-sidebar";
 import { AppBottomNav } from "@/components/app-bottom-nav";
 

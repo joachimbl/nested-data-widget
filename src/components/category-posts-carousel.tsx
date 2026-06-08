@@ -307,6 +307,34 @@ export function CategoryPostsCarousel({
   const perDay = tilbage > 0 ? Math.round(tilbage / daysLeft) : 0;
   const totPct = totBudget > 0 ? Math.min(Math.round((totSpent / totBudget) * 100), 999) : 0;
   const monthLabel = "Marts 2026";
+  const daysInMonth = 31;
+  const currentDay = daysInMonth - daysLeft;
+  const spendSeries = useMemo(() => {
+    // Pseudo-random daily weights (seeded, stable across renders)
+    const weights = Array.from({ length: daysInMonth }, (_, i) => {
+      const s = Math.sin((i + 1) * 12.9898) * 43758.5453;
+      const r = s - Math.floor(s); // 0..1
+      // weekends slightly higher
+      const dow = (i + 6) % 7; // arbitrary phase
+      const weekendBoost = dow === 0 || dow === 6 ? 1.4 : 1;
+      return (0.6 + r * 0.8) * weekendBoost;
+    });
+    const pastWeightSum = weights.slice(0, currentDay).reduce((a, b) => a + b, 0) || 1;
+    const dailyBudget = totBudget / daysInMonth;
+    let cumActual = 0;
+    let cumProjected = 0;
+    return Array.from({ length: daysInMonth }, (_, i) => {
+      const day = i + 1;
+      if (day <= currentDay) {
+        cumActual += (weights[i] / pastWeightSum) * totSpent;
+        cumProjected = cumActual;
+        return { day, actual: Math.round(cumActual), projected: Math.round(cumActual) };
+      }
+      cumProjected += dailyBudget * (totSpent / (dailyBudget * currentDay || 1));
+      return { day, actual: null as number | null, projected: Math.round(cumProjected) };
+    });
+  }, [totBudget, totSpent, currentDay]);
+
 
   if (!isMobile && showOverview)
     slides.push({

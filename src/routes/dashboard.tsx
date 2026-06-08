@@ -201,6 +201,97 @@ function Dashboard() {
   );
 }
 
+
+function BudgetCategoriesGrid() {
+  const items = budgetCategories.slice(0, 8);
+  const totalBudget = items.reduce((a, c) => a + c.budget, 0);
+  const totalSpent = items.reduce((a, c) => a + c.spent, 0);
+  const overallPct = totalBudget > 0 ? Math.round((totalSpent / totalBudget) * 100) : 0;
+
+  return (
+    <section className="rounded-3xl border border-border bg-card p-5 sm:p-6">
+      <div className="flex items-end justify-between gap-3 mb-5">
+        <div>
+          <div className="text-xs uppercase tracking-[0.18em] font-bold text-mint-950/50">
+            Marts 2026 · Budget
+          </div>
+          <h2 className="font-display text-2xl font-bold mt-1 tracking-tight">
+            Kategorier
+          </h2>
+        </div>
+        <Link
+          to="/budget"
+          className="text-xs font-bold uppercase tracking-[0.16em] text-mint-700 hover:text-mint-950 shrink-0"
+        >
+          Se budget →
+        </Link>
+      </div>
+      <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3">
+        {items.map((c) => {
+          const pct = c.budget > 0 ? Math.min(999, Math.round((c.spent / c.budget) * 100)) : 0;
+          const arcPct = Math.min(100, pct);
+          const over = c.status === "over" || c.spent > c.budget;
+          const warn = c.status === "warn";
+          const ring = over ? "stroke-rose-500" : warn ? "stroke-sun-400" : "stroke-mint-500";
+          const text = over ? "text-rose-600" : warn ? "text-sun-600" : "text-mint-700";
+          const remaining = c.budget - c.spent;
+          const Icon = c.icon;
+          const C = 2 * Math.PI * 28;
+          return (
+            <Link
+              key={c.key}
+              to="/budget"
+              className="group flex flex-col items-center text-center rounded-2xl border border-cream-200 bg-cream-50/40 hover:bg-cream-50 px-3 py-4 transition-colors"
+            >
+              <div className="relative h-20 w-20">
+                <svg viewBox="0 0 72 72" className="h-full w-full -rotate-90">
+                  <circle cx="36" cy="36" r="28" className="stroke-cream-200 fill-none" strokeWidth="6" />
+                  <circle
+                    cx="36"
+                    cy="36"
+                    r="28"
+                    className={`${ring} fill-none transition-all`}
+                    strokeWidth="6"
+                    strokeLinecap="round"
+                    strokeDasharray={C}
+                    strokeDashoffset={C - (C * arcPct) / 100}
+                  />
+                </svg>
+                <div className="absolute inset-0 flex flex-col items-center justify-center">
+                  <Icon className="h-4 w-4 text-mint-950/70" />
+                  <div className={`text-[11px] font-bold font-numeric tabular leading-none mt-0.5 ${text}`}>
+                    {pct}%
+                  </div>
+                </div>
+              </div>
+              <div className="mt-3 text-sm font-bold text-mint-950 truncate w-full">{c.name}</div>
+              <div className="text-[11px] font-bold font-numeric tabular text-mint-950/55 mt-0.5">
+                {kr(c.spent)} / {kr(c.budget)}
+              </div>
+              <div className={`text-[11px] font-bold font-numeric tabular mt-0.5 ${over ? "text-rose-600" : "text-mint-700"}`}>
+                {over ? `${kr(-remaining)} over` : `${kr(remaining)} tilbage`}
+              </div>
+            </Link>
+          );
+        })}
+      </div>
+      <div className="mt-5 pt-4 border-t border-cream-200 flex items-baseline justify-between gap-3">
+        <div className="text-[11px] uppercase tracking-[0.18em] font-bold text-mint-950/50">
+          I alt brugt
+        </div>
+        <div className="flex items-baseline gap-2">
+          <span className="font-display font-bold font-numeric tabular text-lg text-mint-950">
+            {kr(totalSpent)}
+          </span>
+          <span className="text-[11px] font-bold text-mint-950/55 font-numeric tabular">
+            af {kr(totalBudget)} · {overallPct}%
+          </span>
+        </div>
+      </div>
+    </section>
+  );
+}
+
 function Sidebar() {
   const items = [
     { l: "Oversigt", a: true, to: "/dashboard" as const },

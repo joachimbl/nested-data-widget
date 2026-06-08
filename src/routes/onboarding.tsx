@@ -346,6 +346,8 @@ function Onboarding() {
           ))}
         </div>
       </main>
+      </div>
+      <AppBottomNav />
     </div>
   );
 }

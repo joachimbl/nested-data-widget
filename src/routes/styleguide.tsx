@@ -10,7 +10,8 @@ import {
   CartesianGrid,
   Legend,
 } from "recharts";
-import { SiteHeader, SiteFooter } from "@/components/site-chrome";
+import { AppSidebar } from "@/components/app-sidebar";
+import { AppBottomNav } from "@/components/app-bottom-nav";
 
 import {
   ArrowUpRight,

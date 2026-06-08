@@ -1,7 +1,12 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useMemo, useState } from "react";
+import { Check, Copy } from "lucide-react";
 import { DocsLayout } from "@/components/docs-layout";
-import { MultiWidget } from "@/components/multi-widget";
+import {
+  MultiWidget,
+  type MultiWidgetSlide,
+  type MultiWidgetSlideSize,
+} from "@/components/multi-widget";
 
 export const Route = createFileRoute("/demo/playground")({
   head: () => ({
@@ -10,130 +15,195 @@ export const Route = createFileRoute("/demo/playground")({
       {
         name: "description",
         content:
-          "Paste indented bullets and instantly see them as a drill-down carousel. Build arbitrarily deep hierarchies in seconds.",
+          "Live playground for the MultiWidget. Toggle every prop, drill through the widget, then copy the matching JSX.",
       },
       { property: "og:title", content: "MultiWidget Playground" },
       {
         property: "og:description",
-        content: "Bullet text → live drill-down widget. Try any depth.",
+        content:
+          "Flip props on and off, see the widget update live, then copy the code.",
       },
     ],
   }),
   component: PlaygroundPage,
 });
 
-/** A node in the parsed tree. */
-type Node = {
-  id: string;
-  label: string;
-  children: Node[];
+// ---- sample data ---------------------------------------------------------
+
+type Tx = { id: string; merchant: string; date: string; amount: number };
+type Cat = { id: string; name: string; emoji: string; txs: Tx[] };
+
+const CATS: Cat[] = [
+  {
+    id: "groceries",
+    name: "Groceries",
+    emoji: "🛒",
+    txs: [
+      { id: "g1", merchant: "Whole Foods", date: "Nov 4", amount: 86.4 },
+      { id: "g2", merchant: "Trader Joe's", date: "Nov 11", amount: 54.1 },
+      { id: "g3", merchant: "Corner shop", date: "Nov 18", amount: 12.5 },
+    ],
+  },
+  {
+    id: "eating-out",
+    name: "Eating out",
+    emoji: "🍜",
+    txs: [
+      { id: "e1", merchant: "Soto Ramen", date: "Nov 6", amount: 28 },
+      { id: "e2", merchant: "Pizza Bro", date: "Nov 14", amount: 22 },
+    ],
+  },
+  {
+    id: "transport",
+    name: "Transport",
+    emoji: "🚇",
+    txs: [
+      { id: "t1", merchant: "Metro card", date: "Nov 1", amount: 33 },
+      { id: "t2", merchant: "Uber", date: "Nov 22", amount: 17.4 },
+    ],
+  },
+];
+
+const sumCat = (c: Cat) => c.txs.reduce((s, t) => s + t.amount, 0);
+const totalAll = CATS.reduce((s, c) => s + sumCat(c), 0);
+
+// ---- page ---------------------------------------------------------------
+
+type Cfg = {
+  showOverview: boolean;
+  fullHeight: boolean;
+  hero: boolean;
+  showBack: boolean;
+  showEdit: boolean;
+  darkOverview: boolean;
+  detailSize: MultiWidgetSlideSize;
 };
 
-/**
- * Parse indented bullet text into a tree.
- * - Lines starting with `-`, `*` or `•` are bullets.
- * - Indentation (any mix of spaces/tabs) determines depth.
- * - Tabs count as 4 spaces.
- */
-function parseBullets(text: string): Node[] {
-  const lines = text.split("\n").filter((l) => l.trim().length > 0);
-  const roots: Node[] = [];
-  const stack: { node: Node; indent: number }[] = [];
-  let counter = 0;
-
-  for (const raw of lines) {
-    const match = raw.match(/^([ \t]*)[-*•]\s+(.*)$/);
-    if (!match) continue;
-    const indent = match[1].replace(/\t/g, "    ").length;
-    const label = match[2].trim();
-    if (!label) continue;
-
-    const node: Node = { id: `n${counter++}`, label, children: [] };
-
-    while (stack.length && stack[stack.length - 1].indent >= indent) stack.pop();
-
-    if (stack.length === 0) roots.push(node);
-    else stack[stack.length - 1].node.children.push(node);
-
-    stack.push({ node, indent });
-  }
-  return roots;
-}
-
-/** Walk a path of indices down the tree, returning the nodes at each level. */
-function walk(roots: Node[], path: number[]): Node[] {
-  const out: Node[] = [];
-  let level = roots;
-  for (const idx of path) {
-    const n = level[idx];
-    if (!n) break;
-    out.push(n);
-    level = n.children;
-  }
-  return out;
-}
-
-const DEFAULT_TEXT = `- 2026
-  - January
-    - Food
-      - Groceries
-      - Restaurants
-    - Transport
-      - Train
-      - Taxi
-  - February
-    - Food
-    - Rent
-- 2025
-  - December
-    - Gifts
-    - Travel`;
+const DEFAULT_CFG: Cfg = {
+  showOverview: true,
+  fullHeight: false,
+  hero: false,
+  showBack: true,
+  showEdit: true,
+  darkOverview: true,
+  detailSize: "2/3",
+};
 
 function PlaygroundPage() {
-  const [text, setText] = useState(DEFAULT_TEXT);
-  const [path, setPath] = useState<number[]>([]);
+  const [cfg, setCfg] = useState<Cfg>(DEFAULT_CFG);
+  const [catId, setCatId] = useState<string | null>(null);
+  const [txId, setTxId] = useState<string | null>(null);
 
-  const tree = useMemo(() => parseBullets(text), [text]);
+  const cat = CATS.find((c) => c.id === catId) ?? null;
+  const tx = cat?.txs.find((t) => t.id === txId) ?? null;
 
-  // Reset path if it goes out of bounds when the text changes.
-  const safePath = useMemo(() => {
-    const out: number[] = [];
-    let level = tree;
-    for (const idx of path) {
-      if (!level[idx]) break;
-      out.push(idx);
-      level = level[idx].children;
-    }
-    return out;
-  }, [tree, path]);
+  const onPrev = () => {
+    if (txId) setTxId(null);
+    else if (catId) setCatId(null);
+  };
 
-  const trail = walk(tree, safePath);
+  const slides: MultiWidgetSlide[] = useMemo(() => {
+    const list: MultiWidgetSlide[] = [];
 
-  const slides = [
-    {
-      key: "root",
-      variant: "dark" as const,
-      tabTitle: "Root",
-      content: <ListSlide items={tree} onPick={(i) => setPath([i])} active={safePath[0]} />,
-    },
-    ...trail.map((node, depth) => {
-      const isLeaf = node.children.length === 0;
-      return {
-        key: `${depth}-${node.id}`,
-        tabTitle: `L${depth + 1}`,
-        wide: isLeaf,
-        content: isLeaf ? (
-          <LeafSlide trail={trail} />
-        ) : (
-          <ListSlide
-            items={node.children}
-            active={safePath[depth + 1]}
-            onPick={(i) => setPath([...safePath.slice(0, depth + 1), i])}
-          />
+    list.push({
+      key: "overview",
+      variant: cfg.darkOverview ? "dark" : "default",
+      hideOnNarrow: true,
+      content: (
+        <div
+          className={`p-6 h-full flex flex-col justify-end ${
+            cfg.darkOverview ? "text-white" : "text-slate-900"
+          }`}
+        >
+          <div
+            className={`text-xs uppercase tracking-wider ${
+              cfg.darkOverview ? "text-white/60" : "text-slate-500"
+            }`}
+          >
+            November
+          </div>
+          <div className="mt-1 text-3xl font-bold">Budget</div>
+          <div
+            className={`text-sm ${
+              cfg.darkOverview ? "text-white/60" : "text-slate-500"
+            }`}
+          >
+            ${totalAll.toFixed(0)} tracked
+          </div>
+        </div>
+      ),
+    });
+
+    list.push({
+      key: "cats",
+      tabTitle: "Categories",
+      content: (
+        <ul className="p-2">
+          {CATS.map((c) => (
+            <li key={c.id}>
+              <Row
+                title={`${c.emoji}  ${c.name}`}
+                right={`$${sumCat(c).toFixed(0)}`}
+                active={catId === c.id}
+                onClick={() => {
+                  setCatId(c.id);
+                  setTxId(null);
+                }}
+              />
+            </li>
+          ))}
+        </ul>
+      ),
+    });
+
+    if (cat) {
+      list.push({
+        key: `txs-${cat.id}`,
+        tabTitle: cat.name,
+        onBack: cfg.showBack ? () => setCatId(null) : undefined,
+        content: (
+          <ul className="p-2">
+            {cat.txs.map((t) => (
+              <li key={t.id}>
+                <Row
+                  title={t.merchant}
+                  sub={t.date}
+                  right={`$${t.amount.toFixed(2)}`}
+                  active={txId === t.id}
+                  onClick={() => setTxId(t.id)}
+                />
+              </li>
+            ))}
+          </ul>
         ),
-      };
-    }),
-  ];
+      });
+    }
+
+    if (tx) {
+      list.push({
+        key: `detail-${tx.id}`,
+        tabTitle: "Detail",
+        size: cfg.detailSize,
+        onBack: cfg.showBack ? () => setTxId(null) : undefined,
+        onEdit: cfg.showEdit ? () => {} : undefined,
+        content: (
+          <div className="p-6">
+            <div className="text-xs uppercase tracking-wider text-slate-500">
+              {cat?.name} · {tx.date}
+            </div>
+            <div className="mt-1 text-4xl font-bold">
+              ${tx.amount.toFixed(2)}
+            </div>
+            <div className="text-slate-600">{tx.merchant}</div>
+          </div>
+        ),
+      });
+    }
+
+    return list;
+  }, [cfg, cat, tx, catId, txId]);
+
+  const hasSelection = catId !== null;
 
   return (
     <DocsLayout>
@@ -143,110 +213,326 @@ function PlaygroundPage() {
             Playground
           </div>
           <h1 className="mt-2 text-3xl md:text-4xl font-bold tracking-tight">
-            Bullet text → drill-down
+            Try every prop, live
           </h1>
           <p className="mt-3 max-w-2xl text-slate-600">
-            Edit the bullets on the left. Each level of indentation becomes a deeper slide in the
-            widget on the right. Click any item to drill down.
+            This is the real <code>&lt;MultiWidget /&gt;</code> with a small
+            budget dataset. Flip props on the left, drill into the widget on
+            the right, and copy the matching code below.
           </p>
         </header>
 
-        <div className="grid gap-6 lg:grid-cols-2">
-          <div className="space-y-2">
-            <label className="text-xs font-semibold uppercase tracking-wider text-slate-500">
-              Outline
-            </label>
-            <textarea
-              value={text}
-              onChange={(e) => {
-                setText(e.target.value);
-                setPath([]);
-              }}
-              spellCheck={false}
-              className="w-full h-[440px] rounded-xl border border-slate-200 bg-slate-50 p-4 font-mono text-[13px] leading-relaxed outline-none focus:border-slate-400"
-            />
-            <p className="text-xs text-slate-500">
-              Use <code>-</code>, <code>*</code> or <code>•</code> and indent with spaces or tabs.
-            </p>
-          </div>
+        <div className="grid gap-6 lg:grid-cols-[280px_1fr]">
+          {/* Controls */}
+          <aside className="space-y-5 rounded-2xl border border-slate-200 p-5 h-fit lg:sticky lg:top-20">
+            <Group title="Widget props">
+              <Toggle
+                label="showOverview"
+                checked={cfg.showOverview}
+                onChange={(v) => setCfg({ ...cfg, showOverview: v })}
+              />
+              <Toggle
+                label="fullHeight"
+                checked={cfg.fullHeight}
+                onChange={(v) => setCfg({ ...cfg, fullHeight: v })}
+              />
+              <Toggle
+                label="hero (bleed)"
+                checked={cfg.hero}
+                onChange={(v) => setCfg({ ...cfg, hero: v })}
+              />
+            </Group>
 
-          <div>
+            <Group title="Slides">
+              <Toggle
+                label="dark overview"
+                checked={cfg.darkOverview}
+                onChange={(v) => setCfg({ ...cfg, darkOverview: v })}
+              />
+              <Toggle
+                label="back buttons"
+                checked={cfg.showBack}
+                onChange={(v) => setCfg({ ...cfg, showBack: v })}
+              />
+              <Toggle
+                label="edit (•••)"
+                checked={cfg.showEdit}
+                onChange={(v) => setCfg({ ...cfg, showEdit: v })}
+              />
+              <SizePicker
+                label="detail size"
+                value={cfg.detailSize}
+                onChange={(v) => setCfg({ ...cfg, detailSize: v })}
+              />
+            </Group>
+
+            <button
+              type="button"
+              onClick={() => {
+                setCfg(DEFAULT_CFG);
+                setCatId(null);
+                setTxId(null);
+              }}
+              className="text-xs text-slate-500 hover:text-slate-900 underline"
+            >
+              Reset
+            </button>
+          </aside>
+
+          {/* Widget */}
+          <div
+            className={
+              cfg.fullHeight
+                ? "h-[520px] rounded-3xl border border-dashed border-slate-300 p-4"
+                : ""
+            }
+          >
             <MultiWidget
               eyebrow="Playground"
-              title={trail.length ? trail[trail.length - 1].label : "Pick anything"}
-              hasSelection={safePath.length > 0}
-              onPrev={() => setPath(safePath.slice(0, -1))}
-              showOverview
+              title="Budget"
               slides={slides}
+              hasSelection={hasSelection}
+              onPrev={onPrev}
+              showOverview={cfg.showOverview}
+              fullHeight={cfg.fullHeight}
+              hero={cfg.hero}
             />
           </div>
         </div>
 
-        <div className="rounded-xl border border-slate-200 bg-slate-50 p-5">
-          <h2 className="font-semibold">How it works</h2>
-          <p className="mt-2 text-sm text-slate-600">
-            The playground parses your bullets into a tree, then renders one slide per level of the
-            current path. The widget itself doesn't know about trees — the parent component owns
-            the <code>path</code> state and rebuilds <code>slides</code> on every change. Same
-            pattern as the <a className="underline" href="/demo/levels">Levels demo</a>, but
-            without a fixed depth.
-          </p>
-        </div>
+        {/* Code export */}
+        <CodeExport cfg={cfg} />
       </div>
     </DocsLayout>
   );
 }
 
-function ListSlide({
-  items,
-  onPick,
+// ---- UI bits -------------------------------------------------------------
+
+function Row({
+  title,
+  sub,
+  right,
+  onClick,
   active,
 }: {
-  items: Node[];
-  onPick: (index: number) => void;
-  active?: number;
+  title: string;
+  sub?: string;
+  right?: string;
+  onClick: () => void;
+  active?: boolean;
 }) {
-  if (items.length === 0) {
-    return <div className="p-6 text-sm text-slate-500">No items.</div>;
-  }
   return (
-    <div className="p-2">
-      <ul className="divide-y divide-slate-100">
-        {items.map((n, i) => (
-          <li key={n.id}>
-            <button
-              type="button"
-              onClick={() => onPick(i)}
-              className={`w-full text-left px-4 py-3 hover:bg-slate-50 transition flex items-center justify-between ${
-                active === i ? "bg-slate-50" : ""
-              }`}
-            >
-              <span className="font-medium text-slate-900">{n.label}</span>
-              <span className="text-xs text-slate-400">
-                {n.children.length > 0 ? `${n.children.length} →` : "leaf"}
-              </span>
-            </button>
-          </li>
-        ))}
-      </ul>
+    <button
+      type="button"
+      onClick={onClick}
+      className={`w-full flex items-center justify-between rounded-lg px-3 py-3 text-left hover:bg-slate-100 ${
+        active ? "bg-slate-100" : ""
+      }`}
+    >
+      <span>
+        <div className="font-medium">{title}</div>
+        {sub && <div className="text-xs text-slate-500">{sub}</div>}
+      </span>
+      {right && <span className="text-sm text-slate-600">{right}</span>}
+    </button>
+  );
+}
+
+function Group({
+  title,
+  children,
+}: {
+  title: string;
+  children: React.ReactNode;
+}) {
+  return (
+    <div>
+      <div className="text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-2">
+        {title}
+      </div>
+      <div className="space-y-2">{children}</div>
     </div>
   );
 }
 
-function LeafSlide({ trail }: { trail: Node[] }) {
+function Toggle({
+  label,
+  checked,
+  onChange,
+}: {
+  label: string;
+  checked: boolean;
+  onChange: (v: boolean) => void;
+}) {
   return (
-    <div className="p-6">
-      <div className="text-xs font-bold uppercase tracking-wider text-slate-500">Path</div>
-      <div className="mt-2 text-sm text-slate-600">
-        {trail.map((n) => n.label).join(" › ")}
+    <label className="flex items-center justify-between gap-3 cursor-pointer text-sm">
+      <span className="font-mono text-slate-700">{label}</span>
+      <button
+        type="button"
+        role="switch"
+        aria-checked={checked}
+        onClick={() => onChange(!checked)}
+        className={`h-5 w-9 rounded-full transition-colors ${
+          checked ? "bg-slate-900" : "bg-slate-300"
+        } relative`}
+      >
+        <span
+          className={`absolute top-0.5 h-4 w-4 rounded-full bg-white transition-transform ${
+            checked ? "translate-x-4" : "translate-x-0.5"
+          }`}
+        />
+      </button>
+    </label>
+  );
+}
+
+const SIZE_OPTIONS: MultiWidgetSlideSize[] = [
+  "1/4",
+  "1/3",
+  "1/2",
+  "2/3",
+  "3/4",
+  "full",
+];
+
+function SizePicker({
+  label,
+  value,
+  onChange,
+}: {
+  label: string;
+  value: MultiWidgetSlideSize;
+  onChange: (v: MultiWidgetSlideSize) => void;
+}) {
+  return (
+    <div className="text-sm">
+      <div className="font-mono text-slate-700 mb-1.5">{label}</div>
+      <div className="flex flex-wrap gap-1">
+        {SIZE_OPTIONS.map((s) => (
+          <button
+            key={s}
+            type="button"
+            onClick={() => onChange(s)}
+            className={`px-2 py-1 rounded text-xs border ${
+              value === s
+                ? "bg-slate-900 text-white border-slate-900"
+                : "bg-white text-slate-700 border-slate-300 hover:bg-slate-50"
+            }`}
+          >
+            {s}
+          </button>
+        ))}
       </div>
-      <div className="mt-6 text-3xl font-bold tracking-tight text-slate-900">
-        {trail[trail.length - 1].label}
-      </div>
-      <p className="mt-3 text-sm text-slate-600">
-        This is a leaf — no children. In a real app you'd render details, a form, a chart,
-        whatever.
-      </p>
     </div>
   );
+}
+
+function CodeExport({ cfg }: { cfg: Cfg }) {
+  const code = useMemo(() => generateCode(cfg), [cfg]);
+  const [copied, setCopied] = useState(false);
+
+  return (
+    <section className="space-y-3">
+      <div className="flex items-center justify-between">
+        <h2 className="text-xl font-bold tracking-tight">Generated code</h2>
+        <button
+          type="button"
+          onClick={() => {
+            navigator.clipboard.writeText(code);
+            setCopied(true);
+            setTimeout(() => setCopied(false), 1500);
+          }}
+          className="inline-flex items-center gap-2 text-xs font-medium rounded-md border border-slate-300 px-3 py-1.5 hover:bg-slate-50"
+        >
+          {copied ? (
+            <>
+              <Check className="h-3.5 w-3.5" /> Copied
+            </>
+          ) : (
+            <>
+              <Copy className="h-3.5 w-3.5" /> Copy
+            </>
+          )}
+        </button>
+      </div>
+      <pre className="rounded-xl border border-slate-200 bg-slate-950 text-slate-100 p-4 text-[12.5px] leading-relaxed overflow-x-auto">
+        <code>{code}</code>
+      </pre>
+      <p className="text-xs text-slate-500">
+        Drop this into a route or component. The two <code>useState</code>{" "}
+        hooks own the selection — the widget itself is stateless about the
+        hierarchy.
+      </p>
+    </section>
+  );
+}
+
+function generateCode(cfg: Cfg): string {
+  const props: string[] = [
+    `eyebrow="Playground"`,
+    `title="Budget"`,
+    `slides={slides}`,
+    `hasSelection={catId !== null}`,
+    `onPrev={onPrev}`,
+  ];
+  if (!cfg.showOverview) props.push(`showOverview={false}`);
+  if (cfg.fullHeight) props.push(`fullHeight`);
+  if (cfg.hero) props.push(`hero`);
+
+  const propsStr = props.map((p) => `  ${p}`).join("\n");
+
+  const detailSize = cfg.detailSize === "1/3" ? "" : `\n      size: "${cfg.detailSize}",`;
+  const back = cfg.showBack ? `\n      onBack: () => setTxId(null),` : "";
+  const edit = cfg.showEdit ? `\n      onEdit: () => {},` : "";
+  const variant = cfg.darkOverview ? `"dark"` : `"default"`;
+
+  return `import { useState } from "react";
+import { MultiWidget, type MultiWidgetSlide } from "@/components/multi-widget";
+
+const CATS = [/* your categories */];
+
+export function BudgetWidget() {
+  const [catId, setCatId] = useState<string | null>(null);
+  const [txId, setTxId]   = useState<string | null>(null);
+
+  const cat = CATS.find((c) => c.id === catId) ?? null;
+  const tx  = cat?.txs.find((t) => t.id === txId) ?? null;
+
+  const onPrev = () => {
+    if (txId) setTxId(null);
+    else if (catId) setCatId(null);
+  };
+
+  const slides: MultiWidgetSlide[] = [
+    {
+      key: "overview",
+      variant: ${variant},
+      hideOnNarrow: true,
+      content: <Overview />,
+    },
+    {
+      key: "cats",
+      tabTitle: "Categories",
+      content: <CategoryList onPick={setCatId} active={catId} />,
+    },
+    ...(cat ? [{
+      key: \`txs-\${cat.id}\`,
+      tabTitle: cat.name,${cfg.showBack ? `\n      onBack: () => setCatId(null),` : ""}
+      content: <TxList tx={cat.txs} onPick={setTxId} active={txId} />,
+    }] : []),
+    ...(tx ? [{
+      key: \`detail-\${tx.id}\`,
+      tabTitle: "Detail",${detailSize}${back}${edit}
+      content: <TxDetail tx={tx} />,
+    }] : []),
+  ];
+
+  return (
+    <MultiWidget
+${propsStr}
+    />
+  );
+}
+`;
 }

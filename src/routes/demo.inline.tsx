@@ -3,7 +3,20 @@ import { DocsLayout } from "@/components/docs-layout";
 import { MultiWidget } from "@/components/multi-widget";
 import { useBudgetSlides } from "@/components/demo-data";
 
-export const Route = createFileRoute("/demo/inline")({ component: InlineDemo });
+export const Route = createFileRoute("/demo/inline")({
+  head: () => ({
+    meta: [
+      { title: "Inline drill-down — MultiWidget demo" },
+      { name: "description", content: "MultiWidget embedded inline in an article — drill from budget categories down into individual transactions." },
+      { property: "og:title", content: "Inline drill-down — MultiWidget demo" },
+      { property: "og:description", content: "Drop the widget into the middle of a page. Categories → transactions, all in one card." },
+      { property: "og:url", content: "https://data-drill-down-widget.lovable.app/demo/inline" },
+      { property: "og:type", content: "article" },
+    ],
+    links: [{ rel: "canonical", href: "https://data-drill-down-widget.lovable.app/demo/inline" }],
+  }),
+  component: InlineDemo,
+});
 
 function InlineDemo() {
   const { slides, hasSelection, onPrev } = useBudgetSlides();

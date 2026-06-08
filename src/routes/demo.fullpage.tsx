@@ -3,7 +3,20 @@ import { DocsLayout } from "@/components/docs-layout";
 import { MultiWidget } from "@/components/multi-widget";
 import { useRecipeSlides } from "@/components/demo-data";
 
-export const Route = createFileRoute("/demo/fullpage")({ component: FullPageDemo });
+export const Route = createFileRoute("/demo/fullpage")({
+  head: () => ({
+    meta: [
+      { title: "Full-page recipes — MultiWidget demo" },
+      { name: "description", content: "MultiWidget filling the viewport as a full-page recipe explorer. Drill cookbook → recipe → step." },
+      { property: "og:title", content: "Full-page recipes — MultiWidget demo" },
+      { property: "og:description", content: "Use MultiWidget as a full-height app surface, not just a card." },
+      { property: "og:url", content: "https://data-drill-down-widget.lovable.app/demo/fullpage" },
+      { property: "og:type", content: "article" },
+    ],
+    links: [{ rel: "canonical", href: "https://data-drill-down-widget.lovable.app/demo/fullpage" }],
+  }),
+  component: FullPageDemo,
+});
 
 function FullPageDemo() {
   const { slides, hasSelection, onPrev } = useRecipeSlides();

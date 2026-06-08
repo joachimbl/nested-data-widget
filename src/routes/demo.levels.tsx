@@ -4,6 +4,17 @@ import { DocsLayout, CodeBlock } from "@/components/docs-layout";
 import { MultiWidget, type MultiWidgetSlide } from "@/components/multi-widget";
 
 export const Route = createFileRoute("/demo/levels")({
+  head: () => ({
+    meta: [
+      { title: "2-to-5 level drill-down — MultiWidget demo" },
+      { name: "description", content: "Walk five levels of nested budget data: year → month → category → transaction → line item — all in one widget." },
+      { property: "og:title", content: "2-to-5 level drill-down — MultiWidget demo" },
+      { property: "og:description", content: "Deep hierarchical data, one slide at a time." },
+      { property: "og:url", content: "https://data-drill-down-widget.lovable.app/demo/levels" },
+      { property: "og:type", content: "article" },
+    ],
+    links: [{ rel: "canonical", href: "https://data-drill-down-widget.lovable.app/demo/levels" }],
+  }),
   component: LevelsDemo,
 });
 

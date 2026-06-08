@@ -9,7 +9,7 @@ import { CATEGORIES, PLACES, CATEGORY_BY_ID } from "@/components/map-data";
 export const Route = createFileRoute("/demo/map")({
   head: () => ({
     meta: [
-      { title: "Map filter — MultiWidget" },
+      { title: "Map filter — MultiWidget demo" },
       {
         name: "description",
         content:
@@ -20,7 +20,10 @@ export const Route = createFileRoute("/demo/map")({
         property: "og:description",
         content: "Categories → places → focused pin. The widget filters the map as you drill.",
       },
+      { property: "og:url", content: "https://data-drill-down-widget.lovable.app/demo/map" },
+      { property: "og:type", content: "article" },
     ],
+    links: [{ rel: "canonical", href: "https://data-drill-down-widget.lovable.app/demo/map" }],
   }),
   component: MapDemo,
 });

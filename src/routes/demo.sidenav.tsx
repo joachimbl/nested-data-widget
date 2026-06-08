@@ -4,7 +4,20 @@ import { DocsLayout, CodeBlock } from "@/components/docs-layout";
 import { MultiWidget, type MultiWidgetSlide } from "@/components/multi-widget";
 import { LayoutDashboard, FolderKanban, Users, Settings, ChevronRight } from "lucide-react";
 
-export const Route = createFileRoute("/demo/sidenav")({ component: SidenavDemo });
+export const Route = createFileRoute("/demo/sidenav")({
+  head: () => ({
+    meta: [
+      { title: "Sidebar navigation — MultiWidget demo" },
+      { name: "description", content: "Use the first slide as a vertical sidebar navigation and the rest as the workspace — an app shell built from one widget." },
+      { property: "og:title", content: "Sidebar navigation — MultiWidget demo" },
+      { property: "og:description", content: "MultiWidget as an app shell with a sidebar nav." },
+      { property: "og:url", content: "https://data-drill-down-widget.lovable.app/demo/sidenav" },
+      { property: "og:type", content: "article" },
+    ],
+    links: [{ rel: "canonical", href: "https://data-drill-down-widget.lovable.app/demo/sidenav" }],
+  }),
+  component: SidenavDemo,
+});
 
 const MENU = [
   { id: "dashboard", label: "Dashboard", icon: LayoutDashboard, count: null },

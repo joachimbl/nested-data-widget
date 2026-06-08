@@ -11,7 +11,7 @@ import {
 export const Route = createFileRoute("/demo/playground")({
   head: () => ({
     meta: [
-      { title: "Playground — MultiWidget" },
+      { title: "Playground — MultiWidget demo" },
       {
         name: "description",
         content:
@@ -23,7 +23,10 @@ export const Route = createFileRoute("/demo/playground")({
         content:
           "Flip props on and off, see the widget update live, then copy the code.",
       },
+      { property: "og:url", content: "https://data-drill-down-widget.lovable.app/demo/playground" },
+      { property: "og:type", content: "article" },
     ],
+    links: [{ rel: "canonical", href: "https://data-drill-down-widget.lovable.app/demo/playground" }],
   }),
   component: PlaygroundPage,
 });

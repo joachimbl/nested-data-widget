@@ -2,8 +2,8 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { useMemo, useState } from "react";
 import { AppSidebar } from "@/components/app-sidebar";
 import { AppBottomNav } from "@/components/app-bottom-nav";
-import { ArrowLeft, PiggyBank, LayoutGrid, Sparkles } from "@/components/icon";
-import { LayoutList } from "lucide-react";
+import { ArrowLeft, PiggyBank, Sparkles } from "@/components/icon";
+import { LayoutGrid, LayoutList } from "lucide-react";
 import { kr, SWAPS, SwapCard, type Swap } from "@/routes/dashboard";
 
 export const Route = createFileRoute("/savings-tips")({

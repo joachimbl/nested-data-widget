@@ -22,6 +22,7 @@ import { DreamsMultiWidget } from "@/components/dreams-multi-widget";
 
 import { AppSidebar } from "@/components/app-sidebar";
 import { AppBottomNav } from "@/components/app-bottom-nav";
+import { BudgetSubNav } from "@/components/budget-sub-nav";
 
 export const Route = createFileRoute("/budget")({
   head: () => ({

@@ -9,6 +9,7 @@ const PAGES = [
   { to: "/budget-flat", label: "Budget Flat" },
   { to: "/dashboard", label: "Dashboard" },
   { to: "/multi-widget-hero", label: "Multi Widget Hero" },
+  { to: "/overblik", label: "Overblik" },
   { to: "/onboarding", label: "Onboarding" },
   { to: "/styleguide", label: "Design guide" },
   { to: "/wrapped", label: "Wrapped" },

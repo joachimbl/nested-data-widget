@@ -11,6 +11,7 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as WrappedRouteImport } from './routes/wrapped'
 import { Route as StyleguideRouteImport } from './routes/styleguide'
+import { Route as OverblikRouteImport } from './routes/overblik'
 import { Route as OnboardingRouteImport } from './routes/onboarding'
 import { Route as MultiWidgetHeroRouteImport } from './routes/multi-widget-hero'
 import { Route as DashboardRouteImport } from './routes/dashboard'
@@ -27,6 +28,11 @@ const WrappedRoute = WrappedRouteImport.update({
 const StyleguideRoute = StyleguideRouteImport.update({
   id: '/styleguide',
   path: '/styleguide',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const OverblikRoute = OverblikRouteImport.update({
+  id: '/overblik',
+  path: '/overblik',
   getParentRoute: () => rootRouteImport,
 } as any)
 const OnboardingRoute = OnboardingRouteImport.update({
@@ -73,6 +79,7 @@ export interface FileRoutesByFullPath {
   '/dashboard': typeof DashboardRoute
   '/multi-widget-hero': typeof MultiWidgetHeroRoute
   '/onboarding': typeof OnboardingRoute
+  '/overblik': typeof OverblikRoute
   '/styleguide': typeof StyleguideRoute
   '/wrapped': typeof WrappedRoute
 }
@@ -84,6 +91,7 @@ export interface FileRoutesByTo {
   '/dashboard': typeof DashboardRoute
   '/multi-widget-hero': typeof MultiWidgetHeroRoute
   '/onboarding': typeof OnboardingRoute
+  '/overblik': typeof OverblikRoute
   '/styleguide': typeof StyleguideRoute
   '/wrapped': typeof WrappedRoute
 }
@@ -96,6 +104,7 @@ export interface FileRoutesById {
   '/dashboard': typeof DashboardRoute
   '/multi-widget-hero': typeof MultiWidgetHeroRoute
   '/onboarding': typeof OnboardingRoute
+  '/overblik': typeof OverblikRoute
   '/styleguide': typeof StyleguideRoute
   '/wrapped': typeof WrappedRoute
 }
@@ -109,6 +118,7 @@ export interface FileRouteTypes {
     | '/dashboard'
     | '/multi-widget-hero'
     | '/onboarding'
+    | '/overblik'
     | '/styleguide'
     | '/wrapped'
   fileRoutesByTo: FileRoutesByTo
@@ -120,6 +130,7 @@ export interface FileRouteTypes {
     | '/dashboard'
     | '/multi-widget-hero'
     | '/onboarding'
+    | '/overblik'
     | '/styleguide'
     | '/wrapped'
   id:
@@ -131,6 +142,7 @@ export interface FileRouteTypes {
     | '/dashboard'
     | '/multi-widget-hero'
     | '/onboarding'
+    | '/overblik'
     | '/styleguide'
     | '/wrapped'
   fileRoutesById: FileRoutesById
@@ -143,6 +155,7 @@ export interface RootRouteChildren {
   DashboardRoute: typeof DashboardRoute
   MultiWidgetHeroRoute: typeof MultiWidgetHeroRoute
   OnboardingRoute: typeof OnboardingRoute
+  OverblikRoute: typeof OverblikRoute
   StyleguideRoute: typeof StyleguideRoute
   WrappedRoute: typeof WrappedRoute
 }
@@ -161,6 +174,13 @@ declare module '@tanstack/react-router' {
       path: '/styleguide'
       fullPath: '/styleguide'
       preLoaderRoute: typeof StyleguideRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/overblik': {
+      id: '/overblik'
+      path: '/overblik'
+      fullPath: '/overblik'
+      preLoaderRoute: typeof OverblikRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/onboarding': {
@@ -223,6 +243,7 @@ const rootRouteChildren: RootRouteChildren = {
   DashboardRoute: DashboardRoute,
   MultiWidgetHeroRoute: MultiWidgetHeroRoute,
   OnboardingRoute: OnboardingRoute,
+  OverblikRoute: OverblikRoute,
   StyleguideRoute: StyleguideRoute,
   WrappedRoute: WrappedRoute,
 }

@@ -402,8 +402,8 @@ export function CategoryPostsCarousel({
                         color: "#ecfdf5",
                       }}
                       labelFormatter={(d) => `${d}. marts`}
-                      formatter={(v: number | null, name) => [
-                        v == null ? "—" : krShort(v),
+                      formatter={(v, name) => [
+                        v == null ? "—" : krShort(Number(v)),
                         name === "projected" ? "Forventet" : "Forbrug",
                       ]}
                     />

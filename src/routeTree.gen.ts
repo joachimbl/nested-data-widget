@@ -19,6 +19,7 @@ import { Route as BudgetRouteImport } from './routes/budget'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as ComponentsMultiWidgetRouteImport } from './routes/components/multi-widget'
 import { Route as ComponentsExplorerRouteImport } from './routes/components/explorer'
+import { Route as BudgetJusterRouteImport } from './routes/budget_.juster'
 
 const WrappedRoute = WrappedRouteImport.update({
   id: '/wrapped',
@@ -70,6 +71,11 @@ const ComponentsExplorerRoute = ComponentsExplorerRouteImport.update({
   path: '/components/explorer',
   getParentRoute: () => rootRouteImport,
 } as any)
+const BudgetJusterRoute = BudgetJusterRouteImport.update({
+  id: '/budget_/juster',
+  path: '/budget/juster',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -80,6 +86,7 @@ export interface FileRoutesByFullPath {
   '/onboarding': typeof OnboardingRoute
   '/styleguide': typeof StyleguideRoute
   '/wrapped': typeof WrappedRoute
+  '/budget/juster': typeof BudgetJusterRoute
   '/components/explorer': typeof ComponentsExplorerRoute
   '/components/multi-widget': typeof ComponentsMultiWidgetRoute
 }
@@ -92,6 +99,7 @@ export interface FileRoutesByTo {
   '/onboarding': typeof OnboardingRoute
   '/styleguide': typeof StyleguideRoute
   '/wrapped': typeof WrappedRoute
+  '/budget/juster': typeof BudgetJusterRoute
   '/components/explorer': typeof ComponentsExplorerRoute
   '/components/multi-widget': typeof ComponentsMultiWidgetRoute
 }
@@ -105,6 +113,7 @@ export interface FileRoutesById {
   '/onboarding': typeof OnboardingRoute
   '/styleguide': typeof StyleguideRoute
   '/wrapped': typeof WrappedRoute
+  '/budget_/juster': typeof BudgetJusterRoute
   '/components/explorer': typeof ComponentsExplorerRoute
   '/components/multi-widget': typeof ComponentsMultiWidgetRoute
 }
@@ -119,6 +128,7 @@ export interface FileRouteTypes {
     | '/onboarding'
     | '/styleguide'
     | '/wrapped'
+    | '/budget/juster'
     | '/components/explorer'
     | '/components/multi-widget'
   fileRoutesByTo: FileRoutesByTo
@@ -131,6 +141,7 @@ export interface FileRouteTypes {
     | '/onboarding'
     | '/styleguide'
     | '/wrapped'
+    | '/budget/juster'
     | '/components/explorer'
     | '/components/multi-widget'
   id:
@@ -143,6 +154,7 @@ export interface FileRouteTypes {
     | '/onboarding'
     | '/styleguide'
     | '/wrapped'
+    | '/budget_/juster'
     | '/components/explorer'
     | '/components/multi-widget'
   fileRoutesById: FileRoutesById
@@ -156,6 +168,7 @@ export interface RootRouteChildren {
   OnboardingRoute: typeof OnboardingRoute
   StyleguideRoute: typeof StyleguideRoute
   WrappedRoute: typeof WrappedRoute
+  BudgetJusterRoute: typeof BudgetJusterRoute
   ComponentsExplorerRoute: typeof ComponentsExplorerRoute
   ComponentsMultiWidgetRoute: typeof ComponentsMultiWidgetRoute
 }
@@ -232,6 +245,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ComponentsExplorerRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/budget_/juster': {
+      id: '/budget_/juster'
+      path: '/budget/juster'
+      fullPath: '/budget/juster'
+      preLoaderRoute: typeof BudgetJusterRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
@@ -244,6 +264,7 @@ const rootRouteChildren: RootRouteChildren = {
   OnboardingRoute: OnboardingRoute,
   StyleguideRoute: StyleguideRoute,
   WrappedRoute: WrappedRoute,
+  BudgetJusterRoute: BudgetJusterRoute,
   ComponentsExplorerRoute: ComponentsExplorerRoute,
   ComponentsMultiWidgetRoute: ComponentsMultiWidgetRoute,
 }

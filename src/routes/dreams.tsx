@@ -2,7 +2,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { useState } from "react";
 import { AppSidebar } from "@/components/app-sidebar";
 import { AppBottomNav } from "@/components/app-bottom-nav";
-import { Sparkles, Plus, Trash2, ArrowLeft, Target } from "@/components/icon";
+import { Sparkles, Plus, X, ArrowLeft, Target } from "@/components/icon";
 import { Button } from "@/components/ui/button";
 import {
   Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter,

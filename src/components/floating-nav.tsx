@@ -20,6 +20,10 @@ export function FloatingNav() {
   const router = useRouter();
   const currentPath = router.state.location.pathname;
 
+  // Pages with the dedicated AppSidebar / AppBottomNav skip the floating nav.
+  const HIDE_ON = ["/dashboard", "/budget", "/budget-explorer", "/budget-flat"];
+  if (HIDE_ON.includes(currentPath)) return null;
+
   return (
     <>
       <button

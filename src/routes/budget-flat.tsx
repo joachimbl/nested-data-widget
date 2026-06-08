@@ -1,4 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
+import { AppSidebar } from "@/components/app-sidebar";
+import { AppBottomNav } from "@/components/app-bottom-nav";
 import { useMemo, useState } from "react";
 import * as AccordionPrimitive from "@radix-ui/react-accordion";
 import { ArrowRight as ChevronRight, ArrowLeft, ArrowRight, Flame, Plus } from "@/components/icon";
@@ -94,20 +96,10 @@ function BudgetFlatPage() {
   function collapseAll() { setOpenCats([]); setOpenPosts([]); setOpenItems([]); }
 
   return (
-    <div className="min-h-screen bg-cream-50 text-mint-950">
-      <header className="border-b border-cream-300 bg-white/80 backdrop-blur sticky top-0 z-20">
-        <div className="mx-auto max-w-4xl px-6 py-4 flex items-center justify-between gap-4">
-          <Link to="/" className="font-display text-xl tracking-tight font-bold">myntr.</Link>
-          <nav className="flex items-center gap-1 text-sm font-bold">
-            <Link to="/dashboard" className="px-3 py-1.5 rounded-full hover:bg-cream-100 text-mint-950/70">Dashboard</Link>
-            <Link to="/budget" className="px-3 py-1.5 rounded-full hover:bg-cream-100 text-mint-950/70">Budget</Link>
-            <Link to="/budget-flat" className="px-3 py-1.5 rounded-full bg-mint-950 text-cream-50">Flat</Link>
-            <Link to="/styleguide" className="px-3 py-1.5 rounded-full hover:bg-cream-100 text-mint-950/70">Design</Link>
-          </nav>
-        </div>
-      </header>
-
-      <main className="mx-auto max-w-4xl px-6 py-10 space-y-6">
+    <div className="min-h-screen bg-cream-50 text-mint-950 flex">
+      <AppSidebar />
+      <div className="flex-1 min-w-0">
+      <main className="mx-auto max-w-4xl px-6 py-10 pb-24 md:pb-10 space-y-6">
         <OverviewCard
           monthLabel="Juni 2026"
           shortMonth="Juni"
@@ -263,6 +255,8 @@ function BudgetFlatPage() {
           )}
         </SheetContent>
       </Sheet>
+      </div>
+      <AppBottomNav />
     </div>
   );
 }

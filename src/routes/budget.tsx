@@ -1,4 +1,4 @@
-import { createFileRoute, Link } from "@tanstack/react-router";
+import { createFileRoute } from "@tanstack/react-router";
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import { motion, AnimatePresence, LayoutGroup } from "framer-motion";
 import {
@@ -19,7 +19,9 @@ import { Accordion, AccordionItem, AccordionTrigger, AccordionContent } from "@/
 import { useIsMobile } from "@/hooks/use-mobile";
 import { CategoryPostsCarousel } from "@/components/category-posts-carousel";
 import { DreamsMultiWidget } from "@/components/dreams-multi-widget";
-import { BudgetNav, BudgetBottomNav } from "@/components/budget-nav";
+
+import { AppSidebar } from "@/components/app-sidebar";
+import { AppBottomNav } from "@/components/app-bottom-nav";
 
 export const Route = createFileRoute("/budget")({
   head: () => ({
@@ -509,57 +511,56 @@ function BudgetPage() {
   }
 
   return (
-    <div className="min-h-screen bg-cream-50 text-mint-950">
-      <header className="border-b border-cream-300 bg-white/70 backdrop-blur sticky top-0 z-20">
-        <div className="hidden md:flex mx-auto max-w-6xl px-6 py-4 items-center justify-between gap-4">
-          <Link to="/" className="font-display text-xl tracking-tight font-bold">myntr.</Link>
-          <BudgetNav />
-        </div>
-        <div className="mx-auto max-w-6xl px-6 pb-3">
-          <Breadcrumb view={view} setView={setView} cat={cat} post={post} item={item} />
-        </div>
-      </header>
+    <div className="min-h-screen bg-cream-50 text-mint-950 flex">
+      <AppSidebar />
+      <div className="flex-1 min-w-0">
+        <header className="border-b border-cream-300 bg-white/70 backdrop-blur sticky top-0 z-20">
+          <div className="mx-auto max-w-6xl px-6 pt-4 pb-3">
+            <Breadcrumb view={view} setView={setView} cat={cat} post={post} item={item} />
+          </div>
+        </header>
 
-      <main className="mx-auto max-w-6xl px-6 py-10 pb-24 md:pb-10">
-        {view.level === "overview" && (
-          <OverviewView
-            categories={effCategories}
-            onPick={(k) => setView({ level: "category", cat: k })}
-            onRebalance={applyRebalance}
-            onOpenCalendar={() => setView({ level: "calendar" })}
-            onNavigate={(v) => setView(v)}
-          />
-        )}
-        {view.level === "calendar" && (
-          <CalendarView
-            categories={effCategories}
-            onBack={() => setView({ level: "overview" })}
-            onNavigate={(v) => setView(v)}
-          />
-        )}
-        {view.level === "category" && cat && (
-          <CategoryView cat={cat} onPick={(k) => setView({ level: "post", cat: cat.key, post: k })} onBack={() => setView({ level: "overview" })} />
-        )}
-        {view.level === "post" && cat && post && (
-          <PostView cat={cat} post={post} onPick={(k) => setView({ level: "item", cat: cat.key, post: post.key, item: k })} onBack={() => setView({ level: "category", cat: cat.key })} />
-        )}
-        {view.level === "item" && cat && post && item && (
-          <ItemView
-            cat={cat}
-            post={post}
-            item={item}
-            onBack={() => setView({ level: "post", cat: cat.key, post: post.key })}
-            onReceipt={(i) => setView({ level: "receipt", cat: cat.key, post: post.key, item: item.key, receiptIndex: i })}
-            onAdjustFixed={(fasteIndex, oldAmount, newAmount, monthlyDelta) =>
-              applyFixedAdjust(cat.key, post.key, item.key, fasteIndex, oldAmount, newAmount, monthlyDelta)
-            }
-          />
-        )}
-        {view.level === "receipt" && receipt && cat && post && item && (
-          <ReceiptView receipt={receipt} cat={cat} post={post} item={item} onBack={() => setView({ level: "item", cat: cat.key, post: post.key, item: item.key })} />
-        )}
-      </main>
-      <BudgetBottomNav />
+        <main className="mx-auto max-w-6xl px-6 py-10 pb-24 md:pb-10">
+          {view.level === "overview" && (
+            <OverviewView
+              categories={effCategories}
+              onPick={(k) => setView({ level: "category", cat: k })}
+              onRebalance={applyRebalance}
+              onOpenCalendar={() => setView({ level: "calendar" })}
+              onNavigate={(v) => setView(v)}
+            />
+          )}
+          {view.level === "calendar" && (
+            <CalendarView
+              categories={effCategories}
+              onBack={() => setView({ level: "overview" })}
+              onNavigate={(v) => setView(v)}
+            />
+          )}
+          {view.level === "category" && cat && (
+            <CategoryView cat={cat} onPick={(k) => setView({ level: "post", cat: cat.key, post: k })} onBack={() => setView({ level: "overview" })} />
+          )}
+          {view.level === "post" && cat && post && (
+            <PostView cat={cat} post={post} onPick={(k) => setView({ level: "item", cat: cat.key, post: post.key, item: k })} onBack={() => setView({ level: "category", cat: cat.key })} />
+          )}
+          {view.level === "item" && cat && post && item && (
+            <ItemView
+              cat={cat}
+              post={post}
+              item={item}
+              onBack={() => setView({ level: "post", cat: cat.key, post: post.key })}
+              onReceipt={(i) => setView({ level: "receipt", cat: cat.key, post: post.key, item: item.key, receiptIndex: i })}
+              onAdjustFixed={(fasteIndex, oldAmount, newAmount, monthlyDelta) =>
+                applyFixedAdjust(cat.key, post.key, item.key, fasteIndex, oldAmount, newAmount, monthlyDelta)
+              }
+            />
+          )}
+          {view.level === "receipt" && receipt && cat && post && item && (
+            <ReceiptView receipt={receipt} cat={cat} post={post} item={item} onBack={() => setView({ level: "item", cat: cat.key, post: post.key, item: item.key })} />
+          )}
+        </main>
+      </div>
+      <AppBottomNav />
     </div>
   );
 }

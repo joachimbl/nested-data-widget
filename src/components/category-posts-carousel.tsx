@@ -937,7 +937,7 @@ export function CategoryPostsCarousel({
     return () => clearTimeout(t);
   }, [slidesLen, widthSig, emblaApi]);
 
-  const showMobileHeader = isMobile && showOverview && !fullHeight;
+  const showMobileHeader = isMobile && showOverview;
 
   return (
     <section className={`space-y-3 min-w-0 max-w-full overflow-hidden ${fullHeight ? "h-full flex flex-col" : ""}`}>

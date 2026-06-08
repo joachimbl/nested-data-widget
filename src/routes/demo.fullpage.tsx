@@ -7,7 +7,7 @@ export const Route = createFileRoute("/demo/fullpage")({ component: FullPageDemo
 function FullPageDemo() {
   const { slides, hasSelection, onPrev } = useRecipeSlides();
   return (
-    <div className="h-screen flex flex-col bg-white">
+    <div className="h-full flex flex-col bg-white">
       <header className="border-b border-slate-200 px-4 h-12 flex items-center justify-between text-sm shrink-0">
         <Link to="/" className="font-bold">
           ← Back to docs

@@ -24,7 +24,24 @@ export function DocsLayout({ children }: { children: ReactNode }) {
       </header>
       <main className="flex-1">{children}</main>
       <footer className="border-t border-slate-200 py-8 text-center text-sm text-slate-500">
-        MIT licensed · A single drop-in React component
+        MIT licensed · Open source · Made by{" "}
+        <a
+          href="https://www.linkedin.com/in/joachimblicher"
+          target="_blank"
+          rel="noopener noreferrer"
+          className="underline underline-offset-2 hover:text-slate-900"
+        >
+          Joachim Blicher
+        </a>{" "}
+        for{" "}
+        <a
+          href="https://myntr.dk"
+          target="_blank"
+          rel="noopener noreferrer"
+          className="underline underline-offset-2 hover:text-slate-900"
+        >
+          myntr.dk
+        </a>
       </footer>
     </div>
   );

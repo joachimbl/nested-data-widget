@@ -173,7 +173,7 @@ function Dashboard() {
   return (
     <div className="min-h-screen bg-cream-100 flex">
       <Sidebar />
-      <main className="flex-1 min-w-0">
+      <main className="flex-1 min-w-0 pb-20 md:pb-0">
         <Topbar />
         <div className="px-4 sm:px-8 py-6 space-y-6">
           <Greeting />
@@ -193,6 +193,7 @@ function Dashboard() {
           <Transactions />
         </div>
       </main>
+      <BudgetBottomNav />
     </div>
   );
 }

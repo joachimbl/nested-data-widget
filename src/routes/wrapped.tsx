@@ -7,6 +7,8 @@ import {
 import {
   ArrowLeft, ArrowRight, Sparkles, Coffee, Pizza, Milk, Croissant, Flame, Target, PiggyBank,
 } from "@/components/icon";
+import { AppSidebar } from "@/components/app-sidebar";
+import { AppBottomNav } from "@/components/app-bottom-nav";
 
 export const Route = createFileRoute("/wrapped")({
   head: () => ({

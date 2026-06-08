@@ -27,7 +27,7 @@ export const Route = createFileRoute("/dashboard")({
 });
 
 // ---------- mock data ----------
-const kr = (n: number) => `${n.toLocaleString("da-DK")} kr`;
+export const kr = (n: number) => `${n.toLocaleString("da-DK")} kr`;
 
 const balanceData = Array.from({ length: 30 }, (_, i) => ({
   d: i + 1,

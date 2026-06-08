@@ -1385,12 +1385,17 @@ function Goals({ followed = [] }: { followed?: string[] }) {
   ];
   return (
     <div className="rounded-3xl bg-mint-950 text-mint-50 p-6">
-      <div className="flex items-center justify-between">
+      <div className="flex items-center justify-between gap-3">
         <div>
           <div className="text-xs uppercase tracking-widest text-mint-200/70">Drømme</div>
           <div className="font-sans font-bold text-2xl tabular-nums mt-1">3 i gang</div>
         </div>
-        <button className="rounded-full bg-sun-300 text-mint-950 text-xs font-bold px-3 py-1.5">+ Ny</button>
+        <Link
+          to="/dreams"
+          className="rounded-full bg-sun-300 text-mint-950 text-xs font-bold px-3 py-1.5 hover:bg-sun-200 transition-colors"
+        >
+          Administrer
+        </Link>
       </div>
       <div className="mt-5 space-y-4">
         {goals.map(g => {

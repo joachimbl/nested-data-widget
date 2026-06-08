@@ -2279,7 +2279,7 @@ const INITIAL_INCOMES: Income[] = [
   { key: "joachim", name: "Joachim løn", amount: 38200 },
 ];
 
-function BudgetByPostPanel({
+export function BudgetByPostPanel({
   categories: cats,
   onPick,
 }: {

@@ -216,7 +216,7 @@ function MapDemo() {
               hasSelection={categoryId !== null}
               onPrev={onPrev}
               fullHeight
-              showCover={false}
+              coverOnMobile={false}
             />
           </div>
         </div>

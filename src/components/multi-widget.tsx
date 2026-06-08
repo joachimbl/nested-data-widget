@@ -122,13 +122,28 @@ export function MultiWidget({
   hasSelection,
   onPrev,
   fullHeight = false,
-  showOverview = true,
+  showCover = true,
   hero = false,
   heroBg = "bg-slate-900",
   mobileHeader,
   className,
 }: MultiWidgetProps) {
   const isMobile = useIsMobile();
+  const coverSlide = showCover ? slides[0] ?? null : null;
+  const displaySlides = showCover ? slides : slides.slice(1);
+  const autoMobileHeader =
+    !mobileHeader && coverSlide && coverSlide.hideOnNarrow ? coverSlide : null;
+  const effectiveMobileHeader =
+    mobileHeader ??
+    (autoMobileHeader ? (
+      <div
+        className={
+          autoMobileHeader.variant === "dark" ? "bg-slate-900 text-white" : "bg-white"
+        }
+      >
+        {autoMobileHeader.content}
+      </div>
+    ) : null);
   const [emblaRef, emblaApi] = useEmblaCarousel({
     align: "start",
     containScroll: "keepSnaps",

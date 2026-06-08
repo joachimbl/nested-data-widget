@@ -10,6 +10,7 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as DemoSidenavRouteImport } from './routes/demo.sidenav'
 import { Route as DemoResponsiveRouteImport } from './routes/demo.responsive'
 import { Route as DemoPlaygroundRouteImport } from './routes/demo.playground'
 import { Route as DemoLevelsRouteImport } from './routes/demo.levels'
@@ -20,6 +21,11 @@ import { Route as DemoFullpageRouteImport } from './routes/demo.fullpage'
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const DemoSidenavRoute = DemoSidenavRouteImport.update({
+  id: '/demo/sidenav',
+  path: '/demo/sidenav',
   getParentRoute: () => rootRouteImport,
 } as any)
 const DemoResponsiveRoute = DemoResponsiveRouteImport.update({
@@ -61,6 +67,7 @@ export interface FileRoutesByFullPath {
   '/demo/levels': typeof DemoLevelsRoute
   '/demo/playground': typeof DemoPlaygroundRoute
   '/demo/responsive': typeof DemoResponsiveRoute
+  '/demo/sidenav': typeof DemoSidenavRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -70,6 +77,7 @@ export interface FileRoutesByTo {
   '/demo/levels': typeof DemoLevelsRoute
   '/demo/playground': typeof DemoPlaygroundRoute
   '/demo/responsive': typeof DemoResponsiveRoute
+  '/demo/sidenav': typeof DemoSidenavRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -80,6 +88,7 @@ export interface FileRoutesById {
   '/demo/levels': typeof DemoLevelsRoute
   '/demo/playground': typeof DemoPlaygroundRoute
   '/demo/responsive': typeof DemoResponsiveRoute
+  '/demo/sidenav': typeof DemoSidenavRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -91,6 +100,7 @@ export interface FileRouteTypes {
     | '/demo/levels'
     | '/demo/playground'
     | '/demo/responsive'
+    | '/demo/sidenav'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -100,6 +110,7 @@ export interface FileRouteTypes {
     | '/demo/levels'
     | '/demo/playground'
     | '/demo/responsive'
+    | '/demo/sidenav'
   id:
     | '__root__'
     | '/'
@@ -109,6 +120,7 @@ export interface FileRouteTypes {
     | '/demo/levels'
     | '/demo/playground'
     | '/demo/responsive'
+    | '/demo/sidenav'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -119,6 +131,7 @@ export interface RootRouteChildren {
   DemoLevelsRoute: typeof DemoLevelsRoute
   DemoPlaygroundRoute: typeof DemoPlaygroundRoute
   DemoResponsiveRoute: typeof DemoResponsiveRoute
+  DemoSidenavRoute: typeof DemoSidenavRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -128,6 +141,13 @@ declare module '@tanstack/react-router' {
       path: '/'
       fullPath: '/'
       preLoaderRoute: typeof IndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/demo/sidenav': {
+      id: '/demo/sidenav'
+      path: '/demo/sidenav'
+      fullPath: '/demo/sidenav'
+      preLoaderRoute: typeof DemoSidenavRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/demo/responsive': {
@@ -183,6 +203,7 @@ const rootRouteChildren: RootRouteChildren = {
   DemoLevelsRoute: DemoLevelsRoute,
   DemoPlaygroundRoute: DemoPlaygroundRoute,
   DemoResponsiveRoute: DemoResponsiveRoute,
+  DemoSidenavRoute: DemoSidenavRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

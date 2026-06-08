@@ -479,10 +479,13 @@ function LevelsWidget({ levels }: { levels: Levels }) {
     });
   }
 
-  // Final detail slide (deepest currently-selected node)
+  // Final detail slide (deepest currently-selected node).
+  // At 5 levels we only show detail once an item is picked, so the items
+  // list isn't skipped over when a transaction is selected.
   const deepest =
-    (levels >= 5 && item && { title: item.label, amount: item.amount, ctx: `${tx?.merchant}` }) ||
-    (tx && { title: tx.merchant, amount: tx.amount, ctx: `${cat?.name} · ${tx.date}` }) ||
+    (levels >= 5
+      ? item && { title: item.label, amount: item.amount, ctx: `${tx?.merchant}` }
+      : tx && { title: tx.merchant, amount: tx.amount, ctx: `${cat?.name} · ${tx.date}` }) ||
     null;
 
   if (deepest) {

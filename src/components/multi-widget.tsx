@@ -198,8 +198,6 @@ export function MultiWidget({
   useEffect(() => {
     if (!emblaApi) return;
     const onSel = () => {
-      setCanPrev(emblaApi.canScrollPrev());
-      setCanNext(emblaApi.canScrollNext());
       clearOnScrollHome();
     };
     onSel();

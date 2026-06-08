@@ -27,7 +27,7 @@ export function FloatingNav() {
         onClick={() => setOpen(!open)}
         aria-label={open ? "Luk navigation" : "Åbn navigation"}
         aria-expanded={open}
-        className="fixed bottom-6 right-6 z-[100] h-14 w-14 rounded-full bg-mint-950 text-cream-50 shadow-[0_8px_30px_-8px_rgba(2,44,34,0.45)] flex items-center justify-center transition-all hover:scale-[1.06] active:scale-95"
+        className="fixed bottom-20 md:bottom-6 right-6 z-[100] h-14 w-14 rounded-full bg-mint-950 text-cream-50 shadow-[0_8px_30px_-8px_rgba(2,44,34,0.45)] flex items-center justify-center transition-all hover:scale-[1.06] active:scale-95"
       >
         {open ? <X className="h-6 w-6" /> : <Menu className="h-6 w-6" />}
       </button>

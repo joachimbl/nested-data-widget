@@ -3,13 +3,7 @@ import useEmblaCarousel from "embla-carousel-react";
 import { ArrowLeft, ArrowRight, Plus, MoreHorizontal, X, Check, Wallet, Target, Sparkles } from "@/components/icon";
 import { kr, type Category, type Status, type Receipt, type ReceiptLine, type View } from "@/lib/budget-types";
 import { useIsMobile } from "@/hooks/use-mobile";
-import {
-  Dialog,
-  DialogContent,
-  DialogHeader,
-  DialogTitle,
-  DialogFooter,
-} from "@/components/ui/dialog";
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from "@/components/ui/dialog";
 
 type ExploreRowProps = {
   onClick: () => void;
@@ -76,8 +70,7 @@ function BudgetHeader({
   const over = spent > budget;
   const remaining = Math.max(budget - spent, 0);
   const overBy = Math.max(spent - budget, 0);
-  const barClass =
-    status === "over" ? "bg-rose-500" : status === "warn" ? "bg-sun-400" : "bg-mint-500";
+  const barClass = status === "over" ? "bg-rose-500" : status === "warn" ? "bg-sun-400" : "bg-mint-500";
   const metaClass = over ? "text-rose-600" : "text-mint-700";
   return (
     <div className="px-5 sm:px-6 pt-5 pb-4 border-b border-cream-100">
@@ -90,10 +83,7 @@ function BudgetHeader({
         <span className="text-[12px] font-bold text-mint-950/55 font-numeric tabular shrink-0">af {kr(budget)}</span>
       </div>
       <div className="mt-2 h-2 rounded-full bg-cream-200 overflow-hidden">
-        <div
-          className={`h-full ${barClass} rounded-full transition-all`}
-          style={{ width: `${pct}%` }}
-        />
+        <div className={`h-full ${barClass} rounded-full transition-all`} style={{ width: `${pct}%` }} />
       </div>
       <div className={`mt-1.5 text-[11px] font-bold font-numeric tabular ${metaClass}`}>
         {over ? `${kr(overBy)} over budget` : `${kr(remaining)} tilbage`}
@@ -227,8 +217,7 @@ export function CategoryPostsCarousel({
   const receiptKey = (r: Receipt) => `${r.vendor}|${r.date}`;
   const [tagOverrides, setTagOverrides] = useState<Record<string, Record<number, string>>>({});
   const [extraTags, setExtraTags] = useState<string[]>([]);
-  const lineTag = (r: Receipt, i: number): string | undefined =>
-    tagOverrides[receiptKey(r)]?.[i] ?? r.lines[i]?.tag;
+  const lineTag = (r: Receipt, i: number): string | undefined => tagOverrides[receiptKey(r)]?.[i] ?? r.lines[i]?.tag;
 
   // Collect all receipts globally for tag-overview computations
   const allReceipts = useMemo<Receipt[]>(() => {
@@ -237,7 +226,7 @@ export function CategoryPostsCarousel({
       c.posts.forEach((p) => {
         (p.seneste ?? []).forEach((r) => out.push(r));
         (p.items ?? []).forEach((it) => (it.seneste ?? []).forEach((r) => out.push(r)));
-      })
+      }),
     );
     return out;
   }, [cats]);
@@ -248,7 +237,7 @@ export function CategoryPostsCarousel({
       r.lines.forEach((_, i) => {
         const t = lineTag(r, i);
         if (t) s.add(t);
-      })
+      }),
     );
     extraTags.forEach((t) => s.add(t));
     return Array.from(s).sort((a, b) => a.localeCompare(b, "da"));
@@ -272,40 +261,39 @@ export function CategoryPostsCarousel({
     setExtraTags((cur) => (cur.includes(v) || allTags.includes(v) ? cur : [...cur, v]));
   };
 
-
-  const cat = path.cat ? cats.find((c) => c.key === path.cat) ?? null : null;
-  const post = cat && path.post ? cat.posts.find((p) => p.key === path.post) ?? null : null;
-  const item = post && path.item ? post.items?.find((it) => it.key === path.item) ?? null : null;
+  const cat = path.cat ? (cats.find((c) => c.key === path.cat) ?? null) : null;
+  const post = cat && path.post ? (cat.posts.find((p) => p.key === path.post) ?? null) : null;
+  const item = post && path.item ? (post.items?.find((it) => it.key === path.item) ?? null) : null;
 
   const isMerged = !!cat && cat.posts.length > 0 && cat.posts.every((p) => !p.items || p.items.length === 0);
-  const mergedReceipts: (Receipt & { label?: string; __postKey?: string })[] = isMerged && cat
-    ? cat.posts.flatMap((p) => (p.seneste ?? []).map((r) => ({ ...r, label: p.name, __postKey: p.key })))
-    : [];
-  const filteredMerged = path.post
-    ? mergedReceipts.filter((r) => r.__postKey === path.post)
-    : mergedReceipts;
+  const mergedReceipts: (Receipt & { label?: string; __postKey?: string })[] =
+    isMerged && cat
+      ? cat.posts.flatMap((p) => (p.seneste ?? []).map((r) => ({ ...r, label: p.name, __postKey: p.key })))
+      : [];
+  const filteredMerged = path.post ? mergedReceipts.filter((r) => r.__postKey === path.post) : mergedReceipts;
 
   const isPostMerged = !!post && !!post.items && post.items.length > 0;
-  const mergedPostReceipts: (Receipt & { label?: string; __itemKey?: string; cadence?: string; expected?: number })[] = isPostMerged && post
-    ? (post.items ?? []).flatMap((it) =>
-        (it.seneste ?? []).map((r) => {
-          const f = it.faste?.find(
-            (x) => r.vendor === x.name || r.vendor.toLowerCase().includes(x.name.toLowerCase())
-          );
-          return { ...r, label: it.name, __itemKey: it.key, cadence: f?.cadence, expected: f?.amount };
-        })
-      )
-    : [];
+  const mergedPostReceipts: (Receipt & { label?: string; __itemKey?: string; cadence?: string; expected?: number })[] =
+    isPostMerged && post
+      ? (post.items ?? []).flatMap((it) =>
+          (it.seneste ?? []).map((r) => {
+            const f = it.faste?.find(
+              (x) => r.vendor === x.name || r.vendor.toLowerCase().includes(x.name.toLowerCase()),
+            );
+            return { ...r, label: it.name, __itemKey: it.key, cadence: f?.cadence, expected: f?.amount };
+          }),
+        )
+      : [];
   const filteredPostMerged = path.item
     ? mergedPostReceipts.filter((r) => r.__itemKey === path.item)
     : mergedPostReceipts;
 
-  const receiptSource: (Receipt & { label?: string })[] | undefined =
-    isMerged ? filteredMerged
-    : isPostMerged ? filteredPostMerged
-    : item?.seneste ?? (post && !post.items ? post.seneste : undefined);
-  const receipt =
-    typeof path.receipt === "number" ? receiptSource?.[path.receipt] ?? null : null;
+  const receiptSource: (Receipt & { label?: string })[] | undefined = isMerged
+    ? filteredMerged
+    : isPostMerged
+      ? filteredPostMerged
+      : (item?.seneste ?? (post && !post.items ? post.seneste : undefined));
+  const receipt = typeof path.receipt === "number" ? (receiptSource?.[path.receipt] ?? null) : null;
 
   const slides: CarouselSlide[] = [];
 
@@ -319,90 +307,83 @@ export function CategoryPostsCarousel({
   const totPct = totBudget > 0 ? Math.min(Math.round((totSpent / totBudget) * 100), 999) : 0;
   const monthLabel = "Marts 2026";
 
-  if (!isMobile && showOverview) slides.push({
-    key: "overview",
-    isSpend: true,
-    hideOnNarrow: true,
-    variant: "dark",
-    content: (
-      <div className="relative h-full px-6 sm:px-8 py-7 text-cream-50 overflow-hidden">
-        <div
-          aria-hidden
-          className="pointer-events-none absolute -top-24 -right-20 h-72 w-72 rounded-full bg-mint-500/15 blur-3xl"
-        />
-        <div
-          aria-hidden
-          className="pointer-events-none absolute -bottom-28 -left-20 h-72 w-72 rounded-full bg-mint-400/10 blur-3xl"
-        />
-        <div className="relative flex flex-col h-full gap-6">
-          <div className="flex items-center justify-between">
-            <div className="inline-flex items-center gap-2 text-[10px] uppercase tracking-[0.22em] font-bold text-mint-300/90">
-              <Sparkles className="h-3.5 w-3.5" />
-              {monthLabel}
+  if (!isMobile && showOverview)
+    slides.push({
+      key: "overview",
+      isSpend: true,
+      hideOnNarrow: true,
+      variant: "dark",
+      content: (
+        <div className="relative h-full px-6 sm:px-8 py-7 text-cream-50 overflow-hidden">
+          <div
+            aria-hidden
+            className="pointer-events-none absolute -top-24 -right-20 h-72 w-72 rounded-full bg-mint-500/15 blur-3xl"
+          />
+          <div
+            aria-hidden
+            className="pointer-events-none absolute -bottom-28 -left-20 h-72 w-72 rounded-full bg-mint-400/10 blur-3xl"
+          />
+          <div className="relative flex flex-col h-full gap-6">
+            <div className="flex items-center justify-between">
+              <div className="inline-flex items-center gap-2 text-[10px] uppercase tracking-[0.22em] font-bold text-mint-300/90">
+                <Sparkles className="h-3.5 w-3.5" />
+                {monthLabel}
+              </div>
+              <div className="text-[10px] uppercase tracking-[0.18em] font-bold text-cream-50/45">Status</div>
             </div>
-            <div className="text-[10px] uppercase tracking-[0.18em] font-bold text-cream-50/45">
-              Status
-            </div>
-          </div>
 
-          <div>
-            <div className="text-[11px] uppercase tracking-[0.2em] font-bold text-mint-300/80">
-              Brugt af {kr(totBudget)}
+            <div>
+              <div className="text-[11px] uppercase tracking-[0.2em] font-bold text-mint-300/80">
+                Brugt af {kr(totBudget)}
+              </div>
+              <div className="font-display font-bold tracking-tight font-numeric tabular text-cream-50 mt-2 text-[clamp(2.25rem,4.5cqw,3.5rem)] leading-[0.95]">
+                {kr(totSpent)}
+              </div>
+              <div className="mt-2 text-sm font-bold text-mint-200">
+                {totDiff >= 0 ? `${kr(totDiff)} over budget` : `${kr(tilbage)} tilbage at bruge`}
+              </div>
+              <div className="mt-4 relative h-2 rounded-full bg-mint-900/60 overflow-hidden">
+                <div
+                  className="absolute inset-y-0 left-0 rounded-full bg-gradient-to-r from-mint-400 to-mint-300"
+                  style={{ width: `${Math.min(totPct, 100)}%` }}
+                />
+              </div>
+              <div className="mt-1.5 flex items-center justify-between text-[10px] uppercase tracking-[0.18em] font-bold">
+                <span className="text-cream-50/45">{totPct} % af budget</span>
+                <span className="text-mint-300/80 font-numeric tabular">{daysLeft} dage tilbage</span>
+              </div>
             </div>
-            <div className="font-display font-bold tracking-tight font-numeric tabular text-cream-50 mt-2 text-[clamp(2.25rem,4.5cqw,3.5rem)] leading-[0.95]">
-              {kr(totSpent)}
-            </div>
-            <div className="mt-2 text-sm font-bold text-mint-200">
-              {totDiff >= 0
-                ? `${kr(totDiff)} over budget`
-                : `${kr(tilbage)} tilbage at bruge`}
-            </div>
-            <div className="mt-4 relative h-2 rounded-full bg-mint-900/60 overflow-hidden">
-              <div
-                className="absolute inset-y-0 left-0 rounded-full bg-gradient-to-r from-mint-400 to-mint-300"
-                style={{ width: `${Math.min(totPct, 100)}%` }}
-              />
-            </div>
-            <div className="mt-1.5 flex items-center justify-between text-[10px] uppercase tracking-[0.18em] font-bold">
-              <span className="text-cream-50/45">{totPct} % af budget</span>
-              <span className="text-mint-300/80 font-numeric tabular">{daysLeft} dage tilbage</span>
-            </div>
-          </div>
 
-          <div className="grid grid-cols-2 gap-2.5 mt-auto">
-            <div className="rounded-2xl border border-mint-800/70 bg-mint-900/40 p-3.5 flex items-center gap-2.5">
-              <div className="h-8 w-8 rounded-full bg-mint-800/80 flex items-center justify-center text-mint-200 shrink-0">
-                <Wallet className="h-4 w-4" />
-              </div>
-              <div className="min-w-0">
-                <div className="text-[9px] uppercase tracking-[0.18em] font-bold text-cream-50/55">
-                  Tilbage
+            <div className="grid grid-cols-2 gap-2.5 mt-auto">
+              <div className="rounded-2xl border border-mint-800/70 bg-mint-900/40 p-3.5 flex items-center gap-2.5">
+                <div className="h-8 w-8 rounded-full bg-mint-800/80 flex items-center justify-center text-mint-200 shrink-0">
+                  <Wallet className="h-4 w-4" />
                 </div>
-                <div className={`font-display font-bold tabular font-numeric text-lg leading-tight ${tilbage === 0 ? "text-rose-300" : "text-cream-50"}`}>
-                  {kr(tilbage)}
+                <div className="min-w-0">
+                  <div className="text-[9px] uppercase tracking-[0.18em] font-bold text-cream-50/55">Tilbage</div>
+                  <div
+                    className={`font-display font-bold tabular font-numeric text-lg leading-tight ${tilbage === 0 ? "text-rose-300" : "text-cream-50"}`}
+                  >
+                    {kr(tilbage)}
+                  </div>
                 </div>
               </div>
-            </div>
-            <div className="rounded-2xl border border-mint-800/70 bg-mint-900/40 p-3.5 flex items-center gap-2.5">
-              <div className="h-8 w-8 rounded-full bg-mint-800/80 flex items-center justify-center text-mint-200 shrink-0">
-                <Target className="h-4 w-4" />
-              </div>
-              <div className="min-w-0">
-                <div className="text-[9px] uppercase tracking-[0.18em] font-bold text-cream-50/55">
-                  Snit pr. dag
+              <div className="rounded-2xl border border-mint-800/70 bg-mint-900/40 p-3.5 flex items-center gap-2.5">
+                <div className="h-8 w-8 rounded-full bg-mint-800/80 flex items-center justify-center text-mint-200 shrink-0">
+                  <Target className="h-4 w-4" />
                 </div>
-                <div className="font-display font-bold tabular font-numeric text-lg leading-tight text-cream-50">
-                  {kr(perDay)}
+                <div className="min-w-0">
+                  <div className="text-[9px] uppercase tracking-[0.18em] font-bold text-cream-50/55">Snit pr. dag</div>
+                  <div className="font-display font-bold tabular font-numeric text-lg leading-tight text-cream-50">
+                    {kr(perDay)}
+                  </div>
                 </div>
               </div>
             </div>
           </div>
         </div>
-      </div>
-    ),
-  });
-
-
+      ),
+    });
 
   slides.push({
     key: "cats",
@@ -418,8 +399,8 @@ export function CategoryPostsCarousel({
     content: (
       <>
         {cats.map((c) => {
-          const overPosts = c.posts.filter((p) =>
-            p.status === "over" || (p.items?.some((it) => it.status === "over") ?? false)
+          const overPosts = c.posts.filter(
+            (p) => p.status === "over" || (p.items?.some((it) => it.status === "over") ?? false),
           );
           const alertLabel = overPosts.length
             ? overPosts.length === 1
@@ -462,7 +443,7 @@ export function CategoryPostsCarousel({
     ),
   });
 
-  const dream = path.dream ? dreams.find((d) => d.key === path.dream) ?? null : null;
+  const dream = path.dream ? (dreams.find((d) => d.key === path.dream) ?? null) : null;
   const dreamDeposits: Receipt[] = dream
     ? (() => {
         const n = Math.max(1, Math.round(dream.saved / Math.max(1, dream.monthly)));
@@ -485,7 +466,8 @@ export function CategoryPostsCarousel({
         return out;
       })()
     : [];
-  const dreamReceipt = dream && typeof path.dreamReceipt === "number" ? dreamDeposits[path.dreamReceipt] ?? null : null;
+  const dreamReceipt =
+    dream && typeof path.dreamReceipt === "number" ? (dreamDeposits[path.dreamReceipt] ?? null) : null;
 
   if (dream) {
     const pct = dream.target > 0 ? Math.min(100, Math.round((dream.saved / dream.target) * 100)) : 0;
@@ -508,17 +490,15 @@ export function CategoryPostsCarousel({
             <div className="mt-2 h-1.5 rounded-full bg-cream-200 overflow-hidden">
               <div className="h-full bg-mint-500" style={{ width: `${pct}%` }} />
             </div>
-            <div className="mt-1 text-[11px] text-mint-950/50 font-bold">{pct}% sparet op · {kr(dream.monthly)}/md</div>
+            <div className="mt-1 text-[11px] text-mint-950/50 font-bold">
+              {pct}% sparet op · {kr(dream.monthly)}/md
+            </div>
           </div>
           <ReceiptList
             list={dreamDeposits}
             activeIndex={path.dreamReceipt}
             onPick={(i: number) =>
-              setPath((cur) =>
-                cur.dreamReceipt === i
-                  ? { dream: cur.dream }
-                  : { dream: cur.dream, dreamReceipt: i }
-              )
+              setPath((cur) => (cur.dreamReceipt === i ? { dream: cur.dream } : { dream: cur.dream, dreamReceipt: i }))
             }
           />
         </>
@@ -555,9 +535,6 @@ export function CategoryPostsCarousel({
     });
   }
 
-
-
-
   if (cat && !isMerged) {
     slides.push({
       key: `posts-${cat.key}`,
@@ -571,50 +548,55 @@ export function CategoryPostsCarousel({
         tagsLabel: "Poster",
         tags: cat.posts.map((p) => ({ key: p.key, name: postName(p.key, p.name) })),
       },
-      content: cat.posts.length === 0 ? (
-        <div className="text-center py-10 px-5">
-          <div className="mx-auto h-10 w-10 rounded-xl bg-cream-50 border border-dashed border-cream-300 flex items-center justify-center text-mint-950/40 mb-2">
-            <Plus className="h-4 w-4" />
+      content:
+        cat.posts.length === 0 ? (
+          <div className="text-center py-10 px-5">
+            <div className="mx-auto h-10 w-10 rounded-xl bg-cream-50 border border-dashed border-cream-300 flex items-center justify-center text-mint-950/40 mb-2">
+              <Plus className="h-4 w-4" />
+            </div>
+            <div className="text-sm font-bold text-mint-950">Ingen poster endnu</div>
+            <button
+              onClick={() => onNavigate({ level: "category", cat: cat.key })}
+              className="mt-3 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-mint-950 text-cream-50 text-xs font-bold hover:bg-mint-900 transition-colors"
+            >
+              <Plus className="h-3.5 w-3.5" /> Tilføj første post
+            </button>
           </div>
-          <div className="text-sm font-bold text-mint-950">Ingen poster endnu</div>
-          <button
-            onClick={() => onNavigate({ level: "category", cat: cat.key })}
-            className="mt-3 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-mint-950 text-cream-50 text-xs font-bold hover:bg-mint-900 transition-colors"
-          >
-            <Plus className="h-3.5 w-3.5" /> Tilføj første post
-          </button>
-        </div>
-      ) : (
-        <>
-          <BudgetHeader name={catName(cat.key, cat.name)} period={monthLabel} spent={cat.spent} budget={cat.budget} status={cat.status} />
-          {cat.posts.map((p) => {
-            const overItems = p.items?.filter((it) => it.status === "over") ?? [];
-            const alertLabel = overItems.length
-              ? overItems.length === 1
-                ? `${itemName(p.key, overItems[0].key, overItems[0].name)} over budget`
-                : `${overItems.length} ting over budget`
-              : undefined;
-            return (
-              <ExploreRow
-                key={p.key}
-                onClick={() =>
-                  setPath((cur) =>
-                    cur.post === p.key ? { cat: cur.cat } : { cat: cur.cat, post: p.key }
-                  )
-                }
-                name={postName(p.key, p.name)}
-                helper={p.helper}
-                spent={p.spent}
-                budget={p.budget}
-                status={p.status}
-                isActive={p.key === path.post}
-                hasSelection={!!path.post}
-                alertLabel={alertLabel}
-              />
-            );
-          })}
-        </>
-      ),
+        ) : (
+          <>
+            <BudgetHeader
+              name={catName(cat.key, cat.name)}
+              period={monthLabel}
+              spent={cat.spent}
+              budget={cat.budget}
+              status={cat.status}
+            />
+            {cat.posts.map((p) => {
+              const overItems = p.items?.filter((it) => it.status === "over") ?? [];
+              const alertLabel = overItems.length
+                ? overItems.length === 1
+                  ? `${itemName(p.key, overItems[0].key, overItems[0].name)} over budget`
+                  : `${overItems.length} ting over budget`
+                : undefined;
+              return (
+                <ExploreRow
+                  key={p.key}
+                  onClick={() =>
+                    setPath((cur) => (cur.post === p.key ? { cat: cur.cat } : { cat: cur.cat, post: p.key }))
+                  }
+                  name={postName(p.key, p.name)}
+                  helper={p.helper}
+                  spent={p.spent}
+                  budget={p.budget}
+                  status={p.status}
+                  isActive={p.key === path.post}
+                  hasSelection={!!path.post}
+                  alertLabel={alertLabel}
+                />
+              );
+            })}
+          </>
+        ),
     });
   }
 
@@ -634,7 +616,13 @@ export function CategoryPostsCarousel({
       },
       content: (
         <>
-          <BudgetHeader name={catName(cat.key, cat.name)} period={monthLabel} spent={cat.spent} budget={cat.budget} status={cat.status} />
+          <BudgetHeader
+            name={catName(cat.key, cat.name)}
+            period={monthLabel}
+            spent={cat.spent}
+            budget={cat.budget}
+            status={cat.status}
+          />
           <div className="px-4 sm:px-5 pt-4 pb-3 flex flex-wrap gap-1.5 border-b border-cream-100">
             <button
               onClick={() => setPath({ cat: cat.key })}
@@ -675,9 +663,7 @@ export function CategoryPostsCarousel({
             activeIndex={path.receipt}
             onPick={(i: number) =>
               setPath((cur) =>
-                cur.receipt === i
-                  ? { cat: cur.cat, post: cur.post }
-                  : { cat: cur.cat, post: cur.post, receipt: i }
+                cur.receipt === i ? { cat: cur.cat, post: cur.post } : { cat: cur.cat, post: cur.post, receipt: i },
               )
             }
           />
@@ -713,7 +699,13 @@ export function CategoryPostsCarousel({
             },
         content: (
           <>
-            <BudgetHeader name={postName(post.key, post.name)} period={monthLabel} spent={post.spent} budget={post.budget} status={post.status} />
+            <BudgetHeader
+              name={postName(post.key, post.name)}
+              period={monthLabel}
+              spent={post.spent}
+              budget={post.budget}
+              status={post.status}
+            />
             <div className="px-4 sm:px-5 pt-4 pb-3 flex flex-wrap gap-1.5 border-b border-cream-100">
               <button
                 onClick={() => setPath({ cat: path.cat, post: post.key })}
@@ -757,7 +749,7 @@ export function CategoryPostsCarousel({
                 setPath((cur) =>
                   cur.receipt === i
                     ? { cat: cur.cat, post: cur.post, item: cur.item }
-                    : { cat: cur.cat, post: cur.post, item: cur.item, receipt: i }
+                    : { cat: cur.cat, post: cur.post, item: cur.item, receipt: i },
                 )
               }
             />
@@ -778,15 +770,19 @@ export function CategoryPostsCarousel({
         },
         content: (
           <>
-            <BudgetHeader name={postName(post.key, post.name)} period={monthLabel} spent={post.spent} budget={post.budget} status={post.status} />
+            <BudgetHeader
+              name={postName(post.key, post.name)}
+              period={monthLabel}
+              spent={post.spent}
+              budget={post.budget}
+              status={post.status}
+            />
             <ReceiptList
               list={post.seneste ?? []}
               activeIndex={path.receipt}
               onPick={(i: number) =>
                 setPath((cur) =>
-                  cur.receipt === i
-                    ? { cat: cur.cat, post: cur.post }
-                    : { cat: cur.cat, post: cur.post, receipt: i }
+                  cur.receipt === i ? { cat: cur.cat, post: cur.post } : { cat: cur.cat, post: cur.post, receipt: i },
                 )
               }
             />
@@ -848,14 +844,27 @@ export function CategoryPostsCarousel({
     });
   }
 
-  const hasPathSelection = !!path.cat || !!path.post || !!path.item || typeof path.receipt === "number" || !!path.dream || typeof path.dreamReceipt === "number";
+  const hasPathSelection =
+    !!path.cat ||
+    !!path.post ||
+    !!path.item ||
+    typeof path.receipt === "number" ||
+    !!path.dream ||
+    typeof path.dreamReceipt === "number";
 
   const clearPathIfAtStart = () => {
     if (!emblaApi || !userScrollRef.current || programmaticRef.current) return;
     const atStart = emblaApi.scrollProgress() <= 0.01 || emblaApi.selectedScrollSnap() === 0;
     if (!atStart) return;
     const currentPath = pathRef.current;
-    if (currentPath.cat || currentPath.post || currentPath.item || typeof currentPath.receipt === "number" || currentPath.dream || typeof currentPath.dreamReceipt === "number") {
+    if (
+      currentPath.cat ||
+      currentPath.post ||
+      currentPath.item ||
+      typeof currentPath.receipt === "number" ||
+      currentPath.dream ||
+      typeof currentPath.dreamReceipt === "number"
+    ) {
       setPath({});
     }
     userScrollRef.current = false;
@@ -928,14 +937,9 @@ export function CategoryPostsCarousel({
     return () => clearTimeout(t);
   }, [slidesLen, widthSig, emblaApi]);
 
-
   return (
     <section className={`space-y-3 min-w-0 max-w-full overflow-hidden ${fullHeight ? "h-full flex flex-col" : ""}`}>
       <div className="px-1 flex items-end justify-between gap-3">
-        <div>
-          <div className="text-xs uppercase tracking-[0.18em] text-mint-950/50 font-bold">Kategorier &amp; poster · Carousel</div>
-          <h2 className="font-display text-2xl font-bold mt-1 tracking-tight">Udforsk en kategori</h2>
-        </div>
         <div className="flex items-center gap-1.5">
           <button
             type="button"
@@ -958,13 +962,21 @@ export function CategoryPostsCarousel({
         </div>
       </div>
 
-      <div className={`relative overflow-hidden ${fullHeight ? "flex-1 min-h-0 flex" : "rounded-3xl border border-cream-300"}`}>
+      <div
+        className={`relative overflow-hidden ${fullHeight ? "flex-1 min-h-0 flex" : "rounded-3xl border border-cream-300"}`}
+      >
         <div
           className={`overflow-hidden @container ${fullHeight ? "flex-1 min-w-0" : ""}`}
           ref={emblaRef}
-          onPointerDown={() => { userScrollRef.current = true; }}
-          onTouchStart={() => { userScrollRef.current = true; }}
-          onWheel={() => { userScrollRef.current = true; }}
+          onPointerDown={() => {
+            userScrollRef.current = true;
+          }}
+          onTouchStart={() => {
+            userScrollRef.current = true;
+          }}
+          onWheel={() => {
+            userScrollRef.current = true;
+          }}
         >
           <div className={`flex items-stretch ${fullHeight ? "h-full" : "h-[440px]"}`}>
             {slides.map((s, idx) => {
@@ -1021,16 +1033,16 @@ export function CategoryPostsCarousel({
                       )}
                       {s.tabTitle && (
                         <div className="relative flex items-center justify-center px-12 py-2.5 border-b border-cream-200 h-[49px]">
-                          <div className={`text-[11px] uppercase tracking-[0.16em] font-bold truncate text-center ${s.variant === "dark" ? "text-cream-50/70" : "text-mint-950/60"}`}>
+                          <div
+                            className={`text-[11px] uppercase tracking-[0.16em] font-bold truncate text-center ${s.variant === "dark" ? "text-cream-50/70" : "text-mint-950/60"}`}
+                          >
                             {s.tabTitle}
                           </div>
                         </div>
                       )}
                     </>
                   )}
-                  <div className="min-w-0 flex-1 overflow-y-auto overflow-x-hidden overscroll-contain">
-                    {s.content}
-                  </div>
+                  <div className="min-w-0 flex-1 overflow-y-auto overflow-x-hidden overscroll-contain">{s.content}</div>
                 </div>
               );
             })}
@@ -1038,12 +1050,7 @@ export function CategoryPostsCarousel({
         </div>
       </div>
 
-      <EditTargetDialog
-        open={editOpen}
-        target={editTarget}
-        onOpenChange={setEditOpen}
-        onSave={saveEdit}
-      />
+      <EditTargetDialog open={editOpen} target={editTarget} onOpenChange={setEditOpen} onSave={saveEdit} />
 
       <TagDialog
         state={tagDialog}
@@ -1058,9 +1065,7 @@ export function CategoryPostsCarousel({
         }}
         onAddTag={addExtraTag}
       />
-
     </section>
-
   );
 }
 
@@ -1099,8 +1104,7 @@ function EditTargetDialog({
   const updateTag = (i: number, v: string) =>
     setTags((cur) => cur.map((t, idx) => (idx === i ? { ...t, name: v.slice(0, 40) } : t)));
 
-  const removeTag = (i: number) =>
-    setTags((cur) => cur.filter((_, idx) => idx !== i));
+  const removeTag = (i: number) => setTags((cur) => cur.filter((_, idx) => idx !== i));
 
   const handleSave = () => {
     const trimmed = name.trim().slice(0, 60);
@@ -1122,9 +1126,7 @@ function EditTargetDialog({
 
         <div className="space-y-4">
           <div className="space-y-1.5">
-            <label className="text-[11px] uppercase tracking-[0.16em] font-bold text-mint-950/60">
-              Navn
-            </label>
+            <label className="text-[11px] uppercase tracking-[0.16em] font-bold text-mint-950/60">Navn</label>
             <input
               type="text"
               value={name}
@@ -1258,9 +1260,7 @@ function TagDialog({
     <Dialog open={!!state} onOpenChange={(o) => !o && onClose()}>
       <DialogContent className="sm:max-w-md">
         <DialogHeader>
-          <DialogTitle>
-            {state?.tag ? state.tag : "Tilføj mærke"}
-          </DialogTitle>
+          <DialogTitle>{state?.tag ? state.tag : "Tilføj mærke"}</DialogTitle>
         </DialogHeader>
 
         {state && (
@@ -1271,12 +1271,11 @@ function TagDialog({
                   <span className="text-[11px] uppercase tracking-[0.16em] font-bold text-mint-950/60">
                     Forbrug i alt
                   </span>
-                  <span className="font-numeric tabular font-bold text-xl text-mint-950">
-                    {kr(stats.total)}
-                  </span>
+                  <span className="font-numeric tabular font-bold text-xl text-mint-950">{kr(stats.total)}</span>
                 </div>
                 <div className="text-[11px] font-bold text-mint-950/55">
-                  {stats.hits.length} vare{stats.hits.length === 1 ? "" : "r"} på tværs af {new Set(stats.hits.map((h) => h.receipt.vendor)).size} butik
+                  {stats.hits.length} vare{stats.hits.length === 1 ? "" : "r"} på tværs af{" "}
+                  {new Set(stats.hits.map((h) => h.receipt.vendor)).size} butik
                 </div>
                 {stats.months.length > 0 && (
                   <div className="space-y-1">
@@ -1284,12 +1283,11 @@ function TagDialog({
                       <div key={m} className="flex items-center gap-2">
                         <span className="text-[10px] font-bold text-mint-950/60 w-12 font-numeric tabular">{m}</span>
                         <div className="flex-1 h-2 rounded-full bg-cream-200 overflow-hidden">
-                          <div
-                            className="h-full bg-mint-950"
-                            style={{ width: `${(v / stats.maxM) * 100}%` }}
-                          />
+                          <div className="h-full bg-mint-950" style={{ width: `${(v / stats.maxM) * 100}%` }} />
                         </div>
-                        <span className="text-[10px] font-bold text-mint-950 font-numeric tabular w-14 text-right">{kr(v)}</span>
+                        <span className="text-[10px] font-bold text-mint-950 font-numeric tabular w-14 text-right">
+                          {kr(v)}
+                        </span>
                       </div>
                     ))}
                   </div>
@@ -1299,7 +1297,9 @@ function TagDialog({
                     <div key={i} className="flex items-center justify-between text-[12px]">
                       <span className="text-mint-950/75 font-bold truncate">{h.line.label}</span>
                       <span className="text-mint-950/50 font-bold text-[10px] ml-2 shrink-0">{h.receipt.vendor}</span>
-                      <span className="font-numeric tabular font-bold text-mint-950 ml-2 shrink-0">{kr(h.line.amount)}</span>
+                      <span className="font-numeric tabular font-bold text-mint-950 ml-2 shrink-0">
+                        {kr(h.line.amount)}
+                      </span>
                     </div>
                   ))}
                 </div>

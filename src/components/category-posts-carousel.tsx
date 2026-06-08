@@ -1,7 +1,8 @@
 import React, { useEffect, useMemo, useRef, useState, type ComponentType } from "react";
 import useEmblaCarousel from "embla-carousel-react";
+import { AreaChart, Area, XAxis, YAxis, ReferenceLine, Tooltip, ResponsiveContainer } from "recharts";
 import { ArrowLeft, ArrowRight, Plus, MoreHorizontal, X, Check, Wallet, Target, Sparkles } from "@/components/icon";
-import { kr, type Category, type Status, type Receipt, type ReceiptLine, type View } from "@/lib/budget-types";
+import { kr, krShort, type Category, type Status, type Receipt, type ReceiptLine, type View } from "@/lib/budget-types";
 import { useIsMobile } from "@/hooks/use-mobile";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from "@/components/ui/dialog";
 
@@ -306,6 +307,34 @@ export function CategoryPostsCarousel({
   const perDay = tilbage > 0 ? Math.round(tilbage / daysLeft) : 0;
   const totPct = totBudget > 0 ? Math.min(Math.round((totSpent / totBudget) * 100), 999) : 0;
   const monthLabel = "Marts 2026";
+  const daysInMonth = 31;
+  const currentDay = daysInMonth - daysLeft;
+  const spendSeries = useMemo(() => {
+    // Pseudo-random daily weights (seeded, stable across renders)
+    const weights = Array.from({ length: daysInMonth }, (_, i) => {
+      const s = Math.sin((i + 1) * 12.9898) * 43758.5453;
+      const r = s - Math.floor(s); // 0..1
+      // weekends slightly higher
+      const dow = (i + 6) % 7; // arbitrary phase
+      const weekendBoost = dow === 0 || dow === 6 ? 1.4 : 1;
+      return (0.6 + r * 0.8) * weekendBoost;
+    });
+    const pastWeightSum = weights.slice(0, currentDay).reduce((a, b) => a + b, 0) || 1;
+    const dailyBudget = totBudget / daysInMonth;
+    let cumActual = 0;
+    let cumProjected = 0;
+    return Array.from({ length: daysInMonth }, (_, i) => {
+      const day = i + 1;
+      if (day <= currentDay) {
+        cumActual += (weights[i] / pastWeightSum) * totSpent;
+        cumProjected = cumActual;
+        return { day, actual: Math.round(cumActual), projected: Math.round(cumActual) };
+      }
+      cumProjected += dailyBudget * (totSpent / (dailyBudget * currentDay || 1));
+      return { day, actual: null as number | null, projected: Math.round(cumProjected) };
+    });
+  }, [totBudget, totSpent, currentDay]);
+
 
   if (!isMobile && showOverview)
     slides.push({
@@ -342,12 +371,64 @@ export function CategoryPostsCarousel({
               <div className="mt-2 text-sm font-bold text-mint-200">
                 {totDiff >= 0 ? `${kr(totDiff)} over budget` : `${kr(tilbage)} tilbage at bruge`}
               </div>
-              <div className="mt-4 relative h-2 rounded-full bg-mint-900/60 overflow-hidden">
-                <div
-                  className="absolute inset-y-0 left-0 rounded-full bg-gradient-to-r from-mint-400 to-mint-300"
-                  style={{ width: `${Math.min(totPct, 100)}%` }}
-                />
+              <div className="mt-4 h-24 -mx-1">
+                <ResponsiveContainer width="100%" height="100%">
+                  <AreaChart data={spendSeries} margin={{ top: 4, right: 4, left: 4, bottom: 0 }}>
+                    <defs>
+                      <linearGradient id="overviewSpendGrad" x1="0" y1="0" x2="0" y2="1">
+                        <stop offset="0%" stopColor="#6ee7b7" stopOpacity={0.55} />
+                        <stop offset="100%" stopColor="#6ee7b7" stopOpacity={0} />
+                      </linearGradient>
+                    </defs>
+                    <XAxis
+                      dataKey="day"
+                      axisLine={false}
+                      tickLine={false}
+                      ticks={[1, 10, 20, 31]}
+                      tick={{ fill: "rgba(254,252,232,0.45)", fontSize: 10, fontWeight: 700 }}
+                      tickFormatter={(d) => `${d}.`}
+                      interval={0}
+                    />
+                    <YAxis hide domain={[0, Math.max(totBudget, totSpent) * 1.05]} />
+                    <ReferenceLine y={totBudget} stroke="#fda4af" strokeDasharray="3 3" strokeWidth={1} />
+                    <ReferenceLine x={currentDay} stroke="rgba(254,252,232,0.35)" strokeDasharray="2 2" />
+                    <Tooltip
+                      cursor={{ stroke: "rgba(254,252,232,0.35)" }}
+                      contentStyle={{
+                        background: "#022c22",
+                        border: "1px solid #134e4a",
+                        borderRadius: 10,
+                        fontSize: 11,
+                        color: "#ecfdf5",
+                      }}
+                      labelFormatter={(d) => `${d}. marts`}
+                      formatter={(v, name) => [
+                        v == null ? "—" : krShort(Number(v)),
+                        name === "projected" ? "Forventet" : "Forbrug",
+                      ]}
+                    />
+                    <Area
+                      type="monotone"
+                      dataKey="projected"
+                      stroke="#a7f3d0"
+                      strokeDasharray="4 3"
+                      strokeWidth={1.5}
+                      fill="none"
+                      isAnimationActive={false}
+                    />
+                    <Area
+                      type="monotone"
+                      dataKey="actual"
+                      stroke="#6ee7b7"
+                      strokeWidth={2.25}
+                      fill="url(#overviewSpendGrad)"
+                      connectNulls={false}
+                      isAnimationActive={false}
+                    />
+                  </AreaChart>
+                </ResponsiveContainer>
               </div>
+
               <div className="mt-1.5 flex items-center justify-between text-[10px] uppercase tracking-[0.18em] font-bold">
                 <span className="text-cream-50/45">{totPct} % af budget</span>
                 <span className="text-mint-300/80 font-numeric tabular">{daysLeft} dage tilbage</span>

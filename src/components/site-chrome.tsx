@@ -12,29 +12,29 @@ export function SiteHeader() {
     { label: "Venteliste", href: "#venteliste" },
   ];
   return (
-    <nav className="fixed top-4 left-1/2 -translate-x-1/2 z-50 w-[calc(100%-1rem)] max-w-fit px-2">
+    <nav className="fixed top-4 left-1/2 -translate-x-1/2 z-50 w-[calc(100%-1.5rem)] max-w-5xl px-2">
       <div className="bg-white/85 backdrop-blur-xl border border-mint-950/5 p-1.5 rounded-full flex items-center gap-1 shadow-[0_8px_30px_-8px_rgba(2,44,34,0.25)]">
-        <Link to="/" className="flex items-center px-2" aria-label="Myntr forside">
-          <img src={myntrLogo} alt="Myntr" className="h-7 w-auto object-contain" />
+        <Link to="/" className="flex items-center px-2 shrink-0" aria-label="Myntr forside">
+          <img src={myntrLogo} alt="Myntr" className="h-9 w-auto object-contain" />
         </Link>
-        <div className="w-px h-4 bg-mint-950/10 mx-0.5" />
-        <div className="hidden md:flex items-center gap-0.5 px-1">
+        <div className="w-px h-4 bg-mint-950/10 mx-0.5 shrink-0" />
+        <div className="hidden md:flex items-center gap-0.5 px-1 overflow-x-auto no-scrollbar">
           {links.map((l) => (
             <a
               key={l.label}
               href={l.href}
-              className="px-3 py-2 text-mint-950/70 hover:text-mint-950 text-sm font-bold transition-colors rounded-full"
+              className="px-2.5 lg:px-3 py-2 text-mint-950/70 hover:text-mint-950 text-sm font-bold transition-colors rounded-full whitespace-nowrap"
             >
               {l.label}
             </a>
           ))}
         </div>
-        <div className="w-px h-4 bg-mint-950/10 mx-1" />
+        <div className="w-px h-4 bg-mint-950/10 mx-1 shrink-0" />
         <Link
           to="/dashboard"
-          className="bg-mint-500 hover:bg-mint-400 text-mint-950 px-5 py-2 rounded-full text-sm font-bold transition-all hover:scale-[1.03] active:scale-95"
+          className="bg-mint-500 hover:bg-mint-400 text-mint-950 px-4 lg:px-5 py-2 rounded-full text-sm font-bold transition-all hover:scale-[1.03] active:scale-95 shrink-0 whitespace-nowrap"
         >
-          <span className="whitespace-nowrap">Log ind</span>
+          Log ind
         </Link>
       </div>
     </nav>

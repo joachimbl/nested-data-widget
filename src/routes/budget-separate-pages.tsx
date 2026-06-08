@@ -1517,7 +1517,11 @@ function OverviewView({
         </button>
       </div>
 
-      <CategoryPostsCarousel categories={cats} dreams={INITIAL_DREAMS} onNavigate={onNavigate} ExploreRow={ExploreRow} ReceiptList={ReceiptList} />
+
+
+
+
+
 
       
 

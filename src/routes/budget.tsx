@@ -559,6 +559,7 @@ function BudgetPage() {
           <ReceiptView receipt={receipt} cat={cat} post={post} item={item} onBack={() => setView({ level: "item", cat: cat.key, post: post.key, item: item.key })} />
         )}
       </main>
+      <BudgetBottomNav />
     </div>
   );
 }

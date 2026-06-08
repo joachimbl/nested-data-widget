@@ -17,6 +17,8 @@ const PAGES = [
 
 export function FloatingNav() {
   const [open, setOpen] = useState(false);
+  const router = useRouter();
+  const currentPath = router.state.location.pathname;
 
   return (
     <>

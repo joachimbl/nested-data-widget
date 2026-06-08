@@ -35,6 +35,8 @@ const isGroup = (e: AppNavEntry): e is AppNavGroup => "group" in e;
 
 export const APP_NAV: AppNavEntry[] = [
   { to: "/dashboard", label: "Dashboard", Icon: LayoutDashboard },
+  { to: "/savings-tips", label: "Sparetips", Icon: PiggyBank },
+  { to: "/budget-explorer", label: "Forbrug", Icon: Receipt },
   { to: "/budget", label: "Budget", Icon: Wallet },
   { to: "/budget-flat", label: "Budget flat", Icon: LayoutGrid },
   { to: "/onboarding", label: "Onboarding", Icon: Rocket },

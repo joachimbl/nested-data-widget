@@ -62,29 +62,32 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
-      { title: "MultiWidget — Open-source React drill-down carousel component" },
+      { title: "Data Drill-Down Widget — Responsive React component for exploring complex data" },
       {
         name: "description",
         content:
-          "MultiWidget is a free, open-source React carousel component with drill-down navigation, sticky chrome, and hero / inline / full-page modes. Works with Next.js, Vite, Remix, TanStack Start, Astro and Inertia. MIT licensed.",
+          "Open-source responsive React component that lets users drill into levels of data — built for complex finance dashboards. Works with Next.js, Vite, Remix, TanStack Start, Astro and Inertia. MIT licensed. By Joachim Blicher for myntr.dk.",
       },
       {
         name: "keywords",
         content:
-          "react carousel, drill down component, react widget, embla react, multiwidget, open source react component, tailwind carousel, nextjs carousel, react slider, accordion alternative",
+          "data drill down, react drill down component, finance dashboard widget, responsive react carousel, hierarchical data ui, drill down react, open source react component, tailwind drill down, myntr",
       },
-      { property: "og:title", content: "MultiWidget — Open-source React drill-down carousel" },
+      { name: "author", content: "Joachim Blicher" },
+      { property: "og:title", content: "Data Drill-Down Widget — Responsive React component" },
       {
         property: "og:description",
         content:
-          "A reusable React carousel widget shell with drill-down navigation. One file. Three deps. MIT.",
+          "Open-source responsive React component for diving into levels of complex data. Built for finance dashboards. MIT.",
       },
       { property: "og:type", content: "website" },
+      { property: "og:site_name", content: "Data Drill-Down Widget" },
       { name: "twitter:card", content: "summary_large_image" },
-      { name: "twitter:title", content: "MultiWidget — React drill-down carousel" },
+      { name: "twitter:title", content: "Data Drill-Down Widget — React component" },
       {
         name: "twitter:description",
-        content: "Open-source React component. Works with any React stack.",
+        content:
+          "Responsive React component for drilling into levels of complex data. Open source.",
       },
     ],
     links: [

@@ -22,6 +22,7 @@ import { DreamsMultiWidget } from "@/components/dreams-multi-widget";
 
 import { AppSidebar } from "@/components/app-sidebar";
 import { AppBottomNav } from "@/components/app-bottom-nav";
+import { BudgetSubNav } from "@/components/budget-sub-nav";
 
 export const Route = createFileRoute("/budget")({
   head: () => ({
@@ -521,6 +522,7 @@ function BudgetPage() {
         </header>
 
         <main className="mx-auto max-w-6xl px-6 py-10 pb-24 md:pb-10">
+          <div className="mb-6"><BudgetSubNav /></div>
           {view.level === "overview" && (
             <OverviewView
               categories={effCategories}
@@ -1609,7 +1611,7 @@ function OverviewView({
       </div>
 
       <OverviewInsights categories={cats} onPick={onPick} />
-      <BudgetByPostPanel categories={cats} onPick={onPick} />
+      
       <UnexpectedPanel categories={cats} onNavigate={onNavigate} />
       <ServiceDeductionSuggestion categories={cats} onNavigate={onNavigate} />
       <RebalancePanel categories={cats} onApply={onRebalance} />
@@ -2279,7 +2281,7 @@ const INITIAL_INCOMES: Income[] = [
   { key: "joachim", name: "Joachim løn", amount: 38200 },
 ];
 
-function BudgetByPostPanel({
+export function BudgetByPostPanel({
   categories: cats,
   onPick,
 }: {

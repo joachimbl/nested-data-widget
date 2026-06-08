@@ -1,47 +1,35 @@
-## Goal
+## Short answer
 
-A new demo route `/demo/map` that pairs `MultiWidget` with an interactive map. As the user drills through levels, the map filters its pins and finally zooms to a single place — showing how the widget can act as a filter UI for spatial data.
+No — the widget itself is light. Its actual runtime deps are just:
 
-## UX
+- `react` / `react-dom`
+- `embla-carousel-react` (the slide carousel)
+- `lucide-react` (two icons; could even be inlined as SVG)
+- `leaflet` + `react-leaflet` (only for the map demo)
 
-3-level drill-down:
+Everything else in `package.json` comes from the shadcn/ui starter and the docs/demo site (Radix primitives, recharts, react-hook-form, date-fns, vaul, cmdk, input-otp, embla, sonner, framer-motion, etc.). They don't get bundled into a consumer's app when they import `MultiWidget` — tree-shaking drops them. But they do bloat `node_modules`, install time, and the impression the repo gives.
 
-1. **Categories** — Restaurants 🍴, Pharmacies 💊, Parking 🅿, Cafés ☕, Shops 🛍. All pins visible on the map, colored by category.
-2. **Places in category** — list with name + address. Map filters to only pins of that category and `fitBounds` to them. Hovering a row highlights its pin.
-3. **Place detail** — wide (`size: "2/3"`) slide with address, rating + review count, note, opening hours. Map zooms in (`flyTo`) and the selected pin pops with a highlight ring.
+## Two ways to address this
 
-Layout: split view on desktop — map on the left (~60%), widget on the right (~40%). On mobile the map sits as a fixed-height block above the widget (uses the auto mobile-header pattern with a custom block).
+### Option A — Clean up the repo (recommended, low risk)
+Remove the shadcn/Radix packages and `src/components/ui/*` files that are not referenced anywhere by the widget, demos, or docs layout. Keep only what's actually used.
 
-## Tech
+Likely safe to remove (pending a usage scan):
+- Most `@radix-ui/react-*` not referenced by used UI primitives
+- `recharts`, `react-day-picker`, `react-hook-form`, `@hookform/resolvers`, `zod` (if no form/validation in demos), `date-fns`, `cmdk`, `input-otp`, `vaul`, `embla-carousel-react` (if only the widget uses it, keep it), `react-resizable-panels`, `@hugeicons/*`, `framer-motion` (unless used), `sonner` (toaster), `tw-animate-css`
+- Matching `src/components/ui/*.tsx` files
 
-- **Map library:** `react-leaflet` + `leaflet` (MIT, no API key needed, tiles from OpenStreetMap). Keeps the library demo dependency-free for anyone forking the repo. Marker SVG icons are inlined (no broken default-icon issue).
-- **Data:** ~15 hard-coded POIs around Copenhagen (Nyhavn area) in `src/components/map-data.ts`. Each: `{ id, name, category, address, lat, lng, rating, reviewCount, note }`.
-- **Widget integration:** reuses `MultiWidget` 1:1, with state `{ categoryId, placeId }` and the same `onPrev` pattern as the other demos.
-- **Map↔widget sync:**
-  - Visible pins = filter by `categoryId` (all if null).
-  - `useEffect` on `categoryId` → `map.fitBounds` of filtered pins.
-  - `useEffect` on `placeId` → `map.flyTo(place, zoom=17)`.
-  - Clicking a pin selects it in the widget (sets both `categoryId` and `placeId`).
+Keep: tanstack stack, tailwind, clsx, tailwind-merge, class-variance-authority, lucide-react, leaflet/react-leaflet, embla-carousel-react, react/react-dom.
 
-## Files
+Deliverable: trimmed `package.json` + removed unused `src/components/ui/*` files. Build still passes, demos still work.
 
-- **new** `src/routes/demo.map.tsx` — route, layout, state, widget config.
-- **new** `src/components/map-view.tsx` — Leaflet wrapper (renders `<MapContainer>`, pins, handles fitBounds / flyTo via `useMap`).
-- **new** `src/components/map-data.ts` — POI list + category metadata (emoji, color).
-- **edit** `src/components/docs-layout.tsx` — add "Map filter" link to the demo nav.
-- **install** `leaflet`, `react-leaflet`, `@types/leaflet` via `bun add`.
-- **edit** `src/routes/__root.tsx` — add `<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">` to `head()` so Leaflet styles load.
+### Option B — Split into library vs demo (bigger change)
+Restructure into a `packages/widget` (publishable, ~3 deps) + `apps/docs` (the current site with all the shadcn stuff). This is a real monorepo change and only worth it if you actually plan to publish to npm.
 
-## Verify
+## Recommendation
 
-- Open `/demo/map` on desktop: all 15 pins visible, 5 categories listed.
-- Pick "Restaurants": only restaurant pins remain, map re-bounds to them.
-- Pick a specific restaurant: detail slide shows metadata, map flies to the pin with highlight ring.
-- Back arrows on each slide walk one step back, and the map state reverts accordingly.
-- Mobile (390px): map block sits above the widget, drill-down still works, pins clickable.
+Go with Option A now. It's a contained cleanup that makes the repo honestly reflect a lightweight library without restructuring. If/when you publish to npm, do Option B.
 
-## Out of scope
+## Question before I start
 
-- No Google Maps / API keys / connector setup — Leaflet + OSM tiles only.
-- No real reviews data — mocked.
-- No search / geocoding — fixed POI list.
+Which path do you want — Option A (trim unused deps in place) or Option B (split into library + demo workspace)?

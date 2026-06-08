@@ -1465,7 +1465,7 @@ export type Swap = {
   vibe: "lille" | "mellem" | "stor";
 };
 
-const SWAPS: Swap[] = [
+export const SWAPS: Swap[] = [
   {
     id: "nutella",
     category: "Dagligvarer",

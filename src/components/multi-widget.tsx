@@ -1,22 +1,26 @@
 import React, { useEffect, useRef, useState } from "react";
 import useEmblaCarousel from "embla-carousel-react";
-import { ArrowLeft, ArrowRight, MoreHorizontal } from "@/components/icon";
-import { useIsMobile } from "@/hooks/use-mobile";
+import { ArrowLeft, ArrowRight, MoreHorizontal } from "lucide-react";
 
 /**
- * MultiWidget — reusable carousel widget shell.
+ * MultiWidget — a reusable horizontal carousel "widget" shell.
  *
- * Same look, motion and interaction model as the budget category carousel:
- * embla-driven horizontal carousel, optional dark "overview" first slide
- * that blurs when the user drills into a selection, sticky chrome per slide
- * (back / edit / tab title), and animated slide-width transitions.
+ * Features:
+ *  - Embla-driven horizontal carousel with snap-to-start behaviour
+ *  - Optional dark "overview" first slide that blurs when the user drills in
+ *  - Per-slide sticky chrome: back button, tab title, edit (three-dots) action
+ *  - Wide vs narrow slide widths (≈ 2/3 vs ≈ 1/3 of container on desktop)
+ *  - Inline (rounded card) or full-page (fills parent height) modes
+ *  - Optional hero band (full-bleed background, transparent first slide)
+ *  - Touch-aware vertical scrolling that hands off to the page at the edges
  *
- * It is intentionally data-agnostic — pass it `slides`, a `hasSelection`
- * flag, and an `onPrev` handler. Page-level state (what's selected) lives in
- * the caller.
+ * The component is intentionally data-agnostic. Page-level state (what's
+ * currently selected) lives in the caller; pass `slides`, a `hasSelection`
+ * flag, and an `onPrev` handler.
  */
 
 export type MultiWidgetSlide = {
+  /** Stable react key for this slide. */
   key: string;
   /** Title rendered in the small tab strip at the top of the slide. */
   tabTitle?: string;
@@ -24,6 +28,7 @@ export type MultiWidgetSlide = {
   onBack?: () => void;
   /** Edit action shown in the top-right (three-dots icon). */
   onEdit?: () => void;
+  /** Accessible label for the edit action. */
   editLabel?: string;
   /** Dark variant (used for hero / overview slides). */
   variant?: "default" | "dark";
@@ -31,28 +36,36 @@ export type MultiWidgetSlide = {
   wide?: boolean;
   /** Hide this slide on narrow containers (used by the overview slide). */
   hideOnNarrow?: boolean;
+  /** Arbitrary react content rendered inside the slide body. */
   content: React.ReactNode;
 };
 
 export type MultiWidgetProps = {
+  /** Small uppercase eyebrow above the title. */
   eyebrow: string;
+  /** Large widget title. */
   title: string;
+  /** The slides shown in the carousel, left-to-right. */
   slides: MultiWidgetSlide[];
-  /** True when the user has drilled past the first slide — drives blur + back behaviour. */
+  /**
+   * True when the user has drilled past the first slide. Drives the blur on
+   * the overview slide and changes the prev-button behaviour from "scroll one
+   * slide back" to "walk one step back in the selection hierarchy".
+   */
   hasSelection: boolean;
   /** Walk one step back in the caller-owned selection hierarchy. */
   onPrev: () => void;
+  /** Fill the parent's height instead of using the default 440px card. */
   fullHeight?: boolean;
-  /** Show / hide the dark overview slide. */
+  /** Show / hide the dark overview slide (the first slide). */
   showOverview?: boolean;
   /**
    * Hero mode — render as a full-bleed band (edge-to-edge background, no
-   * outer border-radius, no bottom gap to the next page section). The first
-   * slide becomes transparent so the hero background color shows through it;
-   * the white content slides reach the bottom edge of the hero band.
+   * outer border-radius). The first slide becomes transparent so the hero
+   * background colour shows through it.
    */
   hero?: boolean;
-  /** Tailwind class(es) for the hero band background. Defaults to bg-mint-700. */
+  /** Tailwind class(es) for the hero band background. Defaults to bg-slate-900. */
   heroBg?: string;
   /**
    * Content rendered above the carousel on mobile only. Visually connected
@@ -63,6 +76,19 @@ export type MultiWidgetProps = {
   className?: string;
 };
 
+function useIsMobile(breakpoint = 768) {
+  const [isMobile, setIsMobile] = useState(false);
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    const mql = window.matchMedia(`(max-width: ${breakpoint - 1}px)`);
+    const onChange = () => setIsMobile(mql.matches);
+    onChange();
+    mql.addEventListener("change", onChange);
+    return () => mql.removeEventListener("change", onChange);
+  }, [breakpoint]);
+  return isMobile;
+}
+
 export function MultiWidget({
   eyebrow,
   title,
@@ -72,7 +98,7 @@ export function MultiWidget({
   fullHeight = false,
   showOverview = true,
   hero = false,
-  heroBg = "bg-mint-700",
+  heroBg = "bg-slate-900",
   mobileHeader,
   className,
 }: MultiWidgetProps) {
@@ -217,15 +243,15 @@ export function MultiWidget({
         <div className="px-1 flex items-end justify-between gap-3">
           <div>
             <div
-              className={`text-xs uppercase tracking-[0.18em] font-bold ${
-                hero ? "text-cream-50/70" : "text-mint-950/50"
+              className={`text-xs uppercase tracking-[0.18em] font-semibold ${
+                hero ? "text-white/70" : "text-slate-500"
               }`}
             >
               {eyebrow}
             </div>
             <h2
-              className={`font-display text-2xl font-bold mt-1 tracking-tight ${
-                hero ? "text-cream-50" : ""
+              className={`text-2xl font-bold mt-1 tracking-tight ${
+                hero ? "text-white" : "text-slate-900"
               }`}
             >
               {title}
@@ -236,11 +262,11 @@ export function MultiWidget({
               type="button"
               onClick={handlePrev}
               disabled={!canPrev && !hasSelection}
-              aria-label="Forrige"
+              aria-label="Previous"
               className={`h-9 w-9 rounded-full flex items-center justify-center disabled:opacity-40 disabled:cursor-not-allowed ${
                 hero
-                  ? "border border-cream-50/30 bg-transparent hover:bg-cream-50/10 text-cream-50"
-                  : "border border-cream-300 bg-cream-50 hover:bg-cream-100 text-mint-950"
+                  ? "border border-white/30 bg-transparent hover:bg-white/10 text-white"
+                  : "border border-slate-300 bg-white hover:bg-slate-100 text-slate-900"
               }`}
             >
               <ArrowLeft className="h-4 w-4" />
@@ -249,11 +275,11 @@ export function MultiWidget({
               type="button"
               onClick={() => emblaApi?.scrollNext()}
               disabled={!canNext}
-              aria-label="Næste"
+              aria-label="Next"
               className={`h-9 w-9 rounded-full flex items-center justify-center disabled:opacity-40 disabled:cursor-not-allowed ${
                 hero
-                  ? "border border-cream-50/30 bg-transparent hover:bg-cream-50/10 text-cream-50"
-                  : "border border-cream-300 bg-cream-50 hover:bg-cream-100 text-mint-950"
+                  ? "border border-white/30 bg-transparent hover:bg-white/10 text-white"
+                  : "border border-slate-300 bg-white hover:bg-slate-100 text-slate-900"
               }`}
             >
               <ArrowRight className="h-4 w-4" />
@@ -262,7 +288,7 @@ export function MultiWidget({
         </div>
 
         {mobileHeader && (
-          <div className="md:hidden rounded-t-3xl border border-cream-300 border-b-0 overflow-hidden">
+          <div className="md:hidden rounded-t-3xl border border-slate-200 border-b-0 overflow-hidden">
             {mobileHeader}
           </div>
         )}
@@ -273,8 +299,8 @@ export function MultiWidget({
               : hero
                 ? "rounded-3xl"
                 : mobileHeader
-                  ? "rounded-b-3xl md:rounded-3xl border border-t-0 md:border-t border-cream-300"
-                  : "rounded-3xl border border-cream-300"
+                  ? "rounded-b-3xl md:rounded-3xl border border-t-0 md:border-t border-slate-200"
+                  : "rounded-3xl border border-slate-200"
           }`}
         >
           <div
@@ -317,10 +343,10 @@ export function MultiWidget({
                     className={`relative shrink-0 grow-0 h-full flex-col min-w-0 basis-full transition-[flex-basis] duration-300 ease-out ${widthClass} ${
                       idx > 0
                         ? hero
-                          ? "border-l border-cream-50/15"
-                          : "border-l border-cream-200"
+                          ? "border-l border-white/15"
+                          : "border-l border-slate-200"
                         : ""
-                    } ${s.variant === "dark" ? (hero ? "bg-transparent" : "bg-mint-950") : "bg-white"} ${
+                    } ${s.variant === "dark" ? (hero ? "bg-transparent" : "bg-slate-900") : "bg-white"} ${
                       isHero && hasSelection ? "cursor-pointer" : ""
                     }`}
                   >
@@ -330,8 +356,8 @@ export function MultiWidget({
                           <button
                             type="button"
                             onClick={s.onBack}
-                            aria-label="Tilbage"
-                            className="absolute top-2.5 left-2.5 z-30 h-8 w-8 rounded-full bg-cream-50/95 backdrop-blur border border-cream-300 hover:bg-cream-100 flex items-center justify-center text-mint-950 shadow-sm"
+                            aria-label="Back"
+                            className="absolute top-2.5 left-2.5 z-30 h-8 w-8 rounded-full bg-white/95 backdrop-blur border border-slate-200 hover:bg-slate-100 flex items-center justify-center text-slate-900 shadow-sm"
                           >
                             <ArrowLeft className="h-4 w-4" />
                           </button>
@@ -340,17 +366,17 @@ export function MultiWidget({
                           <button
                             type="button"
                             onClick={s.onEdit}
-                            aria-label={s.editLabel ?? "Rediger"}
-                            className="absolute top-2.5 right-2.5 z-30 h-8 w-8 rounded-full bg-transparent hover:bg-cream-100 flex items-center justify-center text-mint-950"
+                            aria-label={s.editLabel ?? "Edit"}
+                            className="absolute top-2.5 right-2.5 z-30 h-8 w-8 rounded-full bg-transparent hover:bg-slate-100 flex items-center justify-center text-slate-900"
                           >
                             <MoreHorizontal className="h-5 w-5" />
                           </button>
                         )}
                         {s.tabTitle && (
-                          <div className="relative flex items-center justify-center px-12 py-2.5 border-b border-cream-200 h-[49px]">
+                          <div className="relative flex items-center justify-center px-12 py-2.5 border-b border-slate-200 h-[49px]">
                             <div
-                              className={`text-[11px] uppercase tracking-[0.16em] font-bold truncate text-center ${
-                                s.variant === "dark" ? "text-cream-50/70" : "text-mint-950/60"
+                              className={`text-[11px] uppercase tracking-[0.16em] font-semibold truncate text-center ${
+                                s.variant === "dark" ? "text-white/70" : "text-slate-600"
                               }`}
                             >
                               {s.tabTitle}

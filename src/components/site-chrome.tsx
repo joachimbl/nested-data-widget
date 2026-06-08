@@ -3,6 +3,14 @@ import myntrLogo from "@/assets/new-icon.svg";
 import myntrWordmarkWhite from "@/assets/myntr-wordmark-white.svg";
 
 export function SiteHeader() {
+  const links: { label: string; href: string }[] = [
+    { label: "Funktioner", href: "#funktioner" },
+    { label: "Om os", href: "#om-os" },
+    { label: "FAQ", href: "#faq" },
+    { label: "Spar", href: "#spar" },
+    { label: "Artikler", href: "#artikler" },
+    { label: "Venteliste", href: "#venteliste" },
+  ];
   return (
     <nav className="fixed top-4 left-1/2 -translate-x-1/2 z-50 w-[calc(100%-1rem)] max-w-fit px-2">
       <div className="bg-white/85 backdrop-blur-xl border border-mint-950/5 p-1.5 rounded-full flex items-center gap-1 shadow-[0_8px_30px_-8px_rgba(2,44,34,0.25)]">
@@ -11,25 +19,23 @@ export function SiteHeader() {
         </Link>
         <div className="w-px h-4 bg-mint-950/10 mx-0.5" />
         <div className="hidden md:flex items-center gap-0.5 px-1">
-          <a href="#raaderum" className="px-3 py-2 text-mint-950/70 hover:text-mint-950 text-sm font-bold transition-colors rounded-full">Råderum</a>
-          <a href="#droemme" className="px-3 py-2 text-mint-950/70 hover:text-mint-950 text-sm font-bold transition-colors rounded-full">Drømme</a>
-          <a href="#indsigter" className="px-3 py-2 text-mint-950/70 hover:text-mint-950 text-sm font-bold transition-colors rounded-full">Indsigter</a>
-          <a href="#sikkerhed" className="px-3 py-2 text-mint-950/70 hover:text-mint-950 text-sm font-bold transition-colors rounded-full">Sikkerhed</a>
-          <Link to="/styleguide" className="px-3 py-2 text-mint-950/70 hover:text-mint-950 text-sm font-bold transition-colors rounded-full">Design guide</Link>
+          {links.map((l) => (
+            <a
+              key={l.label}
+              href={l.href}
+              className="px-3 py-2 text-mint-950/70 hover:text-mint-950 text-sm font-bold transition-colors rounded-full"
+            >
+              {l.label}
+            </a>
+          ))}
         </div>
         <div className="w-px h-4 bg-mint-950/10 mx-1" />
         <Link
           to="/dashboard"
-          className="hidden sm:inline-flex px-4 py-2 text-mint-700 hover:text-mint-950 text-sm font-bold transition-colors"
-        >
-          Demo
-        </Link>
-        <a
-          href="#venteliste"
           className="bg-mint-500 hover:bg-mint-400 text-mint-950 px-5 py-2 rounded-full text-sm font-bold transition-all hover:scale-[1.03] active:scale-95"
         >
-          <span className="whitespace-nowrap">Start</span>
-        </a>
+          <span className="whitespace-nowrap">Log ind</span>
+        </Link>
       </div>
     </nav>
   );

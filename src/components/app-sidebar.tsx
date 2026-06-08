@@ -1,7 +1,6 @@
 import { useState } from "react";
 import { Link, useRouter } from "@tanstack/react-router";
 import {
-  Home,
   LayoutDashboard,
   Wallet,
   Compass,
@@ -34,7 +33,6 @@ export type AppNavEntry = AppNavItem | AppNavGroup;
 const isGroup = (e: AppNavEntry): e is AppNavGroup => "group" in e;
 
 export const APP_NAV: AppNavEntry[] = [
-  { to: "/", label: "Forside", Icon: Home },
   { to: "/dashboard", label: "Dashboard", Icon: LayoutDashboard },
   { to: "/budget", label: "Budget", Icon: Wallet },
   { to: "/budget-flat", label: "Budget flat", Icon: LayoutGrid },

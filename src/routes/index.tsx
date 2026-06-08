@@ -1,7 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
+import type { ReactNode } from "react";
 import { CodeBlock, DocsLayout } from "@/components/docs-layout";
 import { MultiWidget } from "@/components/multi-widget";
-import { useState } from "react";
 
 export const Route = createFileRoute("/")({
   component: HomePage,

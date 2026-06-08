@@ -322,7 +322,7 @@ export function MultiWidget({
                         : ""
                     } ${s.variant === "dark" ? (hero ? "bg-transparent" : "bg-mint-950") : "bg-white"} ${
                       isHero && hasSelection ? "cursor-pointer" : ""
-                    } ${isHero && hasSelection ? "cursor-pointer" : ""}`}
+                    }`}
                   >
                     {hasHeader && (
                       <>

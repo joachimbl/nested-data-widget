@@ -38,7 +38,7 @@ export const APP_NAV: AppNavEntry[] = [
   { to: "/savings-tips", label: "Sparetips", Icon: PiggyBank },
   { to: "/budget-explorer", label: "Forbrug", Icon: Receipt },
   { to: "/budget", label: "Budget", Icon: Wallet },
-  { to: "/budget-flat", label: "Budget flat", Icon: LayoutGrid },
+  { to: "/budget-flat", label: "Budget accordion demo", Icon: LayoutGrid },
   { to: "/onboarding", label: "Onboarding", Icon: Rocket },
   { to: "/styleguide", label: "Design", Icon: Palette },
   { to: "/wrapped", label: "Året i tal", Icon: PartyPopper },

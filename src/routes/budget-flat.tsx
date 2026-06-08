@@ -32,7 +32,7 @@ import {
 export const Route = createFileRoute("/budget-flat")({
   head: () => ({
     meta: [
-      { title: "Budget (flat) — Myntr" },
+      { title: "Budget accordion demo — Myntr" },
       { name: "description", content: "Hele budgettet på én side. Fold ud kun dér, hvor noget kræver opmærksomhed." },
     ],
   }),

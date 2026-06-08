@@ -4,7 +4,7 @@ import { MoreHorizontal } from "lucide-react";
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
 import { APP_NAV_ITEMS } from "./app-sidebar";
 
-const PRIMARY_PATHS = ["/dashboard", "/budget", "/budget-explorer", "/overblik"] as const;
+const PRIMARY_PATHS = ["/dashboard", "/budget", "/budget-flat", "/wrapped"] as const;
 const PRIMARY = PRIMARY_PATHS.map((p) => APP_NAV_ITEMS.find((i) => i.to === p)!);
 const REST = APP_NAV_ITEMS.filter(
   (i) => !PRIMARY_PATHS.includes(i.to as (typeof PRIMARY_PATHS)[number]),

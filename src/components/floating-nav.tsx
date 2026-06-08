@@ -5,11 +5,10 @@ import { Menu, X } from "lucide-react";
 const PAGES = [
   { to: "/", label: "Forside" },
   { to: "/budget", label: "Budget" },
-  { to: "/budget-explorer", label: "Budget Explorer" },
   { to: "/budget-flat", label: "Budget Flat" },
   { to: "/dashboard", label: "Dashboard" },
-  { to: "/multi-widget-hero", label: "Multi Widget Hero" },
-  { to: "/overblik", label: "Overblik" },
+  { to: "/components/multi-widget", label: "MultiWidget" },
+  { to: "/components/explorer", label: "Fullpage explorer" },
   { to: "/onboarding", label: "Onboarding" },
   { to: "/styleguide", label: "Design guide" },
   { to: "/wrapped", label: "Wrapped" },

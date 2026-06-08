@@ -11,14 +11,14 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as WrappedRouteImport } from './routes/wrapped'
 import { Route as StyleguideRouteImport } from './routes/styleguide'
-import { Route as OverblikRouteImport } from './routes/overblik'
 import { Route as OnboardingRouteImport } from './routes/onboarding'
-import { Route as MultiWidgetHeroRouteImport } from './routes/multi-widget-hero'
 import { Route as DashboardRouteImport } from './routes/dashboard'
 import { Route as BudgetFlatRouteImport } from './routes/budget-flat'
 import { Route as BudgetExplorerRouteImport } from './routes/budget-explorer'
 import { Route as BudgetRouteImport } from './routes/budget'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as ComponentsMultiWidgetRouteImport } from './routes/components/multi-widget'
+import { Route as ComponentsExplorerRouteImport } from './routes/components/explorer'
 
 const WrappedRoute = WrappedRouteImport.update({
   id: '/wrapped',
@@ -30,19 +30,9 @@ const StyleguideRoute = StyleguideRouteImport.update({
   path: '/styleguide',
   getParentRoute: () => rootRouteImport,
 } as any)
-const OverblikRoute = OverblikRouteImport.update({
-  id: '/overblik',
-  path: '/overblik',
-  getParentRoute: () => rootRouteImport,
-} as any)
 const OnboardingRoute = OnboardingRouteImport.update({
   id: '/onboarding',
   path: '/onboarding',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const MultiWidgetHeroRoute = MultiWidgetHeroRouteImport.update({
-  id: '/multi-widget-hero',
-  path: '/multi-widget-hero',
   getParentRoute: () => rootRouteImport,
 } as any)
 const DashboardRoute = DashboardRouteImport.update({
@@ -70,6 +60,16 @@ const IndexRoute = IndexRouteImport.update({
   path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ComponentsMultiWidgetRoute = ComponentsMultiWidgetRouteImport.update({
+  id: '/components/multi-widget',
+  path: '/components/multi-widget',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ComponentsExplorerRoute = ComponentsExplorerRouteImport.update({
+  id: '/components/explorer',
+  path: '/components/explorer',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -77,11 +77,11 @@ export interface FileRoutesByFullPath {
   '/budget-explorer': typeof BudgetExplorerRoute
   '/budget-flat': typeof BudgetFlatRoute
   '/dashboard': typeof DashboardRoute
-  '/multi-widget-hero': typeof MultiWidgetHeroRoute
   '/onboarding': typeof OnboardingRoute
-  '/overblik': typeof OverblikRoute
   '/styleguide': typeof StyleguideRoute
   '/wrapped': typeof WrappedRoute
+  '/components/explorer': typeof ComponentsExplorerRoute
+  '/components/multi-widget': typeof ComponentsMultiWidgetRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -89,11 +89,11 @@ export interface FileRoutesByTo {
   '/budget-explorer': typeof BudgetExplorerRoute
   '/budget-flat': typeof BudgetFlatRoute
   '/dashboard': typeof DashboardRoute
-  '/multi-widget-hero': typeof MultiWidgetHeroRoute
   '/onboarding': typeof OnboardingRoute
-  '/overblik': typeof OverblikRoute
   '/styleguide': typeof StyleguideRoute
   '/wrapped': typeof WrappedRoute
+  '/components/explorer': typeof ComponentsExplorerRoute
+  '/components/multi-widget': typeof ComponentsMultiWidgetRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -102,11 +102,11 @@ export interface FileRoutesById {
   '/budget-explorer': typeof BudgetExplorerRoute
   '/budget-flat': typeof BudgetFlatRoute
   '/dashboard': typeof DashboardRoute
-  '/multi-widget-hero': typeof MultiWidgetHeroRoute
   '/onboarding': typeof OnboardingRoute
-  '/overblik': typeof OverblikRoute
   '/styleguide': typeof StyleguideRoute
   '/wrapped': typeof WrappedRoute
+  '/components/explorer': typeof ComponentsExplorerRoute
+  '/components/multi-widget': typeof ComponentsMultiWidgetRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -116,11 +116,11 @@ export interface FileRouteTypes {
     | '/budget-explorer'
     | '/budget-flat'
     | '/dashboard'
-    | '/multi-widget-hero'
     | '/onboarding'
-    | '/overblik'
     | '/styleguide'
     | '/wrapped'
+    | '/components/explorer'
+    | '/components/multi-widget'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -128,11 +128,11 @@ export interface FileRouteTypes {
     | '/budget-explorer'
     | '/budget-flat'
     | '/dashboard'
-    | '/multi-widget-hero'
     | '/onboarding'
-    | '/overblik'
     | '/styleguide'
     | '/wrapped'
+    | '/components/explorer'
+    | '/components/multi-widget'
   id:
     | '__root__'
     | '/'
@@ -140,11 +140,11 @@ export interface FileRouteTypes {
     | '/budget-explorer'
     | '/budget-flat'
     | '/dashboard'
-    | '/multi-widget-hero'
     | '/onboarding'
-    | '/overblik'
     | '/styleguide'
     | '/wrapped'
+    | '/components/explorer'
+    | '/components/multi-widget'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -153,11 +153,11 @@ export interface RootRouteChildren {
   BudgetExplorerRoute: typeof BudgetExplorerRoute
   BudgetFlatRoute: typeof BudgetFlatRoute
   DashboardRoute: typeof DashboardRoute
-  MultiWidgetHeroRoute: typeof MultiWidgetHeroRoute
   OnboardingRoute: typeof OnboardingRoute
-  OverblikRoute: typeof OverblikRoute
   StyleguideRoute: typeof StyleguideRoute
   WrappedRoute: typeof WrappedRoute
+  ComponentsExplorerRoute: typeof ComponentsExplorerRoute
+  ComponentsMultiWidgetRoute: typeof ComponentsMultiWidgetRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -176,25 +176,11 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof StyleguideRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/overblik': {
-      id: '/overblik'
-      path: '/overblik'
-      fullPath: '/overblik'
-      preLoaderRoute: typeof OverblikRouteImport
-      parentRoute: typeof rootRouteImport
-    }
     '/onboarding': {
       id: '/onboarding'
       path: '/onboarding'
       fullPath: '/onboarding'
       preLoaderRoute: typeof OnboardingRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/multi-widget-hero': {
-      id: '/multi-widget-hero'
-      path: '/multi-widget-hero'
-      fullPath: '/multi-widget-hero'
-      preLoaderRoute: typeof MultiWidgetHeroRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/dashboard': {
@@ -232,6 +218,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/components/multi-widget': {
+      id: '/components/multi-widget'
+      path: '/components/multi-widget'
+      fullPath: '/components/multi-widget'
+      preLoaderRoute: typeof ComponentsMultiWidgetRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/components/explorer': {
+      id: '/components/explorer'
+      path: '/components/explorer'
+      fullPath: '/components/explorer'
+      preLoaderRoute: typeof ComponentsExplorerRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
@@ -241,11 +241,11 @@ const rootRouteChildren: RootRouteChildren = {
   BudgetExplorerRoute: BudgetExplorerRoute,
   BudgetFlatRoute: BudgetFlatRoute,
   DashboardRoute: DashboardRoute,
-  MultiWidgetHeroRoute: MultiWidgetHeroRoute,
   OnboardingRoute: OnboardingRoute,
-  OverblikRoute: OverblikRoute,
   StyleguideRoute: StyleguideRoute,
   WrappedRoute: WrappedRoute,
+  ComponentsExplorerRoute: ComponentsExplorerRoute,
+  ComponentsMultiWidgetRoute: ComponentsMultiWidgetRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

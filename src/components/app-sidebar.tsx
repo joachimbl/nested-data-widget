@@ -6,7 +6,7 @@ import {
   Compass,
   LayoutGrid,
   Sparkles,
-  Layers,
+  
   Rocket,
   Palette,
   PartyPopper,
@@ -36,7 +36,6 @@ export const APP_NAV: AppNavEntry[] = [
   { to: "/dashboard", label: "Dashboard", Icon: LayoutDashboard },
   { to: "/budget", label: "Budget", Icon: Wallet },
   { to: "/budget-flat", label: "Budget flat", Icon: LayoutGrid },
-  { to: "/overblik", label: "Overblik", Icon: Layers },
   { to: "/onboarding", label: "Onboarding", Icon: Rocket },
   { to: "/styleguide", label: "Design", Icon: Palette },
   { to: "/wrapped", label: "Året i tal", Icon: PartyPopper },
@@ -44,8 +43,8 @@ export const APP_NAV: AppNavEntry[] = [
     group: "Komponenter",
     Icon: Component,
     items: [
-      { to: "/multi-widget-hero", label: "Multi widget hero", Icon: Sparkles },
-      { to: "/budget-explorer", label: "Fullpage explorer", Icon: Compass },
+      { to: "/components/multi-widget", label: "MultiWidget", Icon: Sparkles },
+      { to: "/components/explorer", label: "Fullpage explorer", Icon: Compass },
     ],
   },
 ];

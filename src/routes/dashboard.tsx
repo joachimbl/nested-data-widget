@@ -14,6 +14,7 @@ import { Popover, PopoverTrigger, PopoverContent } from "@/components/ui/popover
 import myntrLogo from "@/assets/myntr-wordmark-white.svg";
 import { AppSidebar } from "@/components/app-sidebar";
 import { AppBottomNav } from "@/components/app-bottom-nav";
+import { categories as budgetCategories } from "@/routes/budget";
 
 
 export const Route = createFileRoute("/dashboard")({

@@ -13,6 +13,7 @@ import { Route as WrappedRouteImport } from './routes/wrapped'
 import { Route as StyleguideRouteImport } from './routes/styleguide'
 import { Route as SavingsTipsRouteImport } from './routes/savings-tips'
 import { Route as OnboardingRouteImport } from './routes/onboarding'
+import { Route as MyntrAssistentRouteImport } from './routes/myntr-assistent'
 import { Route as DreamsRouteImport } from './routes/dreams'
 import { Route as DashboardRouteImport } from './routes/dashboard'
 import { Route as BudgetSeparatePagesRouteImport } from './routes/budget-separate-pages'
@@ -42,6 +43,11 @@ const SavingsTipsRoute = SavingsTipsRouteImport.update({
 const OnboardingRoute = OnboardingRouteImport.update({
   id: '/onboarding',
   path: '/onboarding',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const MyntrAssistentRoute = MyntrAssistentRouteImport.update({
+  id: '/myntr-assistent',
+  path: '/myntr-assistent',
   getParentRoute: () => rootRouteImport,
 } as any)
 const DreamsRoute = DreamsRouteImport.update({
@@ -103,6 +109,7 @@ export interface FileRoutesByFullPath {
   '/budget-separate-pages': typeof BudgetSeparatePagesRoute
   '/dashboard': typeof DashboardRoute
   '/dreams': typeof DreamsRoute
+  '/myntr-assistent': typeof MyntrAssistentRoute
   '/onboarding': typeof OnboardingRoute
   '/savings-tips': typeof SavingsTipsRoute
   '/styleguide': typeof StyleguideRoute
@@ -119,6 +126,7 @@ export interface FileRoutesByTo {
   '/budget-separate-pages': typeof BudgetSeparatePagesRoute
   '/dashboard': typeof DashboardRoute
   '/dreams': typeof DreamsRoute
+  '/myntr-assistent': typeof MyntrAssistentRoute
   '/onboarding': typeof OnboardingRoute
   '/savings-tips': typeof SavingsTipsRoute
   '/styleguide': typeof StyleguideRoute
@@ -136,6 +144,7 @@ export interface FileRoutesById {
   '/budget-separate-pages': typeof BudgetSeparatePagesRoute
   '/dashboard': typeof DashboardRoute
   '/dreams': typeof DreamsRoute
+  '/myntr-assistent': typeof MyntrAssistentRoute
   '/onboarding': typeof OnboardingRoute
   '/savings-tips': typeof SavingsTipsRoute
   '/styleguide': typeof StyleguideRoute
@@ -154,6 +163,7 @@ export interface FileRouteTypes {
     | '/budget-separate-pages'
     | '/dashboard'
     | '/dreams'
+    | '/myntr-assistent'
     | '/onboarding'
     | '/savings-tips'
     | '/styleguide'
@@ -170,6 +180,7 @@ export interface FileRouteTypes {
     | '/budget-separate-pages'
     | '/dashboard'
     | '/dreams'
+    | '/myntr-assistent'
     | '/onboarding'
     | '/savings-tips'
     | '/styleguide'
@@ -186,6 +197,7 @@ export interface FileRouteTypes {
     | '/budget-separate-pages'
     | '/dashboard'
     | '/dreams'
+    | '/myntr-assistent'
     | '/onboarding'
     | '/savings-tips'
     | '/styleguide'
@@ -203,6 +215,7 @@ export interface RootRouteChildren {
   BudgetSeparatePagesRoute: typeof BudgetSeparatePagesRoute
   DashboardRoute: typeof DashboardRoute
   DreamsRoute: typeof DreamsRoute
+  MyntrAssistentRoute: typeof MyntrAssistentRoute
   OnboardingRoute: typeof OnboardingRoute
   SavingsTipsRoute: typeof SavingsTipsRoute
   StyleguideRoute: typeof StyleguideRoute
@@ -240,6 +253,13 @@ declare module '@tanstack/react-router' {
       path: '/onboarding'
       fullPath: '/onboarding'
       preLoaderRoute: typeof OnboardingRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/myntr-assistent': {
+      id: '/myntr-assistent'
+      path: '/myntr-assistent'
+      fullPath: '/myntr-assistent'
+      preLoaderRoute: typeof MyntrAssistentRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/dreams': {
@@ -323,6 +343,7 @@ const rootRouteChildren: RootRouteChildren = {
   BudgetSeparatePagesRoute: BudgetSeparatePagesRoute,
   DashboardRoute: DashboardRoute,
   DreamsRoute: DreamsRoute,
+  MyntrAssistentRoute: MyntrAssistentRoute,
   OnboardingRoute: OnboardingRoute,
   SavingsTipsRoute: SavingsTipsRoute,
   StyleguideRoute: StyleguideRoute,
@@ -334,3 +355,13 @@ const rootRouteChildren: RootRouteChildren = {
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
   ._addFileTypes<FileRouteTypes>()
+
+import type { getRouter } from './router.tsx'
+import type { startInstance } from './start.ts'
+declare module '@tanstack/react-start' {
+  interface Register {
+    ssr: true
+    router: Awaited<ReturnType<typeof getRouter>>
+    config: Awaited<ReturnType<typeof startInstance.getOptions>>
+  }
+}

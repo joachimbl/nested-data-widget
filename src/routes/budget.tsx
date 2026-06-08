@@ -31,7 +31,7 @@ export const Route = createFileRoute("/budget")({
       { name: "description", content: "Dyk fra samlet overblik ned til den enkelte kvittering." },
     ],
   }),
-  component: BudgetPage,
+  component: () => <BudgetPage hideOverview />,
 });
 
 // ---------- formatters ----------

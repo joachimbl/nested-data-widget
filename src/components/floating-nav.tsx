@@ -47,12 +47,15 @@ export function FloatingNav() {
             </div>
             <ul className="py-2">
               {PAGES.map((p) => (
-                <li key={p.to}>
+              <li key={p.to}>
                   <Link
                     to={p.to}
                     onClick={() => setOpen(false)}
-                    activeProps={{ className: "text-mint-700 bg-mint-50" }}
-                    className="block px-4 py-2.5 text-sm font-bold text-mint-950/80 hover:bg-mint-50 hover:text-mint-950 transition-colors"
+                    className={`block px-4 py-2.5 text-sm font-bold transition-colors ${
+                      currentPath === p.to
+                        ? "text-mint-700 bg-mint-50"
+                        : "text-mint-950/80 hover:bg-mint-50 hover:text-mint-950"
+                    }`}
                   >
                     {p.label}
                   </Link>

@@ -94,7 +94,7 @@ function HomePage() {
   content: <Settings />,
 }`}</CodeBlock>
         <p>
-          See it live: <DemoLink to="/demo/drilldown">drill-down demo</DemoLink>.
+          See it live: <DemoLink to="/demo/inline">inline drill-down demo</DemoLink>.
         </p>
       </Section>
 
@@ -222,7 +222,7 @@ function Hero() {
         </p>
         <div className="mt-6 flex gap-3">
           <Link
-            to="/demo/basic"
+            to="/demo/inline"
             className="rounded-md bg-slate-900 px-4 py-2 text-sm font-semibold text-white hover:bg-slate-800"
           >
             See demos

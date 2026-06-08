@@ -4,7 +4,20 @@ import { DocsLayout } from "@/components/docs-layout";
 import { MultiWidget } from "@/components/multi-widget";
 import { useBudgetSlides } from "@/components/demo-data";
 
-export const Route = createFileRoute("/demo/responsive")({ component: ResponsiveDemo });
+export const Route = createFileRoute("/demo/responsive")({
+  head: () => ({
+    meta: [
+      { title: "Responsive resizer — MultiWidget demo" },
+      { name: "description", content: "Drag to resize MultiWidget from 320px to 1200px and watch the cover block, slide widths and layout adapt." },
+      { property: "og:title", content: "Responsive resizer — MultiWidget demo" },
+      { property: "og:description", content: "See exactly how the widget reflows from mobile to desktop." },
+      { property: "og:url", content: "https://data-drill-down-widget.lovable.app/demo/responsive" },
+      { property: "og:type", content: "article" },
+    ],
+    links: [{ rel: "canonical", href: "https://data-drill-down-widget.lovable.app/demo/responsive" }],
+  }),
+  component: ResponsiveDemo,
+});
 
 const MIN = 320;
 const MAX = 1200;

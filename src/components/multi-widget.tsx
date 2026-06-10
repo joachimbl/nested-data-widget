@@ -396,7 +396,7 @@ export function MultiWidget({
             }}
           >
             <div className={`flex items-stretch ${fullHeight ? "h-full" : "h-[440px]"}`}>
-              {displaySlides.map((s, idx) => {
+              {renderedSlides.map((s, idx) => {
                 const desktopSize: MultiWidgetSlideSize = s.size ?? (s.wide ? "2/3" : "1/3");
                 const desktopClass = DESKTOP_SIZE_CLASS[desktopSize];
                 // Mobile: basis-full (default). Small tablet: 1/2. Desktop: per-slide size.

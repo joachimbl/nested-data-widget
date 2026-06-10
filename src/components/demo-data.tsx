@@ -1,6 +1,7 @@
 import { useState } from "react";
 import type { ReactNode } from "react";
 import { MultiWidget, type MultiWidgetSlide } from "@/components/multi-widget";
+import { Button } from "@/components/ui/button";
 
 // ---- shared dummy data ----------------------------------------------------
 
@@ -511,13 +512,20 @@ export function useTravelSlides() {
 
       content: (
         <div className="p-6 text-white h-full flex flex-col justify-end">
-          <div className="text-xs uppercase tracking-[0.2em] text-white/60">Travel wishlist</div>
-          <div className="mt-3 font-hero text-5xl italic leading-[1.1]">
+          <div className="text-xs md:text-sm uppercase tracking-[0.2em] text-white/60">Travel wishlist</div>
+          <div className="mt-3 font-hero text-5xl md:text-7xl lg:text-8xl font-bold italic leading-[1.05]">
             The world waits<br />in your dreams
           </div>
-          <p className="mt-4 text-base text-white/70 max-w-md">
+          <p className="mt-5 text-base md:text-xl text-white/70 max-w-md">
             Pick a place, follow the feeling — and make it real.
           </p>
+          <Button
+            variant="secondary"
+            className="mt-6 w-fit bg-white text-slate-900 hover:bg-white/90 font-display font-semibold text-sm md:text-base px-6 py-3 h-auto rounded-full shadow-lg"
+            onClick={() => {}}
+          >
+            Book now
+          </Button>
         </div>
       ),
     },

@@ -299,6 +299,25 @@ export function MultiWidget({
       // (which is the parent slide). After Embla settles, swap to the new
       // slides and reInit so snap geometry matches.
       const target = Math.max(0, slidesLen - 1);
+      const current = emblaApi.selectedScrollSnap();
+
+      // When the parent slide is already visible (multiple slides fit in the
+      // viewport on desktop), Embla won't fire "settle" because there's
+      // nothing to scroll. Animate the removed slide out via CSS instead and
+      // swap the DOM after the exit animation completes.
+      if (current <= target) {
+        const t = setTimeout(() => {
+          setRenderedSlides(latestSlidesRef.current);
+          requestAnimationFrame(() => {
+            emblaApi.reInit();
+            emblaApi.scrollTo(Math.max(0, latestSlidesRef.current.length - 1), true);
+            programmaticRef.current = false;
+            userScrollRef.current = false;
+          });
+        }, 300);
+        return () => clearTimeout(t);
+      }
+
       emblaApi.scrollTo(target);
       const onSettle = () => {
         emblaApi.off("settle", onSettle);
@@ -326,6 +345,7 @@ export function MultiWidget({
         clearTimeout(t);
       };
     }
+
 
     // Width signature changed only (no drill in/out).
     setRenderedSlides(latestSlidesRef.current);
@@ -414,7 +434,9 @@ export function MultiWidget({
             }}
           >
             <div className={`flex items-stretch ${fullHeight ? "h-full" : "h-[440px]"}`}>
-              {renderedSlides.map((s, idx) => {
+              {(() => {
+                const displayKeys = new Set(displaySlides.map((s) => s.key));
+                return renderedSlides.map((s, idx) => {
                 const desktopSize: MultiWidgetSlideSize = s.size ?? (s.wide ? "2/3" : "1/3");
                 const desktopClass = DESKTOP_SIZE_CLASS[desktopSize];
                 // Mobile: basis-full (default). Small tablet: 1/2. Desktop: per-slide size.
@@ -423,6 +445,7 @@ export function MultiWidget({
                   : `flex @[640px]:basis-1/2 ${desktopClass}`;
                 const hasHeader = !!(s.onBack || s.onEdit || s.tabTitle);
                 const isHero = idx === 0 && !isMobile && showCover;
+                const isExiting = !displayKeys.has(s.key);
                 return (
                   <div
                     key={s.key}
@@ -446,8 +469,9 @@ export function MultiWidget({
                         : ""
                     } ${s.variant === "dark" ? (hero ? "bg-transparent" : "bg-slate-900") : "bg-white"} ${
                       isHero && hasSelection ? "cursor-pointer" : ""
-                    }`}
+                    } ${isExiting ? "animate-slide-out-right pointer-events-none" : ""}`}
                   >
+
                     {hasHeader && (
                       <>
                         {s.onBack && (
@@ -500,7 +524,9 @@ export function MultiWidget({
                     </div>
                   </div>
                 );
-              })}
+              });
+              })()}
+
             </div>
           </div>
         </div>

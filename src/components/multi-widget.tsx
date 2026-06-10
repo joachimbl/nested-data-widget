@@ -365,7 +365,9 @@ export function MultiWidget({
       className={`${hero ? "" : "space-y-3"} min-w-0 max-w-full ${hero ? "" : "overflow-hidden"} ${
         fullHeight ? "h-full flex flex-col" : ""
       } ${heroBleed} ${className ?? ""}`}
+      style={hero ? heroStyle : undefined}
     >
+
       <div className={`${heroInner} ${hero ? "" : "space-y-3"}`}>
 
         {effectiveMobileHeader && (

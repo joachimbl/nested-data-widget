@@ -305,7 +305,7 @@ export function useBudgetSlides() {
           {
             key: `posts-${cat.id}`,
             tabTitle: cat.name,
-            onBack: () => setCatId(null),
+            onBack: onPrev,
             onEdit: () => {},
             editLabel: "Edit category",
             content: (
@@ -338,7 +338,7 @@ export function useBudgetSlides() {
             key: `post-${post.id}`,
             tabTitle: post.merchant,
             size: "2/3" as const,
-            onBack: () => setPostId(null),
+            onBack: onPrev,
             onEdit: () => {},
             content: (
               <div className="p-6">
@@ -419,7 +419,7 @@ export function useRecipeSlides() {
           {
             key: `recipes-${cat.id}`,
             tabTitle: cat.name,
-            onBack: () => setCatId(null),
+            onBack: onPrev,
             content: (
               <ul className="p-2">
                 {cat.recipes.map((r) => (
@@ -450,7 +450,7 @@ export function useRecipeSlides() {
             key: `recipe-${recipe.id}`,
             tabTitle: recipe.name,
             size: "2/3" as const,
-            onBack: () => setRecipeId(null),
+            onBack: onPrev,
             onEdit: () => {},
             editLabel: "Edit recipe",
             content: (
@@ -564,7 +564,7 @@ export function useTravelSlides() {
           {
             key: `dest-${dest.id}`,
             tabTitle: dest.name,
-            onBack: () => setDestId(null),
+            onBack: onPrev,
             content: (
               <div>
                 <div className="h-32 w-full bg-slate-100">
@@ -608,7 +608,7 @@ export function useTravelSlides() {
             key: `hl-${highlight.title}`,
             tabTitle: highlight.title,
             size: "2/3" as const,
-            onBack: () => setHighlightIdx(null),
+            onBack: onPrev,
             content: (
               <div>
                 <div className="h-48 w-full bg-slate-100">

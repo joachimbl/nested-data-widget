@@ -99,6 +99,8 @@ export type MultiWidgetProps = {
   hero?: boolean;
   /** Tailwind class(es) for the hero band background. Defaults to bg-slate-900. */
   heroBg?: string;
+  /** Inline style for the hero band (e.g. background image). Merged on top of heroBg. */
+  heroStyle?: React.CSSProperties;
   /**
    * Content rendered above the carousel on mobile only. Visually connected
    * to the widget (no gap, shared rounded-top). Overrides the automatic
@@ -107,6 +109,7 @@ export type MultiWidgetProps = {
   mobileHeader?: React.ReactNode;
   className?: string;
 };
+
 
 function useIsMobile(breakpoint = 768) {
   const [isMobile, setIsMobile] = useState(false);

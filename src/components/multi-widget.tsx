@@ -523,7 +523,7 @@ export function MultiWidget({
                           }
                         : undefined;
                       const innerClass = frozenW
-                        ? "flex flex-col"
+                        ? "flex flex-col animate-slide-out-right"
                         : "contents";
                       return (
                         <div style={innerStyle} className={innerClass}>

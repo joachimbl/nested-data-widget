@@ -2,6 +2,8 @@ import { createFileRoute } from "@tanstack/react-router";
 import { DocsLayout } from "@/components/docs-layout";
 import { MultiWidget } from "@/components/multi-widget";
 import { useTravelSlides } from "@/components/demo-data";
+import heroBg from "@/assets/hero-travel-bg.jpg";
+
 
 export const Route = createFileRoute("/demo/hero")({
   head: () => ({

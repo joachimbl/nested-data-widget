@@ -513,10 +513,10 @@ export function useTravelSlides() {
       content: (
         <div className="p-6 text-white h-full flex flex-col justify-end">
           <div className="text-xs md:text-sm uppercase tracking-[0.2em] text-white/60">Travel wishlist</div>
-          <div className="mt-3 font-hero md:text-7xl lg:text-8xl font-bold italic leading-[1.05] text-6xl">
+          <div className="mt-3 font-hero text-4xl md:text-5xl lg:text-6xl font-bold italic leading-[1.05]">
             The world waits<br />in your dreams
           </div>
-          <p className="mt-5 text-base md:text-xl text-white/70 max-w-md">
+          <p className="mt-4 text-sm md:text-base text-white/70 max-w-md">
             Pick a place, follow the feeling — and make it real.
           </p>
           <Button

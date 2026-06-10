@@ -453,13 +453,15 @@ export function MultiWidget({
                       if (isHero && hasSelection) handlePrev();
                     }}
                     style={
-                      isHero
-                        ? {
-                            filter: hasSelection ? "blur(10px)" : "blur(0px)",
-                            clipPath: "inset(0)",
-                            transition: "filter 300ms ease-out",
-                          }
-                        : undefined
+                      isExiting
+                        ? { flexBasis: 0, overflow: "hidden" }
+                        : isHero
+                          ? {
+                              filter: hasSelection ? "blur(10px)" : "blur(0px)",
+                              clipPath: "inset(0)",
+                              transition: "filter 300ms ease-out",
+                            }
+                          : undefined
                     }
                     className={`relative shrink-0 grow-0 h-full flex-col min-w-0 basis-full transition-[flex-basis] duration-300 ease-out ${widthClass} ${
                       idx > 0

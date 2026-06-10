@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from "react";
+import React, { useEffect, useLayoutEffect, useRef, useState } from "react";
 import useEmblaCarousel from "embla-carousel-react";
 import { ArrowLeft, MoreHorizontal } from "lucide-react";
 
@@ -265,6 +265,37 @@ export function MultiWidget({
   const prevSigRef = useRef(widthSig);
   const latestSlidesRef = useRef(displaySlides);
   latestSlidesRef.current = displaySlides;
+  const slideElRefs = useRef<Map<string, HTMLDivElement | null>>(new Map());
+  const [exitWidths, setExitWidths] = useState<Record<string, number>>({});
+
+  // Capture the original pixel width of any slide that is about to exit, so
+  // we can freeze its inner content at that width while the outer flex-basis
+  // animates to 0. Without this, the content reflows / squishes into the
+  // shrinking container instead of being clipped by overflow:hidden.
+  useLayoutEffect(() => {
+    const displayKeys = new Set(displaySlides.map((s) => s.key));
+    const additions: Record<string, number> = {};
+    for (const s of renderedSlides) {
+      if (!displayKeys.has(s.key) && exitWidths[s.key] == null) {
+        const el = slideElRefs.current.get(s.key);
+        const w = el?.offsetWidth ?? 0;
+        if (w > 0) additions[s.key] = w;
+      }
+    }
+    if (Object.keys(additions).length) {
+      setExitWidths((prev) => ({ ...prev, ...additions }));
+    }
+    // Clean up widths for slides that are no longer rendered at all.
+    const renderedKeys = new Set(renderedSlides.map((s) => s.key));
+    const stale = Object.keys(exitWidths).filter((k) => !renderedKeys.has(k));
+    if (stale.length) {
+      setExitWidths((prev) => {
+        const next = { ...prev };
+        for (const k of stale) delete next[k];
+        return next;
+      });
+    }
+  }, [renderedSlides, displaySlides, exitWidths]);
 
   useEffect(() => {
     if (!emblaApi) return;
@@ -449,6 +480,9 @@ export function MultiWidget({
                 return (
                   <div
                     key={s.key}
+                    ref={(el) => {
+                      slideElRefs.current.set(s.key, el);
+                    }}
                     onClick={() => {
                       if (isHero && hasSelection) handlePrev();
                     }}
@@ -471,59 +505,81 @@ export function MultiWidget({
                         : ""
                     } ${s.variant === "dark" ? (hero ? "bg-transparent" : "bg-slate-900") : "bg-white"} ${
                       isHero && hasSelection ? "cursor-pointer" : ""
-                    } ${isExiting ? "animate-slide-out-right pointer-events-none" : ""}`}
+                    } ${isExiting ? "pointer-events-none" : ""}`}
                   >
-
-                    {hasHeader && (
-                      <>
-                        {s.onBack && (
-                          <button
-                            type="button"
-                            onClick={s.onBack}
-                            aria-label="Back"
-                            className="absolute top-2.5 left-2.5 z-30 h-8 w-8 rounded-full bg-white/95 backdrop-blur border border-slate-200 hover:bg-slate-100 flex items-center justify-center text-slate-900 shadow-sm"
+                    {(() => {
+                      // While exiting, freeze the inner content at its captured
+                      // pre-exit width so the outer flex-basis collapse clips it
+                      // via overflow:hidden instead of reflowing/squishing the
+                      // children.
+                      const frozenW = isExiting ? exitWidths[s.key] : undefined;
+                      const innerStyle: React.CSSProperties | undefined = frozenW
+                        ? {
+                            position: "absolute",
+                            top: 0,
+                            left: 0,
+                            width: frozenW,
+                            height: "100%",
+                          }
+                        : undefined;
+                      const innerClass = frozenW
+                        ? "flex flex-col"
+                        : "contents";
+                      return (
+                        <div style={innerStyle} className={innerClass}>
+                          {hasHeader && (
+                            <>
+                              {s.onBack && (
+                                <button
+                                  type="button"
+                                  onClick={s.onBack}
+                                  aria-label="Back"
+                                  className="absolute top-2.5 left-2.5 z-30 h-8 w-8 rounded-full bg-white/95 backdrop-blur border border-slate-200 hover:bg-slate-100 flex items-center justify-center text-slate-900 shadow-sm"
+                                >
+                                  <ArrowLeft className="h-4 w-4" />
+                                </button>
+                              )}
+                              {s.onEdit && (
+                                <button
+                                  type="button"
+                                  onClick={s.onEdit}
+                                  aria-label={s.editLabel ?? "Edit"}
+                                  className="absolute top-2.5 right-2.5 z-30 h-8 w-8 rounded-full bg-transparent hover:bg-slate-100 flex items-center justify-center text-slate-900"
+                                >
+                                  <MoreHorizontal className="h-5 w-5" />
+                                </button>
+                              )}
+                              {s.tabTitle && (
+                                <div className="relative flex items-center justify-center px-12 py-2.5 border-b border-slate-200 h-[49px]">
+                                  <div
+                                    className={`text-[11px] uppercase tracking-[0.16em] font-semibold truncate text-center ${
+                                      s.variant === "dark" ? "text-white/70" : "text-slate-600"
+                                    }`}
+                                  >
+                                    {s.tabTitle}
+                                  </div>
+                                </div>
+                              )}
+                            </>
+                          )}
+                          <div
+                            className="min-w-0 flex-1 overflow-y-auto overflow-x-hidden overscroll-auto"
+                            onTouchStart={handleContentTouchStart}
+                            onTouchMove={handleContentTouchMove}
+                            onTouchEnd={() => {
+                              touchStartRef.current = null;
+                              touchLastYRef.current = null;
+                            }}
+                            onTouchCancel={() => {
+                              touchStartRef.current = null;
+                              touchLastYRef.current = null;
+                            }}
                           >
-                            <ArrowLeft className="h-4 w-4" />
-                          </button>
-                        )}
-                        {s.onEdit && (
-                          <button
-                            type="button"
-                            onClick={s.onEdit}
-                            aria-label={s.editLabel ?? "Edit"}
-                            className="absolute top-2.5 right-2.5 z-30 h-8 w-8 rounded-full bg-transparent hover:bg-slate-100 flex items-center justify-center text-slate-900"
-                          >
-                            <MoreHorizontal className="h-5 w-5" />
-                          </button>
-                        )}
-                        {s.tabTitle && (
-                          <div className="relative flex items-center justify-center px-12 py-2.5 border-b border-slate-200 h-[49px]">
-                            <div
-                              className={`text-[11px] uppercase tracking-[0.16em] font-semibold truncate text-center ${
-                                s.variant === "dark" ? "text-white/70" : "text-slate-600"
-                              }`}
-                            >
-                              {s.tabTitle}
-                            </div>
+                            {s.content}
                           </div>
-                        )}
-                      </>
-                    )}
-                    <div
-                      className="min-w-0 flex-1 overflow-y-auto overflow-x-hidden overscroll-auto"
-                      onTouchStart={handleContentTouchStart}
-                      onTouchMove={handleContentTouchMove}
-                      onTouchEnd={() => {
-                        touchStartRef.current = null;
-                        touchLastYRef.current = null;
-                      }}
-                      onTouchCancel={() => {
-                        touchStartRef.current = null;
-                        touchLastYRef.current = null;
-                      }}
-                    >
-                      {s.content}
-                    </div>
+                        </div>
+                      );
+                    })()}
                   </div>
                 );
               });

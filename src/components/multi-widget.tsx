@@ -524,7 +524,9 @@ export function MultiWidget({
                     </div>
                   </div>
                 );
-              })}
+              });
+              })()}
+
             </div>
           </div>
         </div>

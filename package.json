@@ -1,6 +1,29 @@
 {
-  "name": "data-drill-down-widget",
-  "private": true,
+  "name": "multi-widget",
+  "version": "0.1.0",
+  "description": "A reusable React carousel widget shell with drill-down navigation, sticky per-slide chrome, and hero / inline / full-page modes. One file. Three peer deps.",
+  "author": "Joachim Blicher",
+  "license": "MIT",
+  "homepage": "https://data-drill-down-widget.lovable.app",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/joachimblicher/multi-widget.git"
+  },
+  "bugs": {
+    "url": "https://github.com/joachimblicher/multi-widget/issues"
+  },
+  "keywords": [
+    "react",
+    "carousel",
+    "drill-down",
+    "widget",
+    "embla",
+    "tailwind",
+    "dashboard",
+    "finance",
+    "data-explorer"
+  ],
+  "private": false,
   "sideEffects": false,
   "type": "module",
   "scripts": {
@@ -10,6 +33,12 @@
     "preview": "vite preview",
     "lint": "eslint .",
     "format": "prettier --write ."
+  },
+  "peerDependencies": {
+    "react": ">=18",
+    "react-dom": ">=18",
+    "embla-carousel-react": ">=8",
+    "lucide-react": ">=0.400.0"
   },
   "dependencies": {
     "@radix-ui/react-dialog": "^1.1.15",

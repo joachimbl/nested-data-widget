@@ -242,37 +242,91 @@ export function MultiWidget({
   }, [emblaApi]);
 
   // Re-snap when the number / shape of slides changes (drill-in/out).
+  // For drill-OUT we keep the previous slides in the DOM during the animation
+  // so the carousel can glide left→right (track moves right, removed detail
+  // slide exits to the right, parent slides back into view). Without this
+  // buffer the removed slide would disappear instantly and Embla would
+  // hard-clamp the snap, killing the animation.
   const slidesLen = displaySlides.length;
   const widthSig = displaySlides
     .map((s) => `${s.hideOnNarrow ? "h" : "v"}:${s.size ?? (s.wide ? "2/3" : "1/3")}`)
     .join("|");
+  const [renderedSlides, setRenderedSlides] = useState(displaySlides);
   const prevLenRef = useRef(slidesLen);
   const prevSigRef = useRef(widthSig);
+  const latestSlidesRef = useRef(displaySlides);
+  latestSlidesRef.current = displaySlides;
+
   useEffect(() => {
     if (!emblaApi) return;
     const lenChanged = slidesLen !== prevLenRef.current;
     const sigChanged = widthSig !== prevSigRef.current;
     if (!lenChanged && !sigChanged) return;
-    programmaticRef.current = true;
-    userScrollRef.current = false;
-    if (lenChanged) {
-      emblaApi.reInit();
-      if (slidesLen > prevLenRef.current) {
-        requestAnimationFrame(() => emblaApi.scrollTo(slidesLen - 1));
-      }
-    } else {
-      const keep = emblaApi.selectedScrollSnap();
-      setTimeout(() => {
-        emblaApi.reInit();
-        emblaApi.scrollTo(keep, true);
-      }, 320);
-    }
+    const prevLen = prevLenRef.current;
     prevLenRef.current = slidesLen;
     prevSigRef.current = widthSig;
+    programmaticRef.current = true;
+    userScrollRef.current = false;
+
+    if (lenChanged && slidesLen > prevLen) {
+      // Drill in — render new slides, reInit, animate to the new last.
+      setRenderedSlides(latestSlidesRef.current);
+      const raf = requestAnimationFrame(() => {
+        emblaApi.reInit();
+        requestAnimationFrame(() => emblaApi.scrollTo(slidesLen - 1));
+      });
+      const t = setTimeout(() => {
+        programmaticRef.current = false;
+        userScrollRef.current = false;
+      }, 700);
+      return () => {
+        cancelAnimationFrame(raf);
+        clearTimeout(t);
+      };
+    }
+
+    if (lenChanged && slidesLen < prevLen) {
+      // Drill out — keep the previous DOM, animate to the new-last index
+      // (which is the parent slide). After Embla settles, swap to the new
+      // slides and reInit so snap geometry matches.
+      const target = Math.max(0, slidesLen - 1);
+      emblaApi.scrollTo(target);
+      const onSettle = () => {
+        emblaApi.off("settle", onSettle);
+        setRenderedSlides(latestSlidesRef.current);
+        requestAnimationFrame(() => {
+          emblaApi.reInit();
+          emblaApi.scrollTo(Math.max(0, latestSlidesRef.current.length - 1), true);
+          programmaticRef.current = false;
+          userScrollRef.current = false;
+        });
+      };
+      emblaApi.on("settle", onSettle);
+      // Safety: in case settle never fires (e.g. already at target),
+      // force the swap after a short timeout.
+      const t = setTimeout(() => {
+        emblaApi.off("settle", onSettle);
+        setRenderedSlides(latestSlidesRef.current);
+        emblaApi.reInit();
+        emblaApi.scrollTo(Math.max(0, latestSlidesRef.current.length - 1), true);
+        programmaticRef.current = false;
+        userScrollRef.current = false;
+      }, 800);
+      return () => {
+        emblaApi.off("settle", onSettle);
+        clearTimeout(t);
+      };
+    }
+
+    // Width signature changed only (no drill in/out).
+    setRenderedSlides(latestSlidesRef.current);
+    const keep = emblaApi.selectedScrollSnap();
     const t = setTimeout(() => {
+      emblaApi.reInit();
+      emblaApi.scrollTo(keep, true);
       programmaticRef.current = false;
       userScrollRef.current = false;
-    }, 500);
+    }, 320);
     return () => clearTimeout(t);
   }, [slidesLen, widthSig, emblaApi]);
 
@@ -342,7 +396,7 @@ export function MultiWidget({
             }}
           >
             <div className={`flex items-stretch ${fullHeight ? "h-full" : "h-[440px]"}`}>
-              {displaySlides.map((s, idx) => {
+              {renderedSlides.map((s, idx) => {
                 const desktopSize: MultiWidgetSlideSize = s.size ?? (s.wide ? "2/3" : "1/3");
                 const desktopClass = DESKTOP_SIZE_CLASS[desktopSize];
                 // Mobile: basis-full (default). Small tablet: 1/2. Desktop: per-slide size.

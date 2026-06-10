@@ -265,6 +265,37 @@ export function MultiWidget({
   const prevSigRef = useRef(widthSig);
   const latestSlidesRef = useRef(displaySlides);
   latestSlidesRef.current = displaySlides;
+  const slideElRefs = useRef<Map<string, HTMLDivElement | null>>(new Map());
+  const [exitWidths, setExitWidths] = useState<Record<string, number>>({});
+
+  // Capture the original pixel width of any slide that is about to exit, so
+  // we can freeze its inner content at that width while the outer flex-basis
+  // animates to 0. Without this, the content reflows / squishes into the
+  // shrinking container instead of being clipped by overflow:hidden.
+  useLayoutEffect(() => {
+    const displayKeys = new Set(displaySlides.map((s) => s.key));
+    const additions: Record<string, number> = {};
+    for (const s of renderedSlides) {
+      if (!displayKeys.has(s.key) && exitWidths[s.key] == null) {
+        const el = slideElRefs.current.get(s.key);
+        const w = el?.offsetWidth ?? 0;
+        if (w > 0) additions[s.key] = w;
+      }
+    }
+    if (Object.keys(additions).length) {
+      setExitWidths((prev) => ({ ...prev, ...additions }));
+    }
+    // Clean up widths for slides that are no longer rendered at all.
+    const renderedKeys = new Set(renderedSlides.map((s) => s.key));
+    const stale = Object.keys(exitWidths).filter((k) => !renderedKeys.has(k));
+    if (stale.length) {
+      setExitWidths((prev) => {
+        const next = { ...prev };
+        for (const k of stale) delete next[k];
+        return next;
+      });
+    }
+  }, [renderedSlides, displaySlides, exitWidths]);
 
   useEffect(() => {
     if (!emblaApi) return;

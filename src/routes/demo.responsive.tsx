@@ -23,7 +23,12 @@ const MIN = 320;
 const MAX = 1200;
 
 function ResponsiveDemo() {
-  const { slides, hasSelection, onPrev } = useBudgetSlides();
+  const { slides: rawSlides, hasSelection, onPrev } = useBudgetSlides();
+  // In this demo we want the dark cover/overview to also appear at mobile
+  // widths so users can see how it stacks when the widget is narrow.
+  const slides = rawSlides.map((s) =>
+    s.key === "overview" ? { ...s, hideOnNarrow: false } : s,
+  );
 
   const trackRef = useRef<HTMLDivElement>(null);
   const [maxWidth, setMaxWidth] = useState(MAX);
@@ -92,8 +97,8 @@ function ResponsiveDemo() {
           </p>
           <ul className="mt-4 text-sm text-slate-700 space-y-1 list-disc pl-5">
             <li>
-              <strong>&lt; 640px:</strong> every slide is full width; dark overview hidden (
-              <code>hideOnNarrow</code>).
+              <strong>&lt; 640px:</strong> every slide is full width and stacks one at a time
+              (including the dark cover).
             </li>
             <li>
               <strong>≥ 640px:</strong> slides are 1/2 width — two visible at a time.

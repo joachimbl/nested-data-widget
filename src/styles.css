@@ -250,6 +250,10 @@
   .font-numeric {
     font-family: var(--font-numeric);
   }
+  .font-hero {
+    font-family: var(--font-hero);
+    letter-spacing: 0.01em;
+  }
   button, .font-display-button {
     font-family: var(--font-display);
   }

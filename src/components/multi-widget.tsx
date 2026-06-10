@@ -299,6 +299,25 @@ export function MultiWidget({
       // (which is the parent slide). After Embla settles, swap to the new
       // slides and reInit so snap geometry matches.
       const target = Math.max(0, slidesLen - 1);
+      const current = emblaApi.selectedScrollSnap();
+
+      // When the parent slide is already visible (multiple slides fit in the
+      // viewport on desktop), Embla won't fire "settle" because there's
+      // nothing to scroll. Animate the removed slide out via CSS instead and
+      // swap the DOM after the exit animation completes.
+      if (current <= target) {
+        const t = setTimeout(() => {
+          setRenderedSlides(latestSlidesRef.current);
+          requestAnimationFrame(() => {
+            emblaApi.reInit();
+            emblaApi.scrollTo(Math.max(0, latestSlidesRef.current.length - 1), true);
+            programmaticRef.current = false;
+            userScrollRef.current = false;
+          });
+        }, 300);
+        return () => clearTimeout(t);
+      }
+
       emblaApi.scrollTo(target);
       const onSettle = () => {
         emblaApi.off("settle", onSettle);
@@ -326,6 +345,7 @@ export function MultiWidget({
         clearTimeout(t);
       };
     }
+
 
     // Width signature changed only (no drill in/out).
     setRenderedSlides(latestSlidesRef.current);

@@ -152,7 +152,11 @@ export function MultiWidget({
     (autoMobileHeader ? (
       <div
         className={
-          autoMobileHeader.variant === "dark" ? "bg-slate-900 text-white" : "bg-white"
+          hero
+            ? "bg-transparent text-white"
+            : autoMobileHeader.variant === "dark"
+              ? "bg-slate-900 text-white"
+              : "bg-white"
         }
       >
         {autoMobileHeader.content}

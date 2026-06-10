@@ -330,9 +330,8 @@ function Hero() {
         <h1 className="mt-3 text-4xl md:text-6xl font-bold tracking-tight">
           Data Drill-Down Widget
         </h1>
-        <p className="mt-4 max-w-2xl text-lg text-slate-600">
-          A responsive React component that lets users dive into levels of complex data —
-          dashboards, taxonomies, geo-data, finance reports. One file. Three deps. MIT licensed.
+        <p className="mt-4 max-w-2xl text-lg text-slate-600 whitespace-pre-line">
+          A better way for users to dive into multiple levels of complex data.{"\n"}— dashboards, taxonomies, geo-data, finance reports. One file. Three deps. Fully responsive {"->"} Optimised for the best experience across devices.
         </p>
         <p className="mt-3 max-w-2xl text-sm text-slate-500">
           Made by{" "}

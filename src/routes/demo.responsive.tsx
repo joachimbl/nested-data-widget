@@ -97,8 +97,8 @@ function ResponsiveDemo() {
           </p>
           <ul className="mt-4 text-sm text-slate-700 space-y-1 list-disc pl-5">
             <li>
-              <strong>&lt; 640px:</strong> every slide is full width; dark overview hidden (
-              <code>hideOnNarrow</code>).
+              <strong>&lt; 640px:</strong> every slide is full width and stacks one at a time
+              (including the dark cover).
             </li>
             <li>
               <strong>≥ 640px:</strong> slides are 1/2 width — two visible at a time.

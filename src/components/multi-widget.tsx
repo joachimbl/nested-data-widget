@@ -434,7 +434,9 @@ export function MultiWidget({
             }}
           >
             <div className={`flex items-stretch ${fullHeight ? "h-full" : "h-[440px]"}`}>
-              {renderedSlides.map((s, idx) => {
+              {(() => {
+                const displayKeys = new Set(displaySlides.map((s) => s.key));
+                return renderedSlides.map((s, idx) => {
                 const desktopSize: MultiWidgetSlideSize = s.size ?? (s.wide ? "2/3" : "1/3");
                 const desktopClass = DESKTOP_SIZE_CLASS[desktopSize];
                 // Mobile: basis-full (default). Small tablet: 1/2. Desktop: per-slide size.
@@ -443,6 +445,7 @@ export function MultiWidget({
                   : `flex @[640px]:basis-1/2 ${desktopClass}`;
                 const hasHeader = !!(s.onBack || s.onEdit || s.tabTitle);
                 const isHero = idx === 0 && !isMobile && showCover;
+                const isExiting = !displayKeys.has(s.key);
                 return (
                   <div
                     key={s.key}
@@ -466,8 +469,9 @@ export function MultiWidget({
                         : ""
                     } ${s.variant === "dark" ? (hero ? "bg-transparent" : "bg-slate-900") : "bg-white"} ${
                       isHero && hasSelection ? "cursor-pointer" : ""
-                    }`}
+                    } ${isExiting ? "animate-slide-out-right pointer-events-none" : ""}`}
                   >
+
                     {hasHeader && (
                       <>
                         {s.onBack && (

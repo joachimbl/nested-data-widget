@@ -1,7 +1,7 @@
 import { useState } from "react";
 import type { ReactNode } from "react";
 import { MultiWidget, type MultiWidgetSlide } from "@/components/multi-widget";
-import { Button } from "@/components/ui/button";
+
 
 // ---- shared dummy data ----------------------------------------------------
 

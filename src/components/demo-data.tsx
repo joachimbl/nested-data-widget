@@ -506,7 +506,9 @@ export function useTravelSlides() {
     {
       key: "overview",
       variant: "dark",
+      size: "2/3",
       hideOnNarrow: true,
+
       content: (
         <div className="p-6 text-white h-full flex flex-col justify-end">
           <div className="text-xs uppercase tracking-wider text-white/60">Wishlist</div>

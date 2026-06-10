@@ -99,6 +99,8 @@ export type MultiWidgetProps = {
   hero?: boolean;
   /** Tailwind class(es) for the hero band background. Defaults to bg-slate-900. */
   heroBg?: string;
+  /** Inline style for the hero band (e.g. background image). Merged on top of heroBg. */
+  heroStyle?: React.CSSProperties;
   /**
    * Content rendered above the carousel on mobile only. Visually connected
    * to the widget (no gap, shared rounded-top). Overrides the automatic
@@ -107,6 +109,7 @@ export type MultiWidgetProps = {
   mobileHeader?: React.ReactNode;
   className?: string;
 };
+
 
 function useIsMobile(breakpoint = 768) {
   const [isMobile, setIsMobile] = useState(false);
@@ -132,10 +135,12 @@ export function MultiWidget({
   coverOnMobile = true,
   hero = false,
   heroBg = "bg-slate-900",
+  heroStyle,
   mobileHeader,
   className,
 }: MultiWidgetProps) {
   const isMobile = useIsMobile();
+
   const coverSlide = showCover ? slides[0] ?? null : null;
   const displaySlides = showCover ? slides : slides.slice(1);
   const autoMobileHeader =
@@ -360,7 +365,9 @@ export function MultiWidget({
       className={`${hero ? "" : "space-y-3"} min-w-0 max-w-full ${hero ? "" : "overflow-hidden"} ${
         fullHeight ? "h-full flex flex-col" : ""
       } ${heroBleed} ${className ?? ""}`}
+      style={hero ? heroStyle : undefined}
     >
+
       <div className={`${heroInner} ${hero ? "" : "space-y-3"}`}>
 
         {effectiveMobileHeader && (

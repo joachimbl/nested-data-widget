@@ -2,6 +2,8 @@ import { createFileRoute } from "@tanstack/react-router";
 import { DocsLayout } from "@/components/docs-layout";
 import { MultiWidget } from "@/components/multi-widget";
 import { useTravelSlides } from "@/components/demo-data";
+import heroBg from "@/assets/hero-travel-bg.jpg";
+
 
 export const Route = createFileRoute("/demo/hero")({
   head: () => ({
@@ -40,8 +42,12 @@ function HeroDemo() {
           hasSelection={hasSelection}
           onPrev={onPrev}
           hero
-          heroBg="bg-indigo-700"
+          heroBg="bg-slate-900 bg-cover bg-center bg-no-repeat"
+          heroStyle={{
+            backgroundImage: `linear-gradient(180deg, rgba(15,23,42,0.55) 0%, rgba(15,23,42,0.75) 100%), url(${heroBg})`,
+          }}
         />
+
       </div>
       <div className="mx-auto max-w-6xl px-6 py-16 text-slate-600">
         Page content continues below the hero band, edge-to-edge.

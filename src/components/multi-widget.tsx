@@ -361,13 +361,20 @@ export function MultiWidget({
         fullHeight ? "h-full flex flex-col" : ""
       } ${heroBleed} ${className ?? ""}`}
     >
-      <div className={`${heroInner} ${hero ? "space-y-3" : ""}`}>
+      <div className={`${heroInner} ${hero ? "" : "space-y-3"}`}>
 
         {effectiveMobileHeader && (
-          <div className="md:hidden rounded-t-3xl border border-slate-200 border-b-0 overflow-hidden">
+          <div
+            className={
+              hero
+                ? "md:hidden overflow-hidden"
+                : "md:hidden rounded-t-3xl border border-slate-200 border-b-0 overflow-hidden"
+            }
+          >
             {effectiveMobileHeader}
           </div>
         )}
+
         <div
           className={`relative overflow-hidden ${
             fullHeight

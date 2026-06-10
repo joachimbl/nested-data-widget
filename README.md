@@ -43,7 +43,7 @@ yarn add react embla-carousel-react lucide-react
 
 # 2. Copy the component into your project
 curl -o src/components/multi-widget.tsx \
-  https://raw.githubusercontent.com/<you>/multi-widget/main/src/components/multi-widget.tsx
+  https://raw.githubusercontent.com/joachimblicher/multi-widget/main/src/components/multi-widget.tsx
 ```
 
 Tailwind CSS v3 or v4 is required for styling (all classes are utility classes).

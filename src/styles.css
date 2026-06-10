@@ -54,6 +54,7 @@
 
 @theme inline {
   --font-display: "Gabarito", ui-sans-serif, system-ui, sans-serif;
+  --font-hero: "Playfair Display", ui-serif, Georgia, serif;
   --font-sans: "Hyperlegible Sans", ui-sans-serif, system-ui, sans-serif;
   --font-mono: "Hyperlegible Sans", ui-monospace, monospace;
   --font-numeric: "Hyperlegible Sans", ui-sans-serif, system-ui, sans-serif;

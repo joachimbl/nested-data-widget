@@ -1,35 +1,48 @@
-## Short answer
+## 1) Back-navigation animation (left→right glide on drill-out)
 
-No — the widget itself is light. Its actual runtime deps are just:
+**File:** `src/components/multi-widget.tsx`
 
-- `react` / `react-dom`
-- `embla-carousel-react` (the slide carousel)
-- `lucide-react` (two icons; could even be inlined as SVG)
-- `leaflet` + `react-leaflet` (only for the map demo)
+Today, drilling **in** animates because we call `emblaApi.scrollTo(lastIndex)` after `reInit()`. Drilling **out** just calls `reInit()` and snaps — no glide.
 
-Everything else in `package.json` comes from the shadcn/ui starter and the docs/demo site (Radix primitives, recharts, react-hook-form, date-fns, vaul, cmdk, input-otp, embla, sonner, framer-motion, etc.). They don't get bundled into a consumer's app when they import `MultiWidget` — tree-shaking drops them. But they do bloat `node_modules`, install time, and the impression the repo gives.
+**Fix (single effect that reacts to `slides.length` changes):**
 
-## Two ways to address this
+- Track `prevLenRef`.
+- When `slidesLen > prevLen` (drill in): keep current behavior — `reInit()` → `scrollTo(slidesLen - 1)` (animated right-to-left feel, slide enters from the right).
+- When `slidesLen < prevLen` (drill out):
+  1. Set `programmaticRef = true`.
+  2. Call `emblaApi.scrollTo(slidesLen - 1)` FIRST against the still-larger slide set — this animates the track to the right, producing the left→right glide.
+  3. On Embla `settle` (one-shot listener), call `reInit()` then `scrollTo(slidesLen - 1, true)` (instant) to lock the snap geometry after the removed slide actually leaves the DOM.
+  4. Clear `programmaticRef` in the same settle handler.
+- Guard so re-entrant `select` events from programmatic scrolls don't trigger the caller's `onPrev`.
 
-### Option A — Clean up the repo (recommended, low risk)
-Remove the shadcn/Radix packages and `src/components/ui/*` files that are not referenced anywhere by the widget, demos, or docs layout. Keep only what's actually used.
+This makes all demos (recipes, levels, playground, sidenav, map, hero, inline, fullpage, responsive) animate symmetrically since they all funnel through the same `slides` prop.
 
-Likely safe to remove (pending a usage scan):
-- Most `@radix-ui/react-*` not referenced by used UI primitives
-- `recharts`, `react-day-picker`, `react-hook-form`, `@hookform/resolvers`, `zod` (if no form/validation in demos), `date-fns`, `cmdk`, `input-otp`, `vaul`, `embla-carousel-react` (if only the widget uses it, keep it), `react-resizable-panels`, `@hugeicons/*`, `framer-motion` (unless used), `sonner` (toaster), `tw-animate-css`
-- Matching `src/components/ui/*.tsx` files
+## 2) Open-source repo readiness
 
-Keep: tanstack stack, tailwind, clsx, tailwind-merge, class-variance-authority, lucide-react, leaflet/react-leaflet, embla-carousel-react, react/react-dom.
+**`package.json`:**
+- `"private": false`
+- Add `"name": "multi-widget"`, `"version": "0.1.0"`, `"description"`, `"author": "Joachim Blicher"`, `"license": "MIT"`, `"homepage"`, `"repository": { type, url }`, `"bugs": { url }`, `"keywords": ["react", "carousel", "drill-down", "widget", "embla", "tailwind"]`.
+- Add `"peerDependencies": { react, react-dom, embla-carousel-react, lucide-react }` (kept in `dependencies` too so the docs site still installs them).
+- Keep single-file component shape — no monorepo split.
 
-Deliverable: trimmed `package.json` + removed unused `src/components/ui/*` files. Build still passes, demos still work.
+**`README.md`:** replace the `<you>` placeholder in the `curl` install line with the actual GitHub path once the repo URL is known (placeholder `joachimblicher/multi-widget` until confirmed).
 
-### Option B — Split into library vs demo (bigger change)
-Restructure into a `packages/widget` (publishable, ~3 deps) + `apps/docs` (the current site with all the shadcn stuff). This is a real monorepo change and only worth it if you actually plan to publish to npm.
+**`LICENSE` + `CONTRIBUTING.md`:** already present, no change.
 
-## Recommendation
+## 3) GitHub publishing guide (first-time)
 
-Go with Option A now. It's a contained cleanup that makes the repo honestly reflect a lightweight library without restructuring. If/when you publish to npm, do Option B.
+Step-by-step in the chat after the code changes land:
 
-## Question before I start
+1. In Lovable editor → **+ menu → GitHub → Connect project** → authorize the Lovable GitHub App.
+2. Pick your GitHub account, name the repo `multi-widget`, click **Create Repository**. Lovable pushes the code and keeps it in two-way sync.
+3. On GitHub: set **About** (one-liner from README), add **Topics** (`react`, `carousel`, `drill-down`, `widget`, `tailwind`, `embla`, `open-source`), confirm the MIT license badge appears.
+4. Make sure the repo is **Public** (Settings → General → Danger Zone → Change visibility, if not already).
+5. Optional but nice: **Releases → Draft a new release** → tag `v0.1.0`, title "Initial release", paste a short changelog.
+6. Update the `curl` line in `README.md` to point at `https://raw.githubusercontent.com/<your-username>/multi-widget/main/src/components/multi-widget.tsx`.
+7. No npm publish needed — the README's copy-paste install works straight from the GitHub raw URL.
 
-Which path do you want — Option A (trim unused deps in place) or Option B (split into library + demo workspace)?
+## Out of scope
+
+- Splitting into `packages/widget` + `apps/docs` monorepo (Option B from earlier).
+- Publishing to npm.
+- Any business-logic or backend changes.

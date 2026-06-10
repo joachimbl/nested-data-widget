@@ -135,10 +135,12 @@ export function MultiWidget({
   coverOnMobile = true,
   hero = false,
   heroBg = "bg-slate-900",
+  heroStyle,
   mobileHeader,
   className,
 }: MultiWidgetProps) {
   const isMobile = useIsMobile();
+
   const coverSlide = showCover ? slides[0] ?? null : null;
   const displaySlides = showCover ? slides : slides.slice(1);
   const autoMobileHeader =
